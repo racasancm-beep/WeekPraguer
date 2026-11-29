@@ -101,7 +101,7 @@ function MessagesContent() {
     const [loadingChat, setLoadingChat] = useState(false);
     const [sending, setSending] = useState(false);
 
-    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const messagesContainerRef = useRef<HTMLDivElement>(null);
     const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     // Fetch conversation list
@@ -194,7 +194,10 @@ function MessagesContent() {
     }, [selectedConvId]);
 
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        const container = messagesContainerRef.current;
+        if (container) {
+            container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+        }
     }, [messages]);
 
     const handleSendMessage = async (e: React.FormEvent) => {
@@ -283,7 +286,7 @@ function MessagesContent() {
             </div>
 
             {/* Responsive split-pane chat card */}
-            <div className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden flex flex-col md:flex-row h-[78vh] min-h-[580px] max-h-[900px]">
+            <div className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden flex flex-col md:flex-row h-[calc(100dvh-215px)] sm:h-[78vh] min-h-[460px] sm:min-h-[580px] max-h-[900px]">
                 {/* Left Panel: Conversation List */}
                 <div
                     className={`${
@@ -403,8 +406,8 @@ function MessagesContent() {
                     ) : (
                         <>
                             {/* Chat Header */}
-                            <div className="p-3.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30 flex items-center justify-between gap-3 shrink-0">
-                                <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="p-3 sm:p-3.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 shrink-0">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                     {/* Mobile Back Button to conversation list */}
                                     <Button
                                         variant="ghost"
@@ -418,12 +421,12 @@ function MessagesContent() {
                                     <div className="w-10 h-10 rounded-2xl bg-teal-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
                                         {(currentConversation.otherParty?.name?.[0] || currentConversation.otherParty?.email?.[0] || "U").toUpperCase()}
                                     </div>
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <h2 className="text-sm font-black text-gray-900 dark:text-gray-100 truncate">
                                                 {currentConversation.otherParty?.name || currentConversation.otherParty?.email}
                                             </h2>
-                                            <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                                            <span className="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
                                                 {currentConversation.isUserOwner
                                                     ? (t("renter.roleBadge") || "Customer")
                                                     : currentConversation.space?.isService
@@ -431,10 +434,10 @@ function MessagesContent() {
                                                     : (t("owner.roleBadge") || "Owner")}
                                             </span>
                                         </div>
-                                        <div className="flex items-center gap-2 text-[11px] text-gray-500 truncate">
-                                            <span>{currentConversation.space.name}</span>
-                                            <span>•</span>
-                                            <span>
+                                        <div className="flex items-center gap-1.5 text-[11px] text-gray-500 min-w-0">
+                                            <span className="truncate">{currentConversation.space.name}</span>
+                                            <span className="shrink-0">•</span>
+                                            <span className="shrink-0">
                                                 {new Date(currentConversation.booking.startTime).toLocaleDateString()} -{" "}
                                                 {new Date(currentConversation.booking.endTime).toLocaleDateString()}
                                             </span>
@@ -442,22 +445,22 @@ function MessagesContent() {
                                     </div>
                                 </div>
 
-                                <div className="shrink-0 text-right">
+                                <div className="pl-10 sm:pl-0 sm:shrink-0 sm:text-right flex sm:justify-end">
                                     {currentConversation.activeStatus?.isExpired ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                                            <Lock className="w-3 h-3" />
+                                        <span className="inline-flex items-center gap-1 max-w-full leading-tight text-[10px] font-extrabold text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                                            <Lock className="w-3 h-3 shrink-0" />
                                             {currentConversation.space?.isService
                                                 ? (t("chat.serviceChatClosed24h") || "Închis (+24h după serviciu)")
                                                 : "Închis (+48h după check-out)"}
                                         </span>
                                     ) : currentConversation.space?.isService ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
-                                            <CheckCircle2 className="w-3 h-3 text-teal-600" />
+                                        <span className="inline-flex items-center gap-1 max-w-full leading-tight text-[10px] font-extrabold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
+                                            <CheckCircle2 className="w-3 h-3 shrink-0 text-teal-600" />
                                             {t("chat.serviceChatActive") || "Chat Activ (deschis până la 24h după serviciu)"}
                                         </span>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full">
-                                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                        <span className="inline-flex items-center gap-1 max-w-full leading-tight text-[10px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full">
+                                            <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-600" />
                                             Chat Activ (deschis până la 48h post check-out)
                                         </span>
                                     )}
@@ -478,7 +481,7 @@ function MessagesContent() {
                             )}
 
                             {/* Visual Role Alignment Guide: Strict Profile Layout */}
-                            <div className="bg-slate-100/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-between text-[11px] font-bold shrink-0">
+                            <div className="bg-slate-100/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold shrink-0">
                                 <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-300">
                                     <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200 shrink-0" />
                                     <span>⬅️ {currentConversation.space?.isService ? "Prestator Serviciu (Stânga)" : "Proprietar / Host (Stânga)"}</span>
@@ -490,7 +493,7 @@ function MessagesContent() {
                             </div>
 
                             {/* Messages Stream - Smoothly scrollable without clipping */}
-                            <div className="flex-1 overflow-y-auto min-h-0 p-4 space-y-3.5 overscroll-contain">
+                            <div ref={messagesContainerRef} className="flex-1 overflow-y-auto min-h-0 p-4 space-y-3.5 overscroll-contain">
                                 {messages.filter((msg) => !(currentConversation.space?.isService && msg.isAutomated)).length === 0 ? (
                                     <div className="text-center py-12 text-gray-400 text-xs font-semibold">
                                         {currentConversation.space?.isService
@@ -627,7 +630,6 @@ function MessagesContent() {
                                         );
                                     })
                                 )}
-                                <div ref={messagesEndRef} />
                             </div>
 
                             {/* Chat Input, Locked Gate, or Expired notice */}
