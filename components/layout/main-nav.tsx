@@ -3,18 +3,37 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Search, ShieldCheck, LayoutDashboard, LogOut, MessageSquare } from "lucide-react";
+import {
+    Clock,
+    Search,
+    ShieldCheck,
+    LayoutDashboard,
+    LogOut,
+    MessageSquare,
+    Menu,
+    Building2,
+    Sparkles,
+    User,
+    PlusCircle
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { useSession, signOut } from "next-auth/react";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle
+} from "@/components/ui/sheet";
 
 export function MainNav() {
     const { t } = useLanguage();
     const pathname = usePathname();
     const { data: session, status } = useSession();
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const role = (session?.user as any)?.role;
     const isAdmin = role === "ADMIN";
     const isServiceOwner = role === "SERVICE_OWNER";
@@ -54,49 +73,61 @@ export function MainNav() {
                     {/* Top-Left Corner: Logged-in User Profile (Name, Type, Email, Log Out) + Brand Logo */}
                     <div className="flex items-center gap-3 sm:gap-5 min-w-0">
                         {status === "authenticated" && session?.user && (
-                            <div className="flex items-center gap-2.5 sm:gap-3 bg-gray-50/90 border border-gray-200/90 rounded-2xl px-2.5 sm:px-3.5 py-1.5 shadow-sm">
+                            <>
+                                {/* Mobile-only compact user avatar */}
                                 <Link
-                                    href={isOwner ? "/owner/dashboard/earnings" : isAdmin ? "/admin/dashboard" : "/dashboard"}
-                                    className="flex items-center gap-2.5 sm:gap-3 hover:opacity-85 transition-opacity min-w-0 cursor-pointer"
-                                    title={isOwner ? (t("nav.ownerDashboard") || "Owner Dashboard") : (t("nav.dashboard") || "Dashboard")}
+                                    href={isOwner ? "/owner/dashboard/bookings" : isAdmin ? "/admin/dashboard" : "/dashboard"}
+                                    className="flex sm:hidden h-9 w-9 rounded-full bg-violet-100 text-violet-700 items-center justify-center font-bold text-sm shrink-0 border border-violet-200 shadow-xs"
+                                    title={userName}
                                 >
-                                    <div className="h-9 w-9 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-sm shrink-0">
-                                        {userInitial}
-                                    </div>
-                                    <div className="min-w-0">
-                                        <div className="flex items-center gap-1.5 flex-wrap">
-                                            <span className="text-sm font-bold text-gray-900 truncate max-w-[110px] sm:max-w-[150px]">
-                                                {userName}
-                                            </span>
-                                            <span
-                                                className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                                                    isAdmin
-                                                        ? "bg-amber-100 text-amber-800 border-amber-300"
-                                                        : isOwner
-                                                        ? "bg-violet-100 text-violet-700 border-violet-200"
-                                                        : "bg-[#E6F4F4] text-[#008080] border-[#008080]/20"
-                                                }`}
-                                            >
-                                                {userRoleLabel}
-                                            </span>
-                                        </div>
-                                        {userEmail && (
-                                            <p className="text-[11px] text-gray-500 truncate max-w-[130px] sm:max-w-[180px]">
-                                                {userEmail}
-                                            </p>
-                                        )}
-                                    </div>
+                                    {userInitial}
                                 </Link>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => signOut({ callbackUrl: "/" })}
-                                    className="border-red-200 text-red-600 hover:text-red-700 hover:bg-red-50 font-semibold text-xs rounded-xl px-2.5 sm:px-3 h-9 flex items-center gap-1.5 shrink-0 bg-white"
-                                >
-                                    <LogOut className="w-4 h-4 text-red-600 shrink-0" />
-                                    <span>{t("nav.signOut")}</span>
-                                </Button>
-                            </div>
+
+                                {/* Desktop / Tablet full user box */}
+                                <div className="hidden sm:flex items-center gap-2.5 sm:gap-3 bg-gray-50/90 border border-gray-200/90 rounded-2xl px-2.5 sm:px-3.5 py-1.5 shadow-sm">
+                                    <Link
+                                        href={isOwner ? "/owner/dashboard/bookings" : isAdmin ? "/admin/dashboard" : "/dashboard"}
+                                        className="flex items-center gap-2.5 sm:gap-3 hover:opacity-85 transition-opacity min-w-0 cursor-pointer"
+                                        title={isOwner ? (t("nav.ownerDashboard") || "Owner Dashboard") : (t("nav.dashboard") || "Dashboard")}
+                                    >
+                                        <div className="h-9 w-9 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-sm shrink-0">
+                                            {userInitial}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                <span className="text-sm font-bold text-gray-900 truncate max-w-[110px] sm:max-w-[150px]">
+                                                    {userName}
+                                                </span>
+                                                <span
+                                                    className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                                                        isAdmin
+                                                            ? "bg-amber-100 text-amber-800 border-amber-300"
+                                                            : isOwner
+                                                            ? "bg-violet-100 text-violet-700 border-violet-200"
+                                                            : "bg-[#E6F4F4] text-[#008080] border-[#008080]/20"
+                                                    }`}
+                                                >
+                                                    {userRoleLabel}
+                                                </span>
+                                            </div>
+                                            {userEmail && (
+                                                <p className="text-[11px] text-gray-500 truncate max-w-[130px] sm:max-w-[180px]">
+                                                    {userEmail}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </Link>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => signOut({ callbackUrl: "/" })}
+                                        className="border-red-200 text-red-600 hover:text-red-700 hover:bg-red-50 font-semibold text-xs rounded-xl px-2.5 sm:px-3 h-9 flex items-center gap-1.5 shrink-0 bg-white"
+                                    >
+                                        <LogOut className="w-4 h-4 text-red-600 shrink-0" />
+                                        <span>{t("nav.signOut")}</span>
+                                    </Button>
+                                </div>
+                            </>
                         )}
 
                         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
@@ -197,12 +228,193 @@ export function MainNav() {
 
                     <div className="flex lg:hidden items-center gap-2">
                         <LanguageSelector variant="dropdown" />
-                        {!isServiceOwner && (
-                            <Link href="/explore" className="p-2 text-[#008080]">
-                                <Search className="w-6 h-6" />
-                            </Link>
-                        )}
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setMobileMenuOpen(true)}
+                            className="h-10 w-10 p-0 rounded-2xl bg-teal-50 border border-teal-200 text-[#008080] hover:bg-teal-100 flex items-center justify-center shadow-xs"
+                            aria-label="Open mobile menu"
+                        >
+                            <Menu className="w-5 h-5 text-[#008080]" />
+                        </Button>
                     </div>
+
+                    {/* Mobile Navigation Drawer (Option 1) */}
+                    <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                        <SheetContent side="right" className="w-[85vw] max-w-sm p-0 flex flex-col bg-white">
+                            <SheetHeader className="p-4 border-b border-gray-100 flex flex-row items-center justify-between text-left">
+                                <SheetTitle className="flex items-center gap-2">
+                                    <div className="w-8 h-8 bg-[#008080] rounded-xl flex items-center justify-center shadow-xs">
+                                        <Clock className="w-4 h-4 text-white" />
+                                    </div>
+                                    <span className="text-lg font-black tracking-tight text-gray-900">
+                                        My<span className="text-[#008080]">Genie</span>
+                                    </span>
+                                </SheetTitle>
+                            </SheetHeader>
+
+                            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                                {/* Logged in user profile card */}
+                                {status === "authenticated" && session?.user ? (
+                                    <div className="p-3 rounded-2xl bg-gray-50 border border-gray-200 space-y-2">
+                                        <div className="flex items-center gap-3">
+                                            <div className="h-10 w-10 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-base shrink-0">
+                                                {userInitial}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <span className="text-sm font-bold text-gray-900 truncate">
+                                                        {userName}
+                                                    </span>
+                                                    <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${
+                                                        isAdmin
+                                                            ? "bg-amber-100 text-amber-800 border-amber-300"
+                                                            : isOwner
+                                                            ? "bg-violet-100 text-violet-700 border-violet-200"
+                                                            : "bg-[#E6F4F4] text-[#008080] border-[#008080]/20"
+                                                    }`}>
+                                                        {userRoleLabel}
+                                                    </span>
+                                                </div>
+                                                {userEmail && (
+                                                    <p className="text-xs text-gray-500 truncate">{userEmail}</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="p-3 rounded-2xl bg-teal-50/70 border border-teal-200 text-xs text-teal-900 font-medium">
+                                        {t("nav.welcomeGuest") || "Bine ai venit pe MyGenie! Închiriază spații și servicii flexibile cu ora."}
+                                    </div>
+                                )}
+
+                                {/* Main Navigation Links */}
+                                <div className="space-y-1">
+                                    <Link
+                                        href="/explore?type=spaces"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-teal-50 hover:text-[#008080] transition-colors"
+                                    >
+                                        <Building2 className="w-4 h-4 text-[#008080]" />
+                                        <span>{t("nav.explore")}</span>
+                                    </Link>
+
+                                    <Link
+                                        href="/explore?type=servicii"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-teal-50 hover:text-[#008080] transition-colors"
+                                    >
+                                        <Sparkles className="w-4 h-4 text-[#008080]" />
+                                        <span>{t("nav.services")}</span>
+                                    </Link>
+
+                                    {session?.user && (
+                                        <Link
+                                            href="/messages"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-teal-50 hover:text-[#008080] transition-colors"
+                                        >
+                                            <MessageSquare className="w-4 h-4 text-[#008080]" />
+                                            <span>{t("nav.chat") || "Chat"}</span>
+                                        </Link>
+                                    )}
+
+                                    {isAdmin ? (
+                                        <Link
+                                            href="/admin/dashboard"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-amber-900 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition-colors"
+                                        >
+                                            <ShieldCheck className="w-4 h-4 text-amber-700" />
+                                            <span>{t("nav.adminHub")}</span>
+                                        </Link>
+                                    ) : isOwner ? (
+                                        <Link
+                                            href="/owner/dashboard/bookings"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-[#008080] hover:bg-[#006F6F] transition-colors shadow-xs"
+                                        >
+                                            <LayoutDashboard className="w-4 h-4 text-white" />
+                                            <span>{t("nav.dashboard")}</span>
+                                        </Link>
+                                    ) : session ? (
+                                        <Link
+                                            href="/dashboard"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-[#008080] bg-teal-50 hover:bg-teal-100 transition-colors"
+                                        >
+                                            <LayoutDashboard className="w-4 h-4" />
+                                            <span>{t("nav.dashboard")}</span>
+                                        </Link>
+                                    ) : null}
+                                </div>
+
+                                <div className="border-t border-gray-100 pt-3 space-y-2">
+                                    <div className="flex items-center justify-between px-1">
+                                        <span className="text-xs font-bold text-gray-500">{t("common.selectLanguage") || "Limbă / Language"}</span>
+                                        <LanguageSelector variant="dropdown" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Mobile Drawer Footer CTA */}
+                            <div className="p-4 border-t border-gray-100 bg-gray-50/70 space-y-2">
+                                {!session ? (
+                                    <>
+                                        <Button
+                                            onClick={() => {
+                                                setMobileMenuOpen(false);
+                                                setListSpaceModalOpen(true);
+                                            }}
+                                            className="w-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold h-11 rounded-xl shadow-sm text-xs"
+                                        >
+                                            <PlusCircle className="w-4 h-4 mr-1.5" />
+                                            {t("nav.listSpaceOrService") || "List a Space / Service Owner"}
+                                        </Button>
+
+                                        <Link
+                                            href={loginNavHref}
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="block w-full"
+                                        >
+                                            <Button
+                                                variant="outline"
+                                                className="w-full border-gray-300 text-gray-800 font-bold h-10 rounded-xl text-xs hover:bg-gray-100"
+                                            >
+                                                <User className="w-4 h-4 mr-1.5" />
+                                                {t("nav.login")}
+                                            </Button>
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Link
+                                            href="/owner/dashboard/listings/create"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="block w-full"
+                                        >
+                                            <Button className="w-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold h-11 rounded-xl shadow-sm text-xs">
+                                                <PlusCircle className="w-4 h-4 mr-1.5" />
+                                                {t("service.addNewServiceBtn") || "+ Adaugă Spațiu / Serviciu"}
+                                            </Button>
+                                        </Link>
+
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => {
+                                                setMobileMenuOpen(false);
+                                                signOut({ callbackUrl: "/" });
+                                            }}
+                                            className="w-full border-red-200 text-red-600 hover:text-red-700 hover:bg-red-50 font-bold h-10 rounded-xl text-xs"
+                                        >
+                                            <LogOut className="w-4 h-4 mr-1.5" />
+                                            {t("nav.signOut")}
+                                        </Button>
+                                    </>
+                                )}
+                            </div>
+                        </SheetContent>
+                    </Sheet>
                 </div>
             </nav>
         </div>

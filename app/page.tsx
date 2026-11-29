@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
     Sparkles,
     ArrowRight,
@@ -21,9 +22,20 @@ import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 
 export default function HomePage() {
+    const router = useRouter();
     const { t } = useLanguage();
     const { data: session } = useSession();
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
+    const [searchCity, setSearchCity] = useState("");
+
+    const handleSearch = (overrideCity?: string) => {
+        const cityToSearch = (overrideCity !== undefined ? overrideCity : searchCity).trim();
+        if (cityToSearch) {
+            router.push(`/explore?type=spaces&city=${encodeURIComponent(cityToSearch)}`);
+        } else {
+            router.push("/explore?type=spaces");
+        }
+    };
 
     // Genie interactive hover & solidification state (silent - no sound)
     const [isGenieHovered, setIsGenieHovered] = useState(false);
@@ -131,41 +143,63 @@ export default function HomePage() {
                                 {t("hero.badge")}
                             </div>
 
-                            <h1 className="text-5xl lg:text-7xl font-black tracking-tight leading-[1.05] text-[#1A2020] relative z-20 pointer-events-none">
+                            {/* Mobile-only Ambient Top-Right Genie */}
+                            <div
+                                onClick={startGenieAnimation}
+                                className="sm:hidden absolute -top-4 right-0 w-28 opacity-25 active:opacity-75 transition-opacity duration-300 pointer-events-auto cursor-pointer z-10"
+                                title="Atinge pentru a trezi Duhul"
+                            >
+                                <img
+                                    src={isGenieHovered ? "/genie-gold.png?v=7lvl" : "/genie-translucent.png?v=7lvl"}
+                                    alt="MyGenie Ambient Mascot"
+                                    className="w-full h-auto drop-shadow-md"
+                                />
+                            </div>
+
+                            <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.12] sm:leading-[1.05] text-[#1A2020] relative z-20">
                                 {t("hero.title1")} <br />
                                 <span className="text-[#008080]">{t("hero.title2")}</span>
                             </h1>
 
-                            <p className="text-lg text-gray-600 max-w-xl leading-relaxed font-normal relative z-20 pointer-events-none">
+                            <p className="text-sm sm:text-lg text-gray-600 max-w-xl leading-relaxed font-normal relative z-20">
                                 {t("hero.subtitle")}
                             </p>
 
                             {/* Search Box */}
-                            <div className="relative z-30 bg-white p-3 rounded-3xl shadow-xl shadow-[#008080]/5 border border-[#E2ECEC] flex flex-col sm:flex-row gap-3">
-                                <div className="flex-1 px-4 py-2 flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-[#E2ECEC]">
-                                    <MapPin className="w-5 h-5 text-[#008080] flex-shrink-0" />
-                                    <div>
-                                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
-                                            {t("hero.cityLabel")}
-                                        </label>
-                                        <input
-                                            type="text"
-                                            id="hero-city"
-                                            placeholder={t("hero.cityPlaceholder")}
-                                            className="w-full text-sm font-semibold text-gray-800 focus:outline-none bg-transparent"
-                                        />
+                            <div className="relative z-30 bg-white p-3 rounded-2xl sm:rounded-3xl shadow-xl shadow-[#008080]/5 border border-[#E2ECEC] space-y-3">
+                                <form
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        handleSearch();
+                                    }}
+                                    className="flex flex-col sm:flex-row gap-3"
+                                >
+                                    <div className="flex-1 px-4 py-2 flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-[#E2ECEC] bg-gray-50/50 sm:bg-transparent rounded-xl sm:rounded-none">
+                                        <MapPin className="w-5 h-5 text-[#008080] flex-shrink-0" />
+                                        <div className="flex-1">
+                                            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                                                {t("hero.cityLabel")}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                id="hero-city"
+                                                value={searchCity}
+                                                onChange={(e) => setSearchCity(e.target.value)}
+                                                placeholder={t("hero.cityPlaceholder")}
+                                                className="w-full text-sm font-semibold text-gray-800 focus:outline-none bg-transparent"
+                                            />
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div className="relative flex items-center">
-                                    {/* Interactive White Genie with Mustache & Beard emerging from "Caută Spații" box */}
-                                    <div
-                                        onMouseEnter={handleGenieMouseEnter}
-                                        onMouseLeave={handleGenieMouseLeave}
-                                        onClick={startGenieAnimation}
-                                        title="Hover or click to awaken the Genie"
-                                        className="group/genie cursor-pointer select-none absolute bottom-[72%] left-1/2 -translate-x-[42%] lg:-translate-x-[32%] w-[280px] sm:w-[350px] lg:w-[420px] z-30 origin-bottom rotate-[6deg] hover:scale-105 transition-transform duration-700"
-                                    >
+                                    <div className="relative flex items-center">
+                                        {/* Interactive White Genie for Tablets & Desktop */}
+                                        <div
+                                            onMouseEnter={handleGenieMouseEnter}
+                                            onMouseLeave={handleGenieMouseLeave}
+                                            onClick={startGenieAnimation}
+                                            title="Hover or click to awaken the Genie"
+                                            className="hidden sm:block group/genie cursor-pointer select-none absolute bottom-[72%] left-1/2 -translate-x-[42%] lg:-translate-x-[32%] w-[280px] sm:w-[350px] lg:w-[420px] z-30 origin-bottom rotate-[6deg] hover:scale-105 transition-transform duration-700"
+                                        >
                                         {/* Dynamic 7-level darkening and Level 7 Golden Hat & Arm Jewelry */}
                                         {(() => {
                                             const genieLevel = isGenieHovered
@@ -252,40 +286,62 @@ export default function HomePage() {
                                         </div>
                                     </div>
 
-                                    <Link href="/explore" className="relative z-40 flex items-center w-full sm:w-auto">
-                                        <Button size="lg" className="w-full sm:w-auto h-14 px-8 rounded-2xl bg-[#008080] hover:bg-[#006F6F] text-white text-base font-bold shadow-lg shadow-[#008080]/20 transition-all hover:scale-105">
-                                            {t("hero.searchBtn")}
-                                            <Search className="ml-2 w-5 h-5" />
-                                        </Button>
-                                    </Link>
+                                    <Button
+                                        type="submit"
+                                        size="lg"
+                                        className="relative z-40 w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-8 rounded-xl sm:rounded-2xl bg-[#008080] hover:bg-[#006F6F] text-white text-sm sm:text-base font-bold shadow-lg shadow-[#008080]/20 transition-all hover:scale-105 flex items-center justify-center gap-2"
+                                    >
+                                        <span>{t("hero.searchBtn")}</span>
+                                        <Search className="w-4 sm:w-5 h-4 sm:h-5" />
+                                    </Button>
                                 </div>
-                            </div>
+                            </form>
 
-                            <div className="flex items-center gap-6 pt-2 text-xs font-bold text-gray-500 uppercase tracking-wider relative z-20">
-                                <span className="flex items-center gap-2">
-                                    <CheckCircle2 className="w-4 h-4 text-[#008080]" />
-                                    {t("hero.verified")}
+                            {/* Quick Top City Filter Pills */}
+                            <div className="pt-2 flex items-center gap-1.5 flex-wrap">
+                                <span className="text-[11px] sm:text-xs font-bold text-gray-400 mr-1">
+                                    {t("explore.popularCities") || "Populare"}:
                                 </span>
-                                <span className="flex items-center gap-2">
-                                    <CheckCircle2 className="w-4 h-4 text-[#008080]" />
-                                    {t("hero.noDeposit")}
-                                </span>
+                                {["București", "Cluj-Napoca", "Timișoara", "Iași", "Brașov"].map((c) => (
+                                    <button
+                                        key={c}
+                                        type="button"
+                                        onClick={() => handleSearch(c)}
+                                        className="px-2.5 py-1 bg-gray-100 hover:bg-teal-50 hover:text-[#008080] hover:border-teal-300 text-gray-700 text-xs font-bold rounded-lg border border-gray-200 transition-colors cursor-pointer"
+                                    >
+                                        {c}
+                                    </button>
+                                ))}
                             </div>
                         </div>
 
-                        {/* Hero Image Showcase */}
-                        <div className="relative z-10 animate-in fade-in slide-in-from-right duration-700">
-                            <div className="relative rounded-[2.5rem] overflow-hidden shadow-2xl shadow-[#008080]/10 border-[8px] border-white">
-                                <img
-                                    src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
-                                    alt="MyGenie Exclusive Space"
-                                    className="w-full aspect-[4/3] object-cover hover:scale-105 transition-transform duration-700"
-                                />
-                                <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-gray-900 shadow-md border border-[#E2ECEC]">
-                                    {t("hero.badgeTag")}
-                                </div>
+                        <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1 text-xs font-bold text-gray-500 uppercase tracking-wider relative z-20">
+                            <span className="flex items-center gap-2">
+                                <CheckCircle2 className="w-4 h-4 text-[#008080]" />
+                                {t("hero.verified")}
+                            </span>
+                            <span className="flex items-center gap-2">
+                                <CheckCircle2 className="w-4 h-4 text-[#008080]" />
+                                {t("hero.noDeposit")}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Hero Image Showcase */}
+                    <div className="relative z-10 animate-in fade-in slide-in-from-right duration-700">
+                        <div className="relative rounded-2xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl shadow-[#008080]/10 border-4 sm:border-[8px] border-white">
+                            <img
+                                src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
+                                alt="MyGenie Exclusive Space"
+                                className="w-full aspect-[16/10] sm:aspect-[4/3] object-cover hover:scale-105 transition-transform duration-700"
+                            />
+                            <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-white/95 backdrop-blur-md px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-gray-900 shadow-md border border-[#E2ECEC] flex items-center gap-1">
+                                <span>⭐ 4.9/5</span>
+                                <span className="text-gray-400">•</span>
+                                <span>București & Cluj-Napoca</span>
                             </div>
                         </div>
+                    </div>
                     </div>
                 </section>
 
@@ -474,6 +530,23 @@ export default function HomePage() {
                     <p>{t("footer.tagline")}</p>
                 </div>
             </footer>
+
+            {/* Mobile Floating Host Prompt Bar */}
+            <div className="fixed bottom-3 inset-x-3 z-40 sm:hidden bg-white/95 backdrop-blur-md border border-teal-200 p-2.5 rounded-2xl shadow-xl flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></div>
+                    <span className="text-xs font-bold text-gray-800 truncate">
+                        {t("nav.listPrompt") || "Ai un spațiu sau serviciu?"}
+                    </span>
+                </div>
+                <Button
+                    size="sm"
+                    onClick={() => setListSpaceModalOpen(true)}
+                    className="bg-[#008080] hover:bg-[#006F6F] text-white text-xs font-bold px-3.5 h-8 rounded-xl shrink-0 shadow-sm"
+                >
+                    {t("nav.listSpaceBtn") || "+ Înscrie"}
+                </Button>
+            </div>
 
             {/* Public Support & Fraud Report Chat for Users/Visitors */}
             <PublicChatWidget />
