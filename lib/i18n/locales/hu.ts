@@ -886,6 +886,7 @@ export const hu: Record<string, string> = {
         "service.noRequestsYet": "Még nincsenek szolgáltatás foglalási kérések.",
         "service.manageServicesSubtitle": "Kezeld a meghirdetett szolgáltatásaidat és azok elérhetőségét.",
         "service.addNewServiceBtn": "+ Új Szolgáltatás Hozzáadása",
+        "service.serviceOwner": "Szolgáltató",
         "service.editService": "Szolgáltatás szerkesztése",
         "service.deleteService": "Szolgáltatás törlése",
         "service.deleteConfirmTitle": "Szolgáltatás törlésének megerősítése",

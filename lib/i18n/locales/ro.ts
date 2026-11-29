@@ -886,6 +886,7 @@ export const ro: Record<string, string> = {
         "service.noRequestsYet": "Nu există cereri de rezervare pentru servicii încă.",
         "service.manageServicesSubtitle": "Gestionează serviciile adăugate și disponibilitatea acestora.",
         "service.addNewServiceBtn": "+ Adaugă Serviciu Nou",
+        "service.serviceOwner": "Prestator Serviciu",
         "service.editService": "Editează Serviciul",
         "service.deleteService": "Șterge Serviciul",
         "service.deleteConfirmTitle": "Confirmă Ștergerea Serviciului",

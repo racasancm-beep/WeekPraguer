@@ -886,6 +886,7 @@ export const de: Record<string, string> = {
         "service.noRequestsYet": "Noch keine Buchungsanfragen vorhanden.",
         "service.manageServicesSubtitle": "Verwalten Sie Ihre angebotenen Dienste und deren Verfügbarkeit.",
         "service.addNewServiceBtn": "+ Neuen Service Hinzufügen",
+        "service.serviceOwner": "Dienstleister",
         "service.editService": "Dienstleistung bearbeiten",
         "service.deleteService": "Dienstleistung löschen",
         "service.deleteConfirmTitle": "Dienstlöschung bestätigen",

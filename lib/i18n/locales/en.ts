@@ -886,6 +886,7 @@ export const en: Record<string, string> = {
         "service.noRequestsYet": "No service booking requests yet.",
         "service.manageServicesSubtitle": "Manage your listed services and availability.",
         "service.addNewServiceBtn": "+ Add New Service",
+        "service.serviceOwner": "Service Provider",
         "service.editService": "Edit Service",
         "service.deleteService": "Delete Service",
         "service.deleteConfirmTitle": "Confirm Service Deletion",
