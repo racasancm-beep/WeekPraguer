@@ -121,7 +121,9 @@ function MessagesContent() {
                             return;
                         }
                     }
-                    setSelectedConvId(list[0].id);
+                    if (typeof window !== "undefined" && window.innerWidth >= 768) {
+                        setSelectedConvId(list[0].id);
+                    }
                 }
             }
         } catch (e) {
@@ -264,38 +266,48 @@ function MessagesContent() {
     const isOwnerRole = role === "OWNER" || role === "SERVICE_OWNER";
 
     return (
-        <div className="max-w-6xl mx-auto py-6 px-4 sm:px-6">
-            <div className="mb-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto py-3 sm:py-5 px-2.5 sm:px-6">
+            <div className="mb-3 flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-gray-100 flex items-center gap-2.5">
-                        <MessageSquare className="w-7 h-7 text-[#008080]" />
+                    <h1 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-gray-100 flex items-center gap-2.5">
+                        <MessageSquare className="w-6 h-6 text-[#008080]" />
                         <span>{t("chat.platformChatTitle") || "Mesagerie & Notificări Platformă"}</span>
                     </h1>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                    <p className="text-xs text-gray-500 mt-0.5">
                         {t("chat.platformChatSubtitle") ||
                             "Chat securizat între proprietari și clienți, activ de la confirmare până la 48h după check-out."}
                     </p>
                 </div>
             </div>
 
-            <div className="bg-white dark:bg-gray-800 rounded-3xl border shadow-lg overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[600px] h-[75vh]">
+            {/* Responsive split-pane chat card */}
+            <div className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden flex flex-col md:flex-row h-[78vh] min-h-[580px] max-h-[900px]">
                 {/* Left Panel: Conversation List */}
-                <div className="md:col-span-4 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full bg-gray-50/50 dark:bg-gray-900/40">
-                    <div className="p-3.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-gray-600 dark:text-gray-300">
-                            {t("chat.conversationsTitle") || "Conversații Active"} ({conversations.length})
+                <div
+                    className={`${
+                        selectedConvId ? "hidden md:flex" : "flex"
+                    } w-full md:w-80 lg:w-[380px] shrink-0 border-r border-gray-200 dark:border-gray-700 flex-col h-full min-h-0 bg-gray-50/60 dark:bg-gray-900/40`}
+                >
+                    <div className="p-3.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between shrink-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
+                        <span className="text-xs font-black uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                            <MessageSquare className="w-4 h-4 text-[#008080]" />
+                            <span>{t("chat.conversationsTitle") || "Conversații Active"}</span>
+                            <span className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-[10px] font-black px-1.5 py-0.2 rounded-full">
+                                {conversations.length}
+                            </span>
                         </span>
                         <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => fetchConversations(false)}
-                            className="h-7 px-2 text-gray-500 hover:text-teal-700"
+                            className="h-7 w-7 p-0 text-gray-500 hover:text-teal-700"
+                            title="Reîmprospătează"
                         >
                             <RefreshCw className="w-3.5 h-3.5" />
                         </Button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+                    <div className="flex-1 overflow-y-auto min-h-0 divide-y divide-gray-100 dark:divide-gray-800 overscroll-contain">
                         {conversations.length === 0 ? (
                             <div className="p-8 text-center text-gray-400 space-y-2">
                                 <MessageSquare className="w-10 h-10 mx-auto text-gray-300" />
@@ -372,9 +384,13 @@ function MessagesContent() {
                 </div>
 
                 {/* Right Panel: Active Chat Thread */}
-                <div className="md:col-span-8 flex flex-col h-full bg-white dark:bg-gray-800">
+                <div
+                    className={`${
+                        !selectedConvId ? "hidden md:flex" : "flex"
+                    } flex-1 flex-col h-full min-h-0 bg-white dark:bg-gray-800 min-w-0`}
+                >
                     {!currentConversation ? (
-                        <div className="flex-1 flex items-center justify-center p-8 text-center text-gray-400">
+                        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-gray-400">
                             <div>
                                 <MessageSquare className="w-12 h-12 mx-auto text-gray-300 mb-2" />
                                 <p className="text-sm font-semibold">
@@ -385,8 +401,18 @@ function MessagesContent() {
                     ) : (
                         <>
                             {/* Chat Header */}
-                            <div className="p-3.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30 flex items-center justify-between gap-3">
+                            <div className="p-3.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30 flex items-center justify-between gap-3 shrink-0">
                                 <div className="flex items-center gap-2.5 min-w-0">
+                                    {/* Mobile Back Button to conversation list */}
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => setSelectedConvId(null)}
+                                        className="md:hidden -ml-1 mr-0.5 p-0 h-8 w-8 rounded-xl text-gray-600 hover:bg-gray-200 shrink-0"
+                                        title="Înapoi la lista de conversații"
+                                    >
+                                        <ArrowLeft className="w-5 h-5 text-gray-700" />
+                                    </Button>
                                     <div className="w-10 h-10 rounded-2xl bg-teal-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
                                         {(currentConversation.otherParty?.name?.[0] || currentConversation.otherParty?.email?.[0] || "U").toUpperCase()}
                                     </div>
@@ -438,7 +464,7 @@ function MessagesContent() {
 
                             {/* Access code reminder banner inside chat - Only for spaces, NEVER for services */}
                             {!currentConversation.space?.isService && (currentConversation.space.accessCode || currentConversation.booking.accessCode) && (
-                                <div className="bg-teal-50 px-4 py-2 border-b border-teal-200 flex items-center justify-between text-xs text-teal-900">
+                                <div className="bg-teal-50 px-4 py-2 border-b border-teal-200 flex items-center justify-between text-xs text-teal-900 shrink-0">
                                     <span className="flex items-center gap-1.5 font-bold">
                                         <KeyRound className="w-3.5 h-3.5 text-teal-700" />
                                         Cod Acces Spațiu:
@@ -450,7 +476,7 @@ function MessagesContent() {
                             )}
 
                             {/* Visual Role Alignment Guide: Strict Profile Layout */}
-                            <div className="bg-slate-100/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-between text-[11px] font-bold">
+                            <div className="bg-slate-100/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-between text-[11px] font-bold shrink-0">
                                 <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-300">
                                     <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200 shrink-0" />
                                     <span>⬅️ {currentConversation.space?.isService ? "Prestator Serviciu (Stânga)" : "Proprietar / Host (Stânga)"}</span>
@@ -461,8 +487,8 @@ function MessagesContent() {
                                 </div>
                             </div>
 
-                            {/* Messages Stream */}
-                            <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+                            {/* Messages Stream - Smoothly scrollable without clipping */}
+                            <div className="flex-1 overflow-y-auto min-h-0 p-4 space-y-3.5 overscroll-contain">
                                 {messages.filter((msg) => !(currentConversation.space?.isService && msg.isAutomated)).length === 0 ? (
                                     <div className="text-center py-12 text-gray-400 text-xs font-semibold">
                                         {currentConversation.space?.isService
@@ -604,7 +630,7 @@ function MessagesContent() {
 
                             {/* Chat Input or Expired notice */}
                             {currentConversation.activeStatus?.isExpired ? (
-                                <div className="p-3 bg-gray-100 dark:bg-gray-900 border-t text-center text-xs text-gray-500 font-semibold flex items-center justify-center gap-2">
+                                <div className="p-3 bg-gray-100 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 text-center text-xs text-gray-500 font-semibold flex items-center justify-center gap-2 shrink-0">
                                     <Lock className="w-4 h-4 text-gray-400" />
                                     <span>
                                         {currentConversation.space?.isService
@@ -613,7 +639,7 @@ function MessagesContent() {
                                     </span>
                                 </div>
                             ) : (
-                                <form onSubmit={handleSendMessage} className="p-3 border-t border-gray-200 dark:border-gray-700 flex items-center gap-2 bg-white dark:bg-gray-800">
+                                <form onSubmit={handleSendMessage} className="p-3 border-t border-gray-200 dark:border-gray-700 flex items-center gap-2 bg-white dark:bg-gray-800 shrink-0">
                                     <Input
                                         value={newMessage}
                                         onChange={(e) => setNewMessage(e.target.value)}

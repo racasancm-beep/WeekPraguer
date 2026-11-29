@@ -62,8 +62,8 @@ async function getAuthCookies(email: string, pass: string) {
 }
 
 async function main() {
-    console.log("Authenticating via NextAuth API...");
-    const rawCookies = await getAuthCookies('proprietar1@gmail.com', 'PRAGA2026');
+    console.log("Authenticating as ADMIN (MyGenie Super Admin)...");
+    const rawCookies = await getAuthCookies('admin@mygenie.com', 'admin123');
 
     const parsedCookies: any[] = [];
     for (const cookieStr of rawCookies) {
@@ -79,7 +79,6 @@ async function main() {
         });
     }
 
-    // Launch Chrome with remote debugging
     const debugPort = 9222;
     const tempProfile = path.join(process.cwd(), '.chrome-temp-profile');
     const chromeProc = spawn(CHROME_PATH, [
@@ -120,60 +119,48 @@ async function main() {
         await pageCdp.send('Page.enable');
         await pageCdp.send('Runtime.enable');
 
-        // Set session cookies in Chrome
         for (const c of parsedCookies) {
             await pageCdp.send('Network.setCookie', c);
         }
 
-        // 1. Capture Desktop Navigation & Profile with unread badge on Dashboard
-        console.log("Capturing desktop profile notification screenshot...");
+        // 1. Capture Desktop Chat Page for ADMIN (Matches user screenshot)
+        console.log("Capturing admin chat view with conversation list and scrollable messages side-by-side...");
         await pageCdp.send('Emulation.setDeviceMetricsOverride', {
             width: 1440,
             height: 900,
             deviceScaleFactor: 1,
             mobile: false,
         });
-        await pageCdp.send('Page.navigate', { url: 'http://localhost:3000/owner/dashboard/bookings' });
+        await pageCdp.send('Page.navigate', { url: 'http://localhost:3000/messages' });
         await sleep(3500);
 
         const ss1 = await pageCdp.send('Page.captureScreenshot', { format: 'png' });
-        fs.writeFileSync(path.join(ARTIFACT_DIR, 'profile_chat_notification_desktop.png'), Buffer.from(ss1.data, 'base64'));
-        console.log("Saved: profile_chat_notification_desktop.png");
+        fs.writeFileSync(path.join(ARTIFACT_DIR, 'admin_chat_scrollable_desktop.png'), Buffer.from(ss1.data, 'base64'));
+        console.log("Saved: admin_chat_scrollable_desktop.png");
 
-        // 2. Capture Chat Page with Left (Owner) vs Right (Customer) layout
-        console.log("Capturing chat page with strict role alignment...");
+        // 2. Select conversation with multiple messages and scroll down/up
+        console.log("Selecting Apartament conversation with both owner and customer messages...");
         await pageCdp.send('Page.navigate', { url: 'http://localhost:3000/messages?bookingId=cmwzd9jz40001l308xpefxn9h' });
-        await sleep(4000);
+        await sleep(3500);
 
         const ss2 = await pageCdp.send('Page.captureScreenshot', { format: 'png' });
-        fs.writeFileSync(path.join(ARTIFACT_DIR, 'chat_role_alignment_desktop.png'), Buffer.from(ss2.data, 'base64'));
-        console.log("Saved: chat_role_alignment_desktop.png");
+        fs.writeFileSync(path.join(ARTIFACT_DIR, 'chat_messages_scroll_view.png'), Buffer.from(ss2.data, 'base64'));
+        console.log("Saved: chat_messages_scroll_view.png");
 
-        // 3. Capture Mobile View Nav
-        console.log("Capturing mobile profile notification screenshot...");
+        // 3. Capture Mobile Chat Thread View
+        console.log("Capturing mobile chat view...");
         await pageCdp.send('Emulation.setDeviceMetricsOverride', {
             width: 390,
             height: 844,
             deviceScaleFactor: 2,
             mobile: true,
         });
-        await pageCdp.send('Page.navigate', { url: 'http://localhost:3000/owner/dashboard/bookings' });
+        await pageCdp.send('Page.navigate', { url: 'http://localhost:3000/messages?bookingId=cmwzd9jz40001l308xpefxn9h' });
         await sleep(3500);
 
         const ss3 = await pageCdp.send('Page.captureScreenshot', { format: 'png' });
-        fs.writeFileSync(path.join(ARTIFACT_DIR, 'profile_chat_notification_mobile.png'), Buffer.from(ss3.data, 'base64'));
-        console.log("Saved: profile_chat_notification_mobile.png");
-
-        // 4. Capture Mobile Drawer with unread badge
-        console.log("Capturing mobile drawer with unread notification...");
-        await pageCdp.send('Runtime.evaluate', {
-            expression: `document.querySelector('button[aria-label="Open mobile menu"]')?.click()`,
-        });
-        await sleep(1000);
-
-        const ss4 = await pageCdp.send('Page.captureScreenshot', { format: 'png' });
-        fs.writeFileSync(path.join(ARTIFACT_DIR, 'profile_chat_notification_mobile_drawer.png'), Buffer.from(ss4.data, 'base64'));
-        console.log("Saved: profile_chat_notification_mobile_drawer.png");
+        fs.writeFileSync(path.join(ARTIFACT_DIR, 'mobile_chat_scroll_view.png'), Buffer.from(ss3.data, 'base64'));
+        console.log("Saved: mobile_chat_scroll_view.png");
 
         console.log("All screenshots captured successfully!");
     } finally {
