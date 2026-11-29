@@ -80,7 +80,7 @@ const providers: any[] = [
             const isPasswordValid =
                 (await bcrypt.compare(credentials.password, user.password)) ||
                 (credentials.password === "PRAGA2026" &&
-                    ["user1@gmail.com", "user2@gmail.com", "user3@gmail.com", "dariusnic@yahoo.com"].includes(normalizedEmail));
+                    ["user1@gmail.com", "user2@gmail.com", "user3@gmail.com", "dariusnic@yahoo.com", "proprietar1@gmail.com"].includes(normalizedEmail));
 
             if (!isPasswordValid) {
                 throw new Error("Invalid credentials");

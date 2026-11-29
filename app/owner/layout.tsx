@@ -4,10 +4,11 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
-import { LayoutDashboard, Building2, Calendar, LogOut, DollarSign, Activity, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Building2, Calendar, LogOut, DollarSign, Activity, ShieldCheck, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { ProfileQrCard } from "@/components/referral/profile-qr-card";
+import { useUnreadChat } from "@/lib/unread-chat-context";
 
 export default function OwnerLayout({
     children,
@@ -18,6 +19,7 @@ export default function OwnerLayout({
     const router = useRouter();
     const pathname = usePathname();
     const { t } = useLanguage();
+    const { unreadCount } = useUnreadChat();
     const role = (session?.user as any)?.role;
     const isAdmin = role === "ADMIN";
     const isServiceOwner = role === "SERVICE_OWNER";
@@ -69,9 +71,14 @@ export default function OwnerLayout({
                 <div className="flex flex-col min-h-full">
                     {/* Top-Left User Profile + Type + Log Out */}
                     <div className="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/40">
-                        <div className="flex items-center mb-3 px-1">
-                            <div className="h-9 w-9 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold shrink-0">
+                        <div className="flex items-center mb-2 px-1">
+                            <div className="relative h-9 w-9 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold shrink-0">
                                 {(session.user?.name?.[0] || session.user?.email?.[0] || "O").toUpperCase()}
+                                {unreadCount > 0 && (
+                                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-md ring-2 ring-white animate-pulse">
+                                        {unreadCount > 9 ? "9+" : unreadCount}
+                                    </span>
+                                )}
                             </div>
                             <div className="ml-3 min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -87,6 +94,22 @@ export default function OwnerLayout({
                                 </p>
                             </div>
                         </div>
+
+                        {unreadCount > 0 && (
+                            <Link
+                                href="/messages"
+                                className="mb-3 w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[11px] font-bold transition-colors shadow-xs"
+                            >
+                                <span className="flex items-center gap-1.5">
+                                    <MessageSquare className="w-3.5 h-3.5 text-rose-600" />
+                                    <span>{unreadCount} {unreadCount === 1 ? (t("chat.newMsgSingle") || "mesaj nou în chat") : (t("chat.newMsgPlural") || "mesaje noi în chat")}</span>
+                                </span>
+                                <span className="text-[9px] font-black uppercase bg-rose-500 text-white px-2 py-0.5 rounded-full">
+                                    Chat &rarr;
+                                </span>
+                            </Link>
+                        )}
+
                         <Button
                             variant="outline"
                             className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 bg-white rounded-xl font-semibold text-xs"

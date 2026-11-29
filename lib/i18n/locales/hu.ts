@@ -894,6 +894,11 @@ export const hu: Record<string, string> = {
         "service.statusConfirmed": "SZOLGÁLTATÁS MEGERŐSÍTVE",
         "service.confirmedNoticeTitle": "Szolgáltatás Foglalás Megerősítve",
         "service.confirmedNoticeDesc": "A szolgáltató jóváhagyta a szolgáltatási igényt. A fizetés nem a platformon keresztül zajlik, hanem közvetlenül a szolgáltatóval. Használd a csevegést a részletek egyeztetésére.",
-
+        "common.send": "Küldés",
+        "chat.newMsgSingle": "új üzenet",
+        "chat.newMsgPlural": "új üzenet",
+        "chat.unreadBadge": "Olvasatlan",
+        "chat.customerUnreadDesc": "Új üzeneteket kaptál a tulajdonostól / szolgáltatótól a foglalásaidhoz.",
+        "renter.bookingsCount": "foglalás",
 
 };

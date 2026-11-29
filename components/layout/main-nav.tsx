@@ -27,11 +27,13 @@ import {
     SheetHeader,
     SheetTitle
 } from "@/components/ui/sheet";
+import { useUnreadChat } from "@/lib/unread-chat-context";
 
 export function MainNav() {
     const { t } = useLanguage();
     const pathname = usePathname();
     const { data: session, status } = useSession();
+    const { unreadCount } = useUnreadChat();
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const role = (session?.user as any)?.role;
@@ -77,10 +79,15 @@ export function MainNav() {
                                 {/* Mobile-only compact user avatar */}
                                 <Link
                                     href={isOwner ? "/owner/dashboard/bookings" : isAdmin ? "/admin/dashboard" : "/dashboard"}
-                                    className="flex sm:hidden h-9 w-9 rounded-full bg-violet-100 text-violet-700 items-center justify-center font-bold text-sm shrink-0 border border-violet-200 shadow-xs"
+                                    className="relative flex sm:hidden h-9 w-9 rounded-full bg-violet-100 text-violet-700 items-center justify-center font-bold text-sm shrink-0 border border-violet-200 shadow-xs"
                                     title={userName}
                                 >
                                     {userInitial}
+                                    {unreadCount > 0 && (
+                                        <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-md ring-2 ring-white animate-pulse">
+                                            {unreadCount > 9 ? "9+" : unreadCount}
+                                        </span>
+                                    )}
                                 </Link>
 
                                 {/* Desktop / Tablet full user box */}
@@ -90,8 +97,13 @@ export function MainNav() {
                                         className="flex items-center gap-2.5 sm:gap-3 hover:opacity-85 transition-opacity min-w-0 cursor-pointer"
                                         title={isOwner ? (t("nav.ownerDashboard") || "Owner Dashboard") : (t("nav.dashboard") || "Dashboard")}
                                     >
-                                        <div className="h-9 w-9 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-sm shrink-0">
+                                        <div className="relative h-9 w-9 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-sm shrink-0">
                                             {userInitial}
+                                            {unreadCount > 0 && (
+                                                <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-md ring-2 ring-white animate-pulse">
+                                                    {unreadCount > 9 ? "9+" : unreadCount}
+                                                </span>
+                                            )}
                                         </div>
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -109,6 +121,15 @@ export function MainNav() {
                                                 >
                                                     {userRoleLabel}
                                                 </span>
+                                                {unreadCount > 0 && (
+                                                    <span
+                                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-xs animate-pulse"
+                                                        title="Mesaje noi în chat"
+                                                    >
+                                                        <MessageSquare className="w-2.5 h-2.5 fill-current" />
+                                                        <span>{unreadCount} {unreadCount === 1 ? (t("chat.newMsgSingle") || "mesaj nou") : (t("chat.newMsgPlural") || "mesaje noi")}</span>
+                                                    </span>
+                                                )}
                                             </div>
                                             {userEmail && (
                                                 <p className="text-[11px] text-gray-500 truncate max-w-[130px] sm:max-w-[180px]">
@@ -168,7 +189,7 @@ export function MainNav() {
                         {session?.user && (
                             <Link
                                 href="/messages"
-                                className={`flex items-center gap-1.5 text-sm transition-all ${
+                                className={`relative flex items-center gap-1.5 text-sm transition-all ${
                                     isOwner
                                         ? "font-black text-[#008080] bg-teal-50 hover:bg-teal-100 border-2 border-[#008080]/30 px-3.5 py-2 rounded-xl shadow-sm hover:scale-105"
                                         : "font-bold text-gray-700 hover:text-[#008080]"
@@ -176,6 +197,11 @@ export function MainNav() {
                             >
                                 <MessageSquare className={`w-4 h-4 ${isOwner ? "text-[#008080]" : "text-[#008080]"}`} />
                                 <span>{t("nav.chat") || "Chat"}</span>
+                                {unreadCount > 0 && (
+                                    <span className="flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-xs animate-pulse">
+                                        {unreadCount > 9 ? "9+" : unreadCount}
+                                    </span>
+                                )}
                             </Link>
                         )}
 
@@ -232,10 +258,15 @@ export function MainNav() {
                             variant="outline"
                             size="sm"
                             onClick={() => setMobileMenuOpen(true)}
-                            className="h-10 w-10 p-0 rounded-2xl bg-teal-50 border border-teal-200 text-[#008080] hover:bg-teal-100 flex items-center justify-center shadow-xs"
+                            className="relative h-10 w-10 p-0 rounded-2xl bg-teal-50 border border-teal-200 text-[#008080] hover:bg-teal-100 flex items-center justify-center shadow-xs"
                             aria-label="Open mobile menu"
                         >
                             <Menu className="w-5 h-5 text-[#008080]" />
+                            {unreadCount > 0 && (
+                                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-xs animate-pulse">
+                                    {unreadCount > 9 ? "9+" : unreadCount}
+                                </span>
+                            )}
                         </Button>
                     </div>
 
@@ -258,8 +289,13 @@ export function MainNav() {
                                 {status === "authenticated" && session?.user ? (
                                     <div className="p-3 rounded-2xl bg-gray-50 border border-gray-200 space-y-2">
                                         <div className="flex items-center gap-3">
-                                            <div className="h-10 w-10 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-base shrink-0">
+                                            <div className="relative h-10 w-10 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-base shrink-0">
                                                 {userInitial}
+                                                {unreadCount > 0 && (
+                                                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-xs animate-pulse">
+                                                        {unreadCount > 9 ? "9+" : unreadCount}
+                                                    </span>
+                                                )}
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -281,6 +317,21 @@ export function MainNav() {
                                                 )}
                                             </div>
                                         </div>
+                                        {unreadCount > 0 && (
+                                            <Link
+                                                href="/messages"
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="flex items-center justify-between p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold hover:bg-rose-100 transition-colors shadow-xs"
+                                            >
+                                                <span className="flex items-center gap-1.5">
+                                                    <MessageSquare className="w-3.5 h-3.5 text-rose-600" />
+                                                    <span>{unreadCount} {unreadCount === 1 ? (t("chat.newMsgSingle") || "mesaj nou în chat") : (t("chat.newMsgPlural") || "mesaje noi în chat")}</span>
+                                                </span>
+                                                <span className="text-[10px] font-black uppercase bg-rose-500 text-white px-2 py-0.5 rounded-full">
+                                                    Chat &rarr;
+                                                </span>
+                                            </Link>
+                                        )}
                                     </div>
                                 ) : (
                                     <div className="p-3 rounded-2xl bg-teal-50/70 border border-teal-200 text-xs text-teal-900 font-medium">
@@ -312,10 +363,17 @@ export function MainNav() {
                                         <Link
                                             href="/messages"
                                             onClick={() => setMobileMenuOpen(false)}
-                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-teal-50 hover:text-[#008080] transition-colors"
+                                            className="flex items-center justify-between px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-teal-50 hover:text-[#008080] transition-colors"
                                         >
-                                            <MessageSquare className="w-4 h-4 text-[#008080]" />
-                                            <span>{t("nav.chat") || "Chat"}</span>
+                                            <div className="flex items-center gap-3">
+                                                <MessageSquare className="w-4 h-4 text-[#008080]" />
+                                                <span>{t("nav.chat") || "Chat"}</span>
+                                            </div>
+                                            {unreadCount > 0 && (
+                                                <span className="flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white shadow-xs animate-pulse">
+                                                    {unreadCount > 9 ? "9+" : unreadCount}
+                                                </span>
+                                            )}
                                         </Link>
                                     )}
 

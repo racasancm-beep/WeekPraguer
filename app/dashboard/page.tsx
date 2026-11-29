@@ -26,6 +26,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { toast } from "sonner";
 import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakdown";
 import { formatReservationPeriod } from "@/lib/date-utils";
+import { useUnreadChat } from "@/lib/unread-chat-context";
 
 function hasBookingProofOfPayment(booking: any): boolean {
     return (
@@ -49,6 +50,7 @@ function RenterDashboardContent() {
     const { data: session, status } = useSession();
     const userId = searchParams?.get("userId");
     const { t } = useLanguage();
+    const { unreadCount } = useUnreadChat();
 
     const userRole = (session?.user as any)?.role;
     const isOwnerOrService = userRole === "OWNER" || userRole === "SERVICE_OWNER";
@@ -136,6 +138,34 @@ function RenterDashboardContent() {
                             <Button size="sm" className="bg-gray-900 text-white">{t("owner.backToAdminHub")}</Button>
                         </Link>
                     </div>
+                </div>
+            )}
+
+            {/* Unread Chat Notification on Renter Profile Dashboard */}
+            {unreadCount > 0 && (
+                <div className="p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <MessageSquare className="w-5 h-5" />
+                        </div>
+                        <div>
+                            <div className="text-xs sm:text-sm font-black text-rose-950 uppercase tracking-wide flex items-center gap-2">
+                                <span>{unreadCount} {unreadCount === 1 ? (t("chat.newMsgSingle") || "Mesaj nou în chat") : (t("chat.newMsgPlural") || "Mesaje noi în chat")}</span>
+                                <span className="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full animate-pulse">
+                                    {t("chat.unreadBadge") || "Necitit"}
+                                </span>
+                            </div>
+                            <p className="text-xs text-rose-800 font-medium mt-0.5">
+                                {t("chat.customerUnreadDesc") || "Ai primit mesaje noi de la proprietar / prestator pentru rezervările tale."}
+                            </p>
+                        </div>
+                    </div>
+                    <Link href="/messages">
+                        <Button size="sm" className="h-9 px-4 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm shrink-0">
+                            <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
+                            {t("chat.openChatBtn") || "Deschide Chat-ul"}
+                        </Button>
+                    </Link>
                 </div>
             )}
 

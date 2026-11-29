@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { useState } from "react";
 import { LanguageProvider } from "@/lib/i18n/language-context";
+import { UnreadChatProvider } from "@/lib/unread-chat-context";
 
 export function Providers({ children }: { children: React.ReactNode }) {
     const [queryClient] = useState(() => new QueryClient({
@@ -20,8 +21,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <SessionProvider>
             <QueryClientProvider client={queryClient}>
                 <LanguageProvider>
-                    {children}
-                    <Toaster position="top-right" richColors />
+                    <UnreadChatProvider>
+                        {children}
+                        <Toaster position="top-right" richColors />
+                    </UnreadChatProvider>
                 </LanguageProvider>
             </QueryClientProvider>
         </SessionProvider>

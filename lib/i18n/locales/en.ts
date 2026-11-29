@@ -894,6 +894,11 @@ export const en: Record<string, string> = {
         "service.statusConfirmed": "SERVICE CONFIRMED",
         "service.confirmedNoticeTitle": "Service Reservation Confirmed",
         "service.confirmedNoticeDesc": "The provider approved the service request. Payment is not processed through the platform, but directly with the provider. Use the chat to communicate freely about any details.",
-
+        "common.send": "Send",
+        "chat.newMsgSingle": "new message",
+        "chat.newMsgPlural": "new messages",
+        "chat.unreadBadge": "Unread",
+        "chat.customerUnreadDesc": "You received new messages from the owner / provider for your bookings.",
+        "renter.bookingsCount": "bookings",
 
 };

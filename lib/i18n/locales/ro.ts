@@ -894,6 +894,11 @@ export const ro: Record<string, string> = {
         "service.statusConfirmed": "SERVICIU CONFIRMAT",
         "service.confirmedNoticeTitle": "Rezervare Serviciu Confirmată",
         "service.confirmedNoticeDesc": "Prestatorul a aprobat cererea de serviciu. Plata nu se face prin platformă, ci direct către prestator conform înțelegerii. Folosește chatul pentru a comunica liber orice detalii organizatorice.",
-
+        "common.send": "Trimite",
+        "chat.newMsgSingle": "mesaj nou",
+        "chat.newMsgPlural": "mesaje noi",
+        "chat.unreadBadge": "Necitit",
+        "chat.customerUnreadDesc": "Ai primit mesaje noi de la proprietar / prestator pentru rezervările tale.",
+        "renter.bookingsCount": "rezervări",
 
 };

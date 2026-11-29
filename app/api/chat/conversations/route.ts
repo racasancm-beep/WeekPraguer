@@ -121,6 +121,11 @@ export async function GET(req: Request) {
                 ? conv.messages.filter((m) => !m.isAutomated)
                 : conv.messages;
 
+            const unreadCount = conv.messages.filter((m) => {
+                if (m.senderId === activeUserId) return false;
+                return isUserOwner ? !m.readByOwner : !m.readByCustomer;
+            }).length;
+
             return {
                 id: conv.id,
                 bookingId: conv.bookingId,
@@ -131,6 +136,7 @@ export async function GET(req: Request) {
                 lastMessage: validMessages[0] || null,
                 activeStatus,
                 status: activeStatus.isExpired ? "CLOSED" : conv.status,
+                unreadCount,
             };
         });
 

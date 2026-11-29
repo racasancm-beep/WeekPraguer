@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useUnreadChat } from "@/lib/unread-chat-context";
 
 interface ConversationItem {
     id: string;
@@ -64,6 +65,7 @@ interface ConversationItem {
         isExpired: boolean;
     };
     status: string;
+    unreadCount?: number;
 }
 
 interface MessageItem {
@@ -88,6 +90,7 @@ function MessagesContent() {
     const searchParams = useSearchParams();
     const initialBookingId = searchParams.get("bookingId");
     const { t } = useLanguage();
+    const { refreshUnreadCount } = useUnreadChat();
 
     const [conversations, setConversations] = useState<ConversationItem[]>([]);
     const [selectedConvId, setSelectedConvId] = useState<string | null>(null);
@@ -161,6 +164,7 @@ function MessagesContent() {
                 const data = await res.json();
                 setCurrentConversation(data.conversation);
                 setMessages(data.conversation.messages || []);
+                refreshUnreadCount();
             }
         } catch (e) {
             console.error("Error loading chat messages:", e);
@@ -206,6 +210,7 @@ function MessagesContent() {
                 setNewMessage("");
                 setMessages((prev) => [...prev, data.message]);
                 fetchConversations(false);
+                refreshUnreadCount();
             } else {
                 toast.error(data.message || "Eroare la trimiterea mesajului");
             }
@@ -313,25 +318,37 @@ function MessagesContent() {
                                                 : "hover:bg-gray-100/70 dark:hover:bg-gray-800/60"
                                         }`}
                                     >
-                                        <div className="w-10 h-10 rounded-2xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
+                                        <div className="relative w-10 h-10 rounded-2xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
                                             {(conv.otherParty?.name?.[0] || conv.otherParty?.email?.[0] || "U").toUpperCase()}
+                                            {conv.unreadCount && conv.unreadCount > 0 && !isSelected ? (
+                                                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-md ring-2 ring-white animate-pulse">
+                                                    {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+                                                </span>
+                                            ) : null}
                                         </div>
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center justify-between gap-1 mb-0.5">
                                                 <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">
                                                     {conv.otherParty?.name || conv.otherParty?.email?.split("@")[0]}
                                                 </p>
-                                                <span
-                                                    className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${
-                                                        isExpired
-                                                            ? "bg-gray-200 text-gray-600"
-                                                            : conv.space?.isService
-                                                            ? "bg-teal-100 text-teal-800"
-                                                            : "bg-emerald-100 text-emerald-800"
-                                                    }`}
-                                                >
-                                                    {isExpired ? "Arhivat" : conv.space?.isService ? "Liber (24h)" : "Activ"}
-                                                </span>
+                                                <div className="flex items-center gap-1">
+                                                    {conv.unreadCount && conv.unreadCount > 0 && !isSelected ? (
+                                                        <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-rose-500 text-white shadow-xs animate-pulse">
+                                                            {conv.unreadCount} nou
+                                                        </span>
+                                                    ) : null}
+                                                    <span
+                                                        className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${
+                                                            isExpired
+                                                                ? "bg-gray-200 text-gray-600"
+                                                                : conv.space?.isService
+                                                                ? "bg-teal-100 text-teal-800"
+                                                                : "bg-emerald-100 text-emerald-800"
+                                                        }`}
+                                                    >
+                                                        {isExpired ? "Arhivat" : conv.space?.isService ? "Liber (24h)" : "Activ"}
+                                                    </span>
+                                                </div>
                                             </div>
                                             <div className="flex items-center gap-1.5 mb-0.5">
                                                 {conv.space?.isService && (
@@ -432,6 +449,18 @@ function MessagesContent() {
                                 </div>
                             )}
 
+                            {/* Visual Role Alignment Guide: Strict Profile Layout */}
+                            <div className="bg-slate-100/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-between text-[11px] font-bold">
+                                <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-300">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200 shrink-0" />
+                                    <span>⬅️ {currentConversation.space?.isService ? "Prestator Serviciu (Stânga)" : "Proprietar / Host (Stânga)"}</span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-teal-800 dark:text-teal-300">
+                                    <span>Client / Customer (Dreapta) ➡️</span>
+                                    <span className="w-2.5 h-2.5 rounded-full bg-[#008080] ring-2 ring-teal-200 shrink-0" />
+                                </div>
+                            </div>
+
                             {/* Messages Stream */}
                             <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
                                 {messages.filter((msg) => !(currentConversation.space?.isService && msg.isAutomated)).length === 0 ? (
@@ -480,30 +509,90 @@ function MessagesContent() {
                                             );
                                         }
 
-                                        // Regular user messages
+                                        // Regular user messages: strictly aligned by profile role
+                                        // Customer: ALWAYS ON THE RIGHT SIDE with distinct teal theme
+                                        // Owner/Service Owner: ALWAYS ON THE LEFT SIDE with distinct slate/indigo theme
+                                        const isCustomerMsg =
+                                            msg.senderRole === "CUSTOMER" ||
+                                            msg.senderRole === "RENTER" ||
+                                            msg.senderId === currentConversation.customerId ||
+                                            (currentConversation.booking && msg.senderId === currentConversation.booking.renterId);
+
+                                        const isOwnerMsg =
+                                            !isCustomerMsg &&
+                                            (msg.senderRole === "OWNER" ||
+                                                msg.senderRole === "SERVICE_OWNER" ||
+                                                msg.senderId === currentConversation.ownerId ||
+                                                (currentConversation.space && msg.senderId === currentConversation.space.ownerId));
+
                                         const isMine = msg.senderId === currentUserId;
-                                        return (
-                                            <div
-                                                key={msg.id}
-                                                className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
-                                            >
-                                                <div className="flex items-center gap-1.5 mb-1 px-1">
-                                                    <span className="text-[10px] font-bold text-gray-500">
-                                                        {isMine
-                                                            ? (t("messages.you") || "You")
-                                                            : msg.sender?.name || (msg.senderRole === "SERVICE_OWNER" ? (t("service.serviceOwner") || "Service Owner") : msg.senderRole === "OWNER" ? (t("owner.roleBadge") || "Owner") : (t("renter.roleBadge") || "Customer"))}
-                                                    </span>
-                                                    <span className="text-[9px] text-gray-400">
-                                                        {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                                                    </span>
+
+                                        // Customer Message Bubble (Always on RIGHT)
+                                        if (isCustomerMsg) {
+                                            const customerName = msg.sender?.name || (msg.senderId === currentConversation.customerId ? currentConversation.customer?.name : null) || (isMine ? "Tu" : "Client");
+                                            return (
+                                                <div key={msg.id} className="flex flex-col items-end my-2.5 w-full">
+                                                    <div className="flex items-center justify-end gap-1.5 mb-1 px-1">
+                                                        <span className="text-[9px] text-gray-400 font-medium">
+                                                            {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                                        </span>
+                                                        <span className="text-xs font-bold text-teal-950 dark:text-teal-100">
+                                                            {customerName}
+                                                        </span>
+                                                        {isMine && (
+                                                            <span className="text-[10px] font-extrabold text-[#008080] bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200">
+                                                                (Tu)
+                                                            </span>
+                                                        )}
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 shadow-xs">
+                                                            👤 {t("renter.roleBadge") || "CLIENT"}
+                                                        </span>
+                                                    </div>
+                                                    <div className="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-xs text-xs sm:text-[13px] leading-relaxed font-medium shadow-md break-words bg-[#008080] text-white border border-teal-600">
+                                                        {msg.content}
+                                                    </div>
                                                 </div>
-                                                <div
-                                                    className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-xs leading-relaxed font-medium shadow-sm break-words ${
-                                                        isMine
-                                                            ? "bg-[#008080] text-white rounded-br-xs"
-                                                            : "bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-bl-xs"
-                                                    }`}
-                                                >
+                                            );
+                                        }
+
+                                        // Owner / Service Owner Message Bubble (Always on LEFT)
+                                        if (isOwnerMsg) {
+                                            const ownerLabel = currentConversation.space?.isService
+                                                ? (t("service.serviceOwner") || "PRESTATOR SERVICIU")
+                                                : (t("owner.roleBadge") || "PROPRIETAR");
+                                            const ownerName = msg.sender?.name || (msg.senderId === currentConversation.ownerId ? currentConversation.owner?.name : null) || (isMine ? "Tu" : (currentConversation.space?.isService ? "Prestator" : "Proprietar"));
+                                            return (
+                                                <div key={msg.id} className="flex flex-col items-start my-2.5 w-full">
+                                                    <div className="flex items-center justify-start gap-1.5 mb-1 px-1">
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-800 shadow-xs">
+                                                            🏢 {ownerLabel}
+                                                        </span>
+                                                        <span className="text-xs font-bold text-gray-900 dark:text-gray-100">
+                                                            {ownerName}
+                                                        </span>
+                                                        {isMine && (
+                                                            <span className="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-200">
+                                                                (Tu)
+                                                            </span>
+                                                        )}
+                                                        <span className="text-[9px] text-gray-400 font-medium">
+                                                            {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                                        </span>
+                                                    </div>
+                                                    <div className="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tl-xs text-xs sm:text-[13px] leading-relaxed font-medium shadow-md break-words bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-2 border-indigo-200 dark:border-indigo-800">
+                                                        {msg.content}
+                                                    </div>
+                                                </div>
+                                            );
+                                        }
+
+                                        // Fallback / Admin
+                                        return (
+                                            <div key={msg.id} className="flex flex-col items-center my-3 w-full">
+                                                <div className="max-w-md px-4 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold shadow-xs text-center">
+                                                    <span className="font-bold uppercase text-[10px] bg-amber-200 px-1.5 py-0.2 rounded mr-1.5">
+                                                        Admin
+                                                    </span>
                                                     {msg.content}
                                                 </div>
                                             </div>
