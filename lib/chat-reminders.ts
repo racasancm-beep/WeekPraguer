@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email-service";
+import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
 
 interface ReminderCheckResult {
     processedBookings: number;
@@ -34,70 +35,6 @@ export function isChatActive(endTime: Date | string, isService = false): { isAct
         expiresAt,
         isExpired,
     };
-}
-
-export interface ChatUnlockStatus {
-    isUnlocked: boolean;
-    reason?: "NEEDS_CONFIRMATION" | "NEEDS_PAYMENT" | "EXPIRED";
-    message?: string;
-}
-
-export function isChatUnlockedForBooking(
-    booking: {
-        status: string;
-        paymentId?: string | null;
-        transaction?: { paymentStatus?: string | null } | null;
-    },
-    isService = false,
-    activeStatus?: { isExpired: boolean }
-): ChatUnlockStatus {
-    if (activeStatus?.isExpired) {
-        return {
-            isUnlocked: false,
-            reason: "EXPIRED",
-            message: isService
-                ? "Acest chat a fost arhivat automat la 24 de ore după data serviciului."
-                : "Acest chat a fost arhivat automat la 48 de ore după finalizarea închirierii (check-out).",
-        };
-    }
-
-    // 1. Services: Unlocks ONLY AFTER CONFIRMATION (no payment check needed)
-    if (isService) {
-        const isConfirmed = booking.status === "CONFIRMED" || booking.status === "COMPLETED";
-        if (!isConfirmed) {
-            return {
-                isUnlocked: false,
-                reason: "NEEDS_CONFIRMATION",
-                message: "Chatul pentru servicii se activează automat imediat ce prestatorul confirmă cererea de rezervare.",
-            };
-        }
-        return { isUnlocked: true };
-    }
-
-    // 2. Spaces: Unlocks ONLY AFTER CONFIRMATION AND PAYMENT WAS DONE
-    const isConfirmed = booking.status === "CONFIRMED" || booking.status === "COMPLETED";
-    if (!isConfirmed) {
-        return {
-            isUnlocked: false,
-            reason: "NEEDS_CONFIRMATION",
-            message: "Chatul pentru spații se deschide automat doar după ce proprietarul confirmă cererea și plata este finalizată.",
-        };
-    }
-
-    // Check payment
-    const hasPayment =
-        Boolean(booking.paymentId && String(booking.paymentId).trim().length > 0) ||
-        booking.transaction?.paymentStatus === "COMPLETED";
-
-    if (!hasPayment) {
-        return {
-            isUnlocked: false,
-            reason: "NEEDS_PAYMENT",
-            message: "Rezervarea a fost confirmată de proprietar. Chatul se deschide automat imediat după finalizarea plății.",
-        };
-    }
-
-    return { isUnlocked: true };
 }
 
 export async function checkAndSendBookingReminders(targetBookingId?: string): Promise<ReminderCheckResult> {
@@ -144,6 +81,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         email: true,
                     },
                 },
+                transaction: { select: { paymentStatus: true } },
                 conversation: true,
             },
         });
@@ -151,6 +89,9 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
         for (const booking of bookings) {
             // Strictly guard against services
             if (booking.space.isService) continue;
+
+            // Strictly guard against unpaid spaces: reminders only send once booking is paid
+            if (!isBookingChatEligible(booking).eligible) continue;
 
             result.processedBookings++;
             const start = new Date(booking.startTime);

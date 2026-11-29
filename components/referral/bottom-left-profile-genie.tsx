@@ -79,8 +79,8 @@ export function BottomLeftProfileGenie() {
         }
     }, [status, userRole]);
 
-    // Don't render for unauthenticated visitors or inside chat /messages
-    if (status !== "authenticated" || !session?.user || pathname?.startsWith("/messages")) {
+    // Don't render for unauthenticated visitors
+    if (status !== "authenticated" || !session?.user) {
         return null;
     }
 
@@ -118,6 +118,9 @@ export function BottomLeftProfileGenie() {
         document.body.removeChild(link);
         toast.success(t("referral.downloadToast") || "Cod QR descărcat!");
     };
+
+    // Never render over messages / chat interface to prevent blocking input and send buttons
+    if (pathname?.startsWith("/messages")) return null;
 
     return (
         <>

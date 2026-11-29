@@ -19,7 +19,6 @@ import {
     ChevronUp,
     Calendar,
     MessageSquare,
-    Lock,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -578,9 +577,10 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                             <Clock className="w-5 h-5 text-amber-600 shrink-0" />
                             <span>{t("renter.pendingDesc")}</span>
                         </div>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold shrink-0">
-                            <Lock className="w-3.5 h-3.5 text-amber-700" />
-                            {t("chat.chatAfterConfirm") || "Chat disponibil după confirmare"}
+                        <span className="text-[11px] font-bold text-amber-800 bg-white/80 border border-amber-200 px-2.5 py-1 rounded-lg shrink-0">
+                            {isService
+                                ? (t("chat.lockedUntilServiceConfirmed") || "Chat disponibil după aprobarea serviciului")
+                                : (t("chat.lockedUntilConfirmedAndPaid") || "Chat disponibil după confirmare și plată")}
                         </span>
                     </div>
                 )}
@@ -597,12 +597,9 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                                 <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-blue-800 border border-blue-200">
                                     {t("renter.paymentGatewayReady")}
                                 </span>
-                                <Link href={`/messages?bookingId=${booking.id}`}>
-                                    <Button size="sm" variant="outline" className="h-7 text-xs font-bold text-amber-900 border-amber-300 bg-amber-50 hover:bg-amber-100 shadow-sm" title="Chatul se activează automat după confirmarea plății">
-                                        <Lock className="w-3.5 h-3.5 mr-1 text-amber-700" />
-                                        {t("chat.chatAfterPayment") || "Chat după plată"}
-                                    </Button>
-                                </Link>
+                                <span className="text-[11px] font-bold text-blue-800 bg-white border border-blue-200 px-2.5 py-1 rounded-full">
+                                    {t("chat.lockedUntilPaymentDone") || "Chat disponibil după finalizarea plății"}
+                                </span>
                             </div>
                         </div>
 
@@ -736,12 +733,6 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                             <Button size="sm" variant="destructive" onClick={() => handleAction("reject")}>
                                 {t("renter.reject")}
                             </Button>
-                            <Link href={`/messages?bookingId=${booking.id}`}>
-                                <Button size="sm" variant="outline" className="h-8 text-xs font-bold text-teal-800 border-teal-300 bg-white hover:bg-teal-50">
-                                    <MessageSquare className="w-3.5 h-3.5 mr-1 text-teal-600" />
-                                    {t("chat.openChatBtn") || "Chat"}
-                                </Button>
-                            </Link>
                         </div>
                     </div>
                 )}

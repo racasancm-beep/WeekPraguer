@@ -422,7 +422,7 @@ function RecentConfirmedBookingItem({ booking }: { booking: any }) {
 
                 <div className="flex items-center gap-2 shrink-0">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {t("renter.status.approved") || "Confirmat"}
+                        {booking.space?.isService ? (t("service.statusConfirmed") || "SERVICIU CONFIRMAT") : (t("renter.status.approved") || "Confirmat")}
                     </span>
                     <div className="p-1 rounded-full bg-white group-hover:bg-[#008080] group-hover:text-white text-gray-400 transition-colors shadow-sm">
                         <ChevronDown className="w-3.5 h-3.5" />
@@ -452,7 +452,7 @@ function RecentConfirmedBookingItem({ booking }: { booking: any }) {
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {t("renter.status.approved") || "Confirmat"}
+                        {booking.space?.isService ? (t("service.statusConfirmed") || "SERVICIU CONFIRMAT") : (t("renter.status.approved") || "Confirmat")}
                     </span>
                     <button
                         onClick={() => setIsExpanded(false)}

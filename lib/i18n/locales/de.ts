@@ -11,6 +11,9 @@ export const de: Record<string, string> = {
         "common.reject": "Ablehnen",
         "common.cancel": "Abbrechen",
         "common.save": "Speichern",
+        "common.all": "Alle",
+        "admin.spaces": "Räume",
+        "service.services": "Dienste",
 
         // Navigation
         "nav.explore": "Räume entdecken",
@@ -884,6 +887,9 @@ export const de: Record<string, string> = {
         "service.manageServicesSubtitle": "Verwalten Sie Ihre angebotenen Dienste und deren Verfügbarkeit.",
         "service.addNewServiceBtn": "+ Neuen Service Hinzufügen",
         "service.editService": "Dienstleistung bearbeiten",
+        "service.deleteService": "Dienstleistung löschen",
+        "service.deleteConfirmTitle": "Dienstlöschung bestätigen",
+        "service.deleteConfirmDesc": "Sind Sie sicher, dass Sie diesen Dienst von der Plattform löschen möchten? Diese Aktion ist unwiderruflich.",
         "service.unitSingular": "Dienstleistung",
         "service.unitPlural": "Dienstleistungen",
         "service.pendingServiceRequests": "Ausstehende Serviceanfragen (Aktion erforderlich)",

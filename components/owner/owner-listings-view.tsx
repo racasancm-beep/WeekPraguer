@@ -450,7 +450,7 @@ function OwnerConfirmedReservationItem({ bk, space }: { bk: any; space: any }) {
                 </div>
                 <div className="flex items-center gap-1">
                     <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 uppercase">
-                        {t("renter.status.approved")}
+                        {space.isService ? (t("service.statusConfirmed") || "SERVICIU CONFIRMAT") : t("renter.status.approved")}
                     </span>
                     <button
                         type="button"

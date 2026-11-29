@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { checkAndSendBookingReminders, isChatActive, isChatUnlockedForBooking } from "@/lib/chat-reminders";
+import { checkAndSendBookingReminders, isChatActive } from "@/lib/chat-reminders";
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
+import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
 
 export async function GET(req: Request) {
     try {
@@ -12,53 +13,9 @@ export async function GET(req: Request) {
             return NextResponse.json({ message: "Trebuie să fii autentificat pentru a accesa conversațiile." }, { status: 401 });
         }
 
-        // Run background reminder checks
-        checkAndSendBookingReminders().catch((e) => console.error("Reminder check error:", e));
-
         const resolvedUser = await resolveAuthenticatedUser(session);
         const activeUserId = resolvedUser?.id || (session.user as any)?.id;
         const userRole = resolvedUser?.role || (session.user as any)?.role;
-
-        // Auto-create conversations for any bookings (PENDING, OWNER_PROPOSED, CONFIRMED, COMPLETED)
-        // that don't have a conversation yet, excluding owner blocks.
-        // In SQL/Prisma, accessCode != 'OWNER_BLOCK' excludes NULL, so we use OR: [{ accessCode: null }, { accessCode: { not: "OWNER_BLOCK" } }]
-        const pendingBookings = await prisma.booking.findMany({
-            where: {
-                status: { in: ["PENDING", "OWNER_PROPOSED", "CONFIRMED", "COMPLETED"] },
-                AND: [
-                    {
-                        OR: [
-                            { accessCode: null },
-                            { accessCode: { not: "OWNER_BLOCK" } },
-                        ],
-                    },
-                    {
-                        OR: [
-                            { renterId: activeUserId },
-                            { space: { ownerId: activeUserId } },
-                        ],
-                    },
-                ],
-                conversation: null,
-            },
-            include: {
-                space: { select: { ownerId: true } },
-            },
-        });
-
-        for (const b of pendingBookings) {
-            await prisma.conversation.upsert({
-                where: { bookingId: b.id },
-                create: {
-                    bookingId: b.id,
-                    spaceId: b.spaceId,
-                    ownerId: b.space.ownerId,
-                    customerId: b.renterId,
-                    status: "ACTIVE",
-                },
-                update: {},
-            });
-        }
 
         const conversations = await prisma.conversation.findMany({
             where: userRole === "ADMIN" ? {} : {
@@ -67,6 +24,7 @@ export async function GET(req: Request) {
                     { customerId: activeUserId },
                 ],
             },
+            take: 25,
             include: {
                 space: {
                     select: {
@@ -112,16 +70,26 @@ export async function GET(req: Request) {
                 },
                 messages: {
                     orderBy: { createdAt: "desc" },
-                    take: 5,
+                    take: 1,
                 },
             },
             orderBy: { lastMessageAt: "desc" },
         });
 
-        const mapped = conversations.map((conv) => {
+        const mapped = conversations
+            .filter((conv) => {
+                if (userRole === "ADMIN") return true;
+                const eligibility = isBookingChatEligible({
+                    status: conv.booking?.status,
+                    paymentId: (conv.booking as any)?.paymentId,
+                    space: { isService: Boolean(conv.space?.isService) },
+                    transaction: (conv.booking as any)?.transaction,
+                });
+                return eligibility.eligible;
+            })
+            .map((conv) => {
             const isService = Boolean(conv.space?.isService);
             const activeStatus = isChatActive(conv.booking.endTime, isService);
-            const unlockStatus = isChatUnlockedForBooking(conv.booking, isService, activeStatus);
             const isUserOwner = conv.ownerId === activeUserId;
             const otherParty = isUserOwner ? conv.customer : conv.owner;
             const validMessages = isService
@@ -142,7 +110,6 @@ export async function GET(req: Request) {
                 isUserOwner,
                 lastMessage: validMessages[0] || null,
                 activeStatus,
-                unlockStatus,
                 status: activeStatus.isExpired ? "CLOSED" : conv.status,
                 unreadCount,
             };
@@ -185,7 +152,8 @@ export async function POST(req: Request) {
         const booking = await prisma.booking.findUnique({
             where: { id: bookingId },
             include: {
-                space: { select: { id: true, ownerId: true } },
+                space: { select: { id: true, ownerId: true, isService: true } },
+                transaction: { select: { paymentStatus: true } },
             },
         });
 
@@ -199,6 +167,20 @@ export async function POST(req: Request) {
 
         if (!isOwner && !isCustomer && !isAdmin) {
             return NextResponse.json({ message: "Nu aveți permisiunea de a accesa această conversație" }, { status: 403 });
+        }
+
+        if (!isAdmin) {
+            const eligibility = isBookingChatEligible(booking);
+            if (!eligibility.eligible) {
+                return NextResponse.json(
+                    {
+                        message: eligibility.reason,
+                        isChatLocked: true,
+                        lockedReason: eligibility.reason,
+                    },
+                    { status: 403 }
+                );
+            }
         }
 
         const conversation = await prisma.conversation.upsert({

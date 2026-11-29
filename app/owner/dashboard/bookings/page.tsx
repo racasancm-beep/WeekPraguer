@@ -21,10 +21,10 @@ import {
     CreditCard,
     UploadCloud,
     CheckCircle2,
-    Lock,
 } from "lucide-react";
 import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakdown";
 import { formatReservationPeriod, toDateTimeLocalValue } from "@/lib/date-utils";
+import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
 
 function hasBookingProofOfPayment(booking: any): boolean {
     return (
@@ -272,17 +272,6 @@ export default function BookingsPage() {
                                                         <X className="w-3.5 h-3.5 mr-1" />
                                                         {t("common.reject")}
                                                     </Button>
-
-                                                    <Link href={`/messages?bookingId=${booking.id}`}>
-                                                        <Button
-                                                            variant="outline"
-                                                            className="text-xs h-8 border-amber-300 text-amber-900 bg-amber-50 hover:bg-amber-100 font-bold"
-                                                            title="Chatul se deblochează automat după confirmare"
-                                                        >
-                                                            <Lock className="w-3.5 h-3.5 mr-1 text-amber-700" />
-                                                            {t("chat.chatAfterConfirm") || "Chat după confirmare"}
-                                                        </Button>
-                                                    </Link>
                                                 </div>
                                             ) : (
                                                 <div>
@@ -412,7 +401,7 @@ function OwnerBookingHistoryItem({ booking }: { booking: any }) {
     const hasProof = !isOwnerBlock && !isRejected && hasBookingProofOfPayment(booking);
     const proofRef = booking.paymentId || booking.transaction?.stripePaymentId;
     const isConfirmed = !isOwnerBlock && !isRejected && (booking.status === "CONFIRMED" || booking.status === "COMPLETED" || hasProof);
-    const isChatUnlocked = isService ? isConfirmed : (isConfirmed && hasProof);
+    const chatEligible = !isOwnerBlock && !isRejected && isBookingChatEligible(booking).eligible;
 
     const [isExpanded, setIsExpanded] = useState(false);
 
@@ -579,19 +568,12 @@ function OwnerBookingHistoryItem({ booking }: { booking: any }) {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-0 border-gray-100">
                     <span className={badgeClassName}>{statusBadgeText}</span>
-                    {isConfirmed && (
+                    {chatEligible && (
                         <Link href={`/messages?bookingId=${booking.id}`}>
-                            {isChatUnlocked ? (
-                                <Button size="sm" variant="outline" className="h-8 text-xs font-bold text-teal-800 border-teal-200 hover:bg-teal-50 shadow-sm">
-                                    <MessageSquare className="w-3.5 h-3.5 mr-1 text-teal-600" />
-                                    {t("chat.openChatBtn") || "Chat Client"}
-                                </Button>
-                            ) : (
-                                <Button size="sm" variant="outline" className="h-8 text-xs font-bold text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100 shadow-sm" title="Chatul se activează automat după confirmarea plății">
-                                    <Lock className="w-3.5 h-3.5 mr-1 text-amber-600" />
-                                    {t("chat.chatAfterPayment") || "Chat după plată"}
-                                </Button>
-                            )}
+                            <Button size="sm" variant="outline" className="h-8 text-xs font-bold text-teal-800 border-teal-200 hover:bg-teal-50 shadow-sm">
+                                <MessageSquare className="w-3.5 h-3.5 mr-1 text-teal-600" />
+                                {t("chat.openChatBtn") || "Chat Client"}
+                            </Button>
                         </Link>
                     )}
                     {isConfirmed && (
@@ -627,7 +609,7 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
     const isPending = booking.status === "PENDING";
     const isOwnerProposed = booking.status === "OWNER_PROPOSED";
     const isRejected = booking.status === "REJECTED" || booking.status === "CANCELLED";
-    const isChatUnlocked = isService ? isServiceConfirmed : isReserved;
+    const chatEligible = !isRejected && isBookingChatEligible(booking).eligible;
 
     const handleAction = async (action: "approve" | "reject") => {
         try {
@@ -761,11 +743,11 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
                             </span>
                         )}
                         <span className={badgeClassName}>{statusBadgeText}</span>
-                        <Link
-                            href={`/messages?bookingId=${booking.id}`}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            {isChatUnlocked ? (
+                        {chatEligible && (
+                            <Link
+                                href={`/messages?bookingId=${booking.id}`}
+                                onClick={(e) => e.stopPropagation()}
+                            >
                                 <Button
                                     size="sm"
                                     variant="outline"
@@ -774,18 +756,8 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
                                     <MessageSquare className="w-3.5 h-3.5 mr-1 text-teal-600" />
                                     {t("chat.openChatBtn") || "Booking Chat"}
                                 </Button>
-                            ) : (
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-8 text-xs font-bold text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100 shadow-sm"
-                                    title="Chatul se activează automat după confirmarea plății"
-                                >
-                                    <Lock className="w-3.5 h-3.5 mr-1 text-amber-600" />
-                                    {t("chat.chatAfterPayment") || "Chat după plată"}
-                                </Button>
-                            )}
-                        </Link>
+                            </Link>
+                        )}
                         <div className="p-1.5 rounded-full bg-teal-50 group-hover:bg-[#008080] group-hover:text-white text-teal-700 transition-colors">
                             <ChevronDown className="w-4 h-4" />
                         </div>
@@ -882,8 +854,8 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
                             </span>
                         )}
                         <span className={badgeClassName}>{statusBadgeText}</span>
-                        <Link href={`/messages?bookingId=${booking.id}`}>
-                            {isChatUnlocked ? (
+                        {chatEligible && (
+                            <Link href={`/messages?bookingId=${booking.id}`}>
                                 <Button
                                     size="sm"
                                     variant="outline"
@@ -892,18 +864,8 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
                                     <MessageSquare className="w-3.5 h-3.5 mr-1 text-teal-600" />
                                     {t("chat.openChatBtn") || "Booking Chat"}
                                 </Button>
-                            ) : (
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-8 text-xs font-bold text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100 shadow-sm"
-                                    title="Chatul se activează automat după confirmarea plății"
-                                >
-                                    <Lock className="w-3.5 h-3.5 mr-1 text-amber-600" />
-                                    {t("chat.chatAfterPayment") || "Chat după plată"}
-                                </Button>
-                            )}
-                        </Link>
+                            </Link>
+                        )}
                         <Button
                             variant="outline"
                             size="sm"

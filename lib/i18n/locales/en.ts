@@ -11,6 +11,9 @@ export const en: Record<string, string> = {
         "common.reject": "Reject",
         "common.cancel": "Cancel",
         "common.save": "Save",
+        "common.all": "All",
+        "admin.spaces": "Spaces",
+        "service.services": "Services",
 
         // Navigation
         "nav.explore": "Explore Spaces",
@@ -884,6 +887,9 @@ export const en: Record<string, string> = {
         "service.manageServicesSubtitle": "Manage your listed services and availability.",
         "service.addNewServiceBtn": "+ Add New Service",
         "service.editService": "Edit Service",
+        "service.deleteService": "Delete Service",
+        "service.deleteConfirmTitle": "Confirm Service Deletion",
+        "service.deleteConfirmDesc": "Are you sure you want to delete this service from the platform? This action is irreversible.",
         "service.unitSingular": "service",
         "service.unitPlural": "services",
         "service.pendingServiceRequests": "Pending Service Requests (Action Required)",

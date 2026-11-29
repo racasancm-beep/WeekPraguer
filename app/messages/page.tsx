@@ -46,7 +46,6 @@ interface ConversationItem {
         status: string;
         totalPrice: number;
         accessCode?: string | null;
-        paymentId?: string | null;
     };
     otherParty: {
         id: string;
@@ -64,11 +63,6 @@ interface ConversationItem {
         isActive: boolean;
         expiresAt: string;
         isExpired: boolean;
-    };
-    unlockStatus?: {
-        isUnlocked: boolean;
-        reason?: "NEEDS_CONFIRMATION" | "NEEDS_PAYMENT" | "EXPIRED";
-        message?: string;
     };
     status: string;
     unreadCount?: number;
@@ -147,9 +141,11 @@ function MessagesContent() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ bookingId: initialBookingId }),
             })
-                .then((res) => res.json())
-                .then((data) => {
-                    if (data?.conversation?.id) {
+                .then(async (res) => {
+                    const data = await res.json();
+                    if (!res.ok) {
+                        toast.error(data.message || "Chatul nu este disponibil încă.");
+                    } else if (data?.conversation?.id) {
                         setSelectedConvId(data.conversation.id);
                     }
                     fetchConversations(false);
@@ -359,22 +355,12 @@ function MessagesContent() {
                                                         className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${
                                                             isExpired
                                                                 ? "bg-gray-200 text-gray-600"
-                                                                : conv.unlockStatus && !conv.unlockStatus.isUnlocked
-                                                                ? "bg-amber-100 text-amber-900 border border-amber-300"
                                                                 : conv.space?.isService
                                                                 ? "bg-teal-100 text-teal-800"
                                                                 : "bg-emerald-100 text-emerald-800"
                                                         }`}
                                                     >
-                                                        {isExpired
-                                                            ? "Arhivat"
-                                                            : conv.unlockStatus && !conv.unlockStatus.isUnlocked
-                                                            ? conv.unlockStatus.reason === "NEEDS_PAYMENT"
-                                                                ? "Plată Necesară"
-                                                                : "În Așteptare"
-                                                            : conv.space?.isService
-                                                            ? "Liber (24h)"
-                                                            : "Activ"}
+                                                        {isExpired ? "Arhivat" : conv.space?.isService ? "Liber (24h)" : "Activ"}
                                                     </span>
                                                 </div>
                                             </div>
@@ -459,35 +445,20 @@ function MessagesContent() {
                                 <div className="shrink-0 text-right">
                                     {currentConversation.activeStatus?.isExpired ? (
                                         <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                                            <Lock className="w-3 h-3 shrink-0" />
-                                            <span className="hidden sm:inline">
-                                                {currentConversation.space?.isService
-                                                    ? (t("chat.serviceChatClosed24h") || "Închis (+24h după serviciu)")
-                                                    : "Închis (+48h după check-out)"}
-                                            </span>
-                                            <span className="sm:hidden">Închis</span>
-                                        </span>
-                                    ) : currentConversation.unlockStatus && !currentConversation.unlockStatus.isUnlocked ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
-                                            <Lock className="w-3 h-3 text-amber-600 shrink-0" />
-                                            <span className="hidden sm:inline">
-                                                {currentConversation.unlockStatus.reason === "NEEDS_PAYMENT" ? "Plată Necesară" : "În Așteptare Confirmare"}
-                                            </span>
-                                            <span className="sm:hidden">
-                                                {currentConversation.unlockStatus.reason === "NEEDS_PAYMENT" ? "Plată Necesară" : "În Așteptare"}
-                                            </span>
+                                            <Lock className="w-3 h-3" />
+                                            {currentConversation.space?.isService
+                                                ? (t("chat.serviceChatClosed24h") || "Închis (+24h după serviciu)")
+                                                : "Închis (+48h după check-out)"}
                                         </span>
                                     ) : currentConversation.space?.isService ? (
                                         <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
-                                            <CheckCircle2 className="w-3 h-3 text-teal-600 shrink-0" />
-                                            <span className="hidden sm:inline">{t("chat.serviceChatActive") || "Chat Activ (deschis până la 24h după serviciu)"}</span>
-                                            <span className="sm:hidden">Activ (24h)</span>
+                                            <CheckCircle2 className="w-3 h-3 text-teal-600" />
+                                            {t("chat.serviceChatActive") || "Chat Activ (deschis până la 24h după serviciu)"}
                                         </span>
                                     ) : (
                                         <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full">
-                                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                                            <span className="hidden sm:inline">Chat Activ (deschis până la 48h post check-out)</span>
-                                            <span className="sm:hidden">Activ (48h)</span>
+                                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                            Chat Activ (deschis până la 48h post check-out)
                                         </span>
                                     )}
                                 </div>
@@ -506,16 +477,14 @@ function MessagesContent() {
                                 </div>
                             )}
 
-                            {/* Visual Role Alignment Guide: Strict Profile Layout without mobile text wrapping */}
-                            <div className="bg-slate-100/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2 flex items-center justify-between text-[10px] sm:text-[11px] font-bold shrink-0">
+                            {/* Visual Role Alignment Guide: Strict Profile Layout */}
+                            <div className="bg-slate-100/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-between text-[11px] font-bold shrink-0">
                                 <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-300">
                                     <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200 shrink-0" />
-                                    <span className="hidden sm:inline">⬅️ {currentConversation.space?.isService ? "Prestator Serviciu (Stânga)" : "Proprietar / Host (Stânga)"}</span>
-                                    <span className="sm:hidden">⬅️ {currentConversation.space?.isService ? "Prestator" : "Proprietar"}</span>
+                                    <span>⬅️ {currentConversation.space?.isService ? "Prestator Serviciu (Stânga)" : "Proprietar / Host (Stânga)"}</span>
                                 </div>
                                 <div className="flex items-center gap-1.5 text-teal-800 dark:text-teal-300">
-                                    <span className="hidden sm:inline">Client / Customer (Dreapta) ➡️</span>
-                                    <span className="sm:hidden">Client ➡️</span>
+                                    <span>Client / Customer (Dreapta) ➡️</span>
                                     <span className="w-2.5 h-2.5 rounded-full bg-[#008080] ring-2 ring-teal-200 shrink-0" />
                                 </div>
                             </div>
@@ -658,54 +627,24 @@ function MessagesContent() {
                                         );
                                     })
                                 )}
-
-                                {/* Lock Banner inside messages if reservation is not confirmed or space is not paid */}
-                                {currentConversation.unlockStatus && !currentConversation.unlockStatus.isUnlocked && (
-                                    <div className="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border-2 border-amber-300 dark:border-amber-700 shadow-sm max-w-lg mx-auto text-center space-y-2.5 my-4">
-                                        <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 flex items-center justify-center mx-auto shadow-xs">
-                                            <Lock className="w-5 h-5 text-amber-700 dark:text-amber-300" />
-                                        </div>
-                                        <h3 className="text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">
-                                            {currentConversation.unlockStatus.reason === "NEEDS_PAYMENT"
-                                                ? "Plată Necesară pentru Activarea Chatului"
-                                                : "În Așteptarea Confirmării Rezervării"}
-                                        </h3>
-                                        <p className="text-xs text-amber-950 dark:text-amber-100 leading-relaxed font-medium">
-                                            {currentConversation.unlockStatus.message}
-                                        </p>
-                                        {currentConversation.unlockStatus.reason === "NEEDS_PAYMENT" && !currentConversation.isUserOwner && (
-                                            <div className="pt-1">
-                                                <Button
-                                                    onClick={() => router.push(`/dashboard`)}
-                                                    className="h-9 px-4 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs"
-                                                >
-                                                    Mergi la Istoric Rezervări & Plată
-                                                </Button>
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-
                                 <div ref={messagesEndRef} />
                             </div>
 
-                            {/* Chat Input or Locked / Expired notice */}
-                            {currentConversation.activeStatus?.isExpired ? (
+                            {/* Chat Input, Locked Gate, or Expired notice */}
+                            {currentConversation.isChatLocked ? (
+                                <div className="p-3.5 bg-amber-50 dark:bg-amber-950/40 border-t border-amber-200 dark:border-amber-800 text-center text-xs text-amber-900 dark:text-amber-200 font-semibold flex items-center justify-center gap-2 shrink-0">
+                                    <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                                    <span>
+                                        {currentConversation.lockedReason || "Chatul se va deschide automat după ce rezervarea este confirmată și plata este efectuată."}
+                                    </span>
+                                </div>
+                            ) : currentConversation.activeStatus?.isExpired ? (
                                 <div className="p-3 bg-gray-100 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 text-center text-xs text-gray-500 font-semibold flex items-center justify-center gap-2 shrink-0">
-                                    <Lock className="w-4 h-4 text-gray-400 shrink-0" />
+                                    <Lock className="w-4 h-4 text-gray-400" />
                                     <span>
                                         {currentConversation.space?.isService
                                             ? (t("chat.serviceChatExpiredNotice") || "Acest chat a fost arhivat automat la 24 de ore după data serviciului. Nu mai pot fi trimise mesaje noi.")
                                             : (t("chat.chatExpiredNotice") || "Acest chat a fost arhivat automat la 48 de ore după finalizarea închirierii (check-out). Nu mai pot fi trimise mesaje noi.")}
-                                    </span>
-                                </div>
-                            ) : currentConversation.unlockStatus && !currentConversation.unlockStatus.isUnlocked ? (
-                                <div className="p-3.5 bg-amber-50/90 dark:bg-amber-950/40 border-t border-amber-200 dark:border-amber-900/60 text-center text-xs text-amber-900 dark:text-amber-200 font-semibold flex items-center justify-center gap-2 shrink-0">
-                                    <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-                                    <span>
-                                        {currentConversation.unlockStatus.reason === "NEEDS_PAYMENT"
-                                            ? "Chatul se activează automat imediat după confirmarea plății rezervării."
-                                            : "Chatul se activează automat imediat după confirmarea cererii de rezervare."}
                                     </span>
                                 </div>
                             ) : (

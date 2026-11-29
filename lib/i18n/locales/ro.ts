@@ -11,6 +11,9 @@ export const ro: Record<string, string> = {
         "common.reject": "Respinge",
         "common.cancel": "Anulează",
         "common.save": "Salvează",
+        "common.all": "Toate",
+        "admin.spaces": "Spații",
+        "service.services": "Servicii",
 
         // Navigation
         "nav.explore": "Explorează Spații",
@@ -884,6 +887,9 @@ export const ro: Record<string, string> = {
         "service.manageServicesSubtitle": "Gestionează serviciile adăugate și disponibilitatea acestora.",
         "service.addNewServiceBtn": "+ Adaugă Serviciu Nou",
         "service.editService": "Editează Serviciul",
+        "service.deleteService": "Șterge Serviciul",
+        "service.deleteConfirmTitle": "Confirmă Ștergerea Serviciului",
+        "service.deleteConfirmDesc": "Ești sigur că vrei să ștergi acest serviciu de pe platformă? Această acțiune este ireversibilă.",
         "service.unitSingular": "serviciu",
         "service.unitPlural": "servicii",
         "service.pendingServiceRequests": "Cereri de Servicii în Așteptare (Acțiune Necesară)",

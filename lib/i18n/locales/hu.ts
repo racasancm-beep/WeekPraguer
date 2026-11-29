@@ -11,6 +11,9 @@ export const hu: Record<string, string> = {
         "common.reject": "Elutasítás",
         "common.cancel": "Mégse",
         "common.save": "Mentés",
+        "common.all": "Összes",
+        "admin.spaces": "Helyszínek",
+        "service.services": "Szolgáltatások",
 
         // Navigation
         "nav.explore": "Helyszínek böngészése",
@@ -884,6 +887,9 @@ export const hu: Record<string, string> = {
         "service.manageServicesSubtitle": "Kezeld a meghirdetett szolgáltatásaidat és azok elérhetőségét.",
         "service.addNewServiceBtn": "+ Új Szolgáltatás Hozzáadása",
         "service.editService": "Szolgáltatás szerkesztése",
+        "service.deleteService": "Szolgáltatás törlése",
+        "service.deleteConfirmTitle": "Szolgáltatás törlésének megerősítése",
+        "service.deleteConfirmDesc": "Biztosan törölni szeretnéd ezt a szolgáltatást a platformról? Ez a művelet visszavonhatatlan.",
         "service.unitSingular": "szolgáltatás",
         "service.unitPlural": "szolgáltatás",
         "service.pendingServiceRequests": "Függőben Lévő Szolgáltatás Kérések (Művelet Szükséges)",
