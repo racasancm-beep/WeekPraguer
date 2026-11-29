@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { checkAndSendBookingReminders, isChatActive } from "@/lib/chat-reminders";
+import { checkAndSendBookingReminders, isChatActive, isChatUnlockedForBooking } from "@/lib/chat-reminders";
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 
 export async function GET(req: Request) {
@@ -88,6 +88,12 @@ export async function GET(req: Request) {
                         status: true,
                         totalPrice: true,
                         accessCode: true,
+                        paymentId: true,
+                        transaction: {
+                            select: {
+                                paymentStatus: true,
+                            },
+                        },
                     },
                 },
                 owner: {
@@ -115,6 +121,7 @@ export async function GET(req: Request) {
         const mapped = conversations.map((conv) => {
             const isService = Boolean(conv.space?.isService);
             const activeStatus = isChatActive(conv.booking.endTime, isService);
+            const unlockStatus = isChatUnlockedForBooking(conv.booking, isService, activeStatus);
             const isUserOwner = conv.ownerId === activeUserId;
             const otherParty = isUserOwner ? conv.customer : conv.owner;
             const validMessages = isService
@@ -135,6 +142,7 @@ export async function GET(req: Request) {
                 isUserOwner,
                 lastMessage: validMessages[0] || null,
                 activeStatus,
+                unlockStatus,
                 status: activeStatus.isExpired ? "CLOSED" : conv.status,
                 unreadCount,
             };

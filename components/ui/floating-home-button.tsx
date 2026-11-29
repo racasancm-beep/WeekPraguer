@@ -12,8 +12,8 @@ export function FloatingHomeButton() {
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
 
-    // Don't show the button if not mounted or already on the home page
-    if (!mounted || pathname === "/") return null;
+    // Don't show the button if not mounted, already on the home page, or inside messages
+    if (!mounted || pathname === "/" || pathname?.startsWith("/messages")) return null;
 
     return (
         <Link

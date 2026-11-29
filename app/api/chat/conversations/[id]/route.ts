@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { checkAndSendBookingReminders, isChatActive } from "@/lib/chat-reminders";
+import { checkAndSendBookingReminders, isChatActive, isChatUnlockedForBooking } from "@/lib/chat-reminders";
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -43,6 +43,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                         status: true,
                         totalPrice: true,
                         accessCode: true,
+                        paymentId: true,
+                        transaction: {
+                            select: {
+                                paymentStatus: true,
+                            },
+                        },
                     },
                 },
                 owner: {
@@ -100,6 +106,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
         const isService = Boolean(conversation.space?.isService);
         const activeStatus = isChatActive(conversation.booking.endTime, isService);
+        const unlockStatus = isChatUnlockedForBooking(conversation.booking, isService, activeStatus);
 
         // For services, ensure all automated messages are removed so communication is strictly free between profiles
         const filteredMessages = isService
@@ -111,6 +118,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                 ...conversation,
                 messages: filteredMessages,
                 activeStatus,
+                unlockStatus,
                 isUserOwner: isOwner,
                 otherParty: isOwner ? conversation.customer : conversation.owner,
             },
@@ -137,7 +145,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         const conversation = await prisma.conversation.findUnique({
             where: { id },
             include: {
-                booking: { select: { endTime: true } },
+                booking: {
+                    select: {
+                        status: true,
+                        endTime: true,
+                        paymentId: true,
+                        transaction: {
+                            select: { paymentStatus: true },
+                        },
+                    },
+                },
                 space: { select: { isService: true } },
             },
         });
@@ -156,16 +173,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
         const isService = Boolean(conversation.space?.isService);
         const activeStatus = isChatActive(conversation.booking.endTime, isService);
+        const unlockStatus = isChatUnlockedForBooking(conversation.booking, isService, activeStatus);
 
-        // Check active chat window:
-        // For services: sending messages is permitted until 24 hours after the service date.
-        // For spaces: permitted until 48 hours after check-out.
-        if (activeStatus.isExpired) {
+        // Enforce chat unlock rules:
+        // - Services: open ONLY after reservation confirmation (not linked with payment)
+        // - Spaces: open ONLY after reservation confirmation AND payment was completed
+        // - In addition, neither can send messages if expired (24h post-service / 48h post-checkout)
+        if (!unlockStatus.isUnlocked) {
             return NextResponse.json(
                 {
-                    message: isService
-                        ? "Acest chat a fost închis automat la 24 de ore după data serviciului."
-                        : "Acest chat a fost închis automat la 48 de ore după check-out.",
+                    message: unlockStatus.message || "Chatul nu este deschis pentru această rezervare.",
+                    reason: unlockStatus.reason,
                 },
                 { status: 400 }
             );

@@ -79,8 +79,8 @@ export function BottomLeftProfileGenie() {
         }
     }, [status, userRole]);
 
-    // Don't render for unauthenticated visitors
-    if (status !== "authenticated" || !session?.user) {
+    // Don't render for unauthenticated visitors or inside chat /messages
+    if (status !== "authenticated" || !session?.user || pathname?.startsWith("/messages")) {
         return null;
     }
 

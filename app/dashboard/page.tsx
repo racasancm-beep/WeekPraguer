@@ -19,6 +19,7 @@ import {
     ChevronUp,
     Calendar,
     MessageSquare,
+    Lock,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -577,12 +578,10 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                             <Clock className="w-5 h-5 text-amber-600 shrink-0" />
                             <span>{t("renter.pendingDesc")}</span>
                         </div>
-                        <Link href={`/messages?bookingId=${booking.id}`}>
-                            <Button size="sm" variant="outline" className="h-8 text-xs font-bold text-amber-900 border-amber-300 bg-white hover:bg-amber-100 shadow-sm shrink-0">
-                                <MessageSquare className="w-3.5 h-3.5 mr-1.5 text-amber-700" />
-                                {t("chat.openChatBtn") || "Chat Rezervare"}
-                            </Button>
-                        </Link>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold shrink-0">
+                            <Lock className="w-3.5 h-3.5 text-amber-700" />
+                            {t("chat.chatAfterConfirm") || "Chat disponibil după confirmare"}
+                        </span>
                     </div>
                 )}
 
@@ -599,9 +598,9 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                                     {t("renter.paymentGatewayReady")}
                                 </span>
                                 <Link href={`/messages?bookingId=${booking.id}`}>
-                                    <Button size="sm" variant="outline" className="h-7 text-xs font-bold text-blue-900 border-blue-300 bg-white hover:bg-blue-100 shadow-sm">
-                                        <MessageSquare className="w-3.5 h-3.5 mr-1 text-blue-700" />
-                                        {t("chat.openChatBtn") || "Chat"}
+                                    <Button size="sm" variant="outline" className="h-7 text-xs font-bold text-amber-900 border-amber-300 bg-amber-50 hover:bg-amber-100 shadow-sm" title="Chatul se activează automat după confirmarea plății">
+                                        <Lock className="w-3.5 h-3.5 mr-1 text-amber-700" />
+                                        {t("chat.chatAfterPayment") || "Chat după plată"}
                                     </Button>
                                 </Link>
                             </div>
