@@ -973,5 +973,7 @@ export const hu: Record<string, string> = {
         "howItWorks.trustDesc": "Nem jelenítünk meg közvetlen email- vagy telefonszám-adatokat. Véglegesítsd a foglalást és használjd a beépített Chatet.",
         "howItWorks.exploreSpacesCta": "Helyszínek böngészése",
         "howItWorks.exploreServicesCta": "Szolgáltatások böngészése",
+        "howItWorks.genieTitle": "Hogyan segít és hogyan növekszik a Genie szinted (0 → 7):",
+        "howItWorks.genieShortDesc": "Ahogy a Genie szinted nő, profilod nagyobb bizalmat, kiemelt láthatóságot és exkluzív előnyöket szerez egészen a 7. szintig (Arany Genie). Minden 10 megerősített ajánlás után +1 szintet lép az egyedi linkeddel vagy QR-kódoddal (amikor a meghívottak teljesítenek egy megerősített foglalást).",
 
 };

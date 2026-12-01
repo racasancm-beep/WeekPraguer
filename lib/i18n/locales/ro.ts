@@ -973,5 +973,7 @@ export const ro: Record<string, string> = {
         "howItWorks.trustDesc": "Nu afișăm adrese de email sau numere de telefon între utilizatori. Finalizează rezervarea pe platformă și comunică în siguranță în Chat-ul integrat.",
         "howItWorks.exploreSpacesCta": "Explorează Spații",
         "howItWorks.exploreServicesCta": "Explorează Servicii",
+        "howItWorks.genieTitle": "Cum te ajută și cum crește nivelul Genie (Nivel 0 → 7):",
+        "howItWorks.genieShortDesc": "Pe măsură ce nivelul Genie crește, profilul tău câștigă mai multă încredere, vizibilitate prioritară și beneficii dedicate pe platformă până la Nivelul 7 (Genie de Aur). Crește cu +1 nivel la fiecare 10 recomandări confirmate prin linkul sau codul tău QR unic (utilizatori noi care finalizează o rezervare confirmată).",
 
 };

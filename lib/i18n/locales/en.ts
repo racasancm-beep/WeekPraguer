@@ -973,5 +973,7 @@ export const en: Record<string, string> = {
         "howItWorks.trustDesc": "Emails and phone numbers are never exposed between profiles. Finalize your booking on the platform and coordinate safely via built-in Chat.",
         "howItWorks.exploreSpacesCta": "Explore Spaces",
         "howItWorks.exploreServicesCta": "Explore Services",
+        "howItWorks.genieTitle": "How your Genie helps you & grows (Level 0 → 7):",
+        "howItWorks.genieShortDesc": "As your Genie levels up, your profile gains stronger trust, priority visibility, and ambassador perks on the platform all the way to Level 7 (Golden Genie). It grows by +1 level for every 10 confirmed referrals via your unique link or QR code (invited users who complete a confirmed booking).",
 
 };

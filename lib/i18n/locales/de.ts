@@ -973,4 +973,6 @@ export const de: Record<string, string> = {
         "howItWorks.trustDesc": "E-Mail-Adressen und Telefonnummern werden zwischen Profilen nicht geteilt. Schließen Sie die Buchung ab und nutzen Sie den Plattform-Chat.",
         "howItWorks.exploreSpacesCta": "Räume entdecken",
         "howItWorks.exploreServicesCta": "Dienstleistungen entdecken",
+        "howItWorks.genieTitle": "Wie dir dein Genie hilft & wie sein Level wächst (Level 0 → 7):",
+        "howItWorks.genieShortDesc": "Mit steigendem Genie-Level gewinnt dein Profil mehr Vertrauen, höhere Sichtbarkeit und exklusive Vorteile bis zu Level 7 (Goldener Genie). Es steigt um +1 Level für je 10 bestätigte Empfehlungen über deinen persönlichen Link oder QR-Code (eingeladene Nutzer mit abgeschlossener Buchung).",
 };
