@@ -115,19 +115,35 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         });
 
         // For services, ensure all automated messages are removed so communication is strictly free between profiles
-        const filteredMessages = isService
+        const filteredMessages = (isService
             ? conversation.messages.filter((m) => !m.isAutomated)
-            : conversation.messages;
+            : conversation.messages
+        ).map((m) => {
+            if (isAdmin || m.senderId === activeUserId) return m;
+            return {
+                ...m,
+                sender: m.sender ? { id: m.sender.id, name: m.sender.name } : null,
+            };
+        });
+
+        const sanitizeParty = (party: { id: string; name: string | null; email: string } | null, keepEmail: boolean) =>
+            !party ? null : keepEmail ? party : { id: party.id, name: party.name };
+
+        const sanitizedOwner = sanitizeParty(conversation.owner, isAdmin || isOwner);
+        const sanitizedCustomer = sanitizeParty(conversation.customer, isAdmin || isCustomer);
+        const otherParty = isOwner ? sanitizedCustomer : sanitizedOwner;
 
         return NextResponse.json({
             conversation: {
                 ...conversation,
+                owner: sanitizedOwner,
+                customer: sanitizedCustomer,
                 messages: filteredMessages,
                 activeStatus,
                 isChatLocked: !eligibility.eligible,
                 lockedReason: eligibility.reason,
                 isUserOwner: isOwner,
-                otherParty: isOwner ? conversation.customer : conversation.owner,
+                otherParty,
             },
         });
     } catch (err: any) {

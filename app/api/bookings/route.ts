@@ -142,6 +142,31 @@ export async function POST(req: Request) {
         }
 
         // STANDARD RENTER BOOKING MODE
+        const isServiceBooking = Boolean(space.isService);
+        let validatedGuestCount: number | null = null;
+        if (!isServiceBooking) {
+            const parsedGuestCount = Number(body.guestCount);
+            if (!Number.isInteger(parsedGuestCount) || parsedGuestCount < 1) {
+                return NextResponse.json(
+                    {
+                        error: "Te rugăm să introduci numărul de persoane (minim 1).",
+                        message: "Te rugăm să introduci numărul de persoane (minim 1).",
+                    },
+                    { status: 400 }
+                );
+            }
+            if (space.capacity > 0 && parsedGuestCount > space.capacity) {
+                return NextResponse.json(
+                    {
+                        error: `Numărul de persoane nu poate depăși capacitatea maximă de ${space.capacity}.`,
+                        message: `Numărul de persoane nu poate depăși capacitatea maximă de ${space.capacity}.`,
+                    },
+                    { status: 400 }
+                );
+            }
+            validatedGuestCount = parsedGuestCount;
+        }
+
         const result = await prisma.$transaction(async (tx) => {
             const bookings = [];
 
@@ -219,6 +244,7 @@ export async function POST(req: Request) {
                         startTime: start,
                         endTime: end,
                         isHourly: !slot.isFullDay,
+                        guestCount: validatedGuestCount,
                         basePrice: pricing.basePrice,
                         cleaningFee: pricing.cleaningFee,
                         insurance: pricing.insurance,

@@ -336,7 +336,7 @@ function MessagesContent() {
                                         }`}
                                     >
                                         <div className="relative w-10 h-10 rounded-2xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
-                                            {(conv.otherParty?.name?.[0] || conv.otherParty?.email?.[0] || "U").toUpperCase()}
+                                            {(conv.otherParty?.name?.[0] || (role === "ADMIN" ? conv.otherParty?.email?.[0] : null) || (conv.isUserOwner ? "C" : "G")).toUpperCase()}
                                             {conv.unreadCount && conv.unreadCount > 0 && !isSelected ? (
                                                 <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-md ring-2 ring-white animate-pulse">
                                                     {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
@@ -346,7 +346,7 @@ function MessagesContent() {
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center justify-between gap-1 mb-0.5">
                                                 <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">
-                                                    {conv.otherParty?.name || conv.otherParty?.email?.split("@")[0]}
+                                                    {conv.otherParty?.name || (role === "ADMIN" ? conv.otherParty?.email?.split("@")[0] : null) || (conv.isUserOwner ? (t("renter.roleBadge") || "Client") : (t("owner.roleBadge") || "Gazdă"))}
                                                 </p>
                                                 <div className="flex items-center gap-1">
                                                     {conv.unreadCount && conv.unreadCount > 0 && !isSelected ? (
@@ -419,12 +419,12 @@ function MessagesContent() {
                                         <ArrowLeft className="w-5 h-5 text-gray-700" />
                                     </Button>
                                     <div className="w-10 h-10 rounded-2xl bg-teal-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
-                                        {(currentConversation.otherParty?.name?.[0] || currentConversation.otherParty?.email?.[0] || "U").toUpperCase()}
+                                        {(currentConversation.otherParty?.name?.[0] || (role === "ADMIN" ? currentConversation.otherParty?.email?.[0] : null) || (currentConversation.isUserOwner ? "C" : "G")).toUpperCase()}
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <h2 className="text-sm font-black text-gray-900 dark:text-gray-100 truncate">
-                                                {currentConversation.otherParty?.name || currentConversation.otherParty?.email}
+                                                {currentConversation.otherParty?.name || (role === "ADMIN" ? currentConversation.otherParty?.email : null) || (currentConversation.isUserOwner ? (t("renter.roleBadge") || "Client") : (t("owner.roleBadge") || "Gazdă"))}
                                             </h2>
                                             <span className="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
                                                 {currentConversation.isUserOwner

@@ -247,7 +247,7 @@ function EarningsPageContent() {
                                     .filter((booking: any) => booking.accessCode !== "OWNER_BLOCK" && booking.status !== "REJECTED")
                                     .slice(0, 10)
                                     .map((booking: any) => (
-                                        <RecentConfirmedBookingItem key={booking.id} booking={booking} />
+                                        <RecentConfirmedBookingItem key={booking.id} booking={booking} isAdmin={role === "ADMIN"} />
                                     ))
                             )}
                         </div>
@@ -379,7 +379,7 @@ function EarningsPageContent() {
     );
 }
 
-function RecentConfirmedBookingItem({ booking }: { booking: any }) {
+function RecentConfirmedBookingItem({ booking, isAdmin = false }: { booking: any; isAdmin?: boolean }) {
     const { t } = useLanguage();
     const [isExpanded, setIsExpanded] = useState(false);
 
@@ -465,20 +465,28 @@ function RecentConfirmedBookingItem({ booking }: { booking: any }) {
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                {/* Customer Contact */}
+                {/* Customer Info (No direct email/phone shared — use platform Chat) */}
                 <div className="space-y-1 min-w-0">
                     <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                         <span className="text-[10px] uppercase text-gray-400 font-bold">Client:</span>
                         {booking.renter?.name || t("owner.earnings.unknownUser")}
                     </p>
-                    {booking.renter?.email && (
-                        <a href={`mailto:${booking.renter.email}`} className="block text-[11px] font-mono text-blue-700 hover:underline truncate">
-                            {booking.renter.email}
-                        </a>
+                    {isAdmin ? (
+                        <>
+                            {booking.renter?.email && (
+                                <a href={`mailto:${booking.renter.email}`} className="block text-[11px] font-mono text-blue-700 hover:underline truncate">
+                                    {booking.renter.email}
+                                </a>
+                            )}
+                            <p className="text-[11px] text-gray-600">
+                                {booking.renter?.phone || t("owner.bookings.noPhoneProvided")}
+                            </p>
+                        </>
+                    ) : (
+                        <p className="text-[11px] font-semibold text-teal-800">
+                            💬 {t("privacy.useChatShort") || "Comunicare securizată exclusiv prin Chat-ul platformei"}
+                        </p>
                     )}
-                    <p className="text-[11px] text-gray-600">
-                        {booking.renter?.phone || t("owner.bookings.noPhoneProvided")}
-                    </p>
                 </div>
 
                 {/* Price Breakdown */}

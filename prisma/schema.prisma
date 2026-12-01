@@ -155,6 +155,7 @@ model Booking {
   startTime       DateTime
   endTime         DateTime
   isHourly        Boolean       @default(false)
+  guestCount      Int?
   basePrice       Float
   cleaningFee     Float
   insurance       Float

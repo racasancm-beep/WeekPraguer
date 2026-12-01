@@ -14,7 +14,8 @@ import {
     Building2,
     Sparkles,
     User,
-    PlusCircle
+    PlusCircle,
+    HelpCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -161,7 +162,17 @@ export function MainNav() {
                         </Link>
                     </div>
 
-                    <div className="hidden lg:flex items-center gap-6">
+                    <div className="hidden lg:flex items-center gap-5">
+                        <Link
+                            href="/how-it-works"
+                            className={`text-sm tracking-wide transition-all whitespace-nowrap ${
+                                pathname === "/how-it-works"
+                                    ? "font-black text-[#008080]"
+                                    : "font-bold text-gray-600 hover:text-[#008080]"
+                            }`}
+                        >
+                            {t("nav.howItWorks")}
+                        </Link>
                         {!isServiceOwner && (
                             <Link
                                 href="/explore?type=spaces"
@@ -341,6 +352,19 @@ export function MainNav() {
 
                                 {/* Main Navigation Links */}
                                 <div className="space-y-1">
+                                    <Link
+                                        href="/how-it-works"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-colors ${
+                                            pathname === "/how-it-works"
+                                                ? "bg-teal-50 text-[#008080]"
+                                                : "text-gray-800 hover:bg-teal-50 hover:text-[#008080]"
+                                        }`}
+                                    >
+                                        <HelpCircle className="w-4 h-4 text-[#008080]" />
+                                        <span>{t("nav.howItWorks")}</span>
+                                    </Link>
+
                                     <Link
                                         href="/explore?type=spaces"
                                         onClick={() => setMobileMenuOpen(false)}

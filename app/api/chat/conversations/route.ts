@@ -91,7 +91,12 @@ export async function GET(req: Request) {
             const isService = Boolean(conv.space?.isService);
             const activeStatus = isChatActive(conv.booking.endTime, isService);
             const isUserOwner = conv.ownerId === activeUserId;
-            const otherParty = isUserOwner ? conv.customer : conv.owner;
+            const rawOtherParty = isUserOwner ? conv.customer : conv.owner;
+            const otherParty = userRole === "ADMIN"
+                ? rawOtherParty
+                : rawOtherParty
+                ? { id: rawOtherParty.id, name: rawOtherParty.name }
+                : null;
             const validMessages = isService
                 ? conv.messages.filter((m) => !m.isAutomated)
                 : conv.messages;

@@ -52,6 +52,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
         const sanitizedSpace = {
             ...space,
+            owner: space.owner
+                ? {
+                      id: space.owner.id,
+                      name: space.owner.name,
+                      ...(isOwnerOrAdmin ? { email: space.owner.email } : {}),
+                  }
+                : space.owner,
             accessCode: isOwnerOrAdmin ? space.accessCode : null,
             bookings: space.bookings.map((b) => ({
                 ...b,

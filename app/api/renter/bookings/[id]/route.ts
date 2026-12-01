@@ -45,7 +45,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             const cleanProof = String(proofOfPayment || "").trim();
             if (!cleanProof) {
                 return NextResponse.json(
-                    { error: "Please provide a valid proof of payment reference or receipt." },
+                    { error: "Please provide a valid proof of payment reference." },
                     { status: 400 }
                 );
             }
@@ -89,6 +89,29 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                     },
                 });
             });
+
+            // Post concise post-confirmation note into chat for spaces (with payment timestamp for cancellation countdown)
+            if (!updatedBooking.space?.isService) {
+                try {
+                    const conv = await prisma.conversation.findUnique({ where: { bookingId: id }, select: { id: true } });
+                    if (conv) {
+                        const paidAt = new Date().toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "short" });
+                        await prisma.chatMessage.create({
+                            data: {
+                                conversationId: conv.id,
+                                senderRole: "SYSTEM",
+                                isAutomated: true,
+                                automatedType: "PAYMENT_CONFIRMED",
+                                content: `✅ Plată procesată (${paidAt}). Termenul de anulare pornește de la această dată și oră.`,
+                                readByCustomer: false,
+                                readByOwner: false,
+                            },
+                        });
+                    }
+                } catch (chatErr) {
+                    console.error("Chat payment confirmation note error:", chatErr);
+                }
+            }
 
             // Trigger referral qualification check
             try {

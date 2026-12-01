@@ -294,6 +294,14 @@ const CATEGORY_KEY_MAP: Record<string, string> = {
     curatenie: "services.cleaning",
     catering: "services.catering",
     echipamente: "services.tech",
+    fotografie: "srvOpt.fotografie",
+    sonorizare: "srvOpt.sonorizare",
+    proiectoare: "srvOpt.proiectoare",
+    asistenta: "services.tech",
+    securitate: "srvOpt.securitate",
+    bar: "srvOpt.bar",
+    decor: "srvOpt.decor",
+    hostess: "srvOpt.hostess",
 };
 
 const LanguageContext = createContext<LanguageContextType>({

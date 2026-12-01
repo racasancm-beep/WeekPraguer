@@ -13,7 +13,17 @@ import {
     Utensils,
     Laptop,
     Camera,
-    Music
+    Music,
+    Building2,
+    Dumbbell,
+    Sun,
+    PartyPopper,
+    Heart,
+    Mic,
+    Projector,
+    Shield,
+    Palette,
+    Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -23,10 +33,13 @@ import { PublicChatWidget } from "@/components/support/public-chat-widget";
 
 export default function HomePage() {
     const router = useRouter();
-    const { t } = useLanguage();
+    const { t, translateCategory } = useLanguage();
     const { data: session } = useSession();
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
     const [searchCity, setSearchCity] = useState("");
+    const [topSpaceCategories, setTopSpaceCategories] = useState<{ id: string; rawCategory: string; count: number }[]>([]);
+    const [topServiceCategories, setTopServiceCategories] = useState<{ id: string; rawCategory: string; count: number }[]>([]);
+    const [categoriesLoading, setCategoriesLoading] = useState(true);
 
     const handleSearch = (overrideCity?: string) => {
         const cityToSearch = (overrideCity !== undefined ? overrideCity : searchCity).trim();
@@ -81,55 +94,79 @@ export default function HomePage() {
         return () => stopGenieTimers();
     }, [stopGenieTimers]);
 
-    // 3 Space Categories (keep only 3 under "Categorii de spații")
-    const POPULAR_CATEGORIES = [
-        {
-            id: "cocina",
-            label: t("cat.kitchens"),
-            desc: t("cat.kitchens.desc"),
-            icon: Utensils,
-            count: `40+ ${t("spaces.count")}`
-        },
-        {
-            id: "coworking",
-            label: t("cat.coworking"),
-            desc: t("cat.coworking.desc"),
-            icon: Laptop,
-            count: `80+ ${t("spaces.count")}`
-        },
-        {
-            id: "estudio",
-            label: t("cat.studios"),
-            desc: t("cat.studios.desc"),
-            icon: Camera,
-            count: `120+ ${t("spaces.count")}`
-        },
-    ];
+    useEffect(() => {
+        let active = true;
+        fetch("/api/categories/top", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                if (!active || !data) return;
+                if (Array.isArray(data.spaceCategories)) setTopSpaceCategories(data.spaceCategories);
+                if (Array.isArray(data.serviceCategories)) setTopServiceCategories(data.serviceCategories);
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (active) setCategoriesLoading(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
 
-    // 3 Services Options (same functions, features, and setup as space categories)
-    const POPULAR_SERVICES = [
-        {
-            id: "curatenie",
-            label: t("services.cleaning"),
-            desc: t("services.cleaning.desc"),
-            icon: Sparkles,
-            count: `90+ ${t("services.count")}`,
-        },
-        {
-            id: "catering",
-            label: t("services.catering"),
-            desc: t("services.catering.desc"),
-            icon: Utensils,
-            count: `60+ ${t("services.count")}`,
-        },
-        {
-            id: "echipamente",
-            label: t("services.tech"),
-            desc: t("services.tech.desc"),
-            icon: Laptop,
-            count: `45+ ${t("services.count")}`,
-        },
-    ];
+    const SPACE_CAT_META: Record<string, { labelKey: string; descKey: string; icon: any }> = {
+        cocina: { labelKey: "cat.kitchens", descKey: "cat.kitchens.desc", icon: Utensils },
+        coworking: { labelKey: "cat.coworking", descKey: "cat.coworking.desc", icon: Laptop },
+        estudio: { labelKey: "cat.studios", descKey: "cat.studios.desc", icon: Camera },
+        sala: { labelKey: "catOpt.sala", descKey: "cat.defaultDesc", icon: PartyPopper },
+        gimnasio: { labelKey: "catOpt.gimnasio", descKey: "cat.defaultDesc", icon: Dumbbell },
+        terraza: { labelKey: "catOpt.terraza", descKey: "cat.defaultDesc", icon: Sun },
+        eventos: { labelKey: "catOpt.eventos", descKey: "cat.defaultDesc", icon: Music },
+        yoga: { labelKey: "catOpt.yoga", descKey: "cat.defaultDesc", icon: Heart },
+        fotografia: { labelKey: "catOpt.fotografia", descKey: "cat.defaultDesc", icon: Camera },
+        taller: { labelKey: "catOpt.taller", descKey: "cat.defaultDesc", icon: Palette },
+    };
+
+    const SERVICE_CAT_META: Record<string, { labelKey: string; descKey: string; icon: any }> = {
+        curatenie: { labelKey: "services.cleaning", descKey: "services.cleaning.desc", icon: Sparkles },
+        catering: { labelKey: "services.catering", descKey: "services.catering.desc", icon: Utensils },
+        echipamente: { labelKey: "services.tech", descKey: "services.tech.desc", icon: Laptop },
+        fotografie: { labelKey: "srvOpt.fotografie", descKey: "services.defaultDesc", icon: Camera },
+        sonorizare: { labelKey: "srvOpt.sonorizare", descKey: "services.defaultDesc", icon: Mic },
+        proiectoare: { labelKey: "srvOpt.proiectoare", descKey: "services.defaultDesc", icon: Projector },
+        asistenta: { labelKey: "services.tech", descKey: "services.tech.desc", icon: Laptop },
+        securitate: { labelKey: "srvOpt.securitate", descKey: "services.defaultDesc", icon: Shield },
+        bar: { labelKey: "srvOpt.bar", descKey: "services.defaultDesc", icon: Utensils },
+        decor: { labelKey: "srvOpt.decor", descKey: "services.defaultDesc", icon: Palette },
+        hostess: { labelKey: "srvOpt.hostess", descKey: "services.defaultDesc", icon: Users },
+    };
+
+    const stripNumberPrefix = (str: string) => str.replace(/^\d+\.\s*/, "");
+
+    const POPULAR_CATEGORIES = topSpaceCategories.map((item) => {
+        const meta = SPACE_CAT_META[item.id];
+        const label = meta ? t(meta.labelKey) : (translateCategory(item.rawCategory) || item.rawCategory);
+        const desc = meta ? t(meta.descKey) : t("cat.defaultDesc");
+        return {
+            id: item.id,
+            label,
+            desc,
+            icon: meta?.icon || Building2,
+            count: `${item.count} ${item.count === 1 ? t("space.unitSingular") : t("spaces.count")}`,
+        };
+    });
+
+    const POPULAR_SERVICES = topServiceCategories.map((item) => {
+        const meta = SERVICE_CAT_META[item.id];
+        const rawLabel = meta ? t(meta.labelKey) : (translateCategory(item.rawCategory) || item.rawCategory);
+        const label = stripNumberPrefix(rawLabel);
+        const desc = meta ? t(meta.descKey) : t("services.defaultDesc");
+        return {
+            id: item.id,
+            label,
+            desc,
+            icon: meta?.icon || Sparkles,
+            count: `${item.count} ${item.count === 1 ? t("service.unitSingular") : t("services.count")}`,
+        };
+    });
 
     return (
         <div className="min-h-screen bg-[#F3F8F8] text-[#1A2020] selection:bg-[#E6F4F4]">
@@ -363,26 +400,36 @@ export default function HomePage() {
                         </div>
 
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {POPULAR_CATEGORIES.map((cat) => (
-                                <Link
-                                    key={cat.id}
-                                    href={`/explore?category=${cat.id}`}
-                                    className="group p-6 rounded-3xl border border-[#E2ECEC] hover:border-[#008080] hover:shadow-xl hover:shadow-[#008080]/5 transition-all duration-300 bg-white"
-                                >
-                                    <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4] flex items-center justify-center text-[#008080] group-hover:bg-[#008080] group-hover:text-white transition-colors duration-300 mb-5">
-                                        <cat.icon className="w-7 h-7" />
+                            {categoriesLoading ? (
+                                [0, 1, 2].map((idx) => (
+                                    <div key={idx} className="p-6 rounded-3xl border border-[#E2ECEC] bg-white animate-pulse space-y-4">
+                                        <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4]" />
+                                        <div className="h-5 bg-gray-100 rounded w-2/3" />
+                                        <div className="h-4 bg-gray-100 rounded w-full" />
                                     </div>
-                                    <div className="flex items-center justify-between mb-2">
-                                        <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#008080] transition-colors">
-                                            {cat.label}
-                                        </h3>
-                                        <span className="text-xs font-semibold text-gray-400">{cat.count}</span>
-                                    </div>
-                                    <p className="text-sm text-gray-500 font-normal">
-                                        {cat.desc}
-                                    </p>
-                                </Link>
-                            ))}
+                                ))
+                            ) : (
+                                POPULAR_CATEGORIES.map((cat) => (
+                                    <Link
+                                        key={cat.id}
+                                        href={`/explore?type=spaces&category=${encodeURIComponent(cat.id)}`}
+                                        className="group p-6 rounded-3xl border border-[#E2ECEC] hover:border-[#008080] hover:shadow-xl hover:shadow-[#008080]/5 transition-all duration-300 bg-white"
+                                    >
+                                        <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4] flex items-center justify-center text-[#008080] group-hover:bg-[#008080] group-hover:text-white transition-colors duration-300 mb-5">
+                                            <cat.icon className="w-7 h-7" />
+                                        </div>
+                                        <div className="flex items-center justify-between mb-2 gap-2">
+                                            <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#008080] transition-colors truncate">
+                                                {cat.label}
+                                            </h3>
+                                            <span className="text-xs font-semibold text-[#008080] bg-[#E6F4F4] px-2.5 py-0.5 rounded-full shrink-0">{cat.count}</span>
+                                        </div>
+                                        <p className="text-sm text-gray-500 font-normal">
+                                            {cat.desc}
+                                        </p>
+                                    </Link>
+                                ))
+                            )}
                         </div>
                     </div>
                 </section>
@@ -404,28 +451,38 @@ export default function HomePage() {
                             </Link>
                         </div>
 
-                        {/* 3 Main Service Options with same function, features, and setup */}
+                        {/* Top Service Categories dynamically ranked by listing count */}
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {POPULAR_SERVICES.map((serv) => (
-                                <Link
-                                    key={serv.id}
-                                    href={`/explore?type=servicii&category=${serv.id}`}
-                                    className="group p-6 rounded-3xl border border-[#E2ECEC] hover:border-[#008080] hover:shadow-xl hover:shadow-[#008080]/5 transition-all duration-300 bg-white"
-                                >
-                                    <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4] flex items-center justify-center text-[#008080] group-hover:bg-[#008080] group-hover:text-white transition-colors duration-300 mb-5">
-                                        <serv.icon className="w-7 h-7" />
+                            {categoriesLoading ? (
+                                [0, 1, 2].map((idx) => (
+                                    <div key={idx} className="p-6 rounded-3xl border border-[#E2ECEC] bg-white animate-pulse space-y-4">
+                                        <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4]" />
+                                        <div className="h-5 bg-gray-100 rounded w-2/3" />
+                                        <div className="h-4 bg-gray-100 rounded w-full" />
                                     </div>
-                                    <div className="flex items-center justify-between mb-2">
-                                        <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#008080] transition-colors">
-                                            {serv.label}
-                                        </h3>
-                                        <span className="text-xs font-semibold text-gray-400">{serv.count}</span>
-                                    </div>
-                                    <p className="text-sm text-gray-500 font-normal">
-                                        {serv.desc}
-                                    </p>
-                                </Link>
-                            ))}
+                                ))
+                            ) : (
+                                POPULAR_SERVICES.map((serv) => (
+                                    <Link
+                                        key={serv.id}
+                                        href={`/explore?type=servicii&category=${encodeURIComponent(serv.id)}`}
+                                        className="group p-6 rounded-3xl border border-[#E2ECEC] hover:border-[#008080] hover:shadow-xl hover:shadow-[#008080]/5 transition-all duration-300 bg-white"
+                                    >
+                                        <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4] flex items-center justify-center text-[#008080] group-hover:bg-[#008080] group-hover:text-white transition-colors duration-300 mb-5">
+                                            <serv.icon className="w-7 h-7" />
+                                        </div>
+                                        <div className="flex items-center justify-between mb-2 gap-2">
+                                            <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#008080] transition-colors truncate">
+                                                {serv.label}
+                                            </h3>
+                                            <span className="text-xs font-semibold text-[#008080] bg-[#E6F4F4] px-2.5 py-0.5 rounded-full shrink-0">{serv.count}</span>
+                                        </div>
+                                        <p className="text-sm text-gray-500 font-normal">
+                                            {serv.desc}
+                                        </p>
+                                    </Link>
+                                ))
+                            )}
                         </div>
                     </div>
                 </section>

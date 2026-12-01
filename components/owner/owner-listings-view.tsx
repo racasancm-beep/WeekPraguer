@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Plus, MapPin, Users, Ruler, Pencil, Mail, Phone, User, ChevronDown, ChevronUp, KeyRound, Trash2, Loader2, AlertTriangle, Sparkles, Clock, CheckCircle2, Building2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useSession } from "next-auth/react";
-import { formatOwnerBlockedPeriods } from "@/lib/utils";
+import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import { formatReservationPeriod } from "@/lib/date-utils";
 import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakdown";
 import { toast } from "sonner";
@@ -50,9 +50,6 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
         if (filterType === "SERVICES") return Boolean(s.isService);
         return true;
     });
-
-    const todayUtcStart = new Date();
-    todayUtcStart.setUTCHours(0, 0, 0, 0);
 
     const handleDeleteSpace = async () => {
         if (!spaceToDelete) return;
@@ -181,11 +178,10 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
             ) : (
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {filteredSpaces.map((space) => {
-                        const activeOwnerBlocks = (space.bookings || []).filter(
-                            (bk: any) => bk.accessCode === "OWNER_BLOCK" && new Date(bk.endTime) >= todayUtcStart
-                        );
-                        const hasOwnerBlock = activeOwnerBlocks.length > 0;
-                        const blockedPeriods = formatOwnerBlockedPeriods(activeOwnerBlocks);
+                        const occupancy = getActiveSpaceOccupancy(space.bookings || []);
+                        const blockedPeriods = occupancy.isCurrentlyBlockedByOwner
+                            ? occupancy.activeBlockedPeriods
+                            : occupancy.activeFullyBookedPeriods;
 
                         const confirmedRenterBookings = (space.bookings || []).filter(
                             (bk: any) =>
@@ -244,7 +240,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                             <MapPin className="w-4 h-4 mr-1 text-[#008080]" />
                                             {space.city}
                                         </span>
-                                        {space.owner?.email && (
+                                        {isAdmin && space.owner?.email && (
                                             <span className="text-[11px] font-mono text-teal-700 truncate max-w-[140px]">
                                                 {space.owner.email}
                                             </span>
@@ -294,7 +290,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                         </div>
                                     )}
 
-                                    {hasOwnerBlock && (
+                                    {occupancy.isOccupiedNow && (
                                         <div className="mb-3 px-2.5 py-2 rounded-lg bg-red-50 border border-red-200 space-y-1">
                                             <div className="flex items-center justify-between text-[10px]">
                                                 <span className="font-extrabold text-red-700 flex items-center gap-1.5">
@@ -302,7 +298,9 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                                     {t("card.occupied100")}
                                                 </span>
                                                 <span className="font-extrabold text-red-700 uppercase">
-                                                    {t("card.otherSources")}
+                                                    {occupancy.isCurrentlyBlockedByOwner
+                                                        ? t("card.otherSources")
+                                                        : (t("card.fullyBookedNow") || "COMPLET REZERVAT")}
                                                 </span>
                                             </div>
                                             <div className="text-[10px] font-bold text-red-700 leading-snug break-words">
@@ -319,7 +317,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                             </div>
                                             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                                 {confirmedRenterBookings.map((bk: any) => (
-                                                    <OwnerConfirmedReservationItem key={bk.id} bk={bk} space={space} />
+                                                    <OwnerConfirmedReservationItem key={bk.id} bk={bk} space={space} isAdmin={isAdmin} />
                                                 ))}
                                             </div>
                                         </div>
@@ -388,7 +386,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                         <div className="my-3 p-3 bg-red-50/70 border border-red-200 rounded-xl text-center space-y-1">
                             <p className="text-sm font-bold text-red-950 truncate">{spaceToDelete.name}</p>
                             <p className="text-xs text-red-700">{spaceToDelete.city} • {spaceToDelete.address}</p>
-                            {spaceToDelete.owner?.email && (
+                            {isAdmin && spaceToDelete.owner?.email && (
                                 <p className="text-[11px] font-mono text-red-600">
                                     {t("space.ownerLabel") || "Owner:"} {spaceToDelete.owner.email}
                                 </p>
@@ -431,7 +429,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
     );
 }
 
-function OwnerConfirmedReservationItem({ bk, space }: { bk: any; space: any }) {
+function OwnerConfirmedReservationItem({ bk, space, isAdmin = false }: { bk: any; space: any; isAdmin?: boolean }) {
     const { t } = useLanguage();
     const [isExpanded, setIsExpanded] = useState(false);
 
@@ -472,21 +470,35 @@ function OwnerConfirmedReservationItem({ bk, space }: { bk: any; space: any }) {
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-gray-700 pt-1 border-t border-gray-100">
                         <span className="inline-flex items-center gap-1 font-bold text-gray-900">
                             <User className="w-3 h-3 text-violet-600" />
-                            {bk.renter?.name || bk.renter?.email || "Customer"}
+                            {bk.renter?.name || (isAdmin ? bk.renter?.email : null) || "Customer"}
                         </span>
-                        {bk.renter?.email && (
-                            <a
-                                href={`mailto:${bk.renter.email}`}
-                                className="inline-flex items-center gap-1 font-mono text-blue-700 hover:underline"
-                            >
-                                <Mail className="w-3 h-3 text-blue-600" />
-                                {bk.renter.email}
-                            </a>
+                        {!space?.isService && Number(bk.guestCount) > 0 && (
+                            <span className="inline-flex items-center gap-1 font-bold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                                <Users className="w-3 h-3 text-teal-600" />
+                                {bk.guestCount} {t("explore.ppl")}
+                            </span>
                         )}
-                        <span className="inline-flex items-center gap-1 font-semibold">
-                            <Phone className="w-3 h-3 text-emerald-600" />
-                            {bk.renter?.phone || t("owner.bookings.noPhoneProvided")}
-                        </span>
+                        {isAdmin ? (
+                            <>
+                                {bk.renter?.email && (
+                                    <a
+                                        href={`mailto:${bk.renter.email}`}
+                                        className="inline-flex items-center gap-1 font-mono text-blue-700 hover:underline"
+                                    >
+                                        <Mail className="w-3 h-3 text-blue-600" />
+                                        {bk.renter.email}
+                                    </a>
+                                )}
+                                <span className="inline-flex items-center gap-1 font-semibold">
+                                    <Phone className="w-3 h-3 text-emerald-600" />
+                                    {bk.renter?.phone || t("owner.bookings.noPhoneProvided")}
+                                </span>
+                            </>
+                        ) : (
+                            <span className="inline-flex items-center gap-1 font-semibold text-teal-800">
+                                💬 {t("privacy.useChatShort") || "Comunicare exclusiv prin Chat"}
+                            </span>
+                        )}
                     </div>
                 </div>
             )}

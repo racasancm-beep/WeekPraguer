@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Users, Ruler } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { formatOwnerBlockedPeriods } from "@/lib/utils";
+import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 
 interface SpaceCardProps {
@@ -16,42 +16,12 @@ interface SpaceCardProps {
 export function SpaceCard({ space }: SpaceCardProps) {
     const { t, translateCategory } = useLanguage();
 
-    // Occupancy & Owner Block logic
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    const todayUtcStart = new Date();
-    todayUtcStart.setUTCHours(0, 0, 0, 0);
-
-    const activeOwnerBlocks = (space.bookings || []).filter(
-        (bk: any) => bk.accessCode === "OWNER_BLOCK" && new Date(bk.endTime) >= todayUtcStart
-    );
-    const hasOwnerBlock = activeOwnerBlocks.length > 0;
-    const blockedPeriods = formatOwnerBlockedPeriods(activeOwnerBlocks);
-
-    let bookedHoursToday = 0;
-    if (space.bookings) {
-        space.bookings.forEach((bk: any) => {
-            const start = new Date(bk.startTime);
-            const end = new Date(bk.endTime);
-
-            if (start < tomorrow && end > today) {
-                if (bk.accessCode === "OWNER_BLOCK") {
-                    bookedHoursToday = 12;
-                } else {
-                    const overlapStart = start > today ? start : today;
-                    const overlapEnd = end < tomorrow ? end : tomorrow;
-                    bookedHoursToday += (overlapEnd.getTime() - overlapStart.getTime()) / 3600000;
-                }
-            }
-        });
-    }
-
-    const occupancyPercent = hasOwnerBlock
-        ? 100
-        : Math.min(Math.round((bookedHoursToday / 12) * 100), 100);
+    // Occupancy & Owner Block logic (active right now only)
+    const occupancy = getActiveSpaceOccupancy(space.bookings || []);
+    const blockedPeriods = occupancy.isCurrentlyBlockedByOwner
+        ? occupancy.activeBlockedPeriods
+        : occupancy.activeFullyBookedPeriods;
+    const occupancyPercent = occupancy.occupancyPercentToday;
 
     return (
         <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 border border-[#E2ECEC] hover:border-[#008080]/40 rounded-2xl group bg-white">
@@ -119,7 +89,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
                     {space.description}
                 </p>
 
-                {hasOwnerBlock ? (
+                {occupancy.isOccupiedNow ? (
                     <div className="mt-3 px-2.5 py-2 rounded-lg bg-red-50 border border-red-200 space-y-1">
                         <div className="flex items-center justify-between text-[10px]">
                             <div className="flex items-center gap-1.5 font-extrabold text-red-700">
@@ -127,7 +97,9 @@ export function SpaceCard({ space }: SpaceCardProps) {
                                 {t("card.occupied100")}
                             </div>
                             <span className="text-red-700 font-extrabold tracking-wider uppercase">
-                                {t("card.otherSources")}
+                                {occupancy.isCurrentlyBlockedByOwner
+                                    ? t("card.otherSources")
+                                    : (t("card.fullyBookedNow") || "COMPLET REZERVAT")}
                             </span>
                         </div>
                         <div className="text-[10px] font-bold text-red-700 leading-snug break-words">

@@ -191,6 +191,7 @@ export async function GET(req: Request) {
                         startTime: true,
                         endTime: true,
                         isHourly: true,
+                        guestCount: true,
                         accessCode: true,
                         status: true,
                         basePrice: true,
@@ -201,9 +202,8 @@ export async function GET(req: Request) {
                             select: {
                                 id: true,
                                 name: true,
-                                email: true,
-                                phone: true,
                                 companyName: true,
+                                ...(role === "ADMIN" ? { email: true, phone: true } : {}),
                             },
                         },
                         transaction: {

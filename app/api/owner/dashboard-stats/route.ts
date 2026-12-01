@@ -62,10 +62,23 @@ export async function GET(req: Request) {
             include: {
                 space: {
                     include: {
-                        owner: { select: { id: true, name: true, email: true } },
+                        owner: {
+                            select: {
+                                id: true,
+                                name: true,
+                                ...(role === "ADMIN" ? { email: true, phone: true } : {}),
+                            },
+                        },
                     },
                 },
-                renter: true,
+                renter: {
+                    select: {
+                        id: true,
+                        name: true,
+                        companyName: true,
+                        ...(role === "ADMIN" ? { email: true, phone: true } : {}),
+                    },
+                },
                 transaction: true,
             },
             orderBy: { createdAt: "desc" }
@@ -73,7 +86,18 @@ export async function GET(req: Request) {
 
         const rawBookings = await (prisma as any).booking.findMany({
             where: { spaceId: { in: spaceIds }, status: { in: ["CONFIRMED", "COMPLETED", "REJECTED"] } },
-            include: { space: true, renter: true, transaction: true },
+            include: {
+                space: true,
+                renter: {
+                    select: {
+                        id: true,
+                        name: true,
+                        companyName: true,
+                        ...(role === "ADMIN" ? { email: true, phone: true } : {}),
+                    },
+                },
+                transaction: true,
+            },
             orderBy: { startTime: "asc" }
         });
 
@@ -172,7 +196,13 @@ export async function GET(req: Request) {
             include: {
                 space: {
                     include: {
-                        owner: { select: { id: true, name: true, email: true, phone: true } },
+                        owner: {
+                            select: {
+                                id: true,
+                                name: true,
+                                ...(role === "ADMIN" ? { email: true, phone: true } : {}),
+                            },
+                        },
                         photos: true,
                     },
                 },

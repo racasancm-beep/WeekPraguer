@@ -26,7 +26,8 @@ import {
     CheckCircle2
 } from "lucide-react";
 import Link from "next/link";
-import { expandBookingDateKeys, formatOwnerBlockedPeriods, formatPrice } from "@/lib/utils";
+import { expandBookingDateKeys, formatPrice } from "@/lib/utils";
+import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import MapComponent from "@/components/ui/map-component";
 import { SpaceForm } from "@/components/owner/space-form";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -153,6 +154,7 @@ export default function SpaceDetailsPage() {
     const [loading, setLoading] = useState(true);
     const [bookingLoading, setBookingLoading] = useState(false);
     const [unblockingId, setUnblockingId] = useState<string | null>(null);
+    const [guestCount, setGuestCount] = useState<string>("");
 
     // 3 Pricing Options & Cancellation Policies
     const [selectedPolicy, setSelectedPolicy] = useState<PricingPolicyType>("FLEXIBLE");
@@ -180,6 +182,9 @@ export default function SpaceDetailsPage() {
                         });
                         setSlots(restoredSlots);
                     }
+                    if (parsed.guestCount !== undefined && parsed.guestCount !== null) {
+                        setGuestCount(String(parsed.guestCount));
+                    }
                     sessionStorage.removeItem(`pendingBookingState_${id}`);
                 }
             } catch {
@@ -191,11 +196,15 @@ export default function SpaceDetailsPage() {
     const applyBookingsToCalendar = (bData: any[]) => {
         setExistingBookings(bData);
 
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+
         const keysSet = new Set<string>();
         const dateObjs: Date[] = [];
 
         bData.forEach((b: any) => {
-            // Mark all dates in full-day bookings and owner blocks as completely unavailable on the calendar
+            if (b.endTime && new Date(b.endTime) < todayStart) return;
+            // Mark active and future full-day bookings and owner blocks as unavailable on the calendar
             if (b.accessCode === "OWNER_BLOCK" || !b.isHourly) {
                 const rangeKeys = expandBookingDateKeys(b);
                 rangeKeys.forEach((key) => {
@@ -414,6 +423,7 @@ export default function SpaceDetailsPage() {
                         JSON.stringify({
                             selectedDates: selectedDates.map((d) => d.toISOString()),
                             slots,
+                            guestCount,
                         })
                     );
                 }
@@ -430,6 +440,20 @@ export default function SpaceDetailsPage() {
             return;
         }
 
+        const isServiceSpace = Boolean(space?.isService);
+        let parsedGuestCount: number | undefined = undefined;
+        if (!isServiceSpace) {
+            parsedGuestCount = Number(guestCount);
+            if (!guestCount.trim() || !Number.isInteger(parsedGuestCount) || parsedGuestCount < 1) {
+                toast.error(t("space.errGuestCountRequired") || "Te rugăm să introduci numărul de persoane (minim 1).");
+                return;
+            }
+            if (space?.capacity && space.capacity > 0 && parsedGuestCount > space.capacity) {
+                toast.error(`${t("space.errGuestCountExceeds") || "Numărul de persoane nu poate depăși capacitatea maximă"} (${space.capacity}).`);
+                return;
+            }
+        }
+
         setBookingLoading(true);
         try {
             const sortedDates = [...selectedDates].sort((a, b) => a.getTime() - b.getTime());
@@ -444,6 +468,7 @@ export default function SpaceDetailsPage() {
                     isOwnerBlock: false,
                     startTime: firstDate,
                     endTime: lastDate,
+                    guestCount: parsedGuestCount,
                     pricingOption: space?.isService ? undefined : selectedPolicy,
                     totalPrice: calculateTotalPrice(),
                     slots: Object.values(slots).map((s) => ({
@@ -505,9 +530,8 @@ export default function SpaceDetailsPage() {
         photos[selectedPhotoIndex]?.url ||
         "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
 
-    const ownerBlocks = existingBookings.filter((b: any) => b.accessCode === "OWNER_BLOCK");
-    const hasOwnerBlocks = ownerBlocks.length > 0;
-    const blockedPeriods = formatOwnerBlockedPeriods(ownerBlocks);
+    const occupancy = getActiveSpaceOccupancy(existingBookings);
+    const upcomingOwnerBlocks = occupancy.upcomingOwnerBlocks;
 
     return (
         <div className="min-h-screen bg-gray-50/50 pb-20">
@@ -947,17 +971,25 @@ export default function SpaceDetailsPage() {
                                 </div>
                             )}
 
-                            {hasOwnerBlocks && (
+                            {occupancy.isOccupiedNow && (
                                 <div className="p-3 rounded-2xl bg-red-50 border border-red-200 space-y-1.5">
                                     <div className="flex items-center justify-between text-[11px] font-extrabold text-red-700 uppercase">
                                         <span className="flex items-center gap-1.5">
                                             <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
                                             {t("card.occupied100")}
                                         </span>
-                                        <span>{t("card.otherSources")}</span>
+                                        <span>
+                                            {occupancy.isCurrentlyBlockedByOwner
+                                                ? t("card.otherSources")
+                                                : t("card.fullyBookedNow") || "COMPLET REZERVAT"}
+                                        </span>
                                     </div>
                                     <div className="text-[11px] font-bold text-red-700 leading-snug break-words">
-                                        {t("card.blockedDatesLabel")} {blockedPeriods.join(", ")}
+                                        {t("card.blockedDatesLabel")}{" "}
+                                        {(occupancy.isCurrentlyBlockedByOwner
+                                            ? occupancy.activeBlockedPeriods
+                                            : occupancy.activeFullyBookedPeriods
+                                        ).join(", ")}
                                     </div>
                                 </div>
                             )}
@@ -973,6 +1005,48 @@ export default function SpaceDetailsPage() {
                                     <p className="text-xs text-violet-700 leading-relaxed">
                                         {t("space.ownerBlockDesc")}
                                     </p>
+                                </div>
+                            )}
+
+                            {!isOwnerProfile && !space.isService && (
+                                <div className="space-y-2 p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <label
+                                            htmlFor="booking-guest-count"
+                                            className="text-xs font-extrabold uppercase tracking-wider text-teal-950 flex items-center gap-1.5"
+                                        >
+                                            <Users className="w-4 h-4 text-[#008080]" />
+                                            <span>{t("space.numberOfPeopleLabel") || "Număr de persoane"}</span>
+                                            <span className="text-red-500">*</span>
+                                        </label>
+                                        {space.capacity > 0 && (
+                                            <span className="text-[11px] font-bold text-teal-800 bg-white px-2 py-0.5 rounded-full border border-teal-200">
+                                                {t("space.maxCapacityHint") || "Max."} {space.capacity} {t("explore.ppl")}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <input
+                                        id="booking-guest-count"
+                                        type="number"
+                                        min={1}
+                                        max={space.capacity > 0 ? space.capacity : 500}
+                                        step={1}
+                                        required
+                                        value={guestCount}
+                                        onChange={(e) => setGuestCount(e.target.value)}
+                                        placeholder={t("space.numberOfPeoplePlaceholder") || "Introdu numărul de persoane..."}
+                                        className="w-full h-10 px-3.5 rounded-xl border border-teal-200 bg-white text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#008080]"
+                                    />
+                                    {guestCount.trim() !== "" &&
+                                        (Number(guestCount) < 1 ||
+                                            !Number.isInteger(Number(guestCount)) ||
+                                            (space.capacity > 0 && Number(guestCount) > space.capacity)) && (
+                                            <p className="text-[11px] font-bold text-red-600">
+                                                {space.capacity > 0 && Number(guestCount) > space.capacity
+                                                    ? `${t("space.errGuestCountExceeds") || "Depășește capacitatea maximă"} (${space.capacity}).`
+                                                    : (t("space.errGuestCountRequired") || "Minim 1 persoană.")}
+                                            </p>
+                                        )}
                                 </div>
                             )}
 
@@ -1030,13 +1104,13 @@ export default function SpaceDetailsPage() {
                                         {bookingLoading ? t("space.blockingDates") : t("space.blockDatesBtn")}
                                     </Button>
 
-                                    {ownerBlocks.length > 0 && (
+                                    {upcomingOwnerBlocks.length > 0 && (
                                         <div className="pt-3 border-t border-gray-100 space-y-2">
                                             <div className="text-xs font-extrabold uppercase tracking-wider text-gray-600">
-                                                {t("card.blockedDatesLabel")} ({ownerBlocks.length})
+                                                {t("card.blockedDatesLabel")} ({upcomingOwnerBlocks.length})
                                             </div>
                                             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                                                {ownerBlocks.map((b: any) => (
+                                                {upcomingOwnerBlocks.map((b: any) => (
                                                     <div
                                                         key={b.id}
                                                         className="flex items-center justify-between px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-xs"
@@ -1225,6 +1299,9 @@ export default function SpaceDetailsPage() {
                                     >
                                         {bookingLoading ? t("space.processing") : t("space.requestBooking")}
                                     </Button>
+                                    <p className="text-[11px] text-center text-gray-500 font-medium leading-snug">
+                                        {t("privacy.finalizeToChat") || "Finalizează rezervarea pentru a debloca Chat-ul securizat cu gazda."}
+                                    </p>
                                 </>
                             )}
                         </div>
@@ -1252,7 +1329,7 @@ export default function SpaceDetailsPage() {
                         <div className="my-3 p-3 bg-red-50/70 border border-red-200 rounded-xl text-center space-y-1">
                             <p className="text-sm font-bold text-red-950 truncate">{space.name}</p>
                             <p className="text-xs text-red-700">{space.city} • {space.address}</p>
-                            {space.owner?.email && (
+                            {isAdmin && space.owner?.email && (
                                 <p className="text-[11px] font-mono text-red-600">
                                     {t("space.ownerLabel") || "Owner:"} {space.owner.email}
                                 </p>
@@ -1333,6 +1410,12 @@ export default function SpaceDetailsPage() {
                                             <span>{t(k)}</span>
                                         </div>
                                     ))}
+                                </div>
+
+                                {/* Starting Clock Clarification Note */}
+                                <div className="p-3 rounded-2xl bg-teal-50/90 border border-teal-200 text-xs font-bold text-teal-900 leading-relaxed flex items-start gap-2">
+                                    <Clock className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                    <span>{t("policy.common.clockStartNote")}</span>
                                 </div>
 
                                 {/* Cancellation Table */}

@@ -58,6 +58,7 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
             const serviceKeywords: Record<string, string[]> = {
                 curatenie: ["curatenie", "curățenie", "clean", "igienizare"],
                 catering: ["catering", "coffee", "mancare", "kitchen", "cocina"],
+                echipamente: ["tehnic", "tech", "wifi", "internet", "it", "asistență", "echipamente", "audio", "video", "lumini", "led"],
                 fotografie: ["foto", "video", "estudio", "camera"],
                 sonorizare: ["sunet", "sound", "dj", "audio", "microfon", "sonorizare"],
                 proiectoare: ["proiector", "ecran", "led", "tv", "projector"],
@@ -68,7 +69,8 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
                 hostess: ["hostess", "receptie", "protocol"]
             };
 
-            const keywords = serviceKeywords[category.toLowerCase()] || [category];
+            const normalizedCat = category.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const keywords = serviceKeywords[category.toLowerCase()] || serviceKeywords[normalizedCat.toLowerCase()] || [category, normalizedCat];
             where.OR = [
                 { serviceCategory: { contains: category, mode: 'insensitive' } },
                 ...keywords.map(kw => ({ serviceCategory: { contains: kw, mode: 'insensitive' } })),

@@ -16,6 +16,7 @@ import {
     Mail,
     Phone,
     User,
+    Users,
     X,
     MessageSquare,
     CreditCard,
@@ -164,7 +165,15 @@ export default function BookingsPage() {
                                                             {booking.totalPrice} RON
                                                         </span>
                                                     ) : (
-                                                        <BookingPriceBreakdown booking={booking} highlightOwnerNet />
+                                                        <>
+                                                            <BookingPriceBreakdown booking={booking} highlightOwnerNet />
+                                                            {Number(booking.guestCount) > 0 && (
+                                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                                                                    <Users className="w-3 h-3 text-teal-600" />
+                                                                    {booking.guestCount} {t("explore.ppl")}
+                                                                </span>
+                                                            )}
+                                                        </>
                                                     )}
                                                 </div>
 
@@ -178,39 +187,45 @@ export default function BookingsPage() {
                                                         </p>
                                                     )}
 
-                                                {/* Renter Contact Details */}
+                                                {/* Renter Info (No direct email/phone shared between profiles — use Chat) */}
                                                 <div className="p-2.5 rounded-xl bg-white/90 border border-yellow-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-                                                    <span className="font-black uppercase tracking-wider text-gray-500 text-[10px]">
-                                                        {t("owner.bookings.renterContactTitle")}:
-                                                    </span>
                                                     <span className="inline-flex items-center gap-1 font-bold text-gray-900">
                                                         <User className="w-3.5 h-3.5 text-violet-600" />
-                                                        {booking.renter?.name || booking.renter?.email || "Client"}
+                                                        {booking.renter?.name || (sessionRole === "ADMIN" ? booking.renter?.email : null) || "Client"}
                                                     </span>
-                                                    {booking.renter?.email && (
-                                                        <a
-                                                            href={`mailto:${booking.renter.email}`}
-                                                            className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700 hover:underline"
-                                                        >
-                                                            <Mail className="w-3.5 h-3.5 text-blue-600" />
-                                                            {booking.renter.email}
-                                                        </a>
-                                                    )}
-                                                    <span className="inline-flex items-center gap-1 font-semibold text-gray-700">
-                                                        <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                                                        {booking.renter?.phone ? (
-                                                            <a
-                                                                href={`tel:${booking.renter.phone}`}
-                                                                className="hover:underline text-emerald-800 font-bold"
-                                                            >
-                                                                {booking.renter.phone}
-                                                            </a>
-                                                        ) : (
-                                                            <span className="text-gray-400">
-                                                                {t("owner.bookings.noPhoneProvided")}
+                                                    {sessionRole === "ADMIN" ? (
+                                                        <>
+                                                            {booking.renter?.email && (
+                                                                <a
+                                                                    href={`mailto:${booking.renter.email}`}
+                                                                    className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700 hover:underline"
+                                                                >
+                                                                    <Mail className="w-3.5 h-3.5 text-blue-600" />
+                                                                    {booking.renter.email}
+                                                                </a>
+                                                            )}
+                                                            <span className="inline-flex items-center gap-1 font-semibold text-gray-700">
+                                                                <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                                                                {booking.renter?.phone ? (
+                                                                    <a
+                                                                        href={`tel:${booking.renter.phone}`}
+                                                                        className="hover:underline text-emerald-800 font-bold"
+                                                                    >
+                                                                        {booking.renter.phone}
+                                                                    </a>
+                                                                ) : (
+                                                                    <span className="text-gray-400">
+                                                                        {t("owner.bookings.noPhoneProvided")}
+                                                                    </span>
+                                                                )}
                                                             </span>
-                                                        )}
-                                                    </span>
+                                                        </>
+                                                    ) : (
+                                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
+                                                            <MessageSquare className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                                                            {t("privacy.useChatEncourage") || "Finalizează rezervarea și comunică exclusiv prin Chat-ul platformei."}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
                                             {canApproveThisBooking ? (
@@ -352,7 +367,7 @@ export default function BookingsPage() {
                 </h2>
                 <div className="grid gap-4">
                     {recentBookings.map((booking) => (
-                        <OwnerBookingHistoryItem key={booking.id} booking={booking} />
+                        <OwnerBookingHistoryItem key={booking.id} booking={booking} isAdmin={sessionRole === "ADMIN"} />
                     ))}
                 </div>
             </div>
@@ -384,7 +399,7 @@ export default function BookingsPage() {
 
                     <div className="grid gap-4">
                         {myCustomerBookings.map((booking) => (
-                            <OwnerCustomerBookingCard key={booking.id} booking={booking} onUpdate={fetchData} />
+                            <OwnerCustomerBookingCard key={booking.id} booking={booking} onUpdate={fetchData} isAdmin={sessionRole === "ADMIN"} />
                         ))}
                     </div>
                 </div>
@@ -393,7 +408,7 @@ export default function BookingsPage() {
     );
 }
 
-function OwnerBookingHistoryItem({ booking }: { booking: any }) {
+function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; isAdmin?: boolean }) {
     const { t } = useLanguage();
     const isService = Boolean(booking.space?.isService);
     const isOwnerBlock = booking.accessCode === "OWNER_BLOCK";
@@ -514,7 +529,15 @@ function OwnerBookingHistoryItem({ booking }: { booking: any }) {
                                     {booking.totalPrice} RON
                                 </span>
                             ) : (
-                                <BookingPriceBreakdown booking={booking} highlightOwnerNet />
+                                <>
+                                    <BookingPriceBreakdown booking={booking} highlightOwnerNet />
+                                    {Number(booking.guestCount) > 0 && (
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                                            <Users className="w-3 h-3 text-teal-600" />
+                                            {booking.guestCount} {t("explore.ppl")}
+                                        </span>
+                                    )}
+                                </>
                             )
                         )}
                     </div>
@@ -524,46 +547,64 @@ function OwnerBookingHistoryItem({ booking }: { booking: any }) {
                             {`${t("card.occupied100")} • ${t("card.otherSources")} (${t("card.notAvailable")})`}
                         </p>
                     ) : (
-                        /* Customer Contact Details for Confirmed / Reserved Space */
+                        /* Customer Info for Confirmed / Reserved Space (No direct email/phone shared — encourage Chat) */
                         <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-                            <span className="font-black uppercase tracking-wider text-gray-500 text-[10px]">
-                                {t("owner.bookings.renterContactTitle")}:
-                            </span>
                             <span className="inline-flex items-center gap-1 font-bold text-gray-900">
                                 <User className="w-3.5 h-3.5 text-violet-600" />
-                                {booking.renter?.name || booking.renter?.email || "Customer"}
+                                {booking.renter?.name || (isAdmin ? booking.renter?.email : null) || "Customer"}
                             </span>
-                            {booking.renter?.email && (
-                                <a
-                                    href={`mailto:${booking.renter.email}`}
-                                    className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700 hover:underline"
-                                >
-                                    <Mail className="w-3.5 h-3.5 text-blue-600" />
-                                    {booking.renter.email}
-                                </a>
-                            )}
-                            <span className="inline-flex items-center gap-1 font-semibold text-gray-700">
-                                <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                                {booking.renter?.phone ? (
-                                    <a
-                                        href={`tel:${booking.renter.phone}`}
-                                        className="hover:underline text-emerald-800 font-bold"
-                                    >
-                                        {booking.renter.phone}
-                                    </a>
-                                ) : (
-                                    <span className="text-gray-400">
-                                        {t("owner.bookings.noPhoneProvided")}
+                            {isAdmin ? (
+                                <>
+                                    {booking.renter?.email && (
+                                        <a
+                                            href={`mailto:${booking.renter.email}`}
+                                            className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700 hover:underline"
+                                        >
+                                            <Mail className="w-3.5 h-3.5 text-blue-600" />
+                                            {booking.renter.email}
+                                        </a>
+                                    )}
+                                    <span className="inline-flex items-center gap-1 font-semibold text-gray-700">
+                                        <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                                        {booking.renter?.phone ? (
+                                            <a
+                                                href={`tel:${booking.renter.phone}`}
+                                                className="hover:underline text-emerald-800 font-bold"
+                                            >
+                                                {booking.renter.phone}
+                                            </a>
+                                        ) : (
+                                            <span className="text-gray-400">
+                                                {t("owner.bookings.noPhoneProvided")}
+                                            </span>
+                                        )}
                                     </span>
-                                )}
-                            </span>
+                                </>
+                            ) : (
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
+                                    <MessageSquare className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                                    {t("privacy.useChatEncourage") || "Finalizează rezervarea și comunică exclusiv prin Chat-ul platformei."}
+                                </span>
+                            )}
                         </div>
                     )}
 
                     {hasProof && proofRef && (
-                        <p className="text-xs font-mono font-bold text-emerald-700">
-                            {t("renter.proofLabel")} {proofRef}
-                        </p>
+                        <div className="space-y-1">
+                            <p className="text-xs font-mono font-bold text-emerald-700">
+                                {t("renter.proofLabel")} {proofRef}
+                            </p>
+                            {!isService && (
+                                <p className="text-[11px] font-semibold text-emerald-800">
+                                    ⏱️ {t("policy.shortPostConfirmPaid")} (
+                                    {new Date(booking.transaction?.updatedAt || booking.updatedAt || booking.createdAt).toLocaleString([], {
+                                        dateStyle: "short",
+                                        timeStyle: "short",
+                                    })}
+                                    ).
+                                </p>
+                            )}
+                        </div>
                     )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-0 border-gray-100">
@@ -593,7 +634,7 @@ function OwnerBookingHistoryItem({ booking }: { booking: any }) {
     );
 }
 
-function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdate: () => void }) {
+function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { booking: any; onUpdate: () => void; isAdmin?: boolean }) {
     const { t } = useLanguage();
     const [isExpanded, setIsExpanded] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState<"CARD_STRIPE" | "BANK_TRANSFER" | "INVOICE">("CARD_STRIPE");
@@ -635,14 +676,14 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
         if (!file) return;
         setUploadedFileName(file.name);
         if (!proofReference.trim()) {
-            setProofReference(`RECEIPT-${file.name}`);
+            setProofReference(`PAYPROOF-${file.name}`);
         }
     };
 
     const handleSubmitProofOfPayment = async () => {
         const finalProof =
             proofReference.trim() ||
-            (uploadedFileName ? `RECEIPT-${uploadedFileName}` : `PAY-${Date.now().toString().slice(-6)}`);
+            (uploadedFileName ? `PAYPROOF-${uploadedFileName}` : `PAY-${Date.now().toString().slice(-6)}`);
 
         setSubmittingProof(true);
         try {
@@ -794,43 +835,57 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
                                     {booking.totalPrice} RON
                                 </span>
                             ) : (
-                                <BookingPriceBreakdown booking={booking} />
+                                <>
+                                    <BookingPriceBreakdown booking={booking} />
+                                    {Number(booking.guestCount) > 0 && (
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                                            <Users className="w-3 h-3 text-teal-600" />
+                                            {booking.guestCount} {t("explore.ppl")}
+                                        </span>
+                                    )}
+                                </>
                             )}
                         </div>
 
-                        {/* HOST CONTACT DETAILS */}
+                        {/* HOST INFO (No direct email/phone shared — finalize booking & use Chat) */}
                         <div className="p-2.5 rounded-xl bg-teal-50/70 border border-teal-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-                            <span className="font-black uppercase tracking-wider text-teal-900 text-[10px]">
-                                {t("owner.bookings.hostContactTitle") || "HOST CONTACT DETAILS"}:
-                            </span>
                             <span className="inline-flex items-center gap-1 font-bold text-gray-900">
                                 <User className="w-3.5 h-3.5 text-teal-700" />
-                                {booking.space?.owner?.name || booking.space?.owner?.email || "Host"}
+                                {booking.space?.owner?.name || (isAdmin ? booking.space?.owner?.email : null) || "Host"}
                             </span>
-                            {booking.space?.owner?.email && (
-                                <a
-                                    href={`mailto:${booking.space.owner.email}`}
-                                    className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700 hover:underline"
-                                >
-                                    <Mail className="w-3.5 h-3.5 text-blue-600" />
-                                    {booking.space.owner.email}
-                                </a>
-                            )}
-                            <span className="inline-flex items-center gap-1 font-semibold text-gray-700">
-                                <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                                {booking.space?.owner?.phone ? (
-                                    <a
-                                        href={`tel:${booking.space.owner.phone}`}
-                                        className="hover:underline text-emerald-800 font-bold"
-                                    >
-                                        {booking.space.owner.phone}
-                                    </a>
-                                ) : (
-                                    <span className="text-gray-400">
-                                        {t("owner.bookings.noPhoneProvided") || "No phone provided"}
+                            {isAdmin ? (
+                                <>
+                                    {booking.space?.owner?.email && (
+                                        <a
+                                            href={`mailto:${booking.space.owner.email}`}
+                                            className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700 hover:underline"
+                                        >
+                                            <Mail className="w-3.5 h-3.5 text-blue-600" />
+                                            {booking.space.owner.email}
+                                        </a>
+                                    )}
+                                    <span className="inline-flex items-center gap-1 font-semibold text-gray-700">
+                                        <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                                        {booking.space?.owner?.phone ? (
+                                            <a
+                                                href={`tel:${booking.space.owner.phone}`}
+                                                className="hover:underline text-emerald-800 font-bold"
+                                            >
+                                                {booking.space.owner.phone}
+                                            </a>
+                                        ) : (
+                                            <span className="text-gray-400">
+                                                {t("owner.bookings.noPhoneProvided") || "No phone provided"}
+                                            </span>
+                                        )}
                                     </span>
-                                )}
-                            </span>
+                                </>
+                            ) : (
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
+                                    <MessageSquare className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                                    {t("privacy.useChatEncourage") || "Finalizează rezervarea și comunică exclusiv prin Chat-ul platformei."}
+                                </span>
+                            )}
                         </div>
                     </div>
 
@@ -954,7 +1009,7 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <label className="cursor-pointer inline-flex items-center gap-1 text-xs text-blue-700 hover:text-blue-900 font-semibold">
                                 <UploadCloud className="w-3.5 h-3.5" />
-                                <span>{uploadedFileName || t("renter.uploadReceipt") || "Atașează chitanță/OP"}</span>
+                                <span>{uploadedFileName || t("renter.uploadProofBtn") || "Încarcă Dovadă Plată"}</span>
                                 <input type="file" onChange={handleProofFileUpload} className="hidden" />
                             </label>
                             <Button
@@ -966,15 +1021,30 @@ function OwnerCustomerBookingCard({ booking, onUpdate }: { booking: any; onUpdat
                                 {submittingProof ? t("common.loading") : (t("renter.submitProofBtn") || "Trimite Dovada de Plată")}
                             </Button>
                         </div>
+                        <p className="text-[11px] font-semibold text-blue-800/90">
+                            ⏱️ {t("policy.shortPostConfirmAwaiting")}
+                        </p>
                     </div>
                 )}
 
                 {/* Reserved / Proof of payment info */}
                 {hasProof && (
                     <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2 text-emerald-900 font-bold">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            <span>{t("renter.proofLabel") || "Dovadă înregistrată:"} {booking.paymentId || booking.transaction?.stripePaymentId}</span>
+                        <div className="space-y-0.5">
+                            <div className="flex items-center gap-2 text-emerald-900 font-bold">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                <span>{t("renter.proofLabel") || "Dovadă înregistrată:"} {booking.paymentId || booking.transaction?.stripePaymentId}</span>
+                            </div>
+                            {!isService && (
+                                <p className="text-[11px] font-semibold text-emerald-800 pl-6">
+                                    ⏱️ {t("policy.shortPostConfirmPaid")} (
+                                    {new Date(booking.transaction?.updatedAt || booking.updatedAt || booking.createdAt).toLocaleString([], {
+                                        dateStyle: "short",
+                                        timeStyle: "short",
+                                    })}
+                                    ).
+                                </p>
+                            )}
                         </div>
                         {booking.accessCode && booking.accessCode !== "OWNER_BLOCK" && (
                             <div className="font-mono font-black text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-md">

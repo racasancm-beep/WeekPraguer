@@ -49,10 +49,23 @@ export async function GET(req: Request) {
             include: {
                 space: {
                     include: {
-                        owner: { select: { id: true, name: true, email: true, phone: true } },
+                        owner: {
+                            select: {
+                                id: true,
+                                name: true,
+                                ...(isAdmin ? { email: true, phone: true } : {}),
+                            },
+                        },
                     },
                 },
-                renter: { select: { id: true, name: true, email: true, phone: true, companyName: true } },
+                renter: {
+                    select: {
+                        id: true,
+                        name: true,
+                        companyName: true,
+                        ...(isAdmin ? { email: true, phone: true } : {}),
+                    },
+                },
                 transaction: true,
             },
             orderBy: { createdAt: "desc" },

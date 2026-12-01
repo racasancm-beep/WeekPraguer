@@ -19,6 +19,7 @@ import {
     ChevronUp,
     Calendar,
     MessageSquare,
+    Users,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -256,7 +257,12 @@ function RenterDashboardContent() {
                     </div>
                 ) : (
                     bookings.map((booking) => (
-                        <BookingClientCard key={booking.id} booking={booking} onUpdate={fetchBookings} />
+                        <BookingClientCard
+                            key={booking.id}
+                            booking={booking}
+                            onUpdate={fetchBookings}
+                            isAdmin={userRole === "ADMIN"}
+                        />
                     ))
                 )}
             </div>
@@ -264,7 +270,7 @@ function RenterDashboardContent() {
     );
 }
 
-function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () => void }) {
+function BookingClientCard({ booking, onUpdate, isAdmin = false }: { booking: any; onUpdate: () => void; isAdmin?: boolean }) {
     const { t } = useLanguage();
     const [paymentMethod, setPaymentMethod] = useState<"CARD_STRIPE" | "BANK_TRANSFER" | "INVOICE">("CARD_STRIPE");
     const [proofReference, setProofReference] = useState("");
@@ -302,14 +308,14 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
         if (!file) return;
         setUploadedFileName(file.name);
         if (!proofReference.trim()) {
-            setProofReference(`RECEIPT-${file.name}`);
+            setProofReference(`PAYPROOF-${file.name}`);
         }
     };
 
     const handleSubmitProofOfPayment = async () => {
         const finalProof =
             proofReference.trim() ||
-            (uploadedFileName ? `RECEIPT-${uploadedFileName}` : `PAY-${Date.now().toString().slice(-6)}`);
+            (uploadedFileName ? `PAYPROOF-${uploadedFileName}` : `PAY-${Date.now().toString().slice(-6)}`);
 
         setSubmittingProof(true);
         try {
@@ -373,9 +379,17 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                         <div className="font-bold text-lg text-gray-900 group-hover:text-[#008080] transition-colors truncate">
                             {booking.space?.name}
                         </div>
-                        <div className="text-sm font-medium text-gray-600 flex items-center gap-1.5">
-                            <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
-                            <span>{formatReservationPeriod(booking)}</span>
+                        <div className="text-sm font-medium text-gray-600 flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5">
+                                <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
+                                <span>{formatReservationPeriod(booking)}</span>
+                            </span>
+                            {!isService && Number(booking.guestCount) > 0 && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+                                    <Users className="w-3 h-3 text-teal-600" />
+                                    {booking.guestCount} {t("explore.ppl")}
+                                </span>
+                            )}
                         </div>
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
@@ -434,13 +448,19 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
                 <div>
                     <CardTitle className="text-xl">{booking.space?.name}</CardTitle>
-                    {booking.renter?.email && (
+                    {isAdmin && booking.renter?.email && (
                         <p className="text-xs text-gray-500 font-mono mt-0.5">
                             {t("renter.roleBadge")}: {booking.renter.name || booking.renter.email} ({booking.renter.email})
                         </p>
                     )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-between sm:justify-end">
+                    {!isService && Number(booking.guestCount) > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200">
+                            <Users className="w-3.5 h-3.5 text-teal-600" />
+                            {booking.guestCount} {t("explore.ppl")}
+                        </span>
+                    )}
                     <Badge
                         className={
                             isServiceConfirmed
@@ -573,9 +593,14 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                 {/* STAGE 1: PENDING FOR CONFIRMATION (Waiting for Owner Approval) */}
                 {isPending && (
                     <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-amber-900 font-semibold">
-                        <div className="flex items-center gap-3">
-                            <Clock className="w-5 h-5 text-amber-600 shrink-0" />
-                            <span>{t("renter.pendingDesc")}</span>
+                        <div className="flex items-start gap-3">
+                            <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                            <div>
+                                <span>{t("renter.pendingDesc")}</span>
+                                <p className="text-[11px] text-amber-800/90 mt-1 font-medium">
+                                    {t("privacy.finalizeToChat") || "Finalizează rezervarea pentru a debloca Chat-ul securizat cu gazda."}
+                                </p>
+                            </div>
                         </div>
                         <span className="text-[11px] font-bold text-amber-800 bg-white/80 border border-amber-200 px-2.5 py-1 rounded-lg shrink-0">
                             {isService
@@ -636,9 +661,14 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                                         : "bg-white text-gray-700 border-gray-200 hover:border-blue-300"
                                 }`}
                             >
-                                🧾 Factură Fiscală / Chitanță
+                                🧾 {t("renter.payMethodInvoice") || "Factură Fiscală"}
                             </button>
                         </div>
+
+                        <p className="text-[11px] font-semibold text-blue-800/90 flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                            <span>{t("policy.shortPostConfirmAwaiting")}</span>
+                        </p>
 
                         {/* Proof of Payment Input & File Attachment */}
                         <div className="flex flex-col sm:flex-row gap-2.5">
@@ -687,6 +717,14 @@ function BookingClientCard({ booking, onUpdate }: { booking: any; onUpdate: () =
                                         {t("renter.proofLabel")} {proofDisplay}
                                     </div>
                                 )}
+                                <p className="text-[11px] font-semibold text-emerald-900 mt-1">
+                                    ⏱️ {t("policy.shortPostConfirmPaid")} (
+                                    {new Date(booking.transaction?.updatedAt || booking.updatedAt || booking.createdAt).toLocaleString([], {
+                                        dateStyle: "short",
+                                        timeStyle: "short",
+                                    })}
+                                    ).
+                                </p>
                             </div>
                         </div>
 
