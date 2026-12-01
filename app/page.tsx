@@ -9,7 +9,6 @@ import {
     CheckCircle2,
     MapPin,
     Clock,
-    Search,
     Utensils,
     Laptop,
     Camera,
@@ -40,6 +39,16 @@ export default function HomePage() {
     const [topSpaceCategories, setTopSpaceCategories] = useState<{ id: string; rawCategory: string; count: number }[]>([]);
     const [topServiceCategories, setTopServiceCategories] = useState<{ id: string; rawCategory: string; count: number }[]>([]);
     const [categoriesLoading, setCategoriesLoading] = useState(true);
+
+    const userRole = (session?.user as any)?.role;
+    const isOwnerOrAdmin = userRole === "OWNER" || userRole === "SERVICE_OWNER" || userRole === "ADMIN";
+    const handleListSpaceClick = () => {
+        if (isOwnerOrAdmin) {
+            router.push("/owner/dashboard/listings/create");
+        } else {
+            setListSpaceModalOpen(true);
+        }
+    };
 
     const handleSearch = (overrideCity?: string) => {
         const cityToSearch = (overrideCity !== undefined ? overrideCity : searchCity).trim();
@@ -211,7 +220,7 @@ export default function HomePage() {
                                     }}
                                     className="flex flex-col sm:flex-row gap-3"
                                 >
-                                    <div className="flex-1 px-4 py-2 flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-[#E2ECEC] bg-gray-50/50 sm:bg-transparent rounded-xl sm:rounded-none">
+                                    <div className="flex-1 min-w-0 px-4 py-2 flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-[#E2ECEC] bg-gray-50/50 sm:bg-transparent rounded-xl sm:rounded-none">
                                         <MapPin className="w-5 h-5 text-[#008080] flex-shrink-0" />
                                         <div className="flex-1">
                                             <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
@@ -324,12 +333,12 @@ export default function HomePage() {
                                     </div>
 
                                     <Button
-                                        type="submit"
+                                        type="button"
                                         size="lg"
-                                        className="relative z-40 w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-8 rounded-xl sm:rounded-2xl bg-[#008080] hover:bg-[#006F6F] text-white text-sm sm:text-base font-bold shadow-lg shadow-[#008080]/20 transition-all hover:scale-105 flex items-center justify-center gap-2"
+                                        onClick={handleListSpaceClick}
+                                        className="relative z-40 w-full sm:w-auto h-12 sm:h-14 px-5 sm:px-6 rounded-xl sm:rounded-2xl bg-[#008080] hover:bg-[#006F6F] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#008080]/20 transition-all hover:scale-105 flex items-center justify-center gap-2 whitespace-nowrap"
                                     >
-                                        <span>{t("hero.searchBtn")}</span>
-                                        <Search className="w-4 sm:w-5 h-4 sm:h-5" />
+                                        <span>{t("nav.listSpaceOrService") || "List a Space / Service Owner"}</span>
                                     </Button>
                                 </div>
                             </form>

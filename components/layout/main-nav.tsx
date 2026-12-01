@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
     Clock,
     Search,
@@ -33,7 +33,18 @@ import { useUnreadChat } from "@/lib/unread-chat-context";
 export function MainNav() {
     const { t } = useLanguage();
     const pathname = usePathname();
+    const router = useRouter();
+    const isHomePage = pathname === "/";
     const { data: session, status } = useSession();
+
+    const handleNavSearchSpaces = () => {
+        const heroCityInput =
+            typeof document !== "undefined"
+                ? (document.getElementById("hero-city") as HTMLInputElement | null)
+                : null;
+        const city = heroCityInput?.value?.trim() || "";
+        router.push(city ? `/explore?type=spaces&city=${encodeURIComponent(city)}` : "/explore?type=spaces");
+    };
     const { unreadCount } = useUnreadChat();
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -249,12 +260,22 @@ export function MainNav() {
                         <LanguageSelector variant="dropdown" />
 
                         {!session && (
-                            <Button
-                                onClick={() => setListSpaceModalOpen(true)}
-                                className="bg-[#008080] hover:bg-[#006F6F] text-white rounded-2xl px-5 h-11 font-bold shadow-md shadow-[#008080]/20 transition-all hover:-translate-y-0.5 active:translate-y-0"
-                            >
-                                {t("nav.listSpaceOrService") || "List a Space / Service Owner"}
-                            </Button>
+                            isHomePage ? (
+                                <Button
+                                    onClick={handleNavSearchSpaces}
+                                    className="bg-[#008080] hover:bg-[#006F6F] text-white rounded-2xl px-5 h-11 font-bold shadow-md shadow-[#008080]/20 transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2"
+                                >
+                                    <span>{t("hero.searchBtn")}</span>
+                                    <Search className="w-4 h-4" />
+                                </Button>
+                            ) : (
+                                <Button
+                                    onClick={() => setListSpaceModalOpen(true)}
+                                    className="bg-[#008080] hover:bg-[#006F6F] text-white rounded-2xl px-5 h-11 font-bold shadow-md shadow-[#008080]/20 transition-all hover:-translate-y-0.5 active:translate-y-0"
+                                >
+                                    {t("nav.listSpaceOrService") || "List a Space / Service Owner"}
+                                </Button>
+                            )
                         )}
                     </div>
 
@@ -443,16 +464,29 @@ export function MainNav() {
                             <div className="p-4 border-t border-gray-100 bg-gray-50/70 space-y-2">
                                 {!session ? (
                                     <>
-                                        <Button
-                                            onClick={() => {
-                                                setMobileMenuOpen(false);
-                                                setListSpaceModalOpen(true);
-                                            }}
-                                            className="w-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold h-11 rounded-xl shadow-sm text-xs"
-                                        >
-                                            <PlusCircle className="w-4 h-4 mr-1.5" />
-                                            {t("nav.listSpaceOrService") || "List a Space / Service Owner"}
-                                        </Button>
+                                        {isHomePage ? (
+                                            <Button
+                                                onClick={() => {
+                                                    setMobileMenuOpen(false);
+                                                    handleNavSearchSpaces();
+                                                }}
+                                                className="w-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold h-11 rounded-xl shadow-sm text-xs"
+                                            >
+                                                <Search className="w-4 h-4 mr-1.5" />
+                                                {t("hero.searchBtn")}
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                onClick={() => {
+                                                    setMobileMenuOpen(false);
+                                                    setListSpaceModalOpen(true);
+                                                }}
+                                                className="w-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold h-11 rounded-xl shadow-sm text-xs"
+                                            >
+                                                <PlusCircle className="w-4 h-4 mr-1.5" />
+                                                {t("nav.listSpaceOrService") || "List a Space / Service Owner"}
+                                            </Button>
+                                        )}
 
                                         <Link
                                             href={loginNavHref}
