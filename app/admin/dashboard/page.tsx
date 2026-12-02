@@ -32,7 +32,11 @@ import {
     Send,
     Loader2,
     Check,
-    Sparkles
+    Sparkles,
+    Globe,
+    Monitor,
+    Smartphone,
+    Tablet
 } from "lucide-react";
 import {
     BarChart,
@@ -163,6 +167,33 @@ interface AdminData {
         avgOwnerLevel: number;
         highestGenieLevel: number;
         totalConfirmedReferrals: number;
+    };
+    siteTraffic?: {
+        totalPageViews: number;
+        viewsLast30Days: number;
+        viewsToday: number;
+        uniqueVisitors30d: number;
+        dailyTrend: {
+            date: string;
+            pageViews: number;
+            uniqueVisitors: number;
+        }[];
+        topPages: {
+            path: string;
+            views: number;
+            uniqueVisitors: number;
+        }[];
+        topReferrers: {
+            source: string;
+            views: number;
+        }[];
+        deviceBreakdown: {
+            desktop: number;
+            mobile: number;
+            tablet: number;
+        };
+        ga4Configured: boolean;
+        ga4MeasurementId: string | null;
     };
     activityTrend: {
         month: string;
@@ -1193,6 +1224,184 @@ export default function AdminDashboard() {
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
+            </Card>
+
+            {/* WEBSITE TRAFFIC ANALYTICS: Built-in GDPR PageView Stats + GA4 Status */}
+            <Card id="site-traffic" className="scroll-mt-32 border-2 border-teal-200 shadow-2xl p-6 bg-white dark:bg-gray-950">
+                <div className="mb-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+                    <div>
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-[#006F6F] text-[11px] font-black uppercase tracking-wider mb-2 border border-teal-200">
+                            <Globe className="w-3.5 h-3.5 text-[#008080]" />
+                            {t("admin.traffic.badge") || "Website Traffic Analytics"}
+                        </div>
+                        <CardTitle className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
+                            {t("admin.traffic.title") || "Site Traffic & Visitor Analytics"}
+                        </CardTitle>
+                        <CardDescription className="mt-1">
+                            {t("admin.traffic.desc") || "Live page views, unique visitors, top visited pages, traffic sources, and device breakdown (last 30 days)"}
+                        </CardDescription>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <span
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                                data.siteTraffic?.ga4Configured
+                                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                    : "bg-amber-50 text-amber-800 border-amber-200"
+                            }`}
+                        >
+                            <span
+                                className={`w-2 h-2 rounded-full ${
+                                    data.siteTraffic?.ga4Configured ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                                }`}
+                            />
+                            {data.siteTraffic?.ga4Configured
+                                ? `${t("admin.traffic.ga4Connected") || "GA4 Connected"} (${data.siteTraffic.ga4MeasurementId})`
+                                : (t("admin.traffic.ga4Pending") || "GA4 Ready (set NEXT_PUBLIC_GA_MEASUREMENT_ID)")}
+                        </span>
+                        <a
+                            href="https://analytics.google.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#008080] hover:bg-[#006F6F] text-white text-xs font-bold transition-colors"
+                        >
+                            <span>{t("admin.traffic.openGa4") || "Open Google Analytics"}</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                    </div>
+                </div>
+
+                {/* 4 Traffic KPI Tiles */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div className="p-4 rounded-2xl bg-teal-50/80 border border-teal-200">
+                        <p className="text-[10px] font-bold uppercase text-teal-700">{t("admin.traffic.viewsToday") || "Views Today"}</p>
+                        <p className="text-2xl font-black text-teal-950 mt-0.5">{(data.siteTraffic?.viewsToday ?? 0).toLocaleString()}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-blue-50/80 border border-blue-200">
+                        <p className="text-[10px] font-bold uppercase text-blue-700">{t("admin.traffic.views30d") || "Views (30d)"}</p>
+                        <p className="text-2xl font-black text-blue-950 mt-0.5">{(data.siteTraffic?.viewsLast30Days ?? 0).toLocaleString()}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-violet-50/80 border border-violet-200">
+                        <p className="text-[10px] font-bold uppercase text-violet-700">{t("admin.traffic.uniqueVisitors") || "Unique Visitors (30d)"}</p>
+                        <p className="text-2xl font-black text-violet-950 mt-0.5">{(data.siteTraffic?.uniqueVisitors30d ?? 0).toLocaleString()}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                        <p className="text-[10px] font-bold uppercase text-gray-500">{t("admin.traffic.allTimeViews") || "All-Time Views"}</p>
+                        <p className="text-2xl font-black text-gray-900 mt-0.5">{(data.siteTraffic?.totalPageViews ?? 0).toLocaleString()}</p>
+                    </div>
+                </div>
+
+                {/* 14-Day Traffic Area Chart */}
+                <div className="h-[300px] w-full mb-6">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={data.siteTraffic?.dailyTrend || []} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                            <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 600 }} />
+                            <YAxis axisLine={false} tickLine={false} allowDecimals={false} tick={{ fontSize: 12 }} />
+                            <Tooltip contentStyle={{ borderRadius: "16px", border: "1px solid #cbd5e1", boxShadow: "0 15px 25px -5px rgb(0 0 0 / 0.1)" }} />
+                            <Legend verticalAlign="top" align="center" iconType="circle" wrapperStyle={{ paddingBottom: "16px" }} />
+                            <Area
+                                type="monotone"
+                                dataKey="pageViews"
+                                name={t("admin.traffic.legendViews") || "Page Views"}
+                                stroke="#008080"
+                                fill="#ccfbf1"
+                                strokeWidth={2.5}
+                            />
+                            <Area
+                                type="monotone"
+                                dataKey="uniqueVisitors"
+                                name={t("admin.traffic.legendVisitors") || "Unique Visitors"}
+                                stroke="#3b82f6"
+                                fill="#dbeafe"
+                                strokeWidth={2.5}
+                            />
+                        </AreaChart>
+                    </ResponsiveContainer>
+                </div>
+
+                {/* Top Visited Pages + Sources & Devices */}
+                {(data.siteTraffic?.viewsLast30Days ?? 0) === 0 ? (
+                    <div className="p-6 rounded-2xl bg-gray-50 border border-gray-200 text-center text-xs font-semibold text-gray-500">
+                        {t("admin.traffic.noData") || "No consented traffic recorded yet. Visitors who accept Analytics Cookies appear here automatically."}
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="p-4 rounded-2xl bg-gray-50/70 border border-gray-200 space-y-3">
+                            <h3 className="text-xs font-black uppercase tracking-wider text-gray-700">
+                                {t("admin.traffic.topPages") || "Top Visited Pages"}
+                            </h3>
+                            <div className="space-y-2.5">
+                                {(data.siteTraffic?.topPages || []).map((tp) => {
+                                    const maxViews = data.siteTraffic?.topPages?.[0]?.views || 1;
+                                    const pct = Math.max(8, Math.round((tp.views / maxViews) * 100));
+                                    return (
+                                        <div key={tp.path} className="space-y-1">
+                                            <div className="flex items-center justify-between text-xs">
+                                                <span className="font-mono font-bold text-gray-900 truncate pr-3">{tp.path}</span>
+                                                <span className="font-bold text-[#008080] shrink-0">
+                                                    {tp.views} ({tp.uniqueVisitors} uniq)
+                                                </span>
+                                            </div>
+                                            <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                                                <div className="h-full bg-[#008080] rounded-full" style={{ width: `${pct}%` }} />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="p-4 rounded-2xl bg-gray-50/70 border border-gray-200 space-y-4">
+                            <div className="space-y-2">
+                                <h3 className="text-xs font-black uppercase tracking-wider text-gray-700">
+                                    {t("admin.traffic.topSources") || "Traffic Sources"}
+                                </h3>
+                                <div className="space-y-1.5">
+                                    {(data.siteTraffic?.topReferrers || []).map((ref) => (
+                                        <div key={ref.source} className="flex items-center justify-between text-xs px-3 py-1.5 rounded-xl bg-white border border-gray-200">
+                                            <span className="font-semibold text-gray-800 truncate">{ref.source}</span>
+                                            <span className="font-black text-blue-700">{ref.views}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="space-y-2 pt-2 border-t border-gray-200">
+                                <h3 className="text-xs font-black uppercase tracking-wider text-gray-700">
+                                    {t("admin.traffic.devices") || "Device Breakdown"}
+                                </h3>
+                                <div className="grid grid-cols-3 gap-2.5 text-xs">
+                                    <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
+                                        <Monitor className="w-4 h-4 text-[#008080]" />
+                                        <div>
+                                            <p className="text-[10px] text-gray-400 font-bold uppercase">Desktop</p>
+                                            <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.desktop ?? 0}</p>
+                                        </div>
+                                    </div>
+                                    <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
+                                        <Smartphone className="w-4 h-4 text-blue-600" />
+                                        <div>
+                                            <p className="text-[10px] text-gray-400 font-bold uppercase">Mobile</p>
+                                            <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.mobile ?? 0}</p>
+                                        </div>
+                                    </div>
+                                    <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
+                                        <Tablet className="w-4 h-4 text-violet-600" />
+                                        <div>
+                                            <p className="text-[10px] text-gray-400 font-bold uppercase">Tablet</p>
+                                            <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.tablet ?? 0}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                <p className="mt-4 text-[11px] text-gray-500 font-medium">
+                    {t("admin.traffic.gdprNote") || "GDPR Compliant: Tracks only visitors who enable Analytics Cookies. Admin routes (/admin/*) are excluded."}
+                </p>
             </Card>
 
             {/* GRAPH 1: Platform Utilization (Hours Based) */}

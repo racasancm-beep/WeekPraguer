@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
-import { startOfMonth, endOfMonth, format, addMonths } from "date-fns";
+import { startOfMonth, endOfMonth, startOfDay, subDays, format, addMonths } from "date-fns";
 import { getBookingBreakdown } from "@/lib/pricing";
 import { calculateGenieLevel } from "@/lib/referral-utils";
 
@@ -14,8 +14,11 @@ export async function GET() {
     }
 
     try {
-        // Fetch all users, spaces, bookings, and referrals in parallel (single round-trip)
-        const [users, allSpaces, allBookings, allReferrals] = await Promise.all([
+        const now = new Date();
+        const thirtyDaysAgo = subDays(startOfDay(now), 29);
+
+        // Fetch all users, spaces, bookings, referrals, and page view metrics in parallel
+        const [users, allSpaces, allBookings, allReferrals, totalPageViews, recentPageViews] = await Promise.all([
             (prisma as any).user.findMany({
                 orderBy: { createdAt: "desc" }
             }),
@@ -27,6 +30,11 @@ export async function GET() {
             }),
             (prisma as any).referral.findMany({
                 select: { referrerId: true, status: true },
+            }),
+            (prisma as any).pageView.count(),
+            (prisma as any).pageView.findMany({
+                where: { createdAt: { gte: thirtyDaysAgo } },
+                orderBy: { createdAt: "desc" },
             }),
         ]);
 
@@ -274,6 +282,66 @@ export async function GET() {
             });
         }
 
+        // Site Traffic Analytics (GDPR-consented page views)
+        const todayStart = startOfDay(now);
+        const viewsLast30Days = recentPageViews.length;
+        const viewsToday = recentPageViews.filter((pv: any) => new Date(pv.createdAt) >= todayStart).length;
+
+        const visitorKey = (pv: any) => (pv.visitorId && String(pv.visitorId).trim()) || pv.id;
+        const uniqueVisitors30d = new Set(recentPageViews.map(visitorKey)).size;
+
+        const dailyTrend = Array.from({ length: 14 }, (_, idx) => {
+            const d = subDays(todayStart, 13 - idx);
+            const dayEnd = new Date(d);
+            dayEnd.setHours(23, 59, 59, 999);
+            const dayViews = recentPageViews.filter((pv: any) => {
+                const t = new Date(pv.createdAt);
+                return t >= d && t <= dayEnd;
+            });
+            return {
+                date: format(d, "dd MMM"),
+                pageViews: dayViews.length,
+                uniqueVisitors: new Set(dayViews.map(visitorKey)).size,
+            };
+        });
+
+        const pageMap = new Map<string, { views: number; visitors: Set<string> }>();
+        const referrerMap = new Map<string, number>();
+        const deviceBreakdown = { desktop: 0, mobile: 0, tablet: 0 };
+
+        for (const pv of recentPageViews) {
+            const p = pv.path || "/";
+            if (!pageMap.has(p)) {
+                pageMap.set(p, { views: 0, visitors: new Set() });
+            }
+            const pEntry = pageMap.get(p)!;
+            pEntry.views += 1;
+            pEntry.visitors.add(visitorKey(pv));
+
+            const src = pv.referrer || "Direct";
+            referrerMap.set(src, (referrerMap.get(src) || 0) + 1);
+
+            if (pv.deviceType === "mobile") deviceBreakdown.mobile += 1;
+            else if (pv.deviceType === "tablet") deviceBreakdown.tablet += 1;
+            else deviceBreakdown.desktop += 1;
+        }
+
+        const topPages = Array.from(pageMap.entries())
+            .map(([p, info]) => ({
+                path: p,
+                views: info.views,
+                uniqueVisitors: info.visitors.size,
+            }))
+            .sort((a, b) => b.views - a.views)
+            .slice(0, 8);
+
+        const topReferrers = Array.from(referrerMap.entries())
+            .map(([source, views]) => ({ source, views }))
+            .sort((a, b) => b.views - a.views)
+            .slice(0, 6);
+
+        const ga4MeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || null;
+
         return NextResponse.json({
             users: {
                 renters,
@@ -298,6 +366,18 @@ export async function GET() {
                 avgOwnerLevel,
                 highestGenieLevel,
                 totalConfirmedReferrals,
+            },
+            siteTraffic: {
+                totalPageViews,
+                viewsLast30Days,
+                viewsToday,
+                uniqueVisitors30d,
+                dailyTrend,
+                topPages,
+                topReferrers,
+                deviceBreakdown,
+                ga4Configured: Boolean(ga4MeasurementId),
+                ga4MeasurementId,
             },
         });
     } catch (error) {

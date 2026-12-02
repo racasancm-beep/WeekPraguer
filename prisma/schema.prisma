@@ -365,5 +365,22 @@ model CookieConsentLog {
   @@map("cookie_consent_logs")
 }
 
+model PageView {
+  id         String   @id @default(cuid())
+  path       String
+  referrer   String?
+  visitorId  String?
+  userId     String?
+  userRole   String?
+  deviceType String?  // "desktop" | "mobile" | "tablet"
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([visitorId])
+  @@map("page_views")
+}
+
 
 

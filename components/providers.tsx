@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/lib/i18n/language-context";
 import { UnreadChatProvider } from "@/lib/unread-chat-context";
 import { CookieConsentProvider } from "@/components/cookies/cookie-consent-context";
 import { CookieSettingsModal } from "@/components/cookies/cookie-settings-modal";
+import { SiteAnalyticsTracker } from "@/components/analytics/site-analytics-tracker";
 
 export function Providers({ children }: { children: React.ReactNode }) {
     const [queryClient] = useState(() => new QueryClient({
@@ -26,6 +27,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     <CookieConsentProvider>
                         <UnreadChatProvider>
                             {children}
+                            <SiteAnalyticsTracker />
                             <CookieSettingsModal />
                             <Toaster position="top-right" richColors />
                         </UnreadChatProvider>
