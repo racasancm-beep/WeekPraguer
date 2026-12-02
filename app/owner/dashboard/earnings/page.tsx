@@ -271,20 +271,6 @@ function EarningsPageContent() {
                             </p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <Link href="/owner/dashboard/listings/create">
-                            <Button size="sm" variant="outline" className="border-teal-300 text-teal-800 hover:bg-teal-50 font-bold rounded-xl text-xs h-9 px-3.5 flex items-center gap-1.5 shadow-xs">
-                                <Building2 className="w-3.5 h-3.5 text-teal-600" />
-                                {t("owner.earnings.listNewSpace") || "+ Adaugă Spațiu"}
-                            </Button>
-                        </Link>
-                        <Link href="/owner/dashboard/listings/create?type=SERVICE">
-                            <Button size="sm" className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl text-xs h-9 px-3.5 flex items-center gap-1.5 shadow-sm">
-                                <Sparkles className="w-3.5 h-3.5" />
-                                {t("service.addNewService") || "+ Adaugă Serviciu"}
-                            </Button>
-                        </Link>
-                    </div>
                 </div>
 
                 {spaces.length === 0 ? (
@@ -293,23 +279,9 @@ function EarningsPageContent() {
                         <p className="text-sm font-bold text-gray-700 dark:text-gray-300">
                             {t("owner.listings.noListingsYet") || "Nu ai adăugat încă nicio listare."}
                         </p>
-                        <p className="text-xs text-gray-500 mb-4 mt-1">
+                        <p className="text-xs text-gray-500 mt-1 mb-0">
                             Adaugă primul tău spațiu sau serviciu pentru a începe să primești rezervări de la clienți.
                         </p>
-                        <div className="flex items-center justify-center gap-3 flex-wrap">
-                            <Link href="/owner/dashboard/listings/create">
-                                <Button variant="outline" className="border-teal-300 text-teal-800 font-bold rounded-xl text-xs">
-                                    <Building2 className="w-3.5 h-3.5 mr-1 text-teal-600" />
-                                    {t("owner.earnings.listNewSpace") || "+ Adaugă Spațiu"}
-                                </Button>
-                            </Link>
-                            <Link href="/owner/dashboard/listings/create?type=SERVICE">
-                                <Button className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl text-xs">
-                                    <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-                                    {t("service.addNewService") || "+ Adaugă Serviciu"}
-                                </Button>
-                            </Link>
-                        </div>
                     </Card>
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
