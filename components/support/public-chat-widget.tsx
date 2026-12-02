@@ -114,23 +114,23 @@ export function PublicChatWidget() {
     };
 
     // When the Back to Home floating button is visible (on any page except "/"),
-    // the Support/Report widget sits cleanly ABOVE it (bottom-24 / 96px from bottom),
-    // ensuring they never overlap each other.
+    // the Support/Report widget sits cleanly ABOVE it, ensuring they never overlap each other.
     const hasHomeButton = pathname !== "/";
-    const bottomPositionClass = hasHomeButton ? "bottom-24" : "bottom-6";
+    const bottomPositionClass = hasHomeButton ? "bottom-16 sm:bottom-24" : "bottom-3 sm:bottom-6";
 
     return (
         <aside aria-label="Support & Inquiries Widget">
             {/* Floating Trigger Button */}
-            <div className={`fixed right-6 z-40 transition-all duration-300 ${bottomPositionClass}`}>
+            <div className={`fixed right-3 sm:right-6 z-40 transition-all duration-300 ${bottomPositionClass}`}>
                 {!isOpen && (
                     <button
                         onClick={() => setIsOpen(true)}
-                        className="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold shadow-2xl hover:scale-105 transition-all duration-300 border-2 border-white/20"
+                        className="group flex items-center justify-center gap-2.5 w-11 h-11 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold shadow-2xl hover:scale-105 transition-all duration-300 border-2 border-white/20"
                         title={t("inquiry.widgetBtn") || "Asistență & Întrebări"}
+                        aria-label={t("inquiry.widgetBtn") || "Asistență / Raportare"}
                     >
-                        <MessageSquare className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-                        <span className="text-xs tracking-wide">
+                        <MessageSquare className="w-5 h-5 group-hover:rotate-12 transition-transform shrink-0" />
+                        <span className="hidden sm:inline text-xs tracking-wide">
                             {t("inquiry.widgetBtn") || "Asistență / Raportare"}
                         </span>
                     </button>
@@ -139,7 +139,7 @@ export function PublicChatWidget() {
 
             {/* Chat Box Modal / Drawer */}
             {isOpen && (
-                <div className={`fixed right-6 z-50 w-[92vw] max-w-md bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border-2 border-teal-200 dark:border-teal-900/60 overflow-hidden flex flex-col max-h-[82vh] animate-in slide-in-from-bottom-5 duration-300 ${bottomPositionClass}`}>
+                <div className={`fixed inset-x-3 sm:inset-x-auto sm:right-6 z-50 w-auto sm:w-[92vw] sm:max-w-md bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border-2 border-teal-200 dark:border-teal-900/60 overflow-hidden flex flex-col max-h-[82vh] animate-in slide-in-from-bottom-5 duration-300 ${bottomPositionClass}`}>
                     {/* Header */}
                     <div className="p-4 bg-gradient-to-r from-teal-700 to-[#008080] text-white flex items-center justify-between shadow-sm">
                         <div className="flex items-center gap-2 min-w-0">

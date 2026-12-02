@@ -110,7 +110,7 @@ export default function AdminLayout({
     );
 
     return (
-        <div className="flex min-h-screen bg-gray-50 dark:bg-black">
+        <div className="flex flex-col md:flex-row min-h-screen bg-gray-50 dark:bg-black">
             {/* Desktop Sidebar positioned below MainNav */}
             <div className="hidden md:flex w-64 flex-col fixed top-[116px] bottom-0 left-0 z-30">
                 <Sidebar />
@@ -132,7 +132,7 @@ export default function AdminLayout({
             </div>
 
             <main className="flex-1 md:ml-64 flex flex-col min-w-0">
-                <div className="flex-1 p-4 md:p-8">
+                <div className="flex-1 p-4 md:p-8 pb-20 md:pb-8">
                     {children}
                 </div>
             </main>

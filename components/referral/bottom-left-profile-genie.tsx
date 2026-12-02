@@ -34,6 +34,12 @@ export function BottomLeftProfileGenie() {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [isMinimized, setIsMinimized] = useState(false);
 
+    useEffect(() => {
+        if (typeof window !== "undefined" && window.innerWidth < 768) {
+            setIsMinimized(true);
+        }
+    }, []);
+
     const userRole = (session?.user as any)?.role || "CUSTOMER";
     const isAdmin = userRole === "ADMIN";
 
@@ -128,7 +134,7 @@ export function BottomLeftProfileGenie() {
             {/* Left Down Corner Floating Badge (Hidden on desktop for sidebar pages to avoid duplication) */}
             <aside
                 aria-label="Profil Genie Level"
-                className={`fixed bottom-4 left-[76px] z-40 select-none transition-all duration-300 ${
+                className={`fixed bottom-3 left-[60px] sm:bottom-4 sm:left-[76px] z-40 select-none transition-all duration-300 ${
                     isSidebarPage ? "md:hidden" : ""
                 }`}
             >
@@ -146,7 +152,7 @@ export function BottomLeftProfileGenie() {
                     </button>
                 ) : (
                     /* Expanded: Compact, non-intrusive pill showing Genie image, Level, and quick action */
-                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-teal-300/90 dark:border-teal-700 shadow-xl max-w-[270px] hover:border-teal-500 transition-all">
+                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-teal-300/90 dark:border-teal-700 shadow-xl max-w-[calc(100vw-80px)] sm:max-w-[270px] hover:border-teal-500 transition-all">
                         {/* Genie Image in line with profile level */}
                         <div
                             onClick={() => setIsDialogOpen(true)}

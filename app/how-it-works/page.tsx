@@ -43,7 +43,7 @@ export default function HowItWorksPage() {
     const listHref = session ? "/owner/dashboard/listings/create" : null;
 
     return (
-        <div className="min-h-screen bg-[#F3F8F8] text-[#1A2020]">
+        <div className="min-h-screen bg-[#F3F8F8] text-[#1A2020] pb-20 sm:pb-8">
             {/* Hero */}
             <section className="py-12 lg:py-16 bg-gradient-to-b from-[#E6F4F4] via-[#F3F8F8] to-white border-b border-[#E2ECEC]">
                 <div className="max-w-6xl mx-auto px-5 sm:px-6 text-center space-y-5">

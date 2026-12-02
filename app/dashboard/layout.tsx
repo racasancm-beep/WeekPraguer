@@ -124,7 +124,7 @@ export default function RenterLayout({
     );
 
     return (
-        <div className="flex min-h-screen bg-gray-50 dark:bg-black">
+        <div className="flex flex-col md:flex-row min-h-screen bg-gray-50 dark:bg-black">
             {/* Desktop Sidebar positioned below MainNav */}
             <aside className="hidden md:flex w-64 flex-col fixed top-[116px] bottom-0 left-0 z-30 shadow-2xl shadow-violet-500/5">
                 <Sidebar />
@@ -146,7 +146,7 @@ export default function RenterLayout({
             </div>
 
             <main className="flex-1 md:ml-64 flex flex-col overflow-y-auto">
-                <div className="flex-1 p-4 md:p-6 max-w-6xl mx-auto w-full">
+                <div className="flex-1 p-4 md:p-6 pb-20 md:pb-6 max-w-6xl mx-auto w-full">
                     {children}
                 </div>
             </main>

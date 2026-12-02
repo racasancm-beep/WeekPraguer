@@ -192,25 +192,12 @@ export default function HomePage() {
         <div className="min-h-screen bg-[#F3F8F8] text-[#1A2020] selection:bg-[#E6F4F4]">
             {/* Hero Section */}
             <main>
-                <section className="relative py-14 lg:py-24 overflow-x-clip bg-gradient-to-b from-[#E6F4F4]/60 via-[#F3F8F8] to-transparent">
-                    <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-                        <div className="space-y-8 relative z-20 animate-in fade-in slide-in-from-left duration-700">
-                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E6F4F4] text-[#006F6F] text-xs font-black uppercase tracking-widest border border-[#CCE4E4]">
-                                <Sparkles className="w-4 h-4 text-[#008080]" />
+                <section className="relative py-8 sm:py-14 lg:py-24 overflow-x-clip bg-gradient-to-b from-[#E6F4F4]/60 via-[#F3F8F8] to-transparent">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                        <div className="space-y-5 sm:space-y-8 relative z-20 animate-in fade-in slide-in-from-left duration-700">
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#E6F4F4] text-[#006F6F] text-[11px] sm:text-xs font-black uppercase tracking-widest border border-[#CCE4E4]">
+                                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#008080]" />
                                 {t("hero.badge")}
-                            </div>
-
-                            {/* Mobile-only Ambient Top-Right Genie */}
-                            <div
-                                onClick={startGenieAnimation}
-                                className="sm:hidden absolute -top-4 right-0 w-28 opacity-25 active:opacity-75 transition-opacity duration-300 pointer-events-auto cursor-pointer z-10"
-                                title="Atinge pentru a trezi Duhul"
-                            >
-                                <img
-                                    src={isGenieHovered ? "/genie-gold.png?v=7lvl" : "/genie-translucent.png?v=7lvl"}
-                                    alt="MyGenie Ambient Mascot"
-                                    className="w-full h-auto drop-shadow-md"
-                                />
                             </div>
 
                             <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.12] sm:leading-[1.05] text-[#1A2020] relative z-20">
@@ -223,7 +210,7 @@ export default function HomePage() {
                             </p>
 
                             {/* Hero Top 5 Cities + CTA Box (Genie tail emerges from green button) */}
-                            <div className="relative z-30 bg-white/95 backdrop-blur-md p-4 sm:p-5 rounded-3xl shadow-xl shadow-[#008080]/10 border border-[#D4E8E8]">
+                            <div className="relative z-30 bg-white/95 backdrop-blur-md p-3.5 sm:p-5 rounded-3xl shadow-xl shadow-[#008080]/10 border border-[#D4E8E8]">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="flex-1 min-w-0 space-y-2.5 sm:pr-4 sm:border-r sm:border-[#E2ECEC]">
                                         <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#006F6F]">
@@ -250,7 +237,55 @@ export default function HomePage() {
                                         </div>
                                     </div>
 
-                                    <div className="relative flex items-center shrink-0">
+                                    <div className="relative flex flex-col items-center sm:flex-row sm:items-center shrink-0 w-full sm:w-auto pt-1 sm:pt-0">
+                                        {/* Interactive Mobile Genie emerging cleanly from the top of the green button (zero overlap) */}
+                                        <div
+                                            onClick={startGenieAnimation}
+                                            title="Hover or click to awaken the Genie"
+                                            className="sm:hidden relative w-28 -mb-2.5 z-30 cursor-pointer select-none flex justify-center"
+                                        >
+                                            {(() => {
+                                                const genieLevel = isGenieHovered
+                                                    ? Math.min(7, Math.max(1, Math.ceil(solidProgress * 7)))
+                                                    : 0;
+                                                const levelFraction = genieLevel / 7;
+                                                const isFinalGoldLevel = genieLevel === 7;
+                                                return (
+                                                    <>
+                                                        <div
+                                                            className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white blur-md transition-opacity duration-300"
+                                                            style={{ opacity: 0.7 + levelFraction * 0.3 }}
+                                                        />
+                                                        <img
+                                                            src="/genie-translucent.png?v=7lvl"
+                                                            alt="White Translucent Genie"
+                                                            className="relative w-full h-auto object-contain transition-all duration-200"
+                                                            style={{
+                                                                opacity: isGenieHovered ? Math.max(0.15, 1 - levelFraction * 0.85) : 0.78,
+                                                                filter: `drop-shadow(0 6px 16px rgba(0, 111, 111, ${0.28 + levelFraction * 0.42}))`,
+                                                            }}
+                                                        />
+                                                        <img
+                                                            src="/genie-solid.png?v=7lvl"
+                                                            alt="Darkening Awakened Genie (Levels 1-6)"
+                                                            className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
+                                                            style={{
+                                                                opacity: isFinalGoldLevel ? 0 : levelFraction,
+                                                            }}
+                                                        />
+                                                        <img
+                                                            src="/genie-gold.png?v=7lvl"
+                                                            alt="Level 7 Genie with Golden Hat and Arm Jewelry"
+                                                            className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
+                                                            style={{
+                                                                opacity: isFinalGoldLevel ? 1 : 0,
+                                                            }}
+                                                        />
+                                                    </>
+                                                );
+                                            })()}
+                                        </div>
+
                                         {/* Interactive White Genie for Tablets & Desktop */}
                                         <div
                                             onMouseEnter={handleGenieMouseEnter}
@@ -494,23 +529,23 @@ export default function HomePage() {
                 </section>
 
                 {/* Host CTA */}
-                <section className="py-24 bg-gradient-to-r from-[#004D4D] via-[#006F6F] to-[#008080] text-white relative overflow-hidden">
-                    <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
-                        <div className="space-y-6">
+                <section className="py-14 sm:py-24 bg-gradient-to-r from-[#004D4D] via-[#006F6F] to-[#008080] text-white relative overflow-hidden">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+                        <div className="space-y-5 sm:space-y-6">
                             <span className="text-xs font-black uppercase tracking-widest text-teal-200">
                                 {t("host.badge")}
                             </span>
-                            <h2 className="text-4xl lg:text-5xl font-black tracking-tight">
+                            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
                                 {t("host.title")}
                             </h2>
-                            <p className="text-teal-100 text-base leading-relaxed">
+                            <p className="text-teal-100 text-sm sm:text-base leading-relaxed">
                                 {t("host.subtitle")}
                             </p>
                             <div className="flex gap-4 pt-2">
                                 <Button
                                     size="lg"
                                     onClick={() => setListSpaceModalOpen(true)}
-                                    className="bg-white text-[#006F6F] hover:bg-teal-50 font-bold rounded-2xl px-8 h-14 shadow-lg shadow-black/10"
+                                    className="bg-white text-[#006F6F] hover:bg-teal-50 font-bold rounded-2xl px-6 sm:px-8 h-12 sm:h-14 shadow-lg shadow-black/10"
                                 >
                                     {t("host.button")}
                                     <ArrowRight className="ml-2 w-4 h-4" />
@@ -523,22 +558,22 @@ export default function HomePage() {
                             />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-6">
-                            <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/15">
-                                <div className="text-3xl font-black text-teal-200 mb-2">{t("host.stat1.val")}</div>
-                                <div className="text-sm font-semibold">{t("host.stat1.label")}</div>
+                        <div className="grid grid-cols-2 gap-3 sm:gap-6">
+                            <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15">
+                                <div className="text-2xl sm:text-3xl font-black text-teal-200 mb-1 sm:mb-2">{t("host.stat1.val")}</div>
+                                <div className="text-xs sm:text-sm font-semibold">{t("host.stat1.label")}</div>
                             </div>
-                            <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/15">
-                                <div className="text-3xl font-black text-teal-200 mb-2">{t("host.stat2.val")}</div>
-                                <div className="text-sm font-semibold">{t("host.stat2.label")}</div>
+                            <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15">
+                                <div className="text-2xl sm:text-3xl font-black text-teal-200 mb-1 sm:mb-2">{t("host.stat2.val")}</div>
+                                <div className="text-xs sm:text-sm font-semibold">{t("host.stat2.label")}</div>
                             </div>
-                            <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/15">
-                                <div className="text-3xl font-black text-teal-200 mb-2">{t("host.stat3.val")}</div>
-                                <div className="text-sm font-semibold">{t("host.stat3.label")}</div>
+                            <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15">
+                                <div className="text-2xl sm:text-3xl font-black text-teal-200 mb-1 sm:mb-2">{t("host.stat3.val")}</div>
+                                <div className="text-xs sm:text-sm font-semibold">{t("host.stat3.label")}</div>
                             </div>
-                            <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/15">
-                                <div className="text-3xl font-black text-teal-200 mb-2">{t("host.stat4.val")}</div>
-                                <div className="text-sm font-semibold">{t("host.stat4.label")}</div>
+                            <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15">
+                                <div className="text-2xl sm:text-3xl font-black text-teal-200 mb-1 sm:mb-2">{t("host.stat4.val")}</div>
+                                <div className="text-xs sm:text-sm font-semibold">{t("host.stat4.label")}</div>
                             </div>
                         </div>
                     </div>
@@ -546,8 +581,8 @@ export default function HomePage() {
             </main>
 
             {/* Footer */}
-            <footer className="bg-[#111A1A] py-16 text-white border-t border-teal-950">
-                <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
+            <footer className="bg-[#111A1A] py-12 pb-20 sm:py-16 text-white border-t border-teal-950">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
                     <div className="space-y-4">
                         <Link href="/" className="flex items-center gap-2">
                             <div className="w-8 h-8 bg-[#008080] rounded-xl flex items-center justify-center">
@@ -604,28 +639,11 @@ export default function HomePage() {
                     </div>
                 </div>
 
-                <div className="max-w-7xl mx-auto px-6 pt-12 mt-12 border-t border-teal-950/60 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-400">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 mt-10 border-t border-teal-950/60 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-400">
                     <p>&copy; {new Date().getFullYear()} MyGenie. {t("footer.rights")}</p>
                     <p>{t("footer.tagline")}</p>
                 </div>
             </footer>
-
-            {/* Mobile Floating Host Prompt Bar */}
-            <div className="fixed bottom-3 inset-x-3 z-40 sm:hidden bg-white/95 backdrop-blur-md border border-teal-200 p-2.5 rounded-2xl shadow-xl flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></div>
-                    <span className="text-xs font-bold text-gray-800 truncate">
-                        {t("nav.listPrompt") || "Ai un spațiu sau serviciu?"}
-                    </span>
-                </div>
-                <Button
-                    size="sm"
-                    onClick={() => setListSpaceModalOpen(true)}
-                    className="bg-[#008080] hover:bg-[#006F6F] text-white text-xs font-bold px-3.5 h-8 rounded-xl shrink-0 shadow-sm"
-                >
-                    {t("nav.listSpaceBtn") || "+ Înscrie"}
-                </Button>
-            </div>
 
             {/* Public Support & Fraud Report Chat for Users/Visitors */}
             <PublicChatWidget />

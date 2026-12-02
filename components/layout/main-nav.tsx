@@ -73,9 +73,9 @@ export function MainNav() {
 
             {/* Second Navigation Bar (Contains Top-Left Logged-in User Profile + Logout & Language Selection) */}
             <nav className="w-full bg-white/95 backdrop-blur-xl border-b border-[#E2ECEC] shadow-sm">
-                <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 min-h-[80px] py-2 flex justify-between items-center gap-3">
+                <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 min-h-[64px] sm:min-h-[80px] py-2 flex justify-between items-center gap-2 sm:gap-3">
                     {/* Top-Left Corner: Logged-in User Profile (Name, Type, Email, Log Out) + Brand Logo */}
-                    <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
                         {status === "authenticated" && session?.user && (
                             <>
                                 {/* Mobile-only compact user avatar */}
@@ -153,11 +153,11 @@ export function MainNav() {
                             </>
                         )}
 
-                        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-                            <div className="w-10 h-10 bg-[#008080] rounded-2xl flex items-center justify-center shadow-md shadow-[#008080]/20 group-hover:scale-105 transition-transform duration-300">
-                                <Clock className="w-6 h-6 text-white" />
+                        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#008080] rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md shadow-[#008080]/20 group-hover:scale-105 transition-transform duration-300">
+                                <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                             </div>
-                            <span className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 group-hover:text-[#008080] transition-colors hidden sm:inline">
+                            <span className="text-base sm:text-2xl font-black tracking-tight text-gray-900 group-hover:text-[#008080] transition-colors">
                                 My<span className="text-[#008080]">Genie</span>
                             </span>
                         </Link>
