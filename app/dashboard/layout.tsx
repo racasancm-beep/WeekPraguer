@@ -4,7 +4,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, Calendar, LogOut, Menu, ShieldCheck } from "lucide-react";
+import { Calendar, LogOut, Menu, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -47,7 +47,6 @@ export default function RenterLayout({
 
     const navigation = [
         { name: t("renter.nav.myBookings"), href: "/dashboard", icon: Calendar },
-        { name: t("renter.nav.exploreSpaces"), href: "/explore", icon: Search },
     ];
 
     const Sidebar = () => (
