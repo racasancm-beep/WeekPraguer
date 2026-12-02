@@ -45,6 +45,7 @@ export const ro: Record<string, string> = {
         "hero.title2": "cu ora.",
         "hero.subtitle": "Platformă cu peste 640 de spații unice în România. Bucătării utilate, coworking, studiouri foto & video, săli de evenimente, săli de sport și terase.",
         "hero.cityLabel": "Oraș",
+        "hero.topCitiesTitle": "Top 5 orașe pe platformă",
         "hero.cityPlaceholder": "București, Cluj-Napoca...",
         "hero.searchBtn": "Caută Spații",
         "hero.verified": "640+ Spații Verificate",

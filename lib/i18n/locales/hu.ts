@@ -45,6 +45,7 @@ export const hu: Record<string, string> = {
         "hero.title2": "óránként.",
         "hero.subtitle": "Több mint 640 egyedi bérlehető helyszín Romániában. Felszerelt konyhák, coworking, fotó- és videóstúdiók, rendezvénytermek, edzőtermek és teraszok.",
         "hero.cityLabel": "Város",
+        "hero.topCitiesTitle": "Top 5 város a platformon",
         "hero.cityPlaceholder": "Bukarest, Kolozsvár...",
         "hero.searchBtn": "Helyszínek keresése",
         "hero.verified": "640+ Ellenőrzött Helyszín",

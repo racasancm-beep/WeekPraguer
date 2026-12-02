@@ -9,8 +9,44 @@ export interface TopCategoryItem {
     count: number;
 }
 
+export interface TopCityItem {
+    name: string;
+    count: number;
+}
+
+const CITY_DISPLAY_MAP: Record<string, string> = {
+    bucuresti: "București",
+    cluj: "Cluj-Napoca",
+    "cluj-napoca": "Cluj-Napoca",
+    timisoara: "Timișoara",
+    iasi: "Iași",
+    brasov: "Brașov",
+    constanta: "Constanța",
+    craiova: "Craiova",
+    sibiu: "Sibiu",
+    oradea: "Oradea",
+    galati: "Galați",
+    buzau: "Buzău",
+    prague: "Prague",
+    praha: "Prague",
+    berlin: "Berlin",
+    corbeanca: "Corbeanca",
+};
+
 function stripDiacritics(input: string): string {
     return input.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function normalizeCityDisplay(raw: string): { key: string; name: string } {
+    const trimmed = raw.trim();
+    const key = stripDiacritics(trimmed.toLowerCase());
+    const name =
+        CITY_DISPLAY_MAP[key] ||
+        trimmed
+            .split(/[\s-]+/)
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+            .join(" ");
+    return { key, name };
 }
 
 function normalizeSpaceCategory(raw: string): { id: string; rawCategory: string } {
@@ -95,13 +131,25 @@ export async function GET() {
                 isService: true,
                 category: true,
                 serviceCategory: true,
+                city: true,
             },
         });
 
         const spaceMap = new Map<string, TopCategoryItem>();
         const serviceMap = new Map<string, TopCategoryItem>();
+        const cityMap = new Map<string, TopCityItem>();
 
         for (const item of listings) {
+            if (item.city && item.city.trim()) {
+                const { key, name } = normalizeCityDisplay(item.city);
+                const existingCity = cityMap.get(key);
+                if (existingCity) {
+                    existingCity.count += 1;
+                } else {
+                    cityMap.set(key, { name, count: 1 });
+                }
+            }
+
             if (item.isService) {
                 const raw = item.serviceCategory || item.category;
                 if (!raw || !raw.trim()) continue;
@@ -130,10 +178,15 @@ export async function GET() {
                 .sort((a, b) => (b.count !== a.count ? b.count - a.count : a.id.localeCompare(b.id)))
                 .slice(0, 3);
 
+        const topCities = Array.from(cityMap.values())
+            .sort((a, b) => (b.count !== a.count ? b.count - a.count : a.name.localeCompare(b.name)))
+            .slice(0, 5);
+
         return NextResponse.json(
             {
                 spaceCategories: sortTop3(spaceMap),
                 serviceCategories: sortTop3(serviceMap),
+                topCities,
             },
             {
                 headers: {
@@ -144,7 +197,7 @@ export async function GET() {
     } catch (error) {
         console.error("Error computing top categories:", error);
         return NextResponse.json(
-            { spaceCategories: [], serviceCategories: [] },
+            { spaceCategories: [], serviceCategories: [], topCities: [] },
             { status: 500 }
         );
     }

@@ -45,6 +45,7 @@ export const de: Record<string, string> = {
         "hero.title2": "stundenweise.",
         "hero.subtitle": "Marktplatz mit über 640 einzigartigen Räumen in Rumänien. Profi-Küchen, Coworking, Foto- & Filmstudios, Veranstaltungsräume, Fitnessstudios und Terrassen.",
         "hero.cityLabel": "Stadt",
+        "hero.topCitiesTitle": "Top 5 Städte auf der Plattform",
         "hero.cityPlaceholder": "Bukarest, Klausenburg...",
         "hero.searchBtn": "Räume suchen",
         "hero.verified": "640+ Verifizierte Räume",

@@ -45,6 +45,7 @@ export const en: Record<string, string> = {
         "hero.title2": "by the hour.",
         "hero.subtitle": "Marketplace with over 640 unique spaces across Romania. Rental kitchens, coworking, photography & recording studios, event rooms, gyms and terraces.",
         "hero.cityLabel": "City",
+        "hero.topCitiesTitle": "Top 5 cities on the platform",
         "hero.cityPlaceholder": "București, Cluj-Napoca...",
         "hero.searchBtn": "Search Spaces",
         "hero.verified": "640+ Verified Spaces",
