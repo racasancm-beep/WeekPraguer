@@ -574,19 +574,19 @@ export default function HomePage() {
 
                     <div className="flex flex-col items-start md:items-end">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("footer.authorities")}</h4>
-                        <div className="flex items-center gap-3 flex-wrap md:justify-end">
+                        <div className="flex items-center gap-5 flex-wrap md:justify-end">
                             <a
                                 href="https://anpc.ro/"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="ANPC - Autoritatea Națională pentru Protecția Consumatorilor"
                                 title="ANPC - Autoritatea Națională pentru Protecția Consumatorilor"
-                                className="inline-flex items-center justify-center bg-white rounded-lg px-2.5 py-1.5 h-12 shadow-sm hover:opacity-90 transition-opacity"
+                                className="inline-flex items-center justify-center bg-transparent opacity-95 hover:opacity-100 transition-transform hover:scale-105"
                             >
                                 <img
-                                    src="/anpc-logo.png"
+                                    src="/anpc-logo.png?v=dark"
                                     alt="ANPC - Te respectă"
-                                    className="h-9 w-auto object-contain"
+                                    className="h-11 sm:h-12 w-auto object-contain"
                                 />
                             </a>
                             <a
@@ -595,12 +595,12 @@ export default function HomePage() {
                                 rel="noopener noreferrer"
                                 aria-label="European Commission - Consumer Redress in the EU"
                                 title="European Commission - Consumer Redress in the EU"
-                                className="inline-flex items-center justify-center bg-white rounded-lg px-2.5 py-1.5 h-12 shadow-sm hover:opacity-90 transition-opacity"
+                                className="inline-flex items-center justify-center bg-transparent opacity-95 hover:opacity-100 transition-transform hover:scale-105"
                             >
                                 <img
-                                    src="/ec-logo.png"
+                                    src="/ec-logo.png?v=dark"
                                     alt="European Commission - Consumer Redress"
-                                    className="h-9 w-auto object-contain"
+                                    className="h-11 sm:h-12 w-auto object-contain"
                                 />
                             </a>
                         </div>
