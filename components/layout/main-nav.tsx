@@ -183,7 +183,7 @@ export function MainNav() {
                                     : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
                             }`}
                         >
-                            <HelpCircle className="w-5 h-5" />
+                            <HelpCircle className="w-7 h-7" strokeWidth={2.5} />
                             <span className="text-[11px] leading-tight whitespace-nowrap">
                                 {t("nav.howItWorks")}
                             </span>
@@ -197,7 +197,7 @@ export function MainNav() {
                                         : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
                                 }`}
                             >
-                                <Building2 className="w-5 h-5" />
+                                <Building2 className="w-7 h-7" strokeWidth={2.5} />
                                 <span className="text-[11px] leading-tight whitespace-nowrap">
                                     {t("nav.explore")}
                                 </span>
@@ -212,7 +212,7 @@ export function MainNav() {
                                     : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
                             }`}
                         >
-                            <Sparkles className="w-5 h-5" />
+                            <Sparkles className="w-7 h-7" strokeWidth={2.5} />
                             <span className="text-[11px] leading-tight whitespace-nowrap">
                                 {t("nav.services")}
                             </span>
@@ -270,7 +270,7 @@ export function MainNav() {
                                         : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
                                 }`}
                             >
-                                <LogIn className="w-5 h-5" />
+                                <LogIn className="w-7 h-7" strokeWidth={2.5} />
                                 <span className="text-[11px] leading-tight whitespace-nowrap">
                                     {t("nav.login")}
                                 </span>
