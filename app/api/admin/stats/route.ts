@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { startOfMonth, endOfMonth, format, addMonths } from "date-fns";
 import { getBookingBreakdown } from "@/lib/pricing";
+import { calculateGenieLevel } from "@/lib/referral-utils";
 
 export async function GET() {
     const session = await getServerSession(authOptions);
@@ -13,8 +14,8 @@ export async function GET() {
     }
 
     try {
-        // Fetch all users, spaces, and bookings in parallel (single round-trip)
-        const [users, allSpaces, allBookings] = await Promise.all([
+        // Fetch all users, spaces, bookings, and referrals in parallel (single round-trip)
+        const [users, allSpaces, allBookings, allReferrals] = await Promise.all([
             (prisma as any).user.findMany({
                 orderBy: { createdAt: "desc" }
             }),
@@ -24,7 +25,21 @@ export async function GET() {
             (prisma as any).booking.findMany({
                 orderBy: { startTime: "desc" }
             }),
+            (prisma as any).referral.findMany({
+                select: { referrerId: true, status: true },
+            }),
         ]);
+
+        const confirmedRefMap = new Map<string, number>();
+        const pendingRefMap = new Map<string, number>();
+        for (const r of allReferrals) {
+            if (!r.referrerId) continue;
+            if (r.status === "CONFIRMED") {
+                confirmedRefMap.set(r.referrerId, (confirmedRefMap.get(r.referrerId) || 0) + 1);
+            } else if (r.status === "PENDING") {
+                pendingRefMap.set(r.referrerId, (pendingRefMap.get(r.referrerId) || 0) + 1);
+            }
+        }
 
         const userMap = new Map<string, any>();
         users.forEach((u: any) => userMap.set(u.id, u));
@@ -113,7 +128,13 @@ export async function GET() {
             );
             const ownerEarned = ownerConfirmed.reduce((s: number, b: any) => s + getSplit(b).owner, 0);
 
-            const relevantBookings = u.role === "OWNER" ? ownerBookings : renterBookings;
+            const isOwnerRole = u.role === "OWNER" || u.role === "SERVICE_OWNER";
+            const isAdminProfile = u.role === "ADMIN";
+            const relevantBookings = isOwnerRole ? ownerBookings : renterBookings;
+
+            const confirmedReferrals = confirmedRefMap.get(u.id) || 0;
+            const pendingReferrals = pendingRefMap.get(u.id) || 0;
+            const genieStats = calculateGenieLevel(confirmedReferrals);
 
             return {
                 id: u.id,
@@ -130,6 +151,11 @@ export async function GET() {
                 bookingsCount: relevantBookings.length,
                 totalRenterSpend: Math.round(renterSpend),
                 totalOwnerEarned: Math.round(ownerEarned),
+                genieLevel: isAdminProfile ? null : genieStats.genieLevel,
+                confirmedReferrals: isAdminProfile ? null : confirmedReferrals,
+                pendingReferrals: isAdminProfile ? null : pendingReferrals,
+                genieLevelName: isAdminProfile ? null : genieStats.levelName,
+                genieColorHex: isAdminProfile ? null : genieStats.colorHex,
                 ownedSpaces: userSpaces.map((s: any) => ({
                     id: s.id,
                     name: s.name,
@@ -160,8 +186,39 @@ export async function GET() {
 
         const allProfiles = users.map(formatProfile);
         const renters = allProfiles.filter((u: any) => u.role === "RENTER");
-        const owners = allProfiles.filter((u: any) => u.role === "OWNER");
+        const owners = allProfiles.filter((u: any) => u.role === "OWNER" || u.role === "SERVICE_OWNER");
         const admins = allProfiles.filter((u: any) => u.role === "ADMIN");
+
+        // Profiles vs. Genie Level correlation (Customers + Owners across Levels 0..7; Admins excluded)
+        const genieLevelDistribution = Array.from({ length: 8 }, (_, level) => {
+            const levelCustomers = renters.filter((u: any) => (u.genieLevel ?? 0) === level);
+            const levelOwners = owners.filter((u: any) => (u.genieLevel ?? 0) === level);
+            return {
+                level,
+                levelLabel: `Lv. ${level}`,
+                customers: levelCustomers.length,
+                owners: levelOwners.length,
+                totalProfiles: levelCustomers.length + levelOwners.length,
+                customerNames: levelCustomers.map((u: any) => u.name),
+                ownerNames: levelOwners.map((u: any) => u.name),
+            };
+        });
+
+        const totalEligibleProfiles = renters.length + owners.length;
+        const avgCustomerLevel = renters.length > 0
+            ? Number((renters.reduce((s: number, u: any) => s + (u.genieLevel || 0), 0) / renters.length).toFixed(2))
+            : 0;
+        const avgOwnerLevel = owners.length > 0
+            ? Number((owners.reduce((s: number, u: any) => s + (u.genieLevel || 0), 0) / owners.length).toFixed(2))
+            : 0;
+        const highestGenieLevel = [...renters, ...owners].reduce(
+            (max: number, u: any) => Math.max(max, u.genieLevel || 0),
+            0
+        );
+        const totalConfirmedReferrals = [...renters, ...owners].reduce(
+            (sum: number, u: any) => sum + (u.confirmedReferrals || 0),
+            0
+        );
 
         // GLOBAL TOTALS
         const globalFinancials = confirmedBookings.reduce((acc: any, b: any) => {
@@ -233,7 +290,15 @@ export async function GET() {
                 totalAdminShare: Math.round(globalFinancials.totalAdminShare),
             },
             pendingOver24h,
-            activityTrend
+            activityTrend,
+            genieLevelDistribution,
+            genieSummary: {
+                totalEligibleProfiles,
+                avgCustomerLevel,
+                avgOwnerLevel,
+                highestGenieLevel,
+                totalConfirmedReferrals,
+            },
         });
     } catch (error) {
         console.error("Admin stats error:", error);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import { DarkerGenieBadge } from "@/components/referral/darker-genie-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +26,8 @@ interface ReferralData {
 }
 
 export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_OWNER" }) {
+    const { data: session } = useSession();
+    const isAdmin = (session?.user as any)?.role === "ADMIN";
     const { t } = useLanguage();
     const [data, setData] = useState<ReferralData | null>(null);
     const [refreshing, setRefreshing] = useState(false);
@@ -74,10 +77,15 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
     };
 
     useEffect(() => {
+        if (isAdmin) return;
         const fallback = generateClientFallback(role);
         if (fallback) setData(fallback);
         fetchCode(false);
-    }, [role]);
+    }, [role, isAdmin]);
+
+    if (isAdmin) {
+        return null;
+    }
 
     const handleCopy = () => {
         if (!data?.registrationUrl) return;

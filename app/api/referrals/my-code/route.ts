@@ -26,6 +26,13 @@ export async function GET(req: Request) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
 
+        if (user.role === "ADMIN") {
+            return NextResponse.json(
+                { error: "Genie level is not applicable for admin accounts" },
+                { status: 403 }
+            );
+        }
+
         const { searchParams } = new URL(req.url);
         const forceNew = searchParams.get("refresh") === "true";
 
@@ -78,6 +85,13 @@ export async function POST(req: Request) {
 
         if (!user) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
+        }
+
+        if (user.role === "ADMIN") {
+            return NextResponse.json(
+                { error: "Genie level is not applicable for admin accounts" },
+                { status: 403 }
+            );
         }
 
         // Force generate a fresh unique single-use referral code

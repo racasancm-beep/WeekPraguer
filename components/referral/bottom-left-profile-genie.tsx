@@ -35,6 +35,7 @@ export function BottomLeftProfileGenie() {
     const [isMinimized, setIsMinimized] = useState(false);
 
     const userRole = (session?.user as any)?.role || "CUSTOMER";
+    const isAdmin = userRole === "ADMIN";
 
     // Immediate fallback generation to ensure the Genie level is always shown instantly
     const generateClientFallback = (role: string) => {
@@ -73,14 +74,14 @@ export function BottomLeftProfileGenie() {
     };
 
     useEffect(() => {
-        if (status === "authenticated") {
+        if (status === "authenticated" && !isAdmin) {
             setData(generateClientFallback(userRole));
             fetchCode();
         }
-    }, [status, userRole]);
+    }, [status, userRole, isAdmin]);
 
-    // Don't render for unauthenticated visitors
-    if (status !== "authenticated" || !session?.user) {
+    // Don't render for unauthenticated visitors or Admin accounts
+    if (status !== "authenticated" || !session?.user || isAdmin) {
         return null;
     }
 

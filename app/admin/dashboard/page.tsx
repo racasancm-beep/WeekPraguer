@@ -31,7 +31,8 @@ import {
     Mail,
     Send,
     Loader2,
-    Check
+    Check,
+    Sparkles
 } from "lucide-react";
 import {
     BarChart,
@@ -60,6 +61,7 @@ import {
 } from "@/components/ui/dialog";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakdown";
+import { DarkerGenieBadge } from "@/components/referral/darker-genie-badge";
 
 interface ProfileSpace {
     id: string;
@@ -88,7 +90,7 @@ interface UserProfile {
     id: string;
     name: string;
     email: string;
-    role: "RENTER" | "OWNER" | "ADMIN";
+    role: "RENTER" | "OWNER" | "SERVICE_OWNER" | "ADMIN";
     phone: string;
     companyName: string;
     billingAddress: string;
@@ -99,8 +101,23 @@ interface UserProfile {
     bookingsCount: number;
     totalRenterSpend: number;
     totalOwnerEarned: number;
+    genieLevel?: number | null;
+    confirmedReferrals?: number | null;
+    pendingReferrals?: number | null;
+    genieLevelName?: string | null;
+    genieColorHex?: string | null;
     ownedSpaces: ProfileSpace[];
     recentBookings: ProfileBooking[];
+}
+
+interface GenieLevelCorrelationPoint {
+    level: number;
+    levelLabel: string;
+    customers: number;
+    owners: number;
+    totalProfiles: number;
+    customerNames: string[];
+    ownerNames: string[];
 }
 
 interface PendingOver24hItem {
@@ -139,6 +156,14 @@ interface AdminData {
         totalAdminShare: number;
     };
     pendingOver24h?: PendingOver24hItem[];
+    genieLevelDistribution?: GenieLevelCorrelationPoint[];
+    genieSummary?: {
+        totalEligibleProfiles: number;
+        avgCustomerLevel: number;
+        avgOwnerLevel: number;
+        highestGenieLevel: number;
+        totalConfirmedReferrals: number;
+    };
     activityTrend: {
         month: string;
         booked: number;
@@ -269,11 +294,35 @@ export default function AdminDashboard() {
     const filterUser = (u: UserProfile) => {
         if (!searchQuery.trim()) return true;
         const q = searchQuery.toLowerCase();
+        const genieQuery =
+            u.role !== "ADMIN"
+                ? `level ${u.genieLevel ?? 0} lv ${u.genieLevel ?? 0} genie ${u.genieLevel ?? 0}`
+                : "";
         return (
             u.name?.toLowerCase().includes(q) ||
             u.email?.toLowerCase().includes(q) ||
             u.id?.toLowerCase().includes(q) ||
-            u.role?.toLowerCase().includes(q)
+            u.role?.toLowerCase().includes(q) ||
+            genieQuery.includes(q)
+        );
+    };
+
+    const renderGenieLevelPill = (level: number, confirmedReferrals?: number | null) => {
+        const safeLevel = Math.min(7, Math.max(0, Number(level) || 0));
+        const pillStyle =
+            safeLevel === 7
+                ? "bg-amber-100 text-amber-900 border-amber-300"
+                : safeLevel > 0
+                ? "bg-teal-900 text-teal-50 border-teal-700"
+                : "bg-teal-50 text-teal-800 border-teal-200";
+        return (
+            <span
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-black border shrink-0 ${pillStyle}`}
+                title={`${confirmedReferrals ?? 0} ${t("admin.confirmedReferralsShort") || "confirmed referrals"}`}
+            >
+                <Sparkles className="w-2.5 h-2.5" />
+                <span>{t("admin.genieLevelShort") || "Genie Lv."} {safeLevel}</span>
+            </span>
         );
     };
 
@@ -727,13 +776,19 @@ export default function AdminDashboard() {
                                     </AvatarFallback>
                                 </Avatar>
                                 <div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 flex-wrap">
                                         <CardTitle className="text-xl font-black text-white">
                                             {selectedProfile.name}
                                         </CardTitle>
                                         <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-gray-950">
                                             {selectedProfile.role}
                                         </span>
+                                        {selectedProfile.role !== "ADMIN" && (
+                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black bg-white/95 text-teal-900 px-2 py-0.5 rounded-full border border-teal-200 shadow-xs">
+                                                <DarkerGenieBadge level={selectedProfile.genieLevel ?? 0} size="sm" showTooltip={false} className="!w-5 !h-5" />
+                                                <span>{t("admin.field.genieLevel") || "Genie Level"} {selectedProfile.genieLevel ?? 0}</span>
+                                            </span>
+                                        )}
                                         {selectedProfile.verified && (
                                             <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-400/20 text-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300/40">
                                                 <CheckCircle2 className="w-3 h-3" /> {t("admin.verified")}
@@ -744,7 +799,7 @@ export default function AdminDashboard() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                {selectedProfile.role === "OWNER" && (
+                                {(selectedProfile.role === "OWNER" || selectedProfile.role === "SERVICE_OWNER") && (
                                     <Link href={`/owner/dashboard/earnings?userId=${selectedProfile.id}`}>
                                         <Button size="sm" className="bg-amber-400 hover:bg-amber-300 text-gray-950 font-black">
                                             <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
@@ -771,11 +826,22 @@ export default function AdminDashboard() {
                             </div>
                         </CardHeader>
                         <CardContent className="p-6 space-y-6">
-                            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
                                 <div className="p-3 rounded-xl bg-white border">
                                     <p className="text-[10px] font-bold text-gray-400 uppercase">{t("admin.field.role")}</p>
                                     <p className="text-sm font-black text-gray-900">{selectedProfile.role}</p>
                                 </div>
+                                {selectedProfile.role !== "ADMIN" && (
+                                    <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200">
+                                        <p className="text-[10px] font-bold text-teal-700 uppercase">{t("admin.field.genieLevel") || "Genie Level"}</p>
+                                        <p className="text-sm font-black text-teal-900">
+                                            Lv. {selectedProfile.genieLevel ?? 0}
+                                        </p>
+                                        <p className="text-[10px] font-semibold text-teal-700">
+                                            {selectedProfile.confirmedReferrals ?? 0} {t("admin.confirmedReferralsShort") || "confirmed referrals"}
+                                        </p>
+                                    </div>
+                                )}
                                 <div className="p-3 rounded-xl bg-white border">
                                     <p className="text-[10px] font-bold text-gray-400 uppercase">{t("admin.field.subscription")}</p>
                                     <p className="text-sm font-black text-violet-700">{selectedProfile.subscriptionTier}</p>
@@ -794,10 +860,10 @@ export default function AdminDashboard() {
                                 </div>
                                 <div className="p-3 rounded-xl bg-white border">
                                     <p className="text-[10px] font-bold text-gray-400 uppercase">
-                                        {selectedProfile.role === "OWNER" ? t("admin.field.ownerYield") : t("admin.field.totalSpend")}
+                                        {selectedProfile.role === "OWNER" || selectedProfile.role === "SERVICE_OWNER" ? t("admin.field.ownerYield") : t("admin.field.totalSpend")}
                                     </p>
                                     <p className="text-sm font-black text-emerald-700">
-                                        {selectedProfile.role === "OWNER"
+                                        {selectedProfile.role === "OWNER" || selectedProfile.role === "SERVICE_OWNER"
                                             ? `${selectedProfile.totalOwnerEarned.toLocaleString()} RON`
                                             : `${selectedProfile.totalRenterSpend.toLocaleString()} RON`}
                                     </p>
@@ -904,7 +970,10 @@ export default function AdminDashboard() {
                                                 </AvatarFallback>
                                             </Avatar>
                                             <div className="min-w-0">
-                                                <p className="text-xs font-bold text-gray-900 truncate">{u.name}</p>
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <p className="text-xs font-bold text-gray-900 truncate">{u.name}</p>
+                                                    {renderGenieLevelPill(u.genieLevel ?? 0, u.confirmedReferrals)}
+                                                </div>
                                                 <p className="text-[11px] text-gray-500 truncate">{u.email}</p>
                                                 <p className="text-[10px] text-blue-600 font-semibold">
                                                     {u.bookingsCount} {t("admin.bookingsLower")} • {u.totalRenterSpend.toLocaleString()} RON
@@ -957,7 +1026,15 @@ export default function AdminDashboard() {
                                                 </AvatarFallback>
                                             </Avatar>
                                             <div className="min-w-0">
-                                                <p className="text-xs font-bold text-gray-900 truncate">{u.name}</p>
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <p className="text-xs font-bold text-gray-900 truncate">{u.name}</p>
+                                                    {renderGenieLevelPill(u.genieLevel ?? 0, u.confirmedReferrals)}
+                                                    {u.role === "SERVICE_OWNER" && (
+                                                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Service
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <p className="text-[11px] text-gray-500 truncate">{u.email}</p>
                                                 <p className="text-[10px] text-violet-600 font-semibold">
                                                     {u.spacesCount} {t("admin.spacesLower")} • {u.totalOwnerEarned.toLocaleString()} RON {t("admin.yieldLower")}
@@ -1033,6 +1110,90 @@ export default function AdminDashboard() {
                     </Card>
                 </div>
             </section>
+
+            {/* CORRELATION GRAPH: Profiles (Customers & Owners) vs. Genie Level */}
+            <Card id="genie-correlation-graph" className="border-2 border-teal-100 shadow-2xl p-6 bg-white dark:bg-gray-950">
+                <div className="mb-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+                    <div>
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-[#006F6F] text-[11px] font-black uppercase tracking-wider mb-2 border border-teal-200">
+                            <Sparkles className="w-3.5 h-3.5 text-[#008080]" />
+                            {t("admin.graphGenie.badge") || "Profiles × Genie Progression"}
+                        </div>
+                        <CardTitle className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
+                            {t("admin.graphGenie.title") || "Profiles & Genie Level Correlation Graph"}
+                        </CardTitle>
+                        <CardDescription className="mt-1">
+                            {t("admin.graphGenie.desc") || "Distribution of Customer and Owner profiles across Genie Levels 0–7 (Admin accounts excluded)"}
+                        </CardDescription>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full xl:w-auto">
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-teal-50 border border-teal-200 text-right">
+                            <p className="text-[10px] uppercase font-bold text-teal-700">{t("admin.graphGenie.eligibleProfiles") || "Tracked Profiles"}</p>
+                            <p className="text-xl font-black text-teal-900">{data.genieSummary?.totalEligibleProfiles ?? (data.users.renters.length + data.users.owners.length)}</p>
+                        </div>
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-blue-50 border border-blue-200 text-right">
+                            <p className="text-[10px] uppercase font-bold text-blue-600">{t("admin.graphGenie.avgCustomer") || "Avg Customer Lv."}</p>
+                            <p className="text-xl font-black text-blue-900">Lv. {data.genieSummary?.avgCustomerLevel ?? 0}</p>
+                        </div>
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-violet-50 border border-violet-200 text-right">
+                            <p className="text-[10px] uppercase font-bold text-violet-600">{t("admin.graphGenie.avgOwner") || "Avg Owner Lv."}</p>
+                            <p className="text-xl font-black text-violet-900">Lv. {data.genieSummary?.avgOwnerLevel ?? 0}</p>
+                        </div>
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-right">
+                            <p className="text-[10px] uppercase font-bold text-amber-700">{t("admin.graphGenie.highestLevel") || "Highest Level"}</p>
+                            <p className="text-xl font-black text-amber-900">Lv. {data.genieSummary?.highestGenieLevel ?? 0}</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="h-[340px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={data.genieLevelDistribution || []} margin={{ top: 20, right: 24, left: 0, bottom: 5 }}>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                            <XAxis dataKey="levelLabel" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 700, fill: "#0f172a" }} />
+                            <YAxis axisLine={false} tickLine={false} allowDecimals={false} tick={{ fontSize: 12 }} />
+                            <Tooltip
+                                cursor={{ fill: "#f0fdfa" }}
+                                content={({ active, payload }) => {
+                                    if (!active || !payload || !payload.length) return null;
+                                    const item = payload[0].payload as GenieLevelCorrelationPoint;
+                                    const renderNames = (names: string[]) => {
+                                        if (!names.length) return "—";
+                                        const shown = names.slice(0, 5).join(", ");
+                                        return names.length > 5 ? `${shown} (+${names.length - 5})` : shown;
+                                    };
+                                    return (
+                                        <div className="bg-white p-4 rounded-2xl shadow-2xl border border-teal-200 space-y-2 text-xs max-w-xs">
+                                            <div className="flex items-center justify-between gap-3 border-b border-gray-100 pb-1.5">
+                                                <span className="font-black text-sm text-gray-900">
+                                                    {t("admin.field.genieLevel") || "Genie Level"} {item.level}
+                                                </span>
+                                                <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-black text-[10px]">
+                                                    {item.totalProfiles} {t("admin.graphGenie.totalAtLevel") || "Total profiles"}
+                                                </span>
+                                            </div>
+                                            <div className="space-y-1">
+                                                <p className="font-bold text-blue-700">
+                                                    {t("admin.graphGenie.legendCustomers") || "Customers"}: {item.customers}
+                                                </p>
+                                                <p className="text-[11px] text-gray-600 leading-snug">{renderNames(item.customerNames)}</p>
+                                            </div>
+                                            <div className="space-y-1 pt-1 border-t border-gray-100">
+                                                <p className="font-bold text-violet-700">
+                                                    {t("admin.graphGenie.legendOwners") || "Owners"}: {item.owners}
+                                                </p>
+                                                <p className="text-[11px] text-gray-600 leading-snug">{renderNames(item.ownerNames)}</p>
+                                            </div>
+                                        </div>
+                                    );
+                                }}
+                            />
+                            <Legend verticalAlign="top" align="center" iconType="circle" wrapperStyle={{ paddingBottom: "20px" }} />
+                            <Bar dataKey="customers" name={t("admin.graphGenie.legendCustomers") || "Customers"} fill="#3b82f6" radius={[6, 6, 0, 0]} barSize={26} />
+                            <Bar dataKey="owners" name={t("admin.graphGenie.legendOwners") || "Owners"} fill="#8b5cf6" radius={[6, 6, 0, 0]} barSize={26} />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            </Card>
 
             {/* GRAPH 1: Platform Utilization (Hours Based) */}
             <Card className="border-none shadow-2xl p-6 bg-white dark:bg-gray-950">
