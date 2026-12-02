@@ -550,8 +550,8 @@ export default function HomePage() {
 
             {/* Footer */}
             <footer className="bg-[#111A1A] py-16 text-white border-t border-teal-950">
-                <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
-                    <div className="space-y-4 sm:col-span-2 lg:col-span-3">
+                <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <div className="space-y-4">
                         <Link href="/" className="flex items-center gap-2">
                             <div className="w-8 h-8 bg-[#008080] rounded-xl flex items-center justify-center">
                                 <Clock className="w-5 h-5 text-white" />
@@ -563,25 +563,7 @@ export default function HomePage() {
                         </p>
                     </div>
 
-                    <div className="lg:col-span-2">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("footer.categories")}</h4>
-                        <ul className="space-y-2 text-xs text-gray-400">
-                            <li><Link href="/explore?category=cocina" className="hover:text-white">{t("cat.kitchens")}</Link></li>
-                            <li><Link href="/explore?category=coworking" className="hover:text-white">{t("cat.coworking")}</Link></li>
-                            <li><Link href="/explore?category=estudio" className="hover:text-white">{t("cat.studios")}</Link></li>
-                        </ul>
-                    </div>
-
-                    <div className="lg:col-span-2">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("services.title")}</h4>
-                        <ul className="space-y-2 text-xs text-gray-400">
-                            <li><Link href="/explore?type=servicii&category=curatenie" className="hover:text-white">{t("services.cleaning")}</Link></li>
-                            <li><Link href="/explore?type=servicii&category=catering" className="hover:text-white">{t("services.catering")}</Link></li>
-                            <li><Link href="/explore?type=servicii&category=echipamente" className="hover:text-white">{t("services.tech")}</Link></li>
-                        </ul>
-                    </div>
-
-                    <div className="lg:col-span-2">
+                    <div className="md:justify-self-center">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("footer.legal")}</h4>
                         <ul className="space-y-2 text-xs text-gray-400">
                             <li><Link href="/privacy" className="hover:text-white">{t("footer.privacy")}</Link></li>
@@ -590,9 +572,9 @@ export default function HomePage() {
                         </ul>
                     </div>
 
-                    <div className="sm:col-span-2 lg:col-span-3 flex flex-col items-start lg:items-end">
+                    <div className="flex flex-col items-start md:items-end">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("footer.authorities")}</h4>
-                        <div className="flex items-center gap-3 flex-wrap lg:justify-end">
+                        <div className="flex items-center gap-3 flex-wrap md:justify-end">
                             <a
                                 href="https://anpc.ro/"
                                 target="_blank"
