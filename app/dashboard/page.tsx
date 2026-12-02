@@ -6,7 +6,6 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import {
-    Search,
     Bell,
     Clock,
     CheckCircle2,
@@ -229,21 +228,13 @@ function RenterDashboardContent() {
                 </div>
             )}
 
-            <div className="flex justify-between items-center">
-                <div>
-                    <h1 className="text-4xl font-extrabold tracking-tight">
-                        {inspectedUser ? `${inspectedUser.name || inspectedUser.email} — ${t("renter.title")}` : t("renter.title")}
-                    </h1>
-                    <p className="text-muted-foreground mt-1 text-lg">
-                        {t("renter.subtitle")} ({bookings.length}).
-                    </p>
-                </div>
-                <Link href="/explore">
-                    <Button size="lg" className="bg-violet-600 hover:bg-violet-700 shadow-lg shadow-violet-200 dark:shadow-none rounded-2xl px-8">
-                        <Search className="w-4 h-4 mr-2" />
-                        {t("renter.findSpace")}
-                    </Button>
-                </Link>
+            <div>
+                <h1 className="text-4xl font-extrabold tracking-tight">
+                    {inspectedUser ? `${inspectedUser.name || inspectedUser.email} — ${t("renter.title")}` : t("renter.title")}
+                </h1>
+                <p className="text-muted-foreground mt-1 text-lg">
+                    {t("renter.subtitle")} ({bookings.length}).
+                </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1">
