@@ -182,7 +182,7 @@ function RenterDashboardContent() {
                                 {t("service.notificationApprovedTitle") || "NOTIFICARE: CERERE DE SERVICIU APROBATĂ DE PRESTATOR!"}
                             </div>
                             <p className="text-xs sm:text-sm text-teal-900 mt-1 font-medium">
-                                {t("service.notificationApprovedBody") || "Prestatorul a aprobat cererea ta. Rezervarea serviciului este confirmată oficial! Plata se efectuează direct cu prestatorul (nu prin platformă), conform detaliilor stabilite pe chat."}
+                                {t("service.notificationApprovedBody") || "Prestatorul a aprobat cererea ta. Rezervarea serviciului este confirmată oficial! Folosește chatul pentru a stabili toate detaliile."}
                             </p>
                             <div className="flex flex-wrap gap-2 mt-2">
                                 {confirmedServices.map((b) => (
@@ -491,42 +491,67 @@ function BookingClientCard({ booking, onUpdate, isAdmin = false }: { booking: an
             </CardHeader>
 
             <CardContent className="space-y-4">
-                {/* 3-Step Reservation Rules Progress Bar */}
+                {/* Reservation Rules Progress Bar (2 steps for services, 3 steps for spaces) */}
                 {!isRejected && (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
-                        <div
-                            className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold ${
-                                isPending
-                                    ? "bg-amber-100 text-amber-900 border border-amber-300"
-                                    : "bg-emerald-50 text-emerald-800"
-                            }`}
-                        >
-                            <Clock className="w-4 h-4 shrink-0" />
-                            <span>{t("renter.step1Label")}</span>
+                    isService ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
+                            <div
+                                className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold ${
+                                    isPending
+                                        ? "bg-amber-100 text-amber-900 border border-amber-300"
+                                        : "bg-emerald-50 text-emerald-800"
+                                }`}
+                            >
+                                <Clock className="w-4 h-4 shrink-0" />
+                                <span>{t("renter.step1Label")}</span>
+                            </div>
+                            <div
+                                className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold ${
+                                    isServiceConfirmed
+                                        ? "bg-emerald-600 text-white shadow-sm"
+                                        : "text-gray-400"
+                                }`}
+                            >
+                                <ShieldCheck className="w-4 h-4 shrink-0" />
+                                <span>{t("service.step2ReservedLabel")}</span>
+                            </div>
                         </div>
-                        <div
-                            className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold ${
-                                isConfirmedAwaitingPayment
-                                    ? "bg-blue-100 text-blue-900 border border-blue-300"
-                                    : isReserved
-                                    ? "bg-emerald-50 text-emerald-800"
-                                    : "text-gray-400"
-                            }`}
-                        >
-                            <CreditCard className="w-4 h-4 shrink-0" />
-                            <span>{t("renter.step2Label")}</span>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
+                            <div
+                                className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold ${
+                                    isPending
+                                        ? "bg-amber-100 text-amber-900 border border-amber-300"
+                                        : "bg-emerald-50 text-emerald-800"
+                                }`}
+                            >
+                                <Clock className="w-4 h-4 shrink-0" />
+                                <span>{t("renter.step1Label")}</span>
+                            </div>
+                            <div
+                                className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold ${
+                                    isConfirmedAwaitingPayment
+                                        ? "bg-blue-100 text-blue-900 border border-blue-300"
+                                        : isReserved
+                                        ? "bg-emerald-50 text-emerald-800"
+                                        : "text-gray-400"
+                                }`}
+                            >
+                                <CreditCard className="w-4 h-4 shrink-0" />
+                                <span>{t("renter.step2Label")}</span>
+                            </div>
+                            <div
+                                className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold ${
+                                    isReserved
+                                        ? "bg-emerald-600 text-white shadow-sm"
+                                        : "text-gray-400"
+                                }`}
+                            >
+                                <ShieldCheck className="w-4 h-4 shrink-0" />
+                                <span>{t("renter.step3Label")}</span>
+                            </div>
                         </div>
-                        <div
-                            className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold ${
-                                isReserved || isServiceConfirmed
-                                    ? "bg-emerald-600 text-white shadow-sm"
-                                    : "text-gray-400"
-                            }`}
-                        >
-                            <ShieldCheck className="w-4 h-4 shrink-0" />
-                            <span>{t("renter.step3Label")}</span>
-                        </div>
-                    </div>
+                    )
                 )}
 
                 <div className="grid md:grid-cols-3 gap-4">
@@ -548,7 +573,7 @@ function BookingClientCard({ booking, onUpdate, isAdmin = false }: { booking: an
                     </div>
                     <div>
                         <p className="text-sm text-muted-foreground">
-                            {isServiceConfirmed || isReserved ? t("renter.totalPaid") : t("space.estimatedTotal")}
+                            {isReserved ? t("renter.totalPaid") : t("space.estimatedTotal")}
                         </p>
                         <p className="font-black text-lg">{booking.totalPrice} RON</p>
                         {!isService && (
@@ -563,7 +588,7 @@ function BookingClientCard({ booking, onUpdate, isAdmin = false }: { booking: an
                     <BookingPriceBreakdown booking={booking} />
                 )}
 
-                {/* SERVICE CONFIRMED (Direct payment off-platform, free chat) */}
+                {/* SERVICE CONFIRMED (Free chat, no platform payment) */}
                 {isServiceConfirmed && (
                     <div className="p-4 sm:p-5 rounded-2xl bg-teal-50 border-2 border-teal-300 space-y-3">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -576,7 +601,7 @@ function BookingClientCard({ booking, onUpdate, isAdmin = false }: { booking: an
                                         {t("service.confirmedNoticeTitle") || "Rezervare Serviciu Confirmată"}
                                     </div>
                                     <p className="text-xs text-teal-900 mt-0.5 font-medium">
-                                        {t("service.confirmedNoticeDesc") || "Prestatorul a aprobat cererea de serviciu. Plata nu se face prin platformă, ci direct către prestator conform înțelegerii. Folosește chatul pentru a comunica liber orice detalii organizatorice."}
+                                        {t("service.confirmedNoticeDesc") || "Prestatorul a aprobat cererea de serviciu. Folosește chatul pentru a comunica liber orice detalii organizatorice."}
                                     </p>
                                 </div>
                             </div>

@@ -303,6 +303,7 @@ export default function SpaceDetailsPage() {
 
     const calculateTotalPrice = () => {
         const ownerBase = calculateOwnerBasePrice();
+        if (space?.isService) return ownerBase;
         return Math.round(ownerBase * 1.15 * 100) / 100;
     };
 
@@ -523,7 +524,7 @@ export default function SpaceDetailsPage() {
     }
 
     const ownerBasePrice = calculateOwnerBasePrice();
-    const platformFee = Math.round(ownerBasePrice * 15) / 100;
+    const platformFee = space?.isService ? 0 : Math.round(ownerBasePrice * 15) / 100;
     const totalPrice = calculateTotalPrice();
     const photos = space.photos || [];
     const activePhoto =
@@ -539,11 +540,11 @@ export default function SpaceDetailsPage() {
             <div className="bg-white border-b border-gray-100">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
                     <Link
-                        href="/explore"
+                        href={space.isService ? "/explore?type=servicii" : "/explore?type=spaces"}
                         className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-violet-600 transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4" />
-                        {t("space.backToSpaces")}
+                        {space.isService ? t("space.backToServices") : t("space.backToSpaces")}
                     </Link>
                     <div className="flex items-center gap-3">
                         {space.category && (
@@ -729,7 +730,7 @@ export default function SpaceDetailsPage() {
                                     <div>
                                         <div className="text-xs text-gray-400 font-medium">{t("service.priceDisplay") || "Tarif Serviciu"}</div>
                                         <div className="text-sm font-black text-gray-900">
-                                            {formatPrice(calculateSpaceCustomerPrice(space.hourlyRate))} / h
+                                            {formatPrice(calculateSpaceCustomerPrice(space.hourlyRate, true))} / h
                                         </div>
                                     </div>
                                 </div>
@@ -1280,15 +1281,19 @@ export default function SpaceDetailsPage() {
                                                 <span>{t("space.estimatedTotal")}</span>
                                                 <span className="text-violet-600">{formatPrice(totalPrice)}</span>
                                             </div>
-                                            <div className="flex justify-between items-center text-xs font-semibold text-gray-600">
-                                                <span>{t("owner.bookings.ownerPrice")}</span>
-                                                <span>{formatPrice(ownerBasePrice)}</span>
-                                            </div>
-                                            <div className="flex justify-between items-center text-xs font-semibold text-amber-700">
-                                                <span>{t("owner.bookings.platformFee")}</span>
-                                                <span>{formatPrice(platformFee)}</span>
-                                            </div>
-                                            <p className="text-[11px] text-gray-500">{t("space.platformFeeIncluded")}</p>
+                                            {!space.isService && (
+                                                <>
+                                                    <div className="flex justify-between items-center text-xs font-semibold text-gray-600">
+                                                        <span>{t("owner.bookings.ownerPrice")}</span>
+                                                        <span>{formatPrice(ownerBasePrice)}</span>
+                                                    </div>
+                                                    <div className="flex justify-between items-center text-xs font-semibold text-amber-700">
+                                                        <span>{t("owner.bookings.platformFee")}</span>
+                                                        <span>{formatPrice(platformFee)}</span>
+                                                    </div>
+                                                    <p className="text-[11px] text-gray-500">{t("space.platformFeeIncluded")}</p>
+                                                </>
+                                            )}
                                         </div>
                                     )}
 
