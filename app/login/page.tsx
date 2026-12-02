@@ -129,7 +129,7 @@ function LoginFormContent() {
         : "/register";
 
     return (
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6 pt-2">
             {/* Dedicated ADMIN Login Card */}
             <div className="rounded-2xl bg-gradient-to-r from-[#004D4D] via-[#006F6F] to-[#008080] p-4 text-white shadow-lg border border-teal-400/30">
                 <div className="flex items-center justify-between mb-2">
@@ -240,17 +240,17 @@ export default function LoginPage() {
     const { t } = useLanguage();
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-purple-900 flex items-center justify-center p-4">
+        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-purple-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
             <Card className="w-full max-w-md shadow-2xl border-t-4 border-t-[#008080]">
-                <CardHeader className="text-center">
-                    <Link href="/" className="flex items-center justify-center gap-2 mb-4">
-                        <Calendar className="w-8 h-8 text-[#008080]" />
-                        <span className="text-2xl font-black text-gray-900 dark:text-white">
+                <CardHeader className="text-center p-4 sm:p-6 pb-2 sm:pb-4">
+                    <Link href="/" className="flex items-center justify-center gap-2 mb-2 sm:mb-4">
+                        <Calendar className="w-7 h-7 sm:w-8 sm:h-8 text-[#008080]" />
+                        <span className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
                             My<span className="text-[#008080]">Genie</span>
                         </span>
                     </Link>
-                    <CardTitle className="text-3xl font-bold">{t("login.welcomeBack")}</CardTitle>
-                    <CardDescription className="text-base">
+                    <CardTitle className="text-2xl sm:text-3xl font-bold">{t("login.welcomeBack")}</CardTitle>
+                    <CardDescription className="text-sm sm:text-base">
                         {t("login.subtitle")}
                     </CardDescription>
                 </CardHeader>

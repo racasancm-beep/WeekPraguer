@@ -21,7 +21,7 @@ export function FloatingCookieButton() {
             data-cookie-settings-trigger="true"
             aria-label={copy.permanentFooterLink}
             title={copy.permanentFooterLink}
-            className="fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-50 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.18)] hover:scale-105 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
+            className="fixed bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 z-50 w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.18)] hover:scale-105 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
         >
             {/* Bitten cookie outline icon matching reference screenshot */}
             <svg
@@ -31,7 +31,7 @@ export function FloatingCookieButton() {
                 strokeWidth="1.7"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="w-6 h-6 sm:w-7 sm:h-7"
+                className="w-5 h-5 sm:w-7 sm:h-7"
                 aria-hidden="true"
             >
                 <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />

@@ -126,17 +126,28 @@ export function BottomLeftProfileGenie() {
         toast.success(t("referral.downloadToast") || "Cod QR descărcat!");
     };
 
-    // Never render over messages / chat interface to prevent blocking input and send buttons
-    if (pathname?.startsWith("/messages")) return null;
+    // Hide on auth/legal/messages pages AND dashboard routes where ProfileQrCard is already in the sidebar & drawer
+    if (
+        !pathname ||
+        pathname.startsWith("/messages") ||
+        pathname.startsWith("/login") ||
+        pathname.startsWith("/register") ||
+        pathname.startsWith("/cookies") ||
+        pathname.startsWith("/privacy") ||
+        pathname.startsWith("/terms") ||
+        pathname.startsWith("/gdpr") ||
+        pathname.startsWith("/dashboard") ||
+        pathname.startsWith("/owner")
+    ) {
+        return null;
+    }
 
     return (
         <>
-            {/* Left Down Corner Floating Badge (Hidden on desktop for sidebar pages to avoid duplication) */}
+            {/* Left Down Corner Floating Badge */}
             <aside
                 aria-label="Profil Genie Level"
-                className={`fixed bottom-3 left-[60px] sm:bottom-4 sm:left-[76px] z-40 select-none transition-all duration-300 ${
-                    isSidebarPage ? "md:hidden" : ""
-                }`}
+                className="fixed bottom-2.5 left-[50px] sm:bottom-4 sm:left-[76px] z-40 select-none transition-all duration-300"
             >
                 {isMinimized ? (
                     /* Minimized: Ultra-compact circular badge with Genie avatar and Level indicator */

@@ -192,38 +192,38 @@ export default function HomePage() {
         <div className="min-h-screen bg-[#F3F8F8] text-[#1A2020] selection:bg-[#E6F4F4]">
             {/* Hero Section */}
             <main>
-                <section className="relative py-8 sm:py-14 lg:py-24 overflow-x-clip bg-gradient-to-b from-[#E6F4F4]/60 via-[#F3F8F8] to-transparent">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-                        <div className="space-y-5 sm:space-y-8 relative z-20 animate-in fade-in slide-in-from-left duration-700">
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#E6F4F4] text-[#006F6F] text-[11px] sm:text-xs font-black uppercase tracking-widest border border-[#CCE4E4]">
+                <section className="relative py-5 sm:py-14 lg:py-24 overflow-x-clip bg-gradient-to-b from-[#E6F4F4]/60 via-[#F3F8F8] to-transparent">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+                        <div className="space-y-4 sm:space-y-8 relative z-20 animate-in fade-in slide-in-from-left duration-700">
+                            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#E6F4F4] text-[#006F6F] text-[10px] sm:text-xs font-black uppercase tracking-widest border border-[#CCE4E4]">
                                 <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#008080]" />
                                 {t("hero.badge")}
                             </div>
 
-                            <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.12] sm:leading-[1.05] text-[#1A2020] relative z-20">
+                            <h1 className="text-[28px] sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.12] sm:leading-[1.05] text-[#1A2020] relative z-20">
                                 {t("hero.title1")} <br />
                                 <span className="text-[#008080]">{t("hero.title2")}</span>
                             </h1>
 
-                            <p className="text-sm sm:text-lg text-gray-600 max-w-xl leading-relaxed font-normal relative z-20">
+                            <p className="text-[13px] sm:text-lg text-gray-600 max-w-xl leading-relaxed font-normal relative z-20">
                                 {t("hero.subtitle")}
                             </p>
 
                             {/* Hero Top 5 Cities + CTA Box (Genie tail emerges from green button) */}
                             <div className="relative z-30 bg-white/95 backdrop-blur-md p-3.5 sm:p-5 rounded-3xl shadow-xl shadow-[#008080]/10 border border-[#D4E8E8]">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                    <div className="flex-1 min-w-0 space-y-2.5 sm:pr-4 sm:border-r sm:border-[#E2ECEC]">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                                    <div className="flex-1 min-w-0 space-y-2 sm:space-y-2.5 sm:pr-4 sm:border-r sm:border-[#E2ECEC]">
                                         <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#006F6F]">
                                             <MapPin className="w-3.5 h-3.5 text-[#008080] shrink-0" />
                                             <span>{t("hero.topCitiesTitle")}</span>
                                         </div>
-                                        <div className="flex items-center gap-2 flex-wrap">
+                                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                                             {topCities.map((city) => (
                                                 <button
                                                     key={city.name}
                                                     type="button"
                                                     onClick={() => handleSearch(city.name)}
-                                                    className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F3FAFA] hover:bg-[#008080] text-[#1A2020] hover:text-white border border-[#CCE4E4] hover:border-[#008080] text-xs sm:text-[13px] font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#008080]/20 cursor-pointer"
+                                                    className="group inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-[#F3FAFA] hover:bg-[#008080] text-[#1A2020] hover:text-white border border-[#CCE4E4] hover:border-[#008080] text-xs sm:text-[13px] font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#008080]/20 cursor-pointer"
                                                 >
                                                     <MapPin className="w-3 h-3 text-[#008080] group-hover:text-white transition-colors shrink-0" />
                                                     <span>{city.name}</span>
@@ -237,12 +237,12 @@ export default function HomePage() {
                                         </div>
                                     </div>
 
-                                    <div className="relative flex flex-col items-center sm:flex-row sm:items-center shrink-0 w-full sm:w-auto pt-1 sm:pt-0">
-                                        {/* Interactive Mobile Genie emerging cleanly from the top of the green button (zero overlap) */}
+                                    <div className="relative flex flex-col items-center sm:flex-row sm:items-center shrink-0 w-full sm:w-auto">
+                                        {/* Crisp Interactive Mobile Genie with tail rising seamlessly out of the green button */}
                                         <div
                                             onClick={startGenieAnimation}
                                             title="Hover or click to awaken the Genie"
-                                            className="sm:hidden relative w-28 -mb-2.5 z-30 cursor-pointer select-none flex justify-center"
+                                            className="sm:hidden relative w-32 -mb-5 z-30 cursor-pointer select-none flex justify-center"
                                         >
                                             {(() => {
                                                 const genieLevel = isGenieHovered
@@ -253,24 +253,25 @@ export default function HomePage() {
                                                 return (
                                                     <>
                                                         <div
-                                                            className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white blur-md transition-opacity duration-300"
-                                                            style={{ opacity: 0.7 + levelFraction * 0.3 }}
-                                                        />
-                                                        <img
-                                                            src="/genie-translucent.png?v=7lvl"
-                                                            alt="White Translucent Genie"
-                                                            className="relative w-full h-auto object-contain transition-all duration-200"
+                                                            className="pointer-events-none absolute inset-2 rounded-full blur-xl transition-opacity duration-300"
                                                             style={{
-                                                                opacity: isGenieHovered ? Math.max(0.15, 1 - levelFraction * 0.85) : 0.78,
-                                                                filter: `drop-shadow(0 6px 16px rgba(0, 111, 111, ${0.28 + levelFraction * 0.42}))`,
+                                                                background: isFinalGoldLevel
+                                                                    ? "radial-gradient(circle, rgba(218,165,32,0.40) 0%, rgba(0,128,128,0.18) 58%, transparent 74%)"
+                                                                    : "radial-gradient(circle, rgba(0,128,128,0.28) 0%, rgba(0,111,111,0.10) 58%, transparent 74%)",
+                                                                opacity: 0.75 + levelFraction * 0.25,
                                                             }}
+                                                        />
+                                                        <div
+                                                            className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 w-12 h-5 rounded-full bg-teal-100/90 blur-sm transition-opacity duration-300"
+                                                            style={{ opacity: 0.8 + levelFraction * 0.2 }}
                                                         />
                                                         <img
                                                             src="/genie-solid.png?v=7lvl"
-                                                            alt="Darkening Awakened Genie (Levels 1-6)"
-                                                            className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
+                                                            alt="MyGenie Mascot"
+                                                            className="relative w-full h-auto object-contain transition-all duration-200"
                                                             style={{
-                                                                opacity: isFinalGoldLevel ? 0 : levelFraction,
+                                                                opacity: isFinalGoldLevel ? 0 : 0.90,
+                                                                filter: "brightness(1.06) contrast(1.12) drop-shadow(0 8px 18px rgba(0, 111, 111, 0.38))",
                                                             }}
                                                         />
                                                         <img
@@ -279,6 +280,7 @@ export default function HomePage() {
                                                             className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
                                                             style={{
                                                                 opacity: isFinalGoldLevel ? 1 : 0,
+                                                                filter: "contrast(1.12) drop-shadow(0 10px 22px rgba(184, 134, 11, 0.50))",
                                                             }}
                                                         />
                                                     </>

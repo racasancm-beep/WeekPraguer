@@ -283,17 +283,17 @@ function RenterDashboardContent() {
                     )}
 
                     {confirmedAwaitingPayment.length > 0 && (
-                        <div className="px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                        <div className="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                                <div className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
                                     <Bell className="w-3.5 h-3.5" />
                                 </div>
-                                <div className="text-xs font-extrabold text-blue-950 uppercase tracking-wide">
+                                <div className="text-[11px] sm:text-xs font-extrabold text-blue-950 uppercase tracking-wide">
                                     {t("renter.confirmedNotificationTitle")}
                                 </div>
                             </div>
-                            <div className="flex flex-wrap gap-1.5">
-                                {confirmedAwaitingPayment.map((b) => (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {confirmedAwaitingPayment.slice(0, 2).map((b) => (
                                     <button
                                         key={b.id}
                                         type="button"
@@ -301,36 +301,60 @@ function RenterDashboardContent() {
                                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-blue-200 hover:border-blue-400 text-[11px] font-bold text-blue-900 transition-colors cursor-pointer"
                                     >
                                         <CreditCard className="w-3 h-3 text-blue-600 shrink-0" />
-                                        <span className="truncate max-w-[180px]">{b.space?.name}</span>
+                                        <span className="truncate max-w-[140px]">{b.space?.name}</span>
                                         <span className="text-blue-700 font-black">• {b.totalPrice} RON</span>
                                     </button>
                                 ))}
+                                {confirmedAwaitingPayment.length > 2 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setTypeFilter("SPACE");
+                                            setStatusFilter("ACTION");
+                                        }}
+                                        className="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-black hover:bg-blue-700 transition-colors cursor-pointer"
+                                    >
+                                        +{confirmedAwaitingPayment.length - 2}
+                                    </button>
+                                )}
                             </div>
                         </div>
                     )}
 
                     {confirmedServices.length > 0 && (
-                        <div className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-7 h-7 rounded-lg bg-[#008080] text-white flex items-center justify-center shrink-0">
+                        <div className="px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                                <div className="w-6 h-6 rounded-lg bg-[#008080] text-white flex items-center justify-center shrink-0">
                                     <CheckCircle2 className="w-3.5 h-3.5" />
                                 </div>
-                                <div className="text-xs font-extrabold text-teal-950 uppercase tracking-wide">
+                                <div className="text-[11px] sm:text-xs font-extrabold text-teal-950 uppercase tracking-wide">
                                     {t("service.notificationApprovedTitle")}
                                 </div>
                             </div>
-                            <div className="flex flex-wrap gap-1.5">
-                                {confirmedServices.map((b) => (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {confirmedServices.slice(0, 2).map((b) => (
                                     <Link
                                         key={b.id}
                                         href={`/messages?bookingId=${b.id}`}
                                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-teal-200 hover:border-teal-400 text-[11px] font-bold text-teal-900 transition-colors"
                                     >
                                         <MessageSquare className="w-3 h-3 text-teal-600 shrink-0" />
-                                        <span className="truncate max-w-[180px]">{b.space?.name}</span>
+                                        <span className="truncate max-w-[140px]">{b.space?.name}</span>
                                         <span className="text-teal-700 font-black">• {b.totalPrice} RON</span>
                                     </Link>
                                 ))}
+                                {confirmedServices.length > 2 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setTypeFilter("SERVICE");
+                                            setStatusFilter("CONFIRMED");
+                                        }}
+                                        className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#008080] text-white text-[11px] font-black hover:bg-[#006F6F] transition-colors cursor-pointer"
+                                    >
+                                        +{confirmedServices.length - 2}
+                                    </button>
+                                )}
                             </div>
                         </div>
                     )}

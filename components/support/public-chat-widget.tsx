@@ -116,16 +116,16 @@ export function PublicChatWidget() {
     // When the Back to Home floating button is visible (on any page except "/"),
     // the Support/Report widget sits cleanly ABOVE it, ensuring they never overlap each other.
     const hasHomeButton = pathname !== "/";
-    const bottomPositionClass = hasHomeButton ? "bottom-16 sm:bottom-24" : "bottom-3 sm:bottom-6";
+    const bottomPositionClass = hasHomeButton ? "bottom-14 sm:bottom-24" : "bottom-2.5 sm:bottom-6";
 
     return (
         <aside aria-label="Support & Inquiries Widget">
             {/* Floating Trigger Button */}
-            <div className={`fixed right-3 sm:right-6 z-40 transition-all duration-300 ${bottomPositionClass}`}>
+            <div className={`fixed right-2.5 sm:right-6 z-40 transition-all duration-300 ${bottomPositionClass}`}>
                 {!isOpen && (
                     <button
                         onClick={() => setIsOpen(true)}
-                        className="group flex items-center justify-center gap-2.5 w-11 h-11 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold shadow-2xl hover:scale-105 transition-all duration-300 border-2 border-white/20"
+                        className="group flex items-center justify-center gap-2.5 w-10 h-10 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold shadow-2xl hover:scale-105 transition-all duration-300 border-2 border-white/20"
                         title={t("inquiry.widgetBtn") || "Asistență & Întrebări"}
                         aria-label={t("inquiry.widgetBtn") || "Asistență / Raportare"}
                     >

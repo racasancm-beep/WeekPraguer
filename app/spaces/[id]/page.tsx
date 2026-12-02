@@ -716,104 +716,122 @@ export default function SpaceDetailsPage() {
                     )}
                 </div>
 
+                {/* Mobile Quick Price & Jump-to-Book Bar */}
+                <div className="lg:hidden mb-5 p-3.5 rounded-2xl bg-white border border-teal-200 shadow-sm flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
+                            <span className="text-xl font-black text-gray-900">
+                                {formatPrice(calculateSpaceCustomerPrice(activeHourlyRate, Boolean(space.isService)))}
+                            </span>
+                            <span className="text-xs text-gray-500 font-semibold">{t("space.perHour")}</span>
+                        </div>
+                    </div>
+                    <a
+                        href="#booking-panel"
+                        className="inline-flex items-center justify-center px-4 h-9 rounded-xl bg-[#008080] hover:bg-[#006F6F] text-white text-xs font-bold shadow-sm shrink-0"
+                    >
+                        {space.isService ? (t("service.bookService") || "Rezervă Serviciu") : t("space.requestBooking")}
+                    </a>
+                </div>
+
                 {/* Content Grid */}
-                <div className="grid lg:grid-cols-12 gap-10">
+                <div className="grid lg:grid-cols-12 gap-8 lg:gap-10">
                     {/* Left Column (8 cols): Info, Details, Amenities, Location */}
-                    <div className="lg:col-span-8 space-y-8">
+                    <div className="lg:col-span-8 space-y-6 sm:space-y-8">
                         {/* Quick Stats Banner */}
                         {space.isService ? (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-5 bg-white rounded-3xl border border-teal-100 shadow-sm">
-                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 p-3.5 sm:p-5 bg-white rounded-3xl border border-teal-100 shadow-sm">
+                                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
                                         <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[11px] sm:text-xs text-gray-400 font-medium truncate">{t("service.priceDisplay") || "Tarif Serviciu"}</div>
-                                        <div className="text-xs sm:text-sm font-black text-gray-900">
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">{t("service.priceDisplay") || "Tarif Serviciu"}</div>
+                                        <div className="text-[12px] sm:text-sm font-black text-gray-900 leading-snug pr-1">
                                             {formatPrice(calculateSpaceCustomerPrice(space.hourlyRate, true))} / h
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
+                                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
                                         <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[11px] sm:text-xs text-gray-400 font-medium truncate">{t("service.availableHours") || "Interval Orar"}</div>
-                                        <div className="text-xs sm:text-sm font-bold text-gray-900 break-words">
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">{t("service.availableHours") || "Interval Orar"}</div>
+                                        <div className="text-[12px] sm:text-sm font-bold text-gray-900 break-words leading-snug pr-1">
                                             {space.availableHours || "09:00 - 18:00"}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
+                                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
                                         <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[11px] sm:text-xs text-gray-400 font-medium truncate">Disponibilitate</div>
-                                        <div className="text-xs sm:text-sm font-bold text-emerald-700 break-words">
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">Disponibilitate</div>
+                                        <div className="text-[12px] sm:text-sm font-bold text-emerald-700 break-words leading-snug pr-1">
                                             {space.active !== false ? (t("service.availabilityNow") || "Disponibil Acum") : (t("service.availabilityUnavailable") || "Indisponibil")}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
+                                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
                                         <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[11px] sm:text-xs text-gray-400 font-medium truncate">Locație Serviciu</div>
-                                        <div className="text-xs sm:text-sm font-bold text-gray-900 truncate">
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">Locație Serviciu</div>
+                                        <div className="text-[12px] sm:text-sm font-bold text-gray-900 truncate pr-1">
                                             {space.city}
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-5 bg-white rounded-3xl border border-gray-100 shadow-sm">
-                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 p-3.5 sm:p-5 bg-white rounded-3xl border border-gray-100 shadow-sm">
+                                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
                                         <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[11px] sm:text-xs text-gray-400 font-medium truncate">{t("space.capacity")}</div>
-                                        <div className="text-xs sm:text-sm font-bold text-gray-900">
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">{t("space.capacity")}</div>
+                                        <div className="text-[12px] sm:text-sm font-bold text-gray-900 leading-snug pr-1">
                                             {space.capacity} {t("space.people")}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
                                         <Ruler className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[11px] sm:text-xs text-gray-400 font-medium truncate">{t("space.size")}</div>
-                                        <div className="text-xs sm:text-sm font-bold text-gray-900">{space.size} m²</div>
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">{t("space.size")}</div>
+                                        <div className="text-[12px] sm:text-sm font-bold text-gray-900 leading-snug pr-1">{space.size} m²</div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
                                         <Wifi className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[11px] sm:text-xs text-gray-400 font-medium truncate">{t("space.connectivity")}</div>
-                                        <div className="text-xs sm:text-sm font-bold text-gray-900 break-words">
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">{t("space.connectivity")}</div>
+                                        <div className="text-[12px] sm:text-sm font-bold text-gray-900 break-words leading-snug pr-1">
                                             {space.hasWifi ? t("space.highSpeedWifi") : t("space.onRequest")}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
                                         <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[11px] sm:text-xs text-gray-400 font-medium truncate">{t("space.rental")}</div>
-                                        <div className="text-xs sm:text-sm font-bold text-gray-900 break-words">{t("space.hourlyDaily")}</div>
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">{t("space.rental")}</div>
+                                        <div className="text-[12px] sm:text-sm font-bold text-gray-900 break-words leading-snug pr-1">{t("space.hourlyDaily")}</div>
                                     </div>
                                 </div>
                             </div>
@@ -873,7 +891,7 @@ export default function SpaceDetailsPage() {
                     </div>
 
                     {/* Right Column (4 cols): Owner Calendar Block Card OR Renter Booking Card */}
-                    <div className="lg:col-span-4">
+                    <div id="booking-panel" className="lg:col-span-4 scroll-mt-24">
                         <div className="p-4 sm:p-6 md:p-8 border rounded-3xl shadow-xl lg:sticky lg:top-28 bg-white border-gray-100 space-y-6">
                             <div>
                                 <div className="flex justify-between items-baseline mb-1">

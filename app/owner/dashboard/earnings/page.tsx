@@ -87,14 +87,14 @@ function EarningsPageContent() {
     if (loading) return <div className="p-8">{t("owner.earnings.loading")}</div>;
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
+        <div className="space-y-4 sm:space-y-8 animate-in fade-in duration-500">
             {inspectedUser && (
-                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
                     <div>
                         <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-gray-950 px-2 py-0.5 rounded-full">
                             {t("owner.earnings.adminAccess")}
                         </span>
-                        <h2 className="text-lg font-bold text-gray-900 mt-1">
+                        <h2 className="text-base sm:text-lg font-bold text-gray-900 mt-1">
                             {t("owner.earnings.viewingProfile")}: {inspectedUser.name || inspectedUser.email} ({inspectedUser.email})
                         </h2>
                     </div>
@@ -109,90 +109,90 @@ function EarningsPageContent() {
                 </div>
             )}
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h1 className="text-3xl font-black text-gray-900 dark:text-gray-100 tracking-tight">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-gray-100 tracking-tight">
                     {t("owner.earnings.title") || "Panou Câștiguri & Grafice"}
                 </h1>
                 {isOwnerRole && (
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                        <Link href="/owner/dashboard/listings/create">
-                            <Button variant="outline" className="border-teal-300 text-teal-800 hover:bg-teal-50 font-bold rounded-xl shadow-xs text-xs h-9">
-                                <Building2 className="w-3.5 h-3.5 mr-1.5 text-teal-600" />
-                                {t("owner.earnings.listNewSpace") || "+ Adaugă Spațiu"}
+                    <div className="grid grid-cols-2 sm:flex items-center gap-2">
+                        <Link href="/owner/dashboard/listings/create" className="w-full sm:w-auto">
+                            <Button variant="outline" className="w-full sm:w-auto border-teal-300 text-teal-800 hover:bg-teal-50 font-bold rounded-xl shadow-xs text-[11px] sm:text-xs h-9 px-2.5 sm:px-3.5">
+                                <Building2 className="w-3.5 h-3.5 mr-1 sm:mr-1.5 text-teal-600 shrink-0" />
+                                <span className="truncate">{t("owner.earnings.listNewSpace") || "+ Adaugă Spațiu"}</span>
                             </Button>
                         </Link>
-                        <Link href="/owner/dashboard/listings/create?type=SERVICE">
-                            <Button className="bg-[#008080] hover:bg-[#006F6F] text-white rounded-xl shadow-md font-bold text-xs h-9 flex items-center gap-1.5">
-                                <Sparkles className="w-3.5 h-3.5" />
-                                {t("service.addNewService") || "+ Adaugă Serviciu"}
+                        <Link href="/owner/dashboard/listings/create?type=SERVICE" className="w-full sm:w-auto">
+                            <Button className="w-full sm:w-auto bg-[#008080] hover:bg-[#006F6F] text-white rounded-xl shadow-md font-bold text-[11px] sm:text-xs h-9 px-2.5 sm:px-3.5 flex items-center justify-center gap-1 sm:gap-1.5">
+                                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">{t("service.addNewService") || "+ Adaugă Serviciu"}</span>
                             </Button>
                         </Link>
                     </div>
                 )}
             </div>
 
-            <div className="grid gap-6 md:grid-cols-3">
-                <Card className="rounded-3xl border-0 shadow-lg bg-gradient-to-br from-white to-violet-50 dark:from-gray-900 dark:to-violet-900/20 overflow-hidden relative group">
-                    <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+                <Card className="col-span-2 md:col-span-1 rounded-2xl sm:rounded-3xl border-0 shadow-md sm:shadow-lg bg-gradient-to-br from-white to-violet-50 dark:from-gray-900 dark:to-violet-900/20 overflow-hidden relative group">
+                    <div className="hidden sm:block absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                         <span className="text-6xl">💶</span>
                     </div>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-bold text-violet-600 uppercase tracking-wider">
+                    <CardHeader className="p-3.5 sm:p-6 pb-1 sm:pb-2">
+                        <CardTitle className="text-xs sm:text-sm font-bold text-violet-600 uppercase tracking-wider">
                             {t("owner.earnings.totalRevenue")}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-4xl font-black text-gray-900 dark:text-gray-100">
+                    <CardContent className="p-3.5 sm:p-6 pt-0">
+                        <div className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-gray-100">
                             RON{stats.revenue.toFixed(2)}
                         </div>
-                        <p className="text-xs font-semibold text-emerald-600 mt-2 flex items-center">
+                        <p className="text-[11px] sm:text-xs font-semibold text-emerald-600 mt-1 sm:mt-2 flex items-center">
                             +RON{stats.revenueThisMonth.toFixed(2)} {t("owner.earnings.thisMonth")}
                         </p>
                     </CardContent>
                 </Card>
 
-                <Card className="rounded-3xl border-0 shadow-lg bg-white dark:bg-gray-800">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-bold text-gray-500 uppercase tracking-wider">
+                <Card className="rounded-2xl sm:rounded-3xl border-0 shadow-md sm:shadow-lg bg-white dark:bg-gray-800">
+                    <CardHeader className="p-3.5 sm:p-6 pb-1 sm:pb-2">
+                        <CardTitle className="text-[11px] sm:text-sm font-bold text-gray-500 uppercase tracking-wider">
                             {t("owner.earnings.totalBookings")}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-4xl font-black text-gray-900 dark:text-gray-100">
+                    <CardContent className="p-3.5 sm:p-6 pt-0">
+                        <div className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-gray-100">
                             {stats.bookings}
                         </div>
-                        <p className="text-xs font-semibold text-violet-600 mt-2">
+                        <p className="text-[11px] sm:text-xs font-semibold text-violet-600 mt-1 sm:mt-2">
                             +{stats.newBookingsTrend} {t("owner.earnings.fromLastMonth")}
                         </p>
                     </CardContent>
                 </Card>
 
-                <Card className="rounded-3xl border-0 shadow-lg bg-white dark:bg-gray-800">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-bold text-gray-500 uppercase tracking-wider">
+                <Card className="rounded-2xl sm:rounded-3xl border-0 shadow-md sm:shadow-lg bg-white dark:bg-gray-800">
+                    <CardHeader className="p-3.5 sm:p-6 pb-1 sm:pb-2">
+                        <CardTitle className="text-[11px] sm:text-sm font-bold text-gray-500 uppercase tracking-wider">
                             {t("owner.earnings.growth")}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-4xl font-black text-gray-900 dark:text-gray-100">
+                    <CardContent className="p-3.5 sm:p-6 pt-0">
+                        <div className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-gray-100">
                             +{stats.growth}%
                         </div>
-                        <p className="text-xs font-semibold text-gray-400 mt-2">
+                        <p className="text-[11px] sm:text-xs font-semibold text-gray-400 mt-1 sm:mt-2">
                             {t("owner.earnings.yearOverYear")}
                         </p>
                     </CardContent>
                 </Card>
             </div>
 
-            <div className="grid lg:grid-cols-3 gap-8">
-                <Card className="lg:col-span-2 rounded-3xl border-0 shadow-lg bg-white dark:bg-gray-800">
-                    <CardHeader className="border-b border-gray-100 dark:border-gray-700/50 pb-4">
-                        <CardTitle className="text-base font-bold flex items-center">
+            <div className="grid lg:grid-cols-3 gap-4 sm:gap-8">
+                <Card className="lg:col-span-2 rounded-2xl sm:rounded-3xl border-0 shadow-md sm:shadow-lg bg-white dark:bg-gray-800">
+                    <CardHeader className="border-b border-gray-100 dark:border-gray-700/50 p-3.5 sm:p-6 pb-3 sm:pb-4">
+                        <CardTitle className="text-sm sm:text-base font-bold flex items-center">
                             📈 {t("owner.earnings.revenueOverview")}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="pt-6 pl-2">
-                        <div className="h-[300px] w-full">
+                    <CardContent className="pt-4 sm:pt-6 pl-1 sm:pl-2 pr-3 sm:pr-6 pb-4">
+                        <div className="h-[210px] sm:h-[300px] w-full">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                     <XAxis

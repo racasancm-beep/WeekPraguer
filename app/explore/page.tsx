@@ -314,10 +314,10 @@ export default async function ExploreSpacesPage({
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 pb-20 sm:pb-8">
                 <ExploreHeader isServiceMode={isServiceMode} count={spaces.length} />
 
-                <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
+                <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
                     {/* Sidebar Filters */}
                     <div className="w-full lg:w-72 flex-shrink-0 relative z-20 overflow-visible">
-                        <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm lg:sticky lg:top-8 overflow-visible">
+                        <div className="bg-white dark:bg-gray-800 p-3 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm lg:sticky lg:top-8 overflow-visible">
                             <React.Suspense fallback={<div className="h-96 animate-pulse bg-gray-100 dark:bg-gray-800 rounded-xl" />}>
                                 <SpaceFilters
                                     initialType={params.type as string}
@@ -332,8 +332,8 @@ export default async function ExploreSpacesPage({
                     </div>
 
                     {/* Main Content */}
-                    <div className="flex-1 flex flex-col gap-6">
-                        <div className="w-full h-[300px] md:h-[400px]">
+                    <div className="flex-1 flex flex-col gap-5 sm:gap-6">
+                        <div className="w-full h-[200px] sm:h-[300px] md:h-[400px]">
                             <MapComponent lat={centerLat} lng={centerLng} zoom={13} showDirectionsLink={false} spaces={spaces} />
                         </div>
                         <SpaceGrid spaces={spaces} />

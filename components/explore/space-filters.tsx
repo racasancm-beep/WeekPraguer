@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Sparkles, Building2 } from "lucide-react";
+import { Sparkles, Building2, SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { AMENITIES_OPTIONS } from "@/lib/constants/amenities";
 
@@ -133,6 +133,7 @@ export function SpaceFilters({
     );
 
     const [mounted, setMounted] = useState(false);
+    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     useEffect(() => setMounted(true), []);
 
     // Sync state if searchParams change
@@ -207,13 +208,25 @@ export function SpaceFilters({
         ? (topServiceCities && topServiceCities.length > 0 ? topServiceCities : ["Berlin", "Iași"])
         : (topSpaceCities && topSpaceCities.length > 0 ? topSpaceCities : ["București", "Constanța", "Brașov", "Prague", "Corbeanca"]);
 
+    const activeFilterCount = mounted
+        ? [
+              city,
+              category,
+              query,
+              !isServiceMode ? capacity : "",
+              sort,
+              priceRange[1] < 200 ? "p" : "",
+              !isServiceMode && selectedAmenities.length > 0 ? "a" : "",
+          ].filter(Boolean).length
+        : 0;
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-4 lg:space-y-6">
             <div>
                 {/* Header & Clear */}
-                <h3 className="text-base font-bold text-gray-900 dark:text-gray-100 mb-3 flex items-center justify-between">
+                <h3 className="hidden lg:flex text-base font-bold text-gray-900 dark:text-gray-100 mb-3 items-center justify-between">
                     <span>{t("filters.title")}</span>
-                    {(mounted && (city || category || query || capacity || selectedAmenities.length > 0 || priceRange[1] < 200 || sort)) && (
+                    {activeFilterCount > 0 && (
                         <button onClick={clearFilters} className="text-xs text-[#008080] hover:underline font-normal">
                             {t("filters.clear")}
                         </button>
@@ -221,7 +234,7 @@ export function SpaceFilters({
                 </h3>
 
                 {/* Filter Mode Switch: Spaces vs Services */}
-                <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl mb-5 text-xs font-bold border border-gray-200/60 dark:border-gray-700">
+                <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl mb-3 lg:mb-5 text-xs font-bold border border-gray-200/60 dark:border-gray-700">
                     <button
                         type="button"
                         onClick={() => setMode("spaces")}
@@ -248,7 +261,69 @@ export function SpaceFilters({
                     </button>
                 </div>
 
-                <div className="space-y-5">
+                {/* Mobile Quick Top Cities + Filter Accordion Toggle */}
+                <div className="lg:hidden space-y-2.5">
+                    <div className="flex flex-wrap gap-1.5">
+                        {availableTopCities.slice(0, 5).map((c) => {
+                            const isSelected = mounted && Boolean(
+                                city && (
+                                    city.toLowerCase().trim() === c.toLowerCase().trim() ||
+                                    city.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() ===
+                                    c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+                                )
+                            );
+                            return (
+                                <button
+                                    key={c}
+                                    type="button"
+                                    onClick={() => {
+                                        const newCity = isSelected ? "" : c;
+                                        setCity(newCity);
+                                        const params = new URLSearchParams(searchParams.toString());
+                                        if (newCity) {
+                                            params.set("city", newCity);
+                                            params.delete("lat");
+                                            params.delete("lng");
+                                        } else {
+                                            params.delete("city");
+                                        }
+                                        router.push(`${pathname}?${params.toString()}`);
+                                    }}
+                                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors border ${
+                                        isSelected
+                                            ? "bg-[#008080] text-white border-[#008080] shadow-xs"
+                                            : "bg-teal-50/70 text-gray-700 border-teal-200/70 hover:bg-teal-100"
+                                    }`}
+                                >
+                                    {c}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800"
+                    >
+                        <span className="inline-flex items-center gap-2">
+                            <SlidersHorizontal className="w-3.5 h-3.5 text-[#008080]" />
+                            <span>{t("filters.title")}</span>
+                            {activeFilterCount > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-[#008080] text-white text-[10px] font-black">
+                                    {activeFilterCount}
+                                </span>
+                            )}
+                        </span>
+                        {mobileFiltersOpen ? (
+                            <ChevronUp className="w-4 h-4 text-gray-500" />
+                        ) : (
+                            <ChevronDown className="w-4 h-4 text-gray-500" />
+                        )}
+                    </button>
+                </div>
+
+                <div className={`${mobileFiltersOpen ? "block mt-4 pt-4 border-t border-gray-100" : "hidden"} lg:block space-y-5`}>
                     {/* Search Query */}
                     <div className="space-y-1.5">
                         <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">

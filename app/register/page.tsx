@@ -338,44 +338,44 @@ function RegisterForm() {
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
                         <button
                             type="button"
                             onClick={() => setRole("RENTER")}
-                            className={`p-3.5 sm:p-4 rounded-xl border-2 transition-all ${
+                            className={`p-2.5 sm:p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center text-center ${
                                 role === "RENTER"
                                     ? "border-[#008080] bg-[#008080]/10 shadow-sm"
                                     : "border-gray-200 hover:border-gray-300"
                             }`}
                         >
-                            <Briefcase className="w-6 h-6 mx-auto mb-2 text-[#008080]" />
-                            <div className="text-sm font-semibold">{t("register.rentSpace")}</div>
+                            <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-[#008080]" />
+                            <div className="text-[11px] sm:text-sm font-bold leading-tight">{t("register.rentSpace")}</div>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setRole("OWNER")}
-                            className={`p-3.5 sm:p-4 rounded-xl border-2 transition-all ${
+                            className={`p-2.5 sm:p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center text-center ${
                                 role === "OWNER"
                                     ? "border-[#008080] bg-[#008080]/10 shadow-sm"
                                     : "border-gray-200 hover:border-gray-300"
                             }`}
                         >
-                            <User className="w-6 h-6 mx-auto mb-2 text-[#008080]" />
-                            <div className="text-sm font-semibold">{t("register.listSpace")}</div>
+                            <User className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-[#008080]" />
+                            <div className="text-[11px] sm:text-sm font-bold leading-tight">{t("register.listSpace")}</div>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setRole("SERVICE_OWNER")}
-                            className={`p-3.5 sm:p-4 rounded-xl border-2 transition-all ${
+                            className={`p-2.5 sm:p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center text-center ${
                                 role === "SERVICE_OWNER"
                                     ? "border-[#008080] bg-[#008080]/10 shadow-sm"
                                     : "border-gray-200 hover:border-gray-300"
                             }`}
                         >
-                            <Sparkles className="w-6 h-6 mx-auto mb-2 text-[#008080]" />
-                            <div className="text-sm font-semibold">{t("register.serviceOwner") || "Service owner"}</div>
+                            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-[#008080]" />
+                            <div className="text-[11px] sm:text-sm font-bold leading-tight">{t("register.serviceOwner") || "Service owner"}</div>
                         </button>
                     </div>
                 )}
@@ -784,22 +784,22 @@ function RegisterForm() {
 export default function RegisterPage() {
     const { t } = useLanguage();
     return (
-        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-purple-900 flex items-center justify-center p-4">
+        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-purple-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
             <Card className="w-full max-w-2xl shadow-2xl border-t-4 border-t-[#008080]">
-                <CardHeader className="text-center">
-                    <Link href="/" className="flex items-center justify-center gap-2 mb-4">
-                        <Calendar className="w-8 h-8 text-[#008080]" />
-                        <span className="text-2xl font-black text-gray-900 dark:text-white">
+                <CardHeader className="text-center p-4 sm:p-6 pb-2 sm:pb-4">
+                    <Link href="/" className="flex items-center justify-center gap-2 mb-2 sm:mb-4">
+                        <Calendar className="w-7 h-7 sm:w-8 sm:h-8 text-[#008080]" />
+                        <span className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
                             My<span className="text-[#008080]">Genie</span>
                         </span>
                     </Link>
-                    <CardTitle className="text-3xl font-bold">{t("register.title")}</CardTitle>
-                    <CardDescription className="text-base">
+                    <CardTitle className="text-2xl sm:text-3xl font-bold">{t("register.title")}</CardTitle>
+                    <CardDescription className="text-sm sm:text-base">
                         {t("register.subtitle")}
                     </CardDescription>
                 </CardHeader>
 
-                <CardContent>
+                <CardContent className="p-4 sm:p-6 pt-2">
                     <Suspense fallback={<div className="text-center p-8">{t("common.loading")}</div>}>
                         <RegisterForm />
                     </Suspense>
