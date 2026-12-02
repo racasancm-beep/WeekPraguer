@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { hasCookieConsent } from "@/lib/cookie-consent";
 
 export type Language = "ro" | "en" | "hu" | "de";
 
@@ -317,19 +318,39 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         try {
-            const saved = localStorage.getItem("tido_language") as Language;
-            if (saved && ["ro", "en", "hu", "de"].includes(saved)) {
-                setLanguageState(saved);
+            if (hasCookieConsent("functional")) {
+                const saved = localStorage.getItem("tido_language") as Language;
+                if (saved && ["ro", "en", "hu", "de"].includes(saved)) {
+                    setLanguageState(saved);
+                }
             }
         } catch {
             // Ignore localStorage errors
         }
     }, []);
 
+    useEffect(() => {
+        const handleConsentChange = () => {
+            try {
+                if (hasCookieConsent("functional")) {
+                    localStorage.setItem("tido_language", language);
+                } else {
+                    localStorage.removeItem("tido_language");
+                }
+            } catch {
+                // Ignore localStorage errors
+            }
+        };
+        window.addEventListener("mygenie:cookie-consent-updated", handleConsentChange);
+        return () => window.removeEventListener("mygenie:cookie-consent-updated", handleConsentChange);
+    }, [language]);
+
     const setLanguage = (lang: Language) => {
         setLanguageState(lang);
         try {
-            localStorage.setItem("tido_language", lang);
+            if (hasCookieConsent("functional")) {
+                localStorage.setItem("tido_language", lang);
+            }
         } catch {
             // Ignore localStorage errors
         }

@@ -345,5 +345,25 @@ model PublicInquiry {
   @@map("public_inquiries")
 }
 
+model CookieConsentLog {
+  id             String   @id @default(cuid())
+  visitorId      String?
+  userId         String?
+  consentStatus  String   // "ACCEPTED_ALL" | "REJECTED_NON_ESSENTIAL" | "CUSTOM"
+  necessary      Boolean  @default(true)
+  functional     Boolean  @default(false)
+  analytics      Boolean  @default(false)
+  marketing      Boolean  @default(false)
+  referral       Boolean  @default(false)
+  consentVersion String
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  @@index([userId])
+  @@index([visitorId])
+  @@map("cookie_consent_logs")
+}
+
 
 

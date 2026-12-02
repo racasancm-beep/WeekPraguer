@@ -6,6 +6,8 @@ import { Toaster } from "sonner";
 import { useState } from "react";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 import { UnreadChatProvider } from "@/lib/unread-chat-context";
+import { CookieConsentProvider } from "@/components/cookies/cookie-consent-context";
+import { CookieSettingsModal } from "@/components/cookies/cookie-settings-modal";
 
 export function Providers({ children }: { children: React.ReactNode }) {
     const [queryClient] = useState(() => new QueryClient({
@@ -21,10 +23,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <SessionProvider>
             <QueryClientProvider client={queryClient}>
                 <LanguageProvider>
-                    <UnreadChatProvider>
-                        {children}
-                        <Toaster position="top-right" richColors />
-                    </UnreadChatProvider>
+                    <CookieConsentProvider>
+                        <UnreadChatProvider>
+                            {children}
+                            <CookieSettingsModal />
+                            <Toaster position="top-right" richColors />
+                        </UnreadChatProvider>
+                    </CookieConsentProvider>
                 </LanguageProvider>
             </QueryClientProvider>
         </SessionProvider>

@@ -26,13 +26,17 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { COOKIE_TRANSLATIONS } from "@/lib/i18n/cookie-translations";
+import { useCookieConsent } from "@/components/cookies/cookie-consent-context";
 import { useSession } from "next-auth/react";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 
 export default function HomePage() {
     const router = useRouter();
-    const { t, translateCategory } = useLanguage();
+    const { t, translateCategory, language } = useLanguage();
+    const cookieCopy = COOKIE_TRANSLATIONS[language] || COOKIE_TRANSLATIONS.en;
+    const { openModal: openCookieModal } = useCookieConsent();
     const { data: session } = useSession();
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
     const [searchCity, setSearchCity] = useState("");
@@ -585,14 +589,32 @@ export default function HomePage() {
                         <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("footer.legal")}</h4>
                         <ul className="space-y-2 text-xs text-gray-400">
                             <li><Link href="/privacy" className="hover:text-white">{t("footer.privacy")}</Link></li>
+                            <li><Link href="/cookies" className="hover:text-white">{cookieCopy.footerCookiePolicy}</Link></li>
                             <li><Link href="/terms" className="hover:text-white">{t("footer.terms")}</Link></li>
                             <li><Link href="/gdpr" className="hover:text-white">{t("footer.gdpr")}</Link></li>
+                            <li>
+                                <button
+                                    type="button"
+                                    onClick={openCookieModal}
+                                    data-cookie-settings-trigger="true"
+                                    className="hover:text-teal-300 text-teal-400 font-semibold underline underline-offset-2 text-left cursor-pointer"
+                                >
+                                    {cookieCopy.permanentFooterLink}
+                                </button>
+                            </li>
                         </ul>
                     </div>
                 </div>
 
                 <div className="max-w-7xl mx-auto px-6 pt-12 mt-12 border-t border-teal-950/60 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-400">
                     <p>&copy; {new Date().getFullYear()} MyGenie. {t("footer.rights")}</p>
+                    <button
+                        type="button"
+                        onClick={openCookieModal}
+                        className="text-teal-400 hover:text-teal-300 font-semibold underline underline-offset-2 cursor-pointer"
+                    >
+                        {cookieCopy.permanentFooterLink}
+                    </button>
                     <p>{t("footer.tagline")}</p>
                 </div>
             </footer>
