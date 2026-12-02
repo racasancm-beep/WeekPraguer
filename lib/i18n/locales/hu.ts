@@ -110,6 +110,7 @@ export const hu: Record<string, string> = {
         "footer.categories": "Kategóriák",
         "footer.cities": "Városok",
         "footer.legal": "Jogi információk",
+        "footer.authorities": "Fogyasztóvédelem",
         "footer.privacy": "Adatvédelmi irányelvek",
         "footer.terms": "Általános szerződési feltételek",
         "footer.gdpr": "GDPR",

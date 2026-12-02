@@ -110,6 +110,7 @@ export const en: Record<string, string> = {
         "footer.categories": "Categories",
         "footer.cities": "Cities",
         "footer.legal": "Legal",
+        "footer.authorities": "Consumer Protection",
         "footer.privacy": "Privacy Policy",
         "footer.terms": "Terms of Service",
         "footer.gdpr": "GDPR",

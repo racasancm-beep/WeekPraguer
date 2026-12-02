@@ -110,6 +110,7 @@ export const ro: Record<string, string> = {
         "footer.categories": "Categorii",
         "footer.cities": "Orașe",
         "footer.legal": "Legal",
+        "footer.authorities": "Protecția Consumatorilor",
         "footer.privacy": "Politică de Confidențialitate",
         "footer.terms": "Termeni și Condiții",
         "footer.gdpr": "GDPR",

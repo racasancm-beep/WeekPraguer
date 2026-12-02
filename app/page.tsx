@@ -550,8 +550,8 @@ export default function HomePage() {
 
             {/* Footer */}
             <footer className="bg-[#111A1A] py-16 text-white border-t border-teal-950">
-                <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-12">
-                    <div className="space-y-4 md:col-span-1">
+                <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+                    <div className="space-y-4 sm:col-span-2 lg:col-span-3">
                         <Link href="/" className="flex items-center gap-2">
                             <div className="w-8 h-8 bg-[#008080] rounded-xl flex items-center justify-center">
                                 <Clock className="w-5 h-5 text-white" />
@@ -563,7 +563,7 @@ export default function HomePage() {
                         </p>
                     </div>
 
-                    <div>
+                    <div className="lg:col-span-2">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("footer.categories")}</h4>
                         <ul className="space-y-2 text-xs text-gray-400">
                             <li><Link href="/explore?category=cocina" className="hover:text-white">{t("cat.kitchens")}</Link></li>
@@ -572,7 +572,7 @@ export default function HomePage() {
                         </ul>
                     </div>
 
-                    <div>
+                    <div className="lg:col-span-2">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("services.title")}</h4>
                         <ul className="space-y-2 text-xs text-gray-400">
                             <li><Link href="/explore?type=servicii&category=curatenie" className="hover:text-white">{t("services.cleaning")}</Link></li>
@@ -581,13 +581,47 @@ export default function HomePage() {
                         </ul>
                     </div>
 
-                    <div>
+                    <div className="lg:col-span-2">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("footer.legal")}</h4>
                         <ul className="space-y-2 text-xs text-gray-400">
                             <li><Link href="/privacy" className="hover:text-white">{t("footer.privacy")}</Link></li>
                             <li><Link href="/terms" className="hover:text-white">{t("footer.terms")}</Link></li>
                             <li><Link href="/gdpr" className="hover:text-white">{t("footer.gdpr")}</Link></li>
                         </ul>
+                    </div>
+
+                    <div className="sm:col-span-2 lg:col-span-3 flex flex-col items-start lg:items-end">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-4">{t("footer.authorities")}</h4>
+                        <div className="flex items-center gap-3 flex-wrap lg:justify-end">
+                            <a
+                                href="https://anpc.ro/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="ANPC - Autoritatea Națională pentru Protecția Consumatorilor"
+                                title="ANPC - Autoritatea Națională pentru Protecția Consumatorilor"
+                                className="inline-flex items-center justify-center bg-white rounded-lg px-2.5 py-1.5 h-12 shadow-sm hover:opacity-90 transition-opacity"
+                            >
+                                <img
+                                    src="/anpc-logo.png"
+                                    alt="ANPC - Te respectă"
+                                    className="h-9 w-auto object-contain"
+                                />
+                            </a>
+                            <a
+                                href="https://consumer-redress.ec.europa.eu/index_en"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="European Commission - Consumer Redress in the EU"
+                                title="European Commission - Consumer Redress in the EU"
+                                className="inline-flex items-center justify-center bg-white rounded-lg px-2.5 py-1.5 h-12 shadow-sm hover:opacity-90 transition-opacity"
+                            >
+                                <img
+                                    src="/ec-logo.png"
+                                    alt="European Commission - Consumer Redress"
+                                    className="h-9 w-auto object-contain"
+                                />
+                            </a>
+                        </div>
                     </div>
                 </div>
 
