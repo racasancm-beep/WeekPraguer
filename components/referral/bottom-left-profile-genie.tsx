@@ -128,7 +128,7 @@ export function BottomLeftProfileGenie() {
             {/* Left Down Corner Floating Badge (Hidden on desktop for sidebar pages to avoid duplication) */}
             <aside
                 aria-label="Profil Genie Level"
-                className={`fixed bottom-4 left-4 z-40 select-none transition-all duration-300 ${
+                className={`fixed bottom-4 left-[76px] z-40 select-none transition-all duration-300 ${
                     isSidebarPage ? "md:hidden" : ""
                 }`}
             >

@@ -1,21 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
-    ShieldCheck,
-    Lock,
-    Cookie,
     CheckCircle2,
-    FileText,
-    Scale,
-    Clock,
-    X,
+    ChevronDown,
+    ChevronRight,
     Loader2,
+    X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { LanguageSelector } from "@/components/ui/language-selector";
 import { COOKIE_TRANSLATIONS } from "@/lib/i18n/cookie-translations";
 import { useCookieConsent } from "@/components/cookies/cookie-consent-context";
 import type { CookieCategoryKey } from "@/lib/cookie-consent";
@@ -40,6 +34,9 @@ export function CookieSettingsModal() {
         dismissConfirmation,
     } = useCookieConsent();
 
+    const [introExpanded, setIntroExpanded] = useState(false);
+    const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
+
     if (!isModalOpen) {
         return null;
     }
@@ -49,83 +46,73 @@ export function CookieSettingsModal() {
         return Boolean(draftCategories[key]);
     };
 
+    const toggleCategoryExpand = (key: string) => {
+        setExpandedCats((prev) => ({ ...prev, [key]: !prev[key] }));
+    };
+
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-xs p-3 sm:p-6 animate-in fade-in duration-200"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 sm:p-6 animate-in fade-in duration-150"
             role="dialog"
             aria-modal="true"
             aria-labelledby="cookie-modal-title"
         >
-            <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white dark:bg-gray-950 border border-teal-200 dark:border-teal-900 shadow-2xl overflow-hidden">
-                {/* Sticky Header */}
-                <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 bg-gradient-to-r from-[#F0F9F9] via-white to-[#F0F9F9] dark:from-gray-900 dark:via-gray-950 dark:to-gray-900 border-b border-teal-100 dark:border-gray-800 shrink-0">
-                    <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-2xl bg-[#008080] text-white flex items-center justify-center shadow-md shadow-[#008080]/20 shrink-0">
-                            <Cookie className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <h2
-                                id="cookie-modal-title"
-                                className="text-lg sm:text-xl font-black text-gray-900 dark:text-white tracking-tight truncate"
-                            >
-                                {copy.modalTitle}
-                            </h2>
-                            <p className="text-[11px] font-bold text-[#006F6F] dark:text-teal-400">
-                                {copy.policyVersionLabel}: v{consentVersion}
-                            </p>
-                        </div>
-                    </div>
+            <div className="relative w-full max-w-[740px] max-h-[88vh] flex flex-col rounded-lg bg-white border border-gray-200 shadow-2xl overflow-hidden text-[#111827]">
+                {/* Header matching clean white design */}
+                <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-gray-200 bg-white shrink-0">
+                    <h2
+                        id="cookie-modal-title"
+                        className="text-lg font-bold text-[#111827] tracking-tight"
+                    >
+                        {copy.modalTitle}
+                    </h2>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                        <LanguageSelector variant="dropdown" />
-                        {hasConsented && !confirmationVisible && (
-                            <button
-                                type="button"
-                                onClick={closeModal}
-                                aria-label="Close"
-                                className="p-2 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
-                        )}
-                    </div>
+                    {(hasConsented || confirmationVisible) && (
+                        <button
+                            type="button"
+                            onClick={confirmationVisible ? dismissConfirmation : closeModal}
+                            aria-label="Close"
+                            className="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    )}
                 </div>
 
                 {/* Scrollable Body */}
-                <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-6 text-sm text-gray-700 dark:text-gray-300">
+                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
                     {confirmationVisible ? (
                         <div
                             id="cookie-consent-confirmation"
-                            className="my-4 p-6 sm:p-8 rounded-3xl bg-emerald-50/90 dark:bg-emerald-950/40 border-2 border-emerald-300 dark:border-emerald-800 text-center space-y-5"
+                            className="my-4 p-6 sm:p-8 rounded-lg bg-gray-50 border border-gray-200 text-center space-y-5"
                         >
-                            <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg">
-                                <CheckCircle2 className="w-8 h-8" />
+                            <div className="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-[#188038] flex items-center justify-center">
+                                <CheckCircle2 className="w-7 h-7" />
                             </div>
-                            <div className="space-y-2 max-w-xl mx-auto">
-                                <h3 className="text-xl font-black text-emerald-950 dark:text-emerald-200">
+                            <div className="space-y-2 max-w-lg mx-auto">
+                                <h3 className="text-lg font-bold text-[#111827]">
                                     {copy.confirmationTitle}
                                 </h3>
-                                <p className="text-sm font-bold text-emerald-900 dark:text-emerald-100">
+                                <p className="text-sm font-semibold text-[#111827]">
                                     {copy.confirmationLine1}
                                 </p>
-                                <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-200 leading-relaxed">
+                                <p className="text-[13px] text-[#4b5563] leading-relaxed">
                                     {copy.confirmationLine2}
                                 </p>
-                                <p className="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+                                <p className="text-[13px] font-medium text-[#188038]">
                                     {copy.confirmationLine3}
                                 </p>
                             </div>
 
-                            {/* Quick Summary of Active Categories */}
                             <div className="flex flex-wrap justify-center gap-2 pt-1">
                                 {copy.categories.map((cat) => {
                                     const active = cat.key === "necessary" ? true : Boolean(categories[cat.key]);
                                     return (
                                         <span
                                             key={cat.key}
-                                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold border ${
                                                 active
-                                                    ? "bg-white text-emerald-800 border-emerald-300"
+                                                    ? "bg-white text-[#111827] border-gray-300"
                                                     : "bg-gray-100 text-gray-500 border-gray-200"
                                             }`}
                                         >
@@ -138,317 +125,246 @@ export function CookieSettingsModal() {
                             </div>
 
                             <div className="pt-2">
-                                <Button
+                                <button
                                     type="button"
                                     onClick={dismissConfirmation}
-                                    className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold px-8 h-11 rounded-2xl shadow-md"
+                                    className="h-10 px-8 rounded-[4px] bg-black hover:bg-neutral-800 text-white text-[13px] font-semibold transition-colors cursor-pointer"
                                 >
                                     {copy.confirmationContinueBtn}
-                                </Button>
+                                </button>
                             </div>
                         </div>
                     ) : (
                         <>
-                            {/* Introduction Section */}
-                            <section className="p-4 sm:p-5 rounded-2xl bg-[#F7FAFA] dark:bg-gray-900 border border-[#DCEAEA] dark:border-gray-800 space-y-3">
-                                <p className="font-semibold text-gray-900 dark:text-gray-100 leading-relaxed">
-                                    {copy.introParagraph}
+                            {/* Concise Intro + Blue "Show more" Link matching Screenshot 2 */}
+                            <div className="space-y-3 text-[13px] sm:text-sm text-[#374151] leading-relaxed">
+                                <p>{copy.introParagraph}</p>
+                                <p>
+                                    {copy.introNecessaryNote}{" "}
+                                    <button
+                                        type="button"
+                                        onClick={() => setIntroExpanded((prev) => !prev)}
+                                        className="text-[#1a73e8] hover:underline font-medium inline cursor-pointer"
+                                    >
+                                        {introExpanded ? copy.showLess : copy.showMore}
+                                    </button>
                                 </p>
-                                <div>
-                                    <p className="font-bold text-xs uppercase tracking-wider text-[#006F6F] dark:text-teal-400 mb-2">
-                                        {copy.introListTitle}
-                                    </p>
-                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-sm">
-                                        {copy.introBullets.map((item) => (
-                                            <li key={item} className="flex items-start gap-2">
-                                                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#008080] shrink-0" />
-                                                <span>{item}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                                <div className="pt-2 border-t border-[#DCEAEA] dark:border-gray-800 space-y-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                                    <p className="font-semibold text-gray-800 dark:text-gray-200">{copy.introChoiceNote}</p>
-                                    <p>{copy.introNecessaryNote}</p>
-                                    <p>{copy.introModifyNote}</p>
-                                </div>
-                            </section>
 
-                            {/* Cookie Categories */}
-                            <section className="space-y-4">
-                                <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                                    {copy.categoriesHeading}
-                                </h3>
+                                {introExpanded && (
+                                    <div className="mt-3 p-4 rounded-md bg-gray-50 border border-gray-200 space-y-4 text-xs sm:text-[13px] text-[#374151]">
+                                        <div className="space-y-1.5">
+                                            <p className="font-bold text-[#111827]">{copy.introListTitle}</p>
+                                            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 list-disc pl-5">
+                                                {copy.introBullets.map((b) => (
+                                                    <li key={b}>{b}</li>
+                                                ))}
+                                            </ul>
+                                            <p className="pt-1">{copy.introChoiceNote} {copy.introModifyNote}</p>
+                                        </div>
 
-                                <div className="space-y-4">
-                                    {copy.categories.map((cat) => {
-                                        const isNecessary = cat.key === "necessary";
-                                        const checked = isToggleOn(cat.key);
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-gray-200">
+                                            <div className="space-y-1">
+                                                <p className="font-bold text-[#111827]">{copy.consentLoggingTitle}</p>
+                                                <p>{copy.consentLoggingIntro}</p>
+                                                <ul className="list-disc pl-4 space-y-0.5 text-xs text-[#4b5563]">
+                                                    {copy.consentLoggingItems.map((i) => (
+                                                        <li key={i}>{i}</li>
+                                                    ))}
+                                                </ul>
+                                                <p className="text-xs italic text-[#4b5563] pt-1">{copy.consentLoggingFootnote}</p>
+                                            </div>
+                                            <div className="space-y-1">
+                                                <p className="font-bold text-[#111827]">{copy.userRightsTitle}</p>
+                                                <p>{copy.userRightsIntro}</p>
+                                                <ul className="list-disc pl-4 space-y-0.5 text-xs text-[#4b5563]">
+                                                    {copy.userRightsItems.map((i) => (
+                                                        <li key={i}>{i}</li>
+                                                    ))}
+                                                </ul>
+                                                <p className="text-xs italic text-[#4b5563] pt-1">{copy.userRightsFootnote}</p>
+                                            </div>
+                                        </div>
 
-                                        return (
-                                            <div
-                                                key={cat.key}
-                                                data-cookie-category={cat.key}
-                                                className={`rounded-2xl border-2 p-4 sm:p-5 transition-colors ${
-                                                    checked
-                                                        ? "border-teal-200 bg-white dark:bg-gray-900 dark:border-teal-800"
-                                                        : "border-gray-200 bg-gray-50/60 dark:bg-gray-900/60 dark:border-gray-800"
-                                                }`}
-                                            >
-                                                {/* Category Header + Accessible Toggle */}
-                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100 dark:border-gray-800">
-                                                    <div className="space-y-1">
-                                                        <div className="flex items-center gap-2 flex-wrap">
-                                                            <h4 className="text-sm sm:text-base font-black text-gray-900 dark:text-white tracking-tight">
-                                                                {cat.title}
-                                                            </h4>
-                                                            {cat.alwaysActiveBadge ? (
-                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold">
-                                                                    {cat.alwaysActiveBadge}
-                                                                </span>
-                                                            ) : (
-                                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 text-[11px] font-bold">
-                                                                    {copy.statusHeading}: {cat.statusLabel}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                                                            {cat.description}
-                                                        </p>
-                                                    </div>
+                                        <div className="pt-3 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4b5563]">
+                                            <span className="font-semibold">
+                                                {copy.policyVersionLabel}: v{consentVersion}
+                                            </span>
+                                            <div className="flex flex-wrap items-center gap-3">
+                                                <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#1a73e8] hover:underline">
+                                                    {copy.footerPrivacy}
+                                                </Link>
+                                                <Link href="/cookies" target="_blank" rel="noopener noreferrer" className="text-[#1a73e8] hover:underline">
+                                                    {copy.footerCookiePolicy}
+                                                </Link>
+                                                <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#1a73e8] hover:underline">
+                                                    {copy.footerTerms}
+                                                </Link>
+                                                <a href="mailto:dpo@MyGenie.com" className="text-[#1a73e8] hover:underline">
+                                                    {copy.footerDpo}
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
 
-                                                    <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
-                                                        {isNecessary ? (
-                                                            <div
-                                                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-bold text-gray-500"
-                                                                title={cat.toggleLabel}
-                                                            >
-                                                                <Lock className="w-3.5 h-3.5 text-emerald-700" />
-                                                                <span>{cat.toggleLabel}</span>
-                                                                <button
-                                                                    type="button"
-                                                                    role="switch"
-                                                                    aria-checked={true}
-                                                                    aria-label={cat.title}
-                                                                    disabled
-                                                                    className="relative inline-flex h-5 w-9 items-center rounded-full bg-[#008080] opacity-75 cursor-not-allowed"
-                                                                >
-                                                                    <span className="inline-block h-3.5 w-3.5 translate-x-[18px] rounded-full bg-white shadow-xs" />
-                                                                </button>
-                                                            </div>
-                                                        ) : (
-                                                            <button
-                                                                type="button"
-                                                                role="switch"
-                                                                aria-checked={checked}
-                                                                aria-label={cat.title}
-                                                                onClick={() =>
-                                                                    setDraftCategory(
-                                                                        cat.key as Exclude<CookieCategoryKey, "necessary">,
-                                                                        !checked
-                                                                    )
-                                                                }
-                                                                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-black transition-all cursor-pointer ${
-                                                                    checked
-                                                                        ? "bg-teal-50 border-[#008080] text-[#006F6F]"
-                                                                        : "bg-white border-gray-300 text-gray-600 hover:border-gray-400"
+                            {/* Hairline-Divided Cookie Categories matching Screenshot 2 */}
+                            <div className="divide-y divide-gray-200 border-t border-gray-200">
+                                {copy.categories.map((cat) => {
+                                    const isNecessary = cat.key === "necessary";
+                                    const checked = isToggleOn(cat.key);
+                                    const isCatExpanded = Boolean(expandedCats[cat.key]);
+
+                                    return (
+                                        <div
+                                            key={cat.key}
+                                            data-cookie-category={cat.key}
+                                            data-always-active={isNecessary ? "true" : "false"}
+                                            className="py-4"
+                                        >
+                                            <div className="flex items-center justify-between gap-4">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleCategoryExpand(cat.key)}
+                                                    className="flex items-center gap-2 text-left group cursor-pointer"
+                                                >
+                                                    {isCatExpanded ? (
+                                                        <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />
+                                                    ) : (
+                                                        <ChevronRight className="w-4 h-4 text-gray-500 shrink-0" />
+                                                    )}
+                                                    <span className="text-[15px] font-bold text-[#111827] group-hover:text-black">
+                                                        {cat.title}
+                                                    </span>
+                                                </button>
+
+                                                <div className="shrink-0">
+                                                    {isNecessary ? (
+                                                        <span
+                                                            className="text-[13px] font-bold text-[#188038]"
+                                                            aria-label={`${cat.title}: ${cat.statusLabel}`}
+                                                        >
+                                                            {cat.statusLabel}
+                                                        </span>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            role="switch"
+                                                            aria-checked={checked}
+                                                            aria-label={cat.title}
+                                                            onClick={() =>
+                                                                setDraftCategory(
+                                                                    cat.key as Exclude<CookieCategoryKey, "necessary">,
+                                                                    !checked
+                                                                )
+                                                            }
+                                                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
+                                                                checked ? "bg-[#111827]" : "bg-[#d1d5db]"
+                                                            }`}
+                                                        >
+                                                            <span
+                                                                className={`inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform ${
+                                                                    checked ? "translate-x-[22px]" : "translate-x-0.5"
                                                                 }`}
-                                                            >
-                                                                <span>{checked ? copy.toggleOn : copy.toggleOff}</span>
-                                                                <span
-                                                                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                                                                        checked ? "bg-[#008080]" : "bg-gray-300"
-                                                                    }`}
-                                                                >
-                                                                    <span
-                                                                        className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
-                                                                            checked ? "translate-x-[18px]" : "translate-x-1"
-                                                                        }`}
-                                                                    />
-                                                                </span>
-                                                            </button>
-                                                        )}
-                                                    </div>
+                                                            />
+                                                        </button>
+                                                    )}
                                                 </div>
+                                            </div>
 
-                                                {/* Examples, Purpose, Legal Basis, Retention */}
-                                                <div className="pt-3 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                                                    <div className="space-y-1.5">
-                                                        <p className="font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 text-[10px]">
-                                                            {cat.examplesTitle}
-                                                        </p>
-                                                        <ul className="space-y-1 text-gray-700 dark:text-gray-300">
+                                            <p className="mt-1.5 pl-6 text-[13px] text-[#4b5563] leading-relaxed">
+                                                {cat.description}
+                                            </p>
+
+                                            {isCatExpanded && (
+                                                <div className="mt-3 ml-6 p-3.5 rounded-md bg-gray-50 border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#374151]">
+                                                    <div className="space-y-1">
+                                                        <p className="font-bold text-[#111827]">{cat.examplesTitle}</p>
+                                                        <ul className="list-disc pl-4 space-y-0.5">
                                                             {cat.examples.map((ex) => (
-                                                                <li key={ex} className="flex items-start gap-1.5">
-                                                                    <span className="mt-1.5 w-1 h-1 rounded-full bg-gray-400 shrink-0" />
-                                                                    <span>{ex}</span>
-                                                                </li>
+                                                                <li key={ex}>{ex}</li>
                                                             ))}
                                                         </ul>
                                                     </div>
 
-                                                    <div className="space-y-3">
-                                                        <div className="space-y-1">
-                                                            <p className="font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 text-[10px]">
-                                                                {cat.purposeTitle}
-                                                            </p>
-                                                            {cat.purposeIntro && (
-                                                                <p className="font-semibold text-gray-800 dark:text-gray-200">
-                                                                    {cat.purposeIntro}
-                                                                </p>
-                                                            )}
-                                                            {cat.purposeText && (
-                                                                <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                                                                    {cat.purposeText}
-                                                                </p>
-                                                            )}
+                                                    <div className="space-y-2">
+                                                        <div>
+                                                            <p className="font-bold text-[#111827]">{cat.purposeTitle}</p>
+                                                            {cat.purposeIntro && <p className="mt-0.5">{cat.purposeIntro}</p>}
+                                                            {cat.purposeText && <p className="mt-0.5">{cat.purposeText}</p>}
                                                             {cat.purposeItems && (
-                                                                <ul className="space-y-1 text-gray-700 dark:text-gray-300">
+                                                                <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
                                                                     {cat.purposeItems.map((p) => (
-                                                                        <li key={p} className="flex items-start gap-1.5">
-                                                                            <span className="mt-1.5 w-1 h-1 rounded-full bg-[#008080] shrink-0" />
-                                                                            <span>{p}</span>
-                                                                        </li>
+                                                                        <li key={p}>{p}</li>
                                                                     ))}
                                                                 </ul>
                                                             )}
                                                         </div>
-
-                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
-                                                            <div>
-                                                                <p className="font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 text-[10px] flex items-center gap-1">
-                                                                    <Scale className="w-3 h-3 text-[#008080]" />
-                                                                    <span>{cat.legalBasisTitle}</span>
-                                                                </p>
-                                                                <ul className="mt-0.5 space-y-0.5 text-gray-800 dark:text-gray-200 font-semibold">
-                                                                    {cat.legalBasis.map((lb) => (
-                                                                        <li key={lb}>{lb}</li>
-                                                                    ))}
-                                                                </ul>
-                                                            </div>
-                                                            <div>
-                                                                <p className="font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 text-[10px] flex items-center gap-1">
-                                                                    <Clock className="w-3 h-3 text-[#008080]" />
-                                                                    <span>{cat.retentionTitle}</span>
-                                                                </p>
-                                                                <p className="mt-0.5 text-gray-800 dark:text-gray-200 font-semibold">
-                                                                    {cat.retention}
-                                                                </p>
-                                                            </div>
+                                                        <div className="pt-1.5 border-t border-gray-200 space-y-1">
+                                                            <p>
+                                                                <span className="font-bold text-[#111827]">{cat.legalBasisTitle}: </span>
+                                                                {cat.legalBasis.join(" • ")}
+                                                            </p>
+                                                            <p>
+                                                                <span className="font-bold text-[#111827]">{cat.retentionTitle}: </span>
+                                                                {cat.retention}
+                                                            </p>
                                                         </div>
+                                                        {cat.extraNote && (
+                                                            <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded p-2">
+                                                                {cat.extraNote}
+                                                            </p>
+                                                        )}
                                                     </div>
                                                 </div>
-
-                                                {cat.extraNote && (
-                                                    <div className="mt-3 p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 font-medium leading-relaxed">
-                                                        {cat.extraNote}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </section>
-
-                            {/* Consent Logging Notice + User Rights */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <section className="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900 border border-slate-200 dark:border-gray-800 space-y-2 text-xs">
-                                    <div className="flex items-center gap-2 font-black text-gray-900 dark:text-white uppercase tracking-wider">
-                                        <FileText className="w-4 h-4 text-[#008080]" />
-                                        <h4>{copy.consentLoggingTitle}</h4>
-                                    </div>
-                                    <p className="font-semibold text-gray-700 dark:text-gray-300">{copy.consentLoggingIntro}</p>
-                                    <ul className="space-y-1 text-gray-600 dark:text-gray-400">
-                                        {copy.consentLoggingItems.map((item) => (
-                                            <li key={item} className="flex items-start gap-1.5">
-                                                <span className="mt-1.5 w-1 h-1 rounded-full bg-[#008080] shrink-0" />
-                                                <span>{item}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    <p className="pt-1 text-gray-600 dark:text-gray-400 italic">{copy.consentLoggingFootnote}</p>
-                                </section>
-
-                                <section className="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900 border border-slate-200 dark:border-gray-800 space-y-2 text-xs">
-                                    <div className="flex items-center gap-2 font-black text-gray-900 dark:text-white uppercase tracking-wider">
-                                        <ShieldCheck className="w-4 h-4 text-[#008080]" />
-                                        <h4>{copy.userRightsTitle}</h4>
-                                    </div>
-                                    <p className="font-semibold text-gray-700 dark:text-gray-300">{copy.userRightsIntro}</p>
-                                    <ul className="space-y-1 text-gray-600 dark:text-gray-400">
-                                        {copy.userRightsItems.map((item) => (
-                                            <li key={item} className="flex items-start gap-1.5">
-                                                <span className="mt-1.5 w-1 h-1 rounded-full bg-[#008080] shrink-0" />
-                                                <span>{item}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    <p className="pt-1 text-gray-600 dark:text-gray-400 italic">{copy.userRightsFootnote}</p>
-                                </section>
+                                            )}
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </>
                     )}
                 </div>
 
-                {/* Sticky Footer: 3 Equal-Prominence Action Buttons + Legal Links */}
-                <div className="px-5 sm:px-7 py-4 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 space-y-3 shrink-0">
-                    {!confirmationVisible && (
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <Button
+                {/* Equal-Prominence 3-Button Footer matching Screenshot 2 */}
+                {!confirmationVisible && (
+                    <div className="px-6 py-4 border-t border-gray-200 bg-white shrink-0">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button
                                 type="button"
-                                variant="outline"
                                 disabled={isSaving}
                                 data-cookie-action="reject"
                                 onClick={rejectNonEssentialCookies}
-                                className="h-11 w-full rounded-xl border-2 border-[#008080] bg-white hover:bg-teal-50 text-[#006F6F] font-bold text-xs sm:text-sm px-3"
+                                className="min-h-[44px] py-2 w-full rounded-[4px] border-[1.5px] border-[#111827] bg-white hover:bg-gray-50 text-[#111827] text-[13px] font-semibold leading-tight text-center px-3 flex items-center justify-center transition-colors disabled:opacity-60 cursor-pointer"
                             >
-                                {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : null}
-                                {copy.btnRejectAll}
-                            </Button>
+                                {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5 shrink-0" />}
+                                <span>{copy.btnRejectAll}</span>
+                            </button>
 
-                            <Button
+                            <button
                                 type="button"
                                 disabled={isSaving}
                                 data-cookie-action="save"
                                 onClick={saveCustomPreferences}
-                                className="h-11 w-full rounded-xl bg-[#008080] hover:bg-[#006F6F] text-white font-bold text-xs sm:text-sm px-3 shadow-sm"
+                                className="min-h-[44px] py-2 w-full rounded-[4px] border-[1.5px] border-[#111827] bg-white hover:bg-gray-50 text-[#111827] text-[13px] font-semibold leading-tight text-center px-3 flex items-center justify-center transition-colors disabled:opacity-60 cursor-pointer"
                             >
-                                {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : null}
-                                {isSaving ? copy.savingLabel : copy.btnSave}
-                            </Button>
+                                {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5 shrink-0" />}
+                                <span>{isSaving ? copy.savingLabel : copy.btnSave}</span>
+                            </button>
 
-                            <Button
+                            <button
                                 type="button"
-                                variant="outline"
                                 disabled={isSaving}
                                 data-cookie-action="accept"
                                 onClick={acceptAllCookies}
-                                className="h-11 w-full rounded-xl border-2 border-[#008080] bg-teal-50/70 hover:bg-teal-100 text-[#006F6F] font-bold text-xs sm:text-sm px-3"
+                                className="min-h-[44px] py-2 w-full rounded-[4px] border-[1.5px] border-black bg-black hover:bg-neutral-800 text-white text-[13px] font-semibold leading-tight text-center px-3 flex items-center justify-center transition-colors disabled:opacity-60 cursor-pointer"
                             >
-                                {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : null}
-                                {copy.btnAcceptAll}
-                            </Button>
+                                {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5 shrink-0" />}
+                                <span>{copy.btnAcceptAll}</span>
+                            </button>
                         </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
-                        <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-[#008080] underline-offset-2 hover:underline">
-                            {copy.footerPrivacy}
-                        </Link>
-                        <span>•</span>
-                        <Link href="/cookies" target="_blank" rel="noopener noreferrer" className="hover:text-[#008080] underline-offset-2 hover:underline">
-                            {copy.footerCookiePolicy}
-                        </Link>
-                        <span>•</span>
-                        <Link href="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-[#008080] underline-offset-2 hover:underline">
-                            {copy.footerTerms}
-                        </Link>
-                        <span>•</span>
-                        <a href="mailto:dpo@MyGenie.com" className="hover:text-[#008080] underline-offset-2 hover:underline">
-                            {copy.footerDpo}
-                        </a>
                     </div>
-                </div>
+                )}
             </div>
         </div>
     );

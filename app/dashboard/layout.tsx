@@ -117,7 +117,7 @@ export default function RenterLayout({
 
             {/* Bottom-Left Corner: Unique Referral QR Code with Darker Genie */}
             {!isAdmin && (
-                <div className="mt-auto border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 sticky bottom-0">
+                <div className="mt-auto pb-16 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 sticky bottom-0">
                     <ProfileQrCard role="CUSTOMER" />
                 </div>
             )}

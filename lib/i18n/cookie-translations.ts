@@ -67,6 +67,8 @@ export interface CookieTranslations {
     policyPageTitle: string;
     policyPageSubtitle: string;
     policyPageOpenSettingsBtn: string;
+    showMore: string;
+    showLess: string;
 }
 
 export const COOKIE_TRANSLATIONS: Record<Language, CookieTranslations> = {
@@ -276,6 +278,8 @@ export const COOKIE_TRANSLATIONS: Record<Language, CookieTranslations> = {
         policyPageTitle: "Cookie Policy & Consent Management",
         policyPageSubtitle: "Detailed information about how Genie uses cookies, GDPR legal bases, retention periods, and your consent choices.",
         policyPageOpenSettingsBtn: "Privacy & Cookie Settings",
+        showMore: "Show more",
+        showLess: "Show less",
     },
     ro: {
         modalTitle: "Preferințe de Confidențialitate și Cookie-uri",
@@ -483,6 +487,8 @@ export const COOKIE_TRANSLATIONS: Record<Language, CookieTranslations> = {
         policyPageTitle: "Politica de Cookie-uri și Gestionarea Consimțământului",
         policyPageSubtitle: "Informații detaliate despre modul în care Genie utilizează cookie-urile, temeiurile legale GDPR, perioadele de stocare și opțiunile dvs.",
         policyPageOpenSettingsBtn: "Setări Confidențialitate și Cookie-uri",
+        showMore: "Arată mai multe",
+        showLess: "Arată mai puțin",
     },
     hu: {
         modalTitle: "Adatvédelmi és Cookie Beállítások",
@@ -690,6 +696,8 @@ export const COOKIE_TRANSLATIONS: Record<Language, CookieTranslations> = {
         policyPageTitle: "Cookie Szabályzat és Hozzájárulás Kezelése",
         policyPageSubtitle: "Részletes tájékoztatás a Genie cookie-használatáról, a GDPR jogalapokról, a megőrzési időkről és az Ön választásairól.",
         policyPageOpenSettingsBtn: "Adatvédelmi és Cookie Beállítások",
+        showMore: "Több megjelenítése",
+        showLess: "Kevesebb",
     },
     de: {
         modalTitle: "Datenschutz- & Cookie-Präferenzen",
@@ -897,5 +905,7 @@ export const COOKIE_TRANSLATIONS: Record<Language, CookieTranslations> = {
         policyPageTitle: "Cookie-Richtlinie & Einwilligungsverwaltung",
         policyPageSubtitle: "Detaillierte Informationen über die Verwendung von Cookies durch Genie, DSGVO-Rechtsgrundlagen, Speicherfristen und Ihre Wahlmöglichkeiten.",
         policyPageOpenSettingsBtn: "Datenschutz- & Cookie-Einstellungen",
+        showMore: "Mehr anzeigen",
+        showLess: "Weniger anzeigen",
     },
 };

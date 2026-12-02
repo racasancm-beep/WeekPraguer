@@ -5,7 +5,7 @@ import { Providers } from "@/components/providers";
 import { MainNav } from "@/components/layout/main-nav";
 import { FloatingHomeButton } from "@/components/ui/floating-home-button";
 import { BottomLeftProfileGenie } from "@/components/referral/bottom-left-profile-genie";
-import { GlobalCookieFooter } from "@/components/cookies/global-cookie-footer";
+import { FloatingCookieButton } from "@/components/cookies/floating-cookie-button";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -29,7 +29,7 @@ export default function RootLayout({
                 <Providers>
                     <MainNav />
                     {children}
-                    <GlobalCookieFooter />
+                    <FloatingCookieButton />
                     <FloatingHomeButton />
                     <BottomLeftProfileGenie />
                 </Providers>
