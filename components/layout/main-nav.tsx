@@ -15,7 +15,8 @@ import {
     Sparkles,
     User,
     PlusCircle,
-    HelpCircle
+    HelpCircle,
+    LogIn
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -173,39 +174,48 @@ export function MainNav() {
                         </Link>
                     </div>
 
-                    <div className="hidden lg:flex items-center gap-5">
+                    <div className="hidden lg:flex items-center gap-3 xl:gap-4">
                         <Link
                             href="/how-it-works"
-                            className={`text-sm tracking-wide transition-all whitespace-nowrap ${
+                            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition-all ${
                                 pathname === "/how-it-works"
-                                    ? "font-black text-[#008080]"
-                                    : "font-bold text-gray-600 hover:text-[#008080]"
+                                    ? "bg-teal-50 font-bold text-[#008080]"
+                                    : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
                             }`}
                         >
-                            {t("nav.howItWorks")}
+                            <HelpCircle className="w-5 h-5" />
+                            <span className="text-[11px] leading-tight whitespace-nowrap">
+                                {t("nav.howItWorks")}
+                            </span>
                         </Link>
                         {!isServiceOwner && (
                             <Link
                                 href="/explore?type=spaces"
-                                className={`text-sm tracking-wide transition-all ${
+                                className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition-all ${
                                     isOwner
-                                        ? "opacity-35 hover:opacity-100 font-medium text-gray-400 hover:text-gray-700"
-                                        : "font-bold text-gray-600 hover:text-[#008080]"
+                                        ? "opacity-40 hover:opacity-100 font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                                        : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
                                 }`}
                             >
-                                {t("nav.explore")}
+                                <Building2 className="w-5 h-5" />
+                                <span className="text-[11px] leading-tight whitespace-nowrap">
+                                    {t("nav.explore")}
+                                </span>
                             </Link>
                         )}
                         
                         <Link
                             href="/explore?type=servicii"
-                            className={`text-sm tracking-wide transition-all ${
+                            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition-all ${
                                 isOwner
-                                    ? "opacity-35 hover:opacity-100 font-medium text-gray-400 hover:text-gray-700"
-                                    : "font-bold text-gray-600 hover:text-[#008080]"
+                                    ? "opacity-40 hover:opacity-100 font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                                    : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
                             }`}
                         >
-                            {t("nav.services")}
+                            <Sparkles className="w-5 h-5" />
+                            <span className="text-[11px] leading-tight whitespace-nowrap">
+                                {t("nav.services")}
+                            </span>
                         </Link>
 
                         {session?.user && (
@@ -252,8 +262,18 @@ export function MainNav() {
                                 <span>{t("nav.dashboard")}</span>
                             </Link>
                         ) : (
-                            <Link href={loginNavHref} className="text-sm font-bold text-gray-600 hover:text-[#008080] transition-colors tracking-wide">
-                                {t("nav.login")}
+                            <Link
+                                href={loginNavHref}
+                                className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition-all ${
+                                    pathname === "/login"
+                                        ? "bg-teal-50 font-bold text-[#008080]"
+                                        : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
+                                }`}
+                            >
+                                <LogIn className="w-5 h-5" />
+                                <span className="text-[11px] leading-tight whitespace-nowrap">
+                                    {t("nav.login")}
+                                </span>
                             </Link>
                         )}
 
