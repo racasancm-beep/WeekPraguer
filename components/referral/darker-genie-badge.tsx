@@ -22,10 +22,10 @@ export function DarkerGenieBadge({
     const isGoldLevel = safeLevel === 7;
 
     const sizeClasses = {
-        sm: "w-7 h-7",
-        md: "w-10 h-10",
-        lg: "w-16 h-16",
-        xl: "w-24 h-24",
+        sm: "w-14 h-14",
+        md: "w-20 h-20",
+        lg: "w-32 h-32",
+        xl: "w-48 h-48",
     };
 
     const dimension = sizeClasses[size] || sizeClasses.md;
@@ -43,7 +43,7 @@ export function DarkerGenieBadge({
 
     return (
         <div
-            className={`relative inline-flex items-center justify-center shrink-0 select-none rounded-xl bg-gradient-to-br from-[var(--role-accent-tint)]/80 to-white dark:from-gray-800 dark:to-gray-900 border border-[var(--role-accent-border)] dark:border-gray-700 p-0.5 group/badge ${dimension} ${className} role-transition`}
+            className={`relative inline-flex items-center justify-center shrink-0 select-none rounded-xl bg-gradient-to-br from-[var(--role-accent-tint)]/80 to-white dark:from-gray-800 dark:to-gray-900 border border-[var(--role-accent-border)] dark:border-gray-700 p-1 group/badge ${dimension} ${className} role-transition`}
             title={showTooltip ? levelDescriptions[safeLevel] : undefined}
         >
             {/* Ambient Aura */}
@@ -52,7 +52,7 @@ export function DarkerGenieBadge({
                 style={{
                     background: isGoldLevel
                         ? "radial-gradient(circle, rgba(218,165,32,0.6) 0%, transparent 70%)"
-                        : `radial-gradient(circle, rgba(0,128,128,${0.3 + levelFraction * 0.5}) 0%, transparent 70%)`,
+                        : `radial-gradient(circle, rgba(15,92,102,${0.3 + levelFraction * 0.5}) 0%, transparent 70%)`,
                     opacity: 0.6 + levelFraction * 0.4,
                 }}
             />
@@ -64,7 +64,7 @@ export function DarkerGenieBadge({
                 className="relative w-full h-full object-contain pointer-events-none transition-all duration-300"
                 style={{
                     opacity: Math.max(0.2, 1 - levelFraction * 0.8),
-                    filter: "drop-shadow(0 2px 4px rgba(0,128,128,0.25))",
+                    filter: "drop-shadow(0 2px 4px rgba(15,92,102,0.25))",
                 }}
             />
 
@@ -95,7 +95,9 @@ export function DarkerGenieBadge({
 
             {/* Tiny Level Pill Badge */}
             <span
-                className={`absolute -bottom-1 -right-1 text-[9px] font-black px-1.5 py-0.2 rounded-full border shadow-sm ${
+                className={`absolute bottom-0.5 right-0.5 font-black rounded-full border shadow-sm ${
+                    size === "lg" || size === "xl" ? "text-[11px] px-2 py-0.5" : "text-[9px] px-1.5 py-0.5"
+                } ${
                     isGoldLevel
                         ? "bg-amber-400 text-amber-950 border-amber-300"
                         : safeLevel > 0

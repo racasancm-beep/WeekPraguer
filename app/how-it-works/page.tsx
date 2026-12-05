@@ -70,11 +70,11 @@ export default function HowItWorksPage() {
                             </Button>
                         </a>
                     </div>
-                    <div className="max-w-2xl mx-auto mt-3 px-4 py-3 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs text-left flex items-start gap-3">
+                    <div className="max-w-2xl mx-auto mt-3 px-4 py-3 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs text-left flex items-center gap-4">
                         <img
                             src="/genie-gold.png?v=7lvl"
                             alt="MyGenie Level"
-                            className="w-8 h-8 object-contain shrink-0 mt-0.5"
+                            className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0"
                         />
                         <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                             <strong className="text-[var(--role-accent)]">{t("howItWorks.genieTitle")}</strong>{" "}

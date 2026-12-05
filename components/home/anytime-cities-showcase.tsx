@@ -311,7 +311,7 @@ export function AnytimeCitiesShowcase({
         >
             {/* Soft smoke-wisp anchor where Genie tail meets the baseline */}
             <div
-                className="pointer-events-none absolute bottom-1 left-[20%] w-16 sm:w-24 h-5 sm:h-7 rounded-full blur-md transition-opacity duration-300"
+                className="pointer-events-none absolute bottom-1 left-[20%] w-24 sm:w-36 h-6 sm:h-9 rounded-full blur-md transition-opacity duration-300"
                 style={{ backgroundColor: "var(--role-accent-tint)", opacity: 0.75 + levelFraction * 0.25 }}
             />
 
@@ -362,7 +362,7 @@ export function AnytimeCitiesShowcase({
             {/* Speech Bubble positioned cleanly beside Genie's mouth (mobile) / upper shoulder (desktop) */}
             <div
                 data-genie-speech="true"
-                className={`block pointer-events-none absolute top-[10%] left-[74%] sm:top-2 sm:left-[84%] z-40 w-[182px] max-w-[calc(100vw-170px)] sm:w-[230px] sm:max-w-none lg:w-[250px] origin-left sm:origin-bottom-left transition-all duration-300 ${
+                className={`block pointer-events-none absolute top-[6%] left-[64%] sm:top-[7%] sm:left-[68%] lg:top-[8%] lg:left-[68%] z-40 w-[205px] max-w-[calc(100vw-176px)] sm:w-[235px] sm:max-w-none lg:w-[260px] origin-left sm:origin-bottom-left transition-all duration-300 ${
                     isGenieHovered
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-75 translate-y-2"
@@ -397,10 +397,10 @@ export function AnytimeCitiesShowcase({
                     <div className="relative w-full flex items-center justify-center my-0 z-20">
                         <div
                             className={`transition-transform duration-300 ease-out ${
-                                isGenieHovered ? "-translate-x-[74px] sm:translate-x-0" : "translate-x-0"
+                                isGenieHovered ? "-translate-x-[82px] sm:-translate-x-[72px]" : "translate-x-0"
                             }`}
                         >
-                            {renderGenie("w-[190px] sm:w-[240px]", { "data-genie-mascot": "true" })}
+                            {renderGenie("w-[340px] max-w-[90vw] sm:w-[460px]", { "data-genie-mascot": "true" })}
                         </div>
                     </div>
 
@@ -412,20 +412,20 @@ export function AnytimeCitiesShowcase({
                 </div>
 
                 {/* DESKTOP HEADER: Fluid Integrated 3-Column Stage (Option 10 Business Executive Surface) */}
-                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/60 border border-[#CBD5E1] px-10 xl:px-14 py-5 mb-7 shadow-[0_10px_35px_rgba(17,24,39,0.05)] role-transition">
+                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/60 border border-[#CBD5E1] px-6 lg:px-8 xl:px-10 py-2 mb-7 shadow-[0_10px_35px_rgba(17,24,39,0.05)] role-transition">
                     {/* Ambient Glow Backdrop */}
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]">
-                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(15,92,102,0.08)_0%,transparent_70%)]" />
+                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[440px] rounded-full bg-[radial-gradient(circle,rgba(15,92,102,0.08)_0%,transparent_70%)]" />
                     </div>
 
-                    <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-8 xl:gap-12">
+                    <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 xl:gap-8">
                         {/* Left Column: Eyebrow Pill + Headline + Flowing Gradient Connector */}
-                        <div className="text-left space-y-2.5">
+                        <div className="relative z-20 text-left space-y-2.5">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] text-[var(--role-accent)] text-xs font-extrabold uppercase tracking-wider role-transition">
                                 <Sparkles className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
                                 <span>{t("anytime.beforeText")}</span>
                             </div>
-                            <h2 className="text-4xl xl:text-[46px] font-black tracking-tight text-[#111827] leading-[1.05]">
+                            <h2 className="text-3xl xl:text-[42px] font-black tracking-tight text-[#111827] leading-[1.05]">
                                 {t("anytime.title")}
                             </h2>
                             <div className="flex items-center gap-2 pt-1">
@@ -438,12 +438,12 @@ export function AnytimeCitiesShowcase({
                         </div>
 
                         {/* Center Column: Double-Size Interactive Genie Centered Vertically */}
-                        <div className="flex justify-center">
-                            {renderGenie("w-[250px] xl:w-[280px]", { "data-genie-mascot-desktop": "true" })}
+                        <div className="relative z-10 flex justify-center items-center w-[300px] xl:w-[370px] shrink-0 overflow-visible">
+                            {renderGenie("w-[440px] xl:w-[540px] shrink-0", { "data-genie-mascot-desktop": "true" })}
                         </div>
 
                         {/* Right Column: Integrated Value Statement + Downward City Selector Cue */}
-                        <div className="border-l-2 border-[var(--role-accent-border)] pl-7 xl:pl-9 space-y-2.5 text-left role-transition">
+                        <div className="relative z-20 border-l-2 border-[var(--role-accent-border)] pl-7 xl:pl-9 space-y-2.5 text-left role-transition">
                             <p className="text-2xl xl:text-[28px] font-black tracking-tight text-[var(--role-accent)] leading-snug role-transition">
                                 {t("anytime.afterGenie")}
                             </p>

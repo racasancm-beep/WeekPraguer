@@ -113,17 +113,17 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
 
     return (
         <>
-            <div className="p-2.5 m-2 rounded-2xl bg-gradient-to-br from-[var(--role-accent-tint)]/75 via-white to-[#F8FAFC] dark:from-gray-800 dark:to-gray-900 border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-sm role-transition">
+            <div className="p-2.5 rounded-2xl bg-gradient-to-br from-[var(--role-accent-tint)]/75 via-white to-[#F8FAFC] dark:from-gray-800 dark:to-gray-900 border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-sm role-transition">
                 {/* Header with Darker Genie preview */}
-                <div className="flex items-center justify-between gap-1.5 mb-1.5 pb-1.5 border-b border-[var(--role-accent-border)]/50 dark:border-gray-700">
-                    <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-start justify-between gap-2 mb-2 pb-2 border-b border-[var(--role-accent-border)]/50 dark:border-gray-700">
+                    <div className="flex items-center gap-2.5 min-w-0">
                         <DarkerGenieBadge level={level} size="md" />
                         <div className="min-w-0">
-                            <div className="text-[10px] font-black text-gray-900 dark:text-gray-100 truncate flex items-center gap-1">
+                            <div className="text-[11px] font-black text-gray-900 dark:text-gray-100 leading-tight flex items-center flex-wrap gap-1">
                                 <span>{t("referral.genieLevel") || "Genie Level"} {level}</span>
                                 {level > 0 && <Sparkles className="w-2.5 h-2.5 text-amber-500 shrink-0" />}
                             </div>
-                            <div className="text-[8.5px] text-gray-500 truncate">
+                            <div className="text-[9.5px] text-gray-500 leading-tight mt-0.5">
                                 {confirmedCount} {confirmedCount === 1 ? (t("referral.confirmedCountSingle") || "referral") : (t("referral.confirmedCount") || "referrals")}
                             </div>
                         </div>
@@ -207,7 +207,7 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
 
             {/* Large Modal Dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="sm:max-w-md bg-white rounded-3xl p-6 text-center">
+                <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 text-center">
                     <DialogHeader className="text-center space-y-1">
                         <div className="mx-auto mb-2">
                             <DarkerGenieBadge level={level} size="lg" />

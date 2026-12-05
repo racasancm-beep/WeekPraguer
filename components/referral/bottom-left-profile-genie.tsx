@@ -147,7 +147,7 @@ export function BottomLeftProfileGenie() {
             {/* Left Down Corner Floating Badge */}
             <aside
                 aria-label="Profil Genie Level"
-                className="fixed bottom-2.5 left-[50px] sm:bottom-4 sm:left-[76px] z-40 select-none transition-all duration-300"
+                className="fixed bottom-2.5 left-[54px] sm:bottom-4 sm:left-[76px] z-40 select-none transition-all duration-300"
             >
                 {isMinimized ? (
                     /* Minimized: Ultra-compact circular badge with Genie avatar and Level indicator */
@@ -156,14 +156,14 @@ export function BottomLeftProfileGenie() {
                         className="group relative flex items-center justify-center p-1 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-xl hover:scale-105 role-transition"
                         title={`${t("referral.genieLevel") || "Genie Level"} ${level} — ${t("referral.expand") || "Expand"}`}
                     >
-                        <DarkerGenieBadge level={level} size="md" />
+                        <DarkerGenieBadge level={level} size="md" className="w-16 h-16 sm:w-20 sm:h-20" />
                         <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--role-accent)] text-[9px] font-black text-white shadow-sm">
                             <ChevronUp className="w-2.5 h-2.5" />
                         </span>
                     </button>
                 ) : (
                     /* Expanded: Compact, non-intrusive pill showing Genie image, Level, and quick action */
-                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-xl max-w-[calc(100vw-80px)] sm:max-w-[270px] hover:border-[var(--role-accent)] role-transition">
+                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-xl max-w-[calc(100vw-66px)] sm:max-w-[360px] hover:border-[var(--role-accent)] role-transition">
                         {/* Genie Image in line with profile level */}
                         <div
                             onClick={() => setIsDialogOpen(true)}
@@ -172,7 +172,7 @@ export function BottomLeftProfileGenie() {
                             className="relative cursor-pointer hover:scale-105 transition-transform shrink-0"
                             title={t("referral.dialogTitle") || "QR Code"}
                         >
-                            <DarkerGenieBadge level={level} size="md" />
+                            <DarkerGenieBadge level={level} size="md" className="w-16 h-16 sm:w-20 sm:h-20" />
                         </div>
 
                         {/* Profile Level Details */}
@@ -219,7 +219,7 @@ export function BottomLeftProfileGenie() {
 
             {/* Modal Dialog with Full QR Code Details */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="max-w-md p-6 bg-white dark:bg-gray-900 rounded-3xl border-2 border-[var(--role-accent-border)]">
+                <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-6 bg-white dark:bg-gray-900 rounded-3xl border-2 border-[var(--role-accent-border)]">
                     <DialogHeader className="text-center pb-2">
                         <div className="flex justify-center mb-2">
                             <DarkerGenieBadge level={level} size="lg" />

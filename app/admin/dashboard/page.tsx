@@ -815,8 +815,8 @@ export default function AdminDashboard() {
                                             {selectedProfile.role}
                                         </span>
                                         {selectedProfile.role !== "ADMIN" && (
-                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black bg-white/95 text-[#111827] px-2 py-0.5 rounded-full border border-[#CBD5E1] shadow-xs">
-                                                <DarkerGenieBadge level={selectedProfile.genieLevel ?? 0} size="sm" showTooltip={false} className="!w-5 !h-5" />
+                                            <span className="inline-flex items-center gap-2 text-xs font-black bg-white/95 text-[#111827] pl-1.5 pr-3 py-1 rounded-full border border-[#CBD5E1] shadow-xs">
+                                                <DarkerGenieBadge level={selectedProfile.genieLevel ?? 0} size="sm" showTooltip={false} className="!w-10 !h-10" />
                                                 <span>{t("admin.field.genieLevel") || "Genie Level"} {selectedProfile.genieLevel ?? 0}</span>
                                             </span>
                                         )}
