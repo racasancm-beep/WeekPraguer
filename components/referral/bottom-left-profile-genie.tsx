@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { DarkerGenieBadge } from "@/components/referral/darker-genie-badge";
-import { DarkerGenieStats, calculateGenieLevel } from "@/lib/referral-utils";
+import {
+    DarkerGenieStats,
+    buildWhatsAppShareUrl,
+    copyTextWithFallback,
+} from "@/lib/referral-utils";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,11 +18,23 @@ import {
     DialogTitle,
     DialogDescription,
 } from "@/components/ui/dialog";
-import { Sparkles, Copy, Check, Download, QrCode, ChevronUp, ChevronDown } from "lucide-react";
+import {
+    Sparkles,
+    Copy,
+    Check,
+    Download,
+    QrCode,
+    ChevronUp,
+    ChevronDown,
+    Share2,
+    MessageCircle,
+    Link2,
+} from "lucide-react";
 import { toast } from "sonner";
 
 interface ReferralData {
     code: string;
+    shareUrl?: string;
     registrationUrl: string;
     qrDataUrl: string;
     referrerRole: string;
@@ -43,88 +59,30 @@ export function BottomLeftProfileGenie() {
     const userRole = (session?.user as any)?.role || "CUSTOMER";
     const isAdmin = userRole === "ADMIN";
 
-    // Immediate fallback generation to ensure the Genie level is always shown instantly
-    const generateClientFallback = (role: string) => {
-        try {
-            const prefix = role === "SERVICE_OWNER" ? "MG-SERV" : role === "OWNER" ? "MG-OWN" : "MG-CUST";
-            const randomCode = `${prefix}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-            const origin = typeof window !== "undefined" ? window.location.origin : "https://www.mygenieurope.com";
-            const registrationUrl = `${origin}/register?ref=${randomCode}`;
-            const qrDataUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(registrationUrl)}`;
-            return {
-                code: randomCode,
-                registrationUrl,
-                qrDataUrl,
-                referrerRole: role,
-                stats: calculateGenieLevel(0),
-            };
-        } catch {
-            return null;
-        }
-    };
-
     const fetchCode = async () => {
         try {
-            const res = await fetch("/api/referrals/my-code");
+            const res = await fetch("/api/referrals/my-code", { cache: "no-store" });
             if (res.ok) {
                 const json = await res.json();
-                if (json?.code) {
+                if (json?.code && json?.qrDataUrl) {
                     setData(json);
-                    return;
                 }
             }
-            setData((prev) => prev || generateClientFallback(userRole));
         } catch (e) {
-            setData((prev) => prev || generateClientFallback(userRole));
+            console.error("Failed to load floating Genie referral data", e);
         }
     };
 
     useEffect(() => {
         if (status === "authenticated" && !isAdmin) {
-            setData(generateClientFallback(userRole));
             fetchCode();
         }
     }, [status, userRole, isAdmin]);
 
-    // Don't render for unauthenticated visitors or Admin accounts
-    if (status !== "authenticated" || !session?.user || isAdmin) {
+    // Don't render for unauthenticated visitors, Admin accounts, or before real DB code loads
+    if (status !== "authenticated" || !session?.user || isAdmin || !data?.code) {
         return null;
     }
-
-    // On desktop, pages with the persistent left sidebar (/owner/* and /dashboard)
-    // already have the QR card docked cleanly inside the sidebar's bottom-left.
-    const isSidebarPage = pathname.startsWith("/owner") || pathname.startsWith("/dashboard");
-
-    const level = data?.stats?.genieLevel || 0;
-    const confirmedCount = data?.stats?.confirmedReferrals || 0;
-    const progressToNext = data?.stats?.progressToNext || 0;
-    const code = data?.code || (userRole === "SERVICE_OWNER" ? "MG-SERV-XXXX" : userRole === "OWNER" ? "MG-OWN-XXXX" : "MG-CUST-XXXX");
-    const roleLabel =
-        userRole === "SERVICE_OWNER"
-            ? (t("owner.serviceOwnerRoleBadge") || "Service Owner")
-            : userRole === "OWNER"
-            ? (t("owner.roleBadge") || "Owner")
-            : (t("renter.roleBadge") || "Customer");
-
-    const handleCopy = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        if (!data?.registrationUrl) return;
-        navigator.clipboard.writeText(data.registrationUrl);
-        setCopied(true);
-        toast.success(t("referral.copiedToast") || "Link de recomandare copiat!");
-        setTimeout(() => setCopied(false), 2000);
-    };
-
-    const handleDownload = () => {
-        if (!data?.qrDataUrl) return;
-        const link = document.createElement("a");
-        link.href = data.qrDataUrl;
-        link.download = `MyGenie-QR-${data.code}.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        toast.success(t("referral.downloadToast") || "Cod QR descărcat!");
-    };
 
     // Hide on auth/legal/messages pages AND dashboard routes where ProfileQrCard is already in the sidebar & drawer
     if (
@@ -142,6 +100,72 @@ export function BottomLeftProfileGenie() {
         return null;
     }
 
+    const level = data.stats?.genieLevel || 0;
+    const confirmedCount = data.stats?.confirmedReferrals || 0;
+    const pendingCount = data.stats?.pendingReferrals || 0;
+    const progressToNext = data.stats?.progressToNext || 0;
+    const code = data.code;
+    const shareUrl = data.shareUrl || data.registrationUrl || "";
+    const inviteText =
+        t("referral.inviteMessage") ||
+        "Descoperă MyGenie — închiriază spații unice și servicii cu ora, fără garanție! Înscrie-te prin linkul meu:";
+    const roleLabel =
+        userRole === "SERVICE_OWNER"
+            ? t("owner.serviceOwnerRoleBadge") || "Service Owner"
+            : userRole === "OWNER"
+            ? t("owner.roleBadge") || "Owner"
+            : t("renter.roleBadge") || "Customer";
+
+    const handleCopy = async (e?: React.MouseEvent) => {
+        if (e) e.stopPropagation();
+        if (!shareUrl) return;
+        const ok = await copyTextWithFallback(shareUrl);
+        if (ok) {
+            setCopied(true);
+            toast.success(t("referral.copiedToast") || "Link de recomandare copiat!");
+            setTimeout(() => setCopied(false), 2000);
+        }
+    };
+
+    const handleNativeShare = async (e?: React.MouseEvent) => {
+        if (e) e.stopPropagation();
+        if (!shareUrl) return;
+        if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+            try {
+                await navigator.share({
+                    title: "MyGenie",
+                    text: inviteText,
+                    url: shareUrl,
+                });
+                return;
+            } catch (err: any) {
+                if (err?.name === "AbortError") return;
+            }
+        }
+        const ok = await copyTextWithFallback(`${inviteText} ${shareUrl}`);
+        if (ok) {
+            setCopied(true);
+            toast.success(t("referral.copiedToast") || "Link de recomandare copiat!");
+            setTimeout(() => setCopied(false), 2000);
+        }
+    };
+
+    const handleWhatsAppShare = () => {
+        if (!shareUrl || typeof window === "undefined") return;
+        window.open(buildWhatsAppShareUrl(shareUrl, inviteText), "_blank", "noopener,noreferrer");
+    };
+
+    const handleDownload = () => {
+        if (!data?.qrDataUrl) return;
+        const link = document.createElement("a");
+        link.href = data.qrDataUrl;
+        link.download = `MyGenie-QR-${data.code}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast.success(t("referral.downloadToast") || "Cod QR descărcat!");
+    };
+
     return (
         <>
             {/* Left Down Corner Floating Badge */}
@@ -150,8 +174,8 @@ export function BottomLeftProfileGenie() {
                 className="fixed bottom-2.5 left-[54px] sm:bottom-4 sm:left-[76px] z-40 select-none transition-all duration-300"
             >
                 {isMinimized ? (
-                    /* Minimized: Ultra-compact circular badge with Genie avatar and Level indicator */
                     <button
+                        type="button"
                         onClick={() => setIsMinimized(false)}
                         className="group relative flex items-center justify-center p-1 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-xl hover:scale-105 role-transition"
                         title={`${t("referral.genieLevel") || "Genie Level"} ${level} — ${t("referral.expand") || "Expand"}`}
@@ -162,9 +186,7 @@ export function BottomLeftProfileGenie() {
                         </span>
                     </button>
                 ) : (
-                    /* Expanded: Compact, non-intrusive pill showing Genie image, Level, and quick action */
                     <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-xl max-w-[calc(100vw-66px)] sm:max-w-[360px] hover:border-[var(--role-accent)] role-transition">
-                        {/* Genie Image in line with profile level */}
                         <div
                             onClick={() => setIsDialogOpen(true)}
                             role="button"
@@ -175,7 +197,6 @@ export function BottomLeftProfileGenie() {
                             <DarkerGenieBadge level={level} size="md" className="w-16 h-16 sm:w-20 sm:h-20" />
                         </div>
 
-                        {/* Profile Level Details */}
                         <div
                             onClick={() => setIsDialogOpen(true)}
                             role="button"
@@ -187,17 +208,33 @@ export function BottomLeftProfileGenie() {
                                 <span className="text-[9px] font-bold text-[var(--role-accent)]">
                                     ({roleLabel})
                                 </span>
-                                {level > 0 && (
-                                    <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
-                                )}
+                                {level > 0 && <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />}
                             </div>
                             <div className="text-[10px] text-gray-500 truncate">
-                                {confirmedCount} {confirmedCount === 1 ? (t("referral.confirmedCountSingle") || "referral") : (t("referral.confirmedCount") || "referrals")} ({progressToNext}/10)
+                                {confirmedCount}{" "}
+                                {confirmedCount === 1
+                                    ? t("referral.confirmedCountSingle") || "referral"
+                                    : t("referral.confirmedCount") || "referrals"}{" "}
+                                ({progressToNext}/10)
                             </div>
+                            {pendingCount > 0 && (
+                                <div className="text-[9.5px] font-bold text-amber-700 truncate">
+                                    + {pendingCount} {t("referral.pendingCount") || "în așteptare"}
+                                </div>
+                            )}
                         </div>
 
-                        {/* Quick Copy Link Action */}
                         <button
+                            type="button"
+                            onClick={handleNativeShare}
+                            className="p-1.5 rounded-lg text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)] dark:hover:bg-gray-800 transition-colors shrink-0"
+                            title={t("referral.shareBtn") || "Distribuie"}
+                        >
+                            <Share2 className="w-3.5 h-3.5" />
+                        </button>
+
+                        <button
+                            type="button"
                             onClick={handleCopy}
                             className="p-1.5 rounded-lg text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)] dark:hover:bg-gray-800 transition-colors shrink-0"
                             title={t("referral.copyLink") || "Copy Link"}
@@ -205,8 +242,8 @@ export function BottomLeftProfileGenie() {
                             {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
 
-                        {/* Minimize toggle so it never covers screen data */}
                         <button
+                            type="button"
                             onClick={() => setIsMinimized(true)}
                             className="p-1 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors shrink-0"
                             title={t("referral.minimize") || "Minimize"}
@@ -217,7 +254,7 @@ export function BottomLeftProfileGenie() {
                 )}
             </aside>
 
-            {/* Modal Dialog with Full QR Code Details */}
+            {/* Modal Dialog with Full QR Code & Personal Shareable Link */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-6 bg-white dark:bg-gray-900 rounded-3xl border-2 border-[var(--role-accent-border)]">
                     <DialogHeader className="text-center pb-2">
@@ -229,7 +266,11 @@ export function BottomLeftProfileGenie() {
                             {level > 0 && <Sparkles className="w-5 h-5 text-amber-500" />}
                         </DialogTitle>
                         <DialogDescription className="text-xs text-gray-500">
-                            {roleLabel} • {confirmedCount} {confirmedCount === 1 ? (t("referral.confirmedCountSingle") || "referral") : (t("referral.confirmedCount") || "referrals")}
+                            {roleLabel} • {confirmedCount}{" "}
+                            {confirmedCount === 1
+                                ? t("referral.confirmedCountSingle") || "referral"
+                                : t("referral.confirmedCount") || "referrals"}
+                            {pendingCount > 0 ? ` • ${pendingCount} ${t("referral.pendingCount") || "în așteptare"}` : ""}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -239,20 +280,40 @@ export function BottomLeftProfileGenie() {
                             <img
                                 src={data.qrDataUrl}
                                 alt="QR Code"
-                                className="w-48 h-48 object-contain rounded-xl bg-white p-2 border border-[var(--role-accent-border)] shadow-md"
+                                className="w-44 h-44 object-contain rounded-xl bg-white p-2 border border-[var(--role-accent-border)] shadow-md"
                             />
                         ) : (
-                            <div className="w-48 h-48 flex items-center justify-center bg-gray-100 rounded-xl">
+                            <div className="w-44 h-44 flex items-center justify-center bg-gray-100 rounded-xl">
                                 <QrCode className="w-10 h-10 text-[var(--role-accent)] animate-spin" />
                             </div>
                         )}
 
-                        <div className="mt-3 font-mono text-sm font-black text-[var(--role-accent)] bg-[var(--role-accent-tint)] dark:bg-gray-800 px-3 py-1 rounded-lg border border-[var(--role-accent-border)]">
+                        <div className="mt-2.5 font-mono text-sm font-black text-[var(--role-accent)] bg-[var(--role-accent-tint)] dark:bg-gray-800 px-3 py-1 rounded-lg border border-[var(--role-accent-border)]">
                             {code}
                         </div>
 
+                        {/* Visible Shareable Link */}
+                        <div className="w-full mt-3">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                                {t("referral.yourLink") || "Linkul tău personal"}
+                            </p>
+                            <div className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-gray-900 border border-[var(--role-accent-border)]">
+                                <Link2 className="w-4 h-4 text-[var(--role-accent)] shrink-0" />
+                                <span className="text-xs font-mono font-semibold text-[#111827] dark:text-gray-100 truncate flex-1 select-all">
+                                    {shareUrl}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => handleCopy()}
+                                    className="p-1 rounded-md text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)] shrink-0"
+                                >
+                                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                </button>
+                            </div>
+                        </div>
+
                         {/* Darker Genie Progress */}
-                        <div className="w-full mt-4 space-y-1">
+                        <div className="w-full mt-3.5 space-y-1">
                             <div className="flex justify-between text-xs font-bold text-gray-600 dark:text-gray-300">
                                 <span>{t("referral.towardsDarker") || "towards darker Genie"}</span>
                                 <span className="text-[var(--role-accent)]">{progressToNext} / 10</span>
@@ -269,17 +330,35 @@ export function BottomLeftProfileGenie() {
                         </div>
                     </div>
 
-                    {/* Actions */}
+                    {/* Actions: Share + WhatsApp + Copy Link + Save QR */}
                     <div className="grid grid-cols-2 gap-2 pt-2">
                         <Button
+                            type="button"
+                            onClick={() => handleNativeShare()}
+                            className="font-bold bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white role-transition"
+                        >
+                            <Share2 className="w-4 h-4 mr-1.5" />
+                            {t("referral.shareBtn") || "Distribuie"}
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={handleWhatsAppShare}
+                            className="font-bold bg-[#1F6E58] hover:bg-[#175544] text-white"
+                        >
+                            <MessageCircle className="w-4 h-4 mr-1.5" />
+                            {t("referral.whatsappBtn") || "WhatsApp"}
+                        </Button>
+                        <Button
+                            type="button"
                             variant="outline"
-                            onClick={handleCopy}
+                            onClick={() => handleCopy()}
                             className="font-bold border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)] text-[#111827]"
                         >
                             {copied ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <Copy className="w-4 h-4 mr-1.5" />}
-                            {copied ? (t("referral.copied") || "Copied!") : (t("referral.copyLink") || "Copy Link")}
+                            {copied ? t("referral.copied") || "Copied!" : t("referral.copyLink") || "Copy Link"}
                         </Button>
                         <Button
+                            type="button"
                             variant="outline"
                             onClick={handleDownload}
                             className="font-bold border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)] text-[#111827]"

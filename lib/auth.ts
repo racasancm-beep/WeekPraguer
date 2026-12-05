@@ -126,9 +126,6 @@ const providers: any[] = [
                     validReferralCodeRecord = await prisma.referralCode.findUnique({
                         where: { code: cleanRefCode },
                     });
-                    if (validReferralCodeRecord && validReferralCodeRecord.used) {
-                        validReferralCodeRecord = null;
-                    }
                 }
 
                 user = await prisma.$transaction(async (tx) => {
@@ -153,16 +150,7 @@ const providers: any[] = [
                         },
                     });
 
-                    if (validReferralCodeRecord) {
-                        await tx.referralCode.update({
-                            where: { id: validReferralCodeRecord.id },
-                            data: {
-                                used: true,
-                                usedAt: new Date(),
-                                usedById: newUser.id,
-                            },
-                        });
-
+                    if (validReferralCodeRecord && validReferralCodeRecord.referrerId !== newUser.id) {
                         await tx.referral.create({
                             data: {
                                 referrerId: validReferralCodeRecord.referrerId,

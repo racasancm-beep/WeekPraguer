@@ -13,9 +13,31 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+    metadataBase: new URL(process.env.NEXTAUTH_URL || "https://www.mygenieurope.com"),
     title: "MyGenie — Rent Unique Spaces by the Hour in Romania",
     description: "Hourly space rental marketplace across Romania. Find and book kitchens, coworking spaces, photography studios, event rooms, gyms and more in Bucharest, Cluj-Napoca, Timișoara and more.",
     keywords: ["hourly space rental", "spaces bucharest", "spaces bucuresti", "spaces cluj", "coworking romania", "photography studios", "kitchen rental", "event rooms", "MyGenie"],
+    openGraph: {
+        title: "MyGenie — Rent Unique Spaces & Services by the Hour",
+        description: "Rent unique spaces and professional services by the hour with zero deposit across Romania.",
+        url: "/",
+        siteName: "MyGenie",
+        type: "website",
+        images: [
+            {
+                url: "/hero-image.jpg",
+                width: 1200,
+                height: 630,
+                alt: "MyGenie — Rent Unique Spaces & Services by the Hour",
+            },
+        ],
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "MyGenie — Rent Unique Spaces & Services by the Hour",
+        description: "Rent unique spaces and professional services by the hour with zero deposit across Romania.",
+        images: ["/hero-image.jpg"],
+    },
 };
 
 export default function RootLayout({

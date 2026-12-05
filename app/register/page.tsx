@@ -12,7 +12,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { scanQRCodeFromImageFile } from "@/lib/qr-scanner";
-import { extractReferralCode } from "@/lib/referral-utils";
+import {
+    extractReferralCode,
+    getStoredReferralCode,
+    saveReferralAttribution,
+    clearStoredReferralCode,
+} from "@/lib/referral-utils";
 
 type UserRole = "OWNER" | "RENTER" | "SERVICE_OWNER";
 
@@ -105,6 +110,7 @@ function RegisterForm() {
                     `${socialProvider === "google" ? "Google" : "Apple"}: ${roleName} ${t("register.createBtn") || "Cont creat cu succes"}!`
                 );
 
+                clearStoredReferralCode();
                 setSocialModalOpen(false);
 
                 if (role === "SERVICE_OWNER") {
@@ -129,7 +135,7 @@ function RegisterForm() {
         }
     };
 
-    const verifyCode = async (codeToVerify: string) => {
+    const verifyCode = async (codeToVerify: string, fromStoredAttribution: boolean = false) => {
         const clean = extractReferralCode(codeToVerify);
         if (!clean) {
             setVerifiedReferrer(null);
@@ -141,14 +147,27 @@ function RegisterForm() {
             const res = await fetch(`/api/referrals/verify?code=${encodeURIComponent(clean)}`);
             const json = await res.json();
             if (json.valid) {
+                const resolvedRoleLabel =
+                    json.referrerRole === "SERVICE_OWNER"
+                        ? (t("service.serviceOwner") || "Service Owner")
+                        : json.referrerRole === "OWNER"
+                        ? (t("owner.roleBadge") || "Owner")
+                        : (t("renter.roleBadge") || "Customer");
                 setVerifiedReferrer({
                     name: json.referrerName,
-                    role: json.referrerRole === "OWNER" ? (t("owner.roleBadge") || "Owner") : (t("renter.roleBadge") || "Customer"),
+                    role: resolvedRoleLabel,
                 });
                 setReferralError(null);
             } else {
                 setVerifiedReferrer(null);
-                setReferralError(json.error || "Cod QR invalid sau deja utilizat.");
+                if (fromStoredAttribution) {
+                    clearStoredReferralCode();
+                    setReferralCode("");
+                    setHasQrCode(false);
+                    setReferralError(null);
+                } else {
+                    setReferralError(json.error || "Cod QR invalid.");
+                }
             }
         } catch {
             setVerifiedReferrer(null);
@@ -158,7 +177,19 @@ function RegisterForm() {
 
     useEffect(() => {
         if (urlRef) {
-            verifyCode(urlRef);
+            const cleanUrlRef = saveReferralAttribution(urlRef);
+            if (cleanUrlRef) {
+                setReferralCode(cleanUrlRef);
+                setHasQrCode(true);
+                verifyCode(cleanUrlRef, true);
+                return;
+            }
+        }
+        const storedCode = getStoredReferralCode();
+        if (storedCode) {
+            setReferralCode(storedCode);
+            setHasQrCode(true);
+            verifyCode(storedCode, true);
         }
     }, [urlRef]);
 
@@ -261,6 +292,7 @@ function RegisterForm() {
             const data = await response.json();
 
             if (response.ok) {
+                clearStoredReferralCode();
                 toast.success(t("register.createBtn"));
                 const signInResult = await signIn("credentials", {
                     email: formData.email.trim(),

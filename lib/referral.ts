@@ -35,18 +35,17 @@ export async function getOrCreateActiveReferralCode(
     role: UserRole,
     forceNew: boolean = false
 ) {
-    // If not forcing new, check if there's an existing unused referral code
+    // Reuse the user's permanent personal referral code unless explicitly refreshed
     if (!forceNew) {
-        const existingUnused = await prisma.referralCode.findFirst({
+        const existingCode = await prisma.referralCode.findFirst({
             where: {
                 referrerId: userId,
-                used: false,
             },
             orderBy: { createdAt: "desc" },
         });
 
-        if (existingUnused) {
-            return existingUnused;
+        if (existingCode) {
+            return existingCode;
         }
     }
 

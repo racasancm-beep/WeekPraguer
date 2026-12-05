@@ -42,21 +42,22 @@ export async function GET(req: Request) {
             forceNew
         );
 
-        // Build registration URL with ref parameter
+        // Build browse-first landing URL with ref parameter (persisted via 30-day attribution cookie)
         const host = req.headers.get("host") || "localhost:3000";
         const protocol = host.includes("localhost") ? "http" : "https";
         const baseUrl = process.env.NEXTAUTH_URL || `${protocol}://${host}`;
-        const registrationUrl = `${baseUrl}/register?ref=${referralCode.code}`;
+        const shareUrl = `${baseUrl}/?ref=${referralCode.code}`;
 
-        // Generate QR code data URL encoding the full registration link
-        const qrDataUrl = await generateQrDataUrl(registrationUrl);
+        // Generate QR code data URL encoding the share link
+        const qrDataUrl = await generateQrDataUrl(shareUrl);
 
         // Fetch Darker Genie stats
         const stats = await getUserReferralStats(user.id);
 
         return NextResponse.json({
             code: referralCode.code,
-            registrationUrl,
+            shareUrl,
+            registrationUrl: shareUrl,
             qrDataUrl,
             referrerRole: user.role,
             createdAt: referralCode.createdAt,
@@ -94,20 +95,21 @@ export async function POST(req: Request) {
             );
         }
 
-        // Force generate a fresh unique single-use referral code
+        // Force generate a fresh unique personal referral code
         const newCode = await getOrCreateActiveReferralCode(user.id, user.role, true);
 
         const host = req.headers.get("host") || "localhost:3000";
         const protocol = host.includes("localhost") ? "http" : "https";
         const baseUrl = process.env.NEXTAUTH_URL || `${protocol}://${host}`;
-        const registrationUrl = `${baseUrl}/register?ref=${newCode.code}`;
+        const shareUrl = `${baseUrl}/?ref=${newCode.code}`;
 
-        const qrDataUrl = await generateQrDataUrl(registrationUrl);
+        const qrDataUrl = await generateQrDataUrl(shareUrl);
         const stats = await getUserReferralStats(user.id);
 
         return NextResponse.json({
             code: newCode.code,
-            registrationUrl,
+            shareUrl,
+            registrationUrl: shareUrl,
             qrDataUrl,
             referrerRole: user.role,
             createdAt: newCode.createdAt,

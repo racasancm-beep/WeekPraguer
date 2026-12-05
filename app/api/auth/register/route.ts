@@ -32,7 +32,7 @@ export async function POST(req: Request) {
         const { password, name, role, phone, referralCode } = result.data;
         const email = result.data.email.trim().toLowerCase();
 
-        // Validate single-use referral QR code if provided
+        // Validate personal referral code if provided (permanent & reusable per referrer)
         let validReferralCodeRecord: any = null;
         if (referralCode && referralCode.trim()) {
             const cleanRefCode = extractReferralCode(referralCode);
@@ -43,13 +43,6 @@ export async function POST(req: Request) {
             if (!validReferralCodeRecord) {
                 return NextResponse.json(
                     { message: "Codul QR / de recomandare nu este valid." },
-                    { status: 400 }
-                );
-            }
-
-            if (validReferralCodeRecord.used) {
-                return NextResponse.json(
-                    { message: "Acest cod QR a fost deja utilizat pentru crearea unui cont (utilizare unică)." },
                     { status: 400 }
                 );
             }
@@ -75,7 +68,7 @@ export async function POST(req: Request) {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user and link single-use referral in a transaction
+        // Create user and link pending referral in a transaction (code remains reusable; Referral.refereeId prevents duplicates)
         const user = await prisma.$transaction(async (tx) => {
             const newUser = await tx.user.create({
                 data: {
@@ -93,17 +86,7 @@ export async function POST(req: Request) {
                 },
             });
 
-            if (validReferralCodeRecord) {
-                // Mark referral code as consumed (used once)
-                await tx.referralCode.update({
-                    where: { id: validReferralCodeRecord.id },
-                    data: {
-                        used: true,
-                        usedAt: new Date(),
-                        usedById: newUser.id,
-                    },
-                });
-
+            if (validReferralCodeRecord && validReferralCodeRecord.referrerId !== newUser.id) {
                 // Record pending referral linking referrer and referee
                 await tx.referral.create({
                     data: {

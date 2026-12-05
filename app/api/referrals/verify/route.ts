@@ -35,14 +35,6 @@ export async function GET(req: Request) {
             });
         }
 
-        if (refCode.used) {
-            return NextResponse.json({
-                valid: false,
-                code: cleanCode,
-                error: "Acest cod QR a fost deja utilizat pentru crearea unui cont (utilizare unică).",
-            });
-        }
-
         return NextResponse.json({
             valid: true,
             code: refCode.code,
