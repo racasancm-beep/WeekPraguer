@@ -24,7 +24,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
     const occupancyPercent = occupancy.occupancyPercentToday;
 
     return (
-        <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 border border-[#E2ECEC] hover:border-[#008080]/40 rounded-2xl group bg-white">
+        <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 border border-[#E2E8F0] hover:border-[var(--role-accent)]/50 rounded-2xl group bg-white role-transition">
             <Link href={`/spaces/${space.id}`} className="aspect-video w-full bg-gray-100 relative group overflow-hidden block">
                 {space.photos[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -40,7 +40,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
                     </div>
                 )}
                 {(space.serviceCategory || space.category) && (
-                    <div className="absolute top-2.5 left-2.5 bg-[#008080]/90 text-white backdrop-blur-md px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <div className="absolute top-2.5 left-2.5 bg-[var(--role-accent)]/90 text-white backdrop-blur-md px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider shadow-sm flex items-center gap-1 role-transition">
                         {space.isService && <span>★</span>}
                         {space.isService ? (space.serviceCategory || space.category || "Serviciu") : translateCategory(space.category)}
                     </div>
@@ -53,17 +53,17 @@ export function SpaceCard({ space }: SpaceCardProps) {
             </Link>
 
             <CardContent className="p-4">
-                <h3 className="font-bold text-base line-clamp-1 mb-1 text-gray-900 group-hover:text-[#008080] transition-colors" title={space.name}>
+                <h3 className="font-bold text-base line-clamp-1 mb-1 text-[#111827] group-hover:text-[var(--role-accent)] transition-colors" title={space.name}>
                     {space.name}
                 </h3>
-                <div className="flex items-center text-xs text-gray-500 mb-3">
-                    <MapPin className="w-3.5 h-3.5 mr-1 text-[#008080] flex-shrink-0" />
+                <div className="flex items-center text-xs text-[#4B5563] mb-3">
+                    <MapPin className="w-3.5 h-3.5 mr-1 text-[var(--role-accent)] flex-shrink-0" />
                     <span className="truncate">{space.city}{space.district ? ` • ${space.district}` : ""}</span>
                 </div>
 
                 {space.isService ? (
-                    <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 mb-3">
-                        <div className="flex items-center text-[#008080] font-medium truncate">
+                    <div className="grid grid-cols-2 gap-2 text-xs text-[#4B5563] mb-3">
+                        <div className="flex items-center text-[var(--role-accent)] font-medium truncate">
                             <span className="mr-1">🕒</span>
                             {space.availableHours || "09:00 - 18:00"}
                         </div>
@@ -73,7 +73,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
                         </div>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 mb-3">
+                    <div className="grid grid-cols-2 gap-2 text-xs text-[#4B5563] mb-3">
                         <div className="flex items-center">
                             <Users className="w-3.5 h-3.5 mr-1.5 text-gray-400" />
                             {space.capacity} {t("card.pers")}
@@ -85,7 +85,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
                     </div>
                 )}
 
-                <p className="text-xs text-gray-500 line-clamp-2 h-8">
+                <p className="text-xs text-[#4B5563] line-clamp-2 h-8">
                     {space.description}
                 </p>
 
@@ -107,25 +107,25 @@ export function SpaceCard({ space }: SpaceCardProps) {
                         </div>
                     </div>
                 ) : (
-                    <div className="mt-3 flex items-center justify-between text-[10px] bg-[#E2ECEC]/50 px-2 py-1.5 rounded-lg border border-[#008080]/10">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#008080]">
-                            <span className="w-2 h-2 rounded-full bg-[#008080] animate-pulse"></span>
+                    <div className="mt-3 flex items-center justify-between text-[10px] bg-[var(--role-accent-tint)]/55 px-2.5 py-1.5 rounded-lg border border-[var(--role-accent-border)]/70 role-transition">
+                        <div className="flex items-center gap-1.5 font-semibold text-[var(--role-accent)]">
+                            <span className="w-2 h-2 rounded-full bg-[var(--role-accent)] animate-pulse"></span>
                             {occupancyPercent}% {t("card.occupiedToday")}
                         </div>
-                        <span className="text-gray-400 font-bold tracking-wider">{t("card.viaSite")}</span>
+                        <span className="text-gray-500 font-bold tracking-wider">{t("card.viaSite")}</span>
                     </div>
                 )}
             </CardContent>
 
-            <CardFooter className="p-4 pt-0 flex items-center justify-between border-t border-gray-100 mt-1">
+            <CardFooter className="p-4 pt-0 flex items-center justify-between border-t border-[#E2E8F0] mt-1">
                 <div>
-                    <span className="font-black text-lg text-[#008080]">
+                    <span className="font-black text-lg text-[var(--role-accent)]">
                         {calculateSpaceCustomerPrice(space.hourlyRate, space.isService)} RON
                     </span>
                     <span className="text-xs text-gray-500 ml-1">/ h</span>
                 </div>
                 <Link href={`/spaces/${space.id}`}>
-                    <Button size="sm" className="bg-[#1A2020] hover:bg-[#008080] text-white rounded-xl text-xs font-semibold h-8 px-3.5 transition-colors">
+                    <Button size="sm" className="bg-[#111827] hover:bg-[var(--role-accent)] text-white rounded-xl text-xs font-semibold h-8 px-3.5 role-transition">
                         {space.isService ? (t("card.viewService") || "Vezi Serviciul") : t("card.viewSpace")}
                     </Button>
                 </Link>

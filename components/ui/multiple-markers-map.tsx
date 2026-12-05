@@ -89,8 +89,8 @@ export default function MultipleMarkersMap({ locations, centerLat, centerLng, zo
                 >
                     <div className="p-2 min-w-[150px] text-gray-900">
                         <h3 className="font-bold text-sm mb-1">{selectedLocation.name}</h3>
-                        <p className="text-sm font-medium text-teal-600">RON{selectedLocation.price}/hour</p>
-                        <a href={`/spaces/${selectedLocation.id}`} className="text-xs text-blue-600 hover:underline mt-2 inline-block">
+                        <p className="text-sm font-medium text-[var(--role-accent)]">RON{selectedLocation.price}/hour</p>
+                        <a href={`/spaces/${selectedLocation.id}`} className="text-xs text-[var(--role-accent)] hover:underline mt-2 inline-block font-semibold">
                             View details
                         </a>
                     </div>

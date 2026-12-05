@@ -224,24 +224,24 @@ export function SpaceFilters({
         <div className="space-y-4 lg:space-y-6">
             <div>
                 {/* Header & Clear */}
-                <h3 className="hidden lg:flex text-base font-bold text-gray-900 dark:text-gray-100 mb-3 items-center justify-between">
+                <h3 className="hidden lg:flex text-base font-bold text-[#111827] dark:text-gray-100 mb-3 items-center justify-between">
                     <span>{t("filters.title")}</span>
                     {activeFilterCount > 0 && (
-                        <button onClick={clearFilters} className="text-xs text-[#008080] hover:underline font-normal">
+                        <button onClick={clearFilters} className="text-xs text-[var(--role-accent)] hover:underline font-medium">
                             {t("filters.clear")}
                         </button>
                     )}
                 </h3>
 
                 {/* Filter Mode Switch: Spaces vs Services */}
-                <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl mb-3 lg:mb-5 text-xs font-bold border border-gray-200/60 dark:border-gray-700">
+                <div className="flex bg-[#E2E8F0]/75 dark:bg-gray-800 p-1 rounded-xl mb-3 lg:mb-5 text-xs font-bold border border-[#CBD5E1]/70 dark:border-gray-700">
                     <button
                         type="button"
                         onClick={() => setMode("spaces")}
-                        className={`flex-1 py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+                        className={`flex-1 py-1.5 rounded-lg flex items-center justify-center gap-1.5 role-transition ${
                             !isServiceMode
-                                ? "bg-white dark:bg-gray-700 text-[#008080] shadow-sm font-black"
-                                : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-100"
+                                ? "bg-[var(--role-accent)] text-white shadow-sm font-black"
+                                : "text-[#4B5563] hover:text-[#111827] dark:hover:text-gray-100"
                         }`}
                     >
                         <Building2 className="w-3.5 h-3.5" />
@@ -250,10 +250,10 @@ export function SpaceFilters({
                     <button
                         type="button"
                         onClick={() => setMode("services")}
-                        className={`flex-1 py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+                        className={`flex-1 py-1.5 rounded-lg flex items-center justify-center gap-1.5 role-transition ${
                             isServiceMode
-                                ? "bg-[#008080] text-white shadow-sm font-black"
-                                : "text-gray-500 hover:text-[#008080]"
+                                ? "bg-[var(--role-accent)] text-white shadow-sm font-black"
+                                : "text-[#4B5563] hover:text-[#111827] dark:hover:text-gray-100"
                         }`}
                     >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -289,10 +289,10 @@ export function SpaceFilters({
                                         }
                                         router.push(`${pathname}?${params.toString()}`);
                                     }}
-                                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors border ${
+                                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold role-transition border ${
                                         isSelected
-                                            ? "bg-[#008080] text-white border-[#008080] shadow-xs"
-                                            : "bg-teal-50/70 text-gray-700 border-teal-200/70 hover:bg-teal-100"
+                                            ? "bg-[var(--role-accent)] text-white border-[var(--role-accent)] shadow-xs"
+                                            : "bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)]"
                                     }`}
                                 >
                                     {c}
@@ -304,13 +304,13 @@ export function SpaceFilters({
                     <button
                         type="button"
                         onClick={() => setMobileFiltersOpen((prev) => !prev)}
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800"
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#111827]"
                     >
                         <span className="inline-flex items-center gap-2">
-                            <SlidersHorizontal className="w-3.5 h-3.5 text-[#008080]" />
+                            <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                             <span>{t("filters.title")}</span>
                             {activeFilterCount > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-[#008080] text-white text-[10px] font-black">
+                                <span className="px-1.5 py-0.5 rounded-full bg-[var(--role-accent)] text-white text-[10px] font-black">
                                     {activeFilterCount}
                                 </span>
                             )}
@@ -323,7 +323,7 @@ export function SpaceFilters({
                     </button>
                 </div>
 
-                <div className={`${mobileFiltersOpen ? "block mt-4 pt-4 border-t border-gray-100" : "hidden"} lg:block space-y-5`}>
+                <div className={`${mobileFiltersOpen ? "block mt-4 pt-4 border-t border-[#E2E8F0]" : "hidden"} lg:block space-y-5`}>
                     {/* Search Query */}
                     <div className="space-y-1.5">
                         <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -345,7 +345,7 @@ export function SpaceFilters({
                                 {isServiceMode ? t("filters.serviceCategory") : t("filters.spaceCategory")}
                             </Label>
                             {isServiceMode && (
-                                <span className="text-[10px] bg-[#E6F4F4] text-[#008080] px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-[10px] bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] px-2 py-0.5 rounded-full font-bold role-transition">
                                     {t("filters.modeServices")}
                                 </span>
                             )}
@@ -361,7 +361,7 @@ export function SpaceFilters({
                                 if (isServiceMode) params.set("type", "servicii");
                                 router.push(`${pathname}?${params.toString()}`);
                             }}
-                            className="w-full h-10 px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#008080]"
+                            className="w-full h-10 px-3 py-2 bg-white dark:bg-gray-900 border border-[#CBD5E1] dark:border-gray-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--role-accent)] focus:border-[var(--role-accent)]"
                         >
                             {(isServiceMode ? TOP_SERVICES_KEYS : SPACE_CATEGORY_KEYS).map((c) => (
                                 <option key={c.id} value={c.id}>
@@ -409,10 +409,10 @@ export function SpaceFilters({
                                             }
                                             router.push(`${pathname}?${params.toString()}`);
                                         }}
-                                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors ${
+                                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium role-transition border ${
                                             isSelected
-                                                ? "bg-[#008080] text-white shadow-sm font-bold"
-                                                : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+                                                ? "bg-[var(--role-accent)] text-white border-[var(--role-accent)] shadow-sm font-bold"
+                                                : "bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)] dark:bg-gray-800 dark:text-gray-300"
                                         }`}
                                     >
                                         {c}
@@ -445,7 +445,7 @@ export function SpaceFilters({
                             <Label className="font-semibold uppercase tracking-wider text-gray-500">
                                 {t("filters.price")}
                             </Label>
-                            <span className="font-bold text-[#008080]">
+                            <span className="font-bold text-[var(--role-accent)]">
                                 {!mounted || priceRange[1] >= 200 ? t("filters.noLimit") : `${priceRange[1]} RON/h`}
                             </span>
                         </div>
@@ -476,7 +476,7 @@ export function SpaceFilters({
                                 if (isServiceMode) params.set("type", "servicii");
                                 router.push(`${pathname}?${params.toString()}`);
                             }}
-                            className="w-full h-10 px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#008080]"
+                            className="w-full h-10 px-3 py-2 bg-white dark:bg-gray-900 border border-[#CBD5E1] dark:border-gray-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--role-accent)] focus:border-[var(--role-accent)]"
                         >
                             <option value="">{t("filters.sortDefault")}</option>
                             <option value="price_asc">{t("filters.sortPriceAsc")}</option>
@@ -506,7 +506,7 @@ export function SpaceFilters({
                                         />
                                         <label
                                             htmlFor={amenity}
-                                            className="text-xs text-gray-600 dark:text-gray-300 font-normal cursor-pointer select-none"
+                                            className="text-xs text-[#4B5563] dark:text-gray-300 font-normal cursor-pointer select-none"
                                         >
                                             {translateAmenity(amenity)}
                                         </label>
@@ -517,10 +517,10 @@ export function SpaceFilters({
                     )}
 
                     <div className="pt-2 flex flex-col gap-2">
-                        <Button onClick={applyFilters} className="w-full bg-[#008080] hover:bg-[#006F6F] text-white">
+                        <Button onClick={applyFilters} className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl shadow-sm role-transition">
                             {t("filters.apply")}
                         </Button>
-                        <Button onClick={clearFilters} variant="outline" className="w-full text-xs">
+                        <Button onClick={clearFilters} variant="outline" className="w-full text-xs border-[#CBD5E1] text-[#334155] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/30 rounded-xl font-semibold">
                             {t("filters.reset")}
                         </Button>
                     </div>

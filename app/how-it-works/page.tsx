@@ -43,41 +43,41 @@ export default function HowItWorksPage() {
     const listHref = session ? "/owner/dashboard/listings/create" : null;
 
     return (
-        <div className="min-h-screen bg-[#F3F8F8] text-[#1A2020] pb-20 sm:pb-8">
+        <div className="min-h-screen bg-[#F8FAFC] text-[#111827] pb-20 sm:pb-8">
             {/* Hero */}
-            <section className="py-12 lg:py-16 bg-gradient-to-b from-[#E6F4F4] via-[#F3F8F8] to-white border-b border-[#E2ECEC]">
+            <section className="py-12 lg:py-16 bg-gradient-to-b from-[#F8FAFC] via-white to-white border-b border-[#E2E8F0]">
                 <div className="max-w-6xl mx-auto px-5 sm:px-6 text-center space-y-5">
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-[#006F6F] text-xs font-black uppercase tracking-widest border border-[#CCE4E4] shadow-xs">
-                        <Sparkles className="w-3.5 h-3.5 text-[#008080]" />
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-[var(--role-accent)] text-xs font-black uppercase tracking-widest border border-[#CBD5E1] shadow-xs role-transition">
+                        <Sparkles className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                         {t("howItWorks.badge")}
                     </span>
-                    <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-gray-900">
+                    <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#111827]">
                         {t("howItWorks.title")}
                     </h1>
-                    <p className="text-sm sm:text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    <p className="text-sm sm:text-lg text-[#4B5563] max-w-3xl mx-auto leading-relaxed">
                         {t("howItWorks.subtitle")}
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                         <a href="#owners-section">
-                            <Button className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-2xl px-6 h-11 shadow-md">
+                            <Button className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-full px-6 h-11 shadow-md role-transition">
                                 {t("howItWorks.jumpOwners")}
                                 <ArrowRight className="w-4 h-4 ml-1.5" />
                             </Button>
                         </a>
                         <a href="#customers-section">
-                            <Button variant="outline" className="bg-white border-[#008080]/30 text-[#006F6F] hover:bg-teal-50 font-bold rounded-2xl px-6 h-11">
+                            <Button variant="outline" className="bg-white border-[#CBD5E1] text-[#111827] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/40 font-bold rounded-full px-6 h-11 role-transition">
                                 {t("howItWorks.jumpCustomers")}
                             </Button>
                         </a>
                     </div>
-                    <div className="max-w-2xl mx-auto mt-3 px-4 py-3 rounded-2xl bg-white/90 border border-[#CCE4E4] shadow-xs text-left flex items-start gap-3">
+                    <div className="max-w-2xl mx-auto mt-3 px-4 py-3 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs text-left flex items-start gap-3">
                         <img
                             src="/genie-gold.png?v=7lvl"
                             alt="MyGenie Level"
                             className="w-8 h-8 object-contain shrink-0 mt-0.5"
                         />
-                        <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
-                            <strong className="text-[#006F6F]">{t("howItWorks.genieTitle")}</strong>{" "}
+                        <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                            <strong className="text-[var(--role-accent)]">{t("howItWorks.genieTitle")}</strong>{" "}
                             {t("howItWorks.genieShortDesc")}
                         </p>
                     </div>
@@ -85,13 +85,13 @@ export default function HowItWorksPage() {
             </section>
 
             {/* Section 1: For Owners & Service Providers */}
-            <section id="owners-section" className="py-14 lg:py-18 bg-white border-b border-[#E2ECEC]">
+            <section id="owners-section" className="py-14 lg:py-18 bg-white border-b border-[#E2E8F0]">
                 <div className="max-w-6xl mx-auto px-5 sm:px-6 space-y-10">
                     <div className="space-y-2">
-                        <span className="text-xs font-black uppercase tracking-widest text-[#008080]">
+                        <span className="text-xs font-black uppercase tracking-widest text-[var(--role-accent)]">
                             {t("howItWorks.ownersTag")}
                         </span>
-                        <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-gray-900">
+                        <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#111827]">
                             {t("howItWorks.ownersTitle")}
                         </h2>
                     </div>
@@ -105,23 +105,23 @@ export default function HowItWorksPage() {
                             {ownerFlowSteps.map((step, idx) => (
                                 <div
                                     key={step.num}
-                                    className="relative p-5 rounded-3xl bg-[#F7FAFA] border border-[#DDEBEB] hover:border-[#008080] transition-all shadow-xs flex flex-col gap-3"
+                                    className="group relative p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-[var(--role-accent)] hover:shadow-md transition-all shadow-xs flex flex-col gap-3 role-transition"
                                 >
                                     <div className="flex items-center justify-between">
-                                        <div className="w-11 h-11 rounded-2xl bg-[#008080] text-white flex items-center justify-center shadow-sm">
+                                        <div className="w-11 h-11 rounded-xl bg-[#F1F5F9] text-[#334155] group-hover:bg-[var(--role-accent)] group-hover:text-white flex items-center justify-center shadow-xs role-transition">
                                             <step.icon className="w-5 h-5" />
                                         </div>
-                                        <span className="text-xs font-black text-[#008080] bg-white px-2.5 py-1 rounded-full border border-[#CCE4E4]">
+                                        <span className="text-xs font-black text-[#475569] bg-[#F8FAFC] px-2.5 py-1 rounded-full border border-[#E2E8F0] group-hover:border-[var(--role-accent-border)] group-hover:text-[var(--role-accent)] role-transition">
                                             {step.num}
                                         </span>
                                     </div>
-                                    <h3 className="text-lg font-black text-gray-900 flex items-center gap-1.5">
+                                    <h3 className="text-lg font-black text-[#111827] flex items-center gap-1.5">
                                         <span>{step.title}</span>
                                         {idx < ownerFlowSteps.length - 1 && (
-                                            <ArrowRight className="w-4 h-4 text-[#008080] hidden lg:inline shrink-0" />
+                                            <ArrowRight className="w-4 h-4 text-[var(--role-accent)] hidden lg:inline shrink-0" />
                                         )}
                                     </h3>
-                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                                         {step.desc}
                                     </p>
                                 </div>
@@ -130,27 +130,27 @@ export default function HowItWorksPage() {
                     </div>
 
                     {/* Interactive Earnings Prompt */}
-                    <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#004D4D] via-[#006F6F] to-[#008080] text-white shadow-xl grid lg:grid-cols-12 gap-6 items-center">
+                    <div className="p-6 sm:p-8 rounded-3xl bg-[#111827] border border-white/10 text-white shadow-xl grid lg:grid-cols-12 gap-6 items-center">
                         <div className="lg:col-span-7 space-y-3">
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-teal-100 text-[11px] font-black uppercase tracking-wider">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#93C5FD] text-[11px] font-black uppercase tracking-wider">
                                 <Clock className="w-3.5 h-3.5" />
                                 MyGenie Estimator
                             </div>
                             <h3 className="text-2xl sm:text-3xl font-black leading-tight">
                                 {t("howItWorks.calcHeadlinePre")}{" "}
-                                <span className="text-amber-300">{idleHoursPerWeek}</span>{" "}
+                                <span className="text-[#93C5FD]">{idleHoursPerWeek}</span>{" "}
                                 {t("howItWorks.calcHeadlineMid")}{" "}
-                                <span className="text-amber-300 whitespace-nowrap">
+                                <span className="text-[#F59E0B] whitespace-nowrap">
                                     ~{estimatedMonthlyRon.toLocaleString("ro-RO")} {t("howItWorks.calcPerMonth")}
                                 </span>
                             </h3>
-                            <p className="text-xs sm:text-sm text-teal-100 leading-relaxed">
+                            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                                 {t("howItWorks.calcNote")}
                             </p>
                             <div className="pt-2">
                                 {listHref ? (
                                     <Link href={listHref}>
-                                        <Button className="bg-white text-[#006F6F] hover:bg-teal-50 font-black rounded-2xl px-6 h-11 shadow-lg">
+                                        <Button className="bg-white text-[#111827] hover:bg-[#F8FAFC] hover:text-[var(--role-accent)] font-black rounded-full px-6 h-11 shadow-lg role-transition">
                                             {t("howItWorks.ownerCta")}
                                             <ArrowRight className="w-4 h-4 ml-1.5" />
                                         </Button>
@@ -158,7 +158,7 @@ export default function HowItWorksPage() {
                                 ) : (
                                     <Button
                                         onClick={() => setListModalOpen(true)}
-                                        className="bg-white text-[#006F6F] hover:bg-teal-50 font-black rounded-2xl px-6 h-11 shadow-lg"
+                                        className="bg-white text-[#111827] hover:bg-[#F8FAFC] hover:text-[var(--role-accent)] font-black rounded-full px-6 h-11 shadow-lg role-transition"
                                     >
                                         {t("howItWorks.ownerCta")}
                                         <ArrowRight className="w-4 h-4 ml-1.5" />
@@ -167,11 +167,11 @@ export default function HowItWorksPage() {
                             </div>
                         </div>
 
-                        <div className="lg:col-span-5 bg-white/10 backdrop-blur-md p-5 rounded-2xl border border-white/20 space-y-4">
+                        <div className="lg:col-span-5 bg-white/[0.06] backdrop-blur-md p-5 rounded-2xl border border-white/15 space-y-4">
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between text-xs font-bold">
                                     <label htmlFor="calc-hours">{t("howItWorks.calcHoursLabel")}</label>
-                                    <span className="text-amber-300 font-black">{idleHoursPerWeek} h</span>
+                                    <span className="text-[#F59E0B] font-black">{idleHoursPerWeek} h</span>
                                 </div>
                                 <input
                                     id="calc-hours"
@@ -181,13 +181,13 @@ export default function HowItWorksPage() {
                                     step={5}
                                     value={idleHoursPerWeek}
                                     onChange={(e) => setIdleHoursPerWeek(Number(e.target.value))}
-                                    className="w-full accent-amber-300 cursor-pointer"
+                                    className="w-full accent-[#F59E0B] cursor-pointer"
                                 />
                             </div>
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between text-xs font-bold">
                                     <label htmlFor="calc-rate">{t("howItWorks.calcRateLabel")}</label>
-                                    <span className="text-amber-300 font-black">{hourlyRate} RON/h</span>
+                                    <span className="text-[#93C5FD] font-black">{hourlyRate} RON/h</span>
                                 </div>
                                 <input
                                     id="calc-rate"
@@ -197,7 +197,7 @@ export default function HowItWorksPage() {
                                     step={5}
                                     value={hourlyRate}
                                     onChange={(e) => setHourlyRate(Number(e.target.value))}
-                                    className="w-full accent-amber-300 cursor-pointer"
+                                    className="w-full accent-[#F59E0B] cursor-pointer"
                                 />
                             </div>
                         </div>
@@ -205,47 +205,47 @@ export default function HowItWorksPage() {
 
                     {/* Owner Spaces vs Owner Services Details */}
                     <div className="grid md:grid-cols-2 gap-6">
-                        <div className="p-6 rounded-3xl border border-[#DDEBEB] bg-[#FAFCFC] space-y-4">
+                        <div className="p-6 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-4">
                             <div className="flex items-center gap-3">
-                                <div className="w-11 h-11 rounded-2xl bg-teal-100 text-[#008080] flex items-center justify-center shrink-0">
+                                <div className="w-11 h-11 rounded-xl bg-[#F1F5F9] text-[var(--role-accent)] border border-[#E2E8F0] flex items-center justify-center shrink-0">
                                     <Building2 className="w-6 h-6" />
                                 </div>
-                                <h3 className="text-lg font-black text-gray-900">{t("howItWorks.ownerSpaceCardTitle")}</h3>
+                                <h3 className="text-lg font-black text-[#111827]">{t("howItWorks.ownerSpaceCardTitle")}</h3>
                             </div>
-                            <ul className="space-y-2.5 text-sm text-gray-700">
+                            <ul className="space-y-2.5 text-sm text-[#4B5563]">
                                 <li className="flex items-start gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.ownerSpacePoint1")}</span>
                                 </li>
                                 <li className="flex items-start gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.ownerSpacePoint2")}</span>
                                 </li>
                                 <li className="flex items-start gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.ownerSpacePoint3")}</span>
                                 </li>
                             </ul>
                         </div>
 
-                        <div className="p-6 rounded-3xl border border-[#DDEBEB] bg-[#FAFCFC] space-y-4">
+                        <div className="p-6 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-4">
                             <div className="flex items-center gap-3">
-                                <div className="w-11 h-11 rounded-2xl bg-teal-100 text-[#008080] flex items-center justify-center shrink-0">
+                                <div className="w-11 h-11 rounded-xl bg-[#F1F5F9] text-[var(--role-accent)] border border-[#E2E8F0] flex items-center justify-center shrink-0">
                                     <Sparkles className="w-6 h-6" />
                                 </div>
-                                <h3 className="text-lg font-black text-gray-900">{t("howItWorks.ownerServiceCardTitle")}</h3>
+                                <h3 className="text-lg font-black text-[#111827]">{t("howItWorks.ownerServiceCardTitle")}</h3>
                             </div>
-                            <ul className="space-y-2.5 text-sm text-gray-700">
+                            <ul className="space-y-2.5 text-sm text-[#4B5563]">
                                 <li className="flex items-start gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.ownerServicePoint1")}</span>
                                 </li>
                                 <li className="flex items-start gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.ownerServicePoint2")}</span>
                                 </li>
                                 <li className="flex items-start gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.ownerServicePoint3")}</span>
                                 </li>
                             </ul>
@@ -255,85 +255,85 @@ export default function HowItWorksPage() {
             </section>
 
             {/* Section 2: For Customers */}
-            <section id="customers-section" className="py-14 lg:py-18 bg-[#F3F8F8] border-b border-[#E2ECEC]">
+            <section id="customers-section" className="py-14 lg:py-18 bg-[#F8FAFC] border-b border-[#E2E8F0]">
                 <div className="max-w-6xl mx-auto px-5 sm:px-6 space-y-10">
                     <div className="space-y-2">
-                        <span className="text-xs font-black uppercase tracking-widest text-[#008080]">
+                        <span className="text-xs font-black uppercase tracking-widest text-[var(--role-accent)]">
                             {t("howItWorks.customersTag")}
                         </span>
-                        <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-gray-900">
+                        <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#111827]">
                             {t("howItWorks.customersTitle")}
                         </h2>
                     </div>
 
                     {/* Key Customer Benefits */}
                     <div className="grid md:grid-cols-2 gap-6">
-                        <div className="p-6 rounded-3xl bg-white border border-[#DDEBEB] shadow-sm space-y-2.5">
-                            <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                        <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-2.5">
+                            <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                                 <ShieldCheck className="w-6 h-6" />
                             </div>
-                            <h3 className="text-lg font-black text-gray-900">{t("howItWorks.custFreeTitle")}</h3>
-                            <p className="text-sm text-gray-600 leading-relaxed">{t("howItWorks.custFreeDesc")}</p>
+                            <h3 className="text-lg font-black text-[#111827]">{t("howItWorks.custFreeTitle")}</h3>
+                            <p className="text-sm text-[#4B5563] leading-relaxed">{t("howItWorks.custFreeDesc")}</p>
                         </div>
 
-                        <div className="p-6 rounded-3xl bg-white border border-[#DDEBEB] shadow-sm space-y-2.5">
-                            <div className="w-11 h-11 rounded-2xl bg-teal-50 text-[#008080] flex items-center justify-center">
+                        <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-2.5">
+                            <div className="w-11 h-11 rounded-xl bg-[#F1F5F9] text-[var(--role-accent)] flex items-center justify-center">
                                 <Clock className="w-6 h-6" />
                             </div>
-                            <h3 className="text-lg font-black text-gray-900">{t("howItWorks.custShortTitle")}</h3>
-                            <p className="text-sm text-gray-600 leading-relaxed">{t("howItWorks.custShortDesc")}</p>
+                            <h3 className="text-lg font-black text-[#111827]">{t("howItWorks.custShortTitle")}</h3>
+                            <p className="text-sm text-[#4B5563] leading-relaxed">{t("howItWorks.custShortDesc")}</p>
                         </div>
                     </div>
 
                     {/* Customer Booking Flows: Spaces vs Services */}
                     <div className="grid md:grid-cols-2 gap-6">
-                        <div className="p-6 rounded-3xl bg-white border border-[#DDEBEB] space-y-4">
+                        <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-4">
                             <div className="flex items-center justify-between gap-2">
-                                <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-                                    <Search className="w-5 h-5 text-[#008080]" />
+                                <h3 className="text-lg font-black text-[#111827] flex items-center gap-2">
+                                    <Search className="w-5 h-5 text-[var(--role-accent)]" />
                                     {t("howItWorks.custSpacesTitle")}
                                 </h3>
-                                <Link href="/explore?type=spaces" className="text-xs font-bold text-[#008080] hover:underline">
+                                <Link href="/explore?type=spaces" className="text-xs font-bold text-[var(--role-accent)] hover:underline">
                                     {t("howItWorks.exploreSpacesCta")} &rarr;
                                 </Link>
                             </div>
-                            <div className="space-y-3 text-sm text-gray-700">
-                                <div className="p-3 rounded-2xl bg-[#F7FAFA] border border-[#E6F0F0] flex items-start gap-2.5">
-                                    <Building2 className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                            <div className="space-y-3 text-sm text-[#4B5563]">
+                                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2.5">
+                                    <Building2 className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.custSpacesStep1")}</span>
                                 </div>
-                                <div className="p-3 rounded-2xl bg-[#F7FAFA] border border-[#E6F0F0] flex items-start gap-2.5">
-                                    <Users className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2.5">
+                                    <Users className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.custSpacesStep2")}</span>
                                 </div>
-                                <div className="p-3 rounded-2xl bg-[#F7FAFA] border border-[#E6F0F0] flex items-start gap-2.5">
-                                    <CreditCard className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2.5">
+                                    <CreditCard className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.custSpacesStep3")}</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="p-6 rounded-3xl bg-white border border-[#DDEBEB] space-y-4">
+                        <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-4">
                             <div className="flex items-center justify-between gap-2">
-                                <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-                                    <Sparkles className="w-5 h-5 text-[#008080]" />
+                                <h3 className="text-lg font-black text-[#111827] flex items-center gap-2">
+                                    <Sparkles className="w-5 h-5 text-[var(--role-accent)]" />
                                     {t("howItWorks.custServicesTitle")}
                                 </h3>
-                                <Link href="/explore?type=servicii" className="text-xs font-bold text-[#008080] hover:underline">
+                                <Link href="/explore?type=servicii" className="text-xs font-bold text-[var(--role-accent)] hover:underline">
                                     {t("howItWorks.exploreServicesCta")} &rarr;
                                 </Link>
                             </div>
-                            <div className="space-y-3 text-sm text-gray-700">
-                                <div className="p-3 rounded-2xl bg-[#F7FAFA] border border-[#E6F0F0] flex items-start gap-2.5">
-                                    <Sparkles className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                            <div className="space-y-3 text-sm text-[#4B5563]">
+                                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2.5">
+                                    <Sparkles className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.custServicesStep1")}</span>
                                 </div>
-                                <div className="p-3 rounded-2xl bg-[#F7FAFA] border border-[#E6F0F0] flex items-start gap-2.5">
-                                    <CalendarCheck2 className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2.5">
+                                    <CalendarCheck2 className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.custServicesStep2")}</span>
                                 </div>
-                                <div className="p-3 rounded-2xl bg-[#F7FAFA] border border-[#E6F0F0] flex items-start gap-2.5">
-                                    <MessageSquare className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2.5">
+                                    <MessageSquare className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("howItWorks.custServicesStep3")}</span>
                                 </div>
                             </div>
@@ -341,24 +341,24 @@ export default function HowItWorksPage() {
                     </div>
 
                     {/* Privacy & Safe Chat Banner */}
-                    <div className="p-6 rounded-3xl bg-white border-2 border-[#008080]/20 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="p-6 rounded-2xl bg-white border border-[#CBD5E1] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-start gap-3.5">
-                            <div className="w-11 h-11 rounded-2xl bg-teal-50 text-[#008080] flex items-center justify-center shrink-0">
+                            <div className="w-11 h-11 rounded-xl bg-[#F1F5F9] text-[var(--role-accent)] flex items-center justify-center shrink-0">
                                 <Lock className="w-5 h-5" />
                             </div>
                             <div className="space-y-1">
-                                <h3 className="text-base font-black text-gray-900">{t("howItWorks.trustTitle")}</h3>
-                                <p className="text-xs sm:text-sm text-gray-600">{t("howItWorks.trustDesc")}</p>
+                                <h3 className="text-base font-black text-[#111827]">{t("howItWorks.trustTitle")}</h3>
+                                <p className="text-xs sm:text-sm text-[#4B5563]">{t("howItWorks.trustDesc")}</p>
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-2.5 shrink-0">
                             <Link href="/explore?type=spaces">
-                                <Button className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl h-10 px-5 text-xs">
+                                <Button className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-full h-10 px-5 text-xs role-transition">
                                     {t("howItWorks.exploreSpacesCta")}
                                 </Button>
                             </Link>
                             <Link href="/explore?type=servicii">
-                                <Button variant="outline" className="border-[#008080]/30 text-[#008080] hover:bg-teal-50 font-bold rounded-xl h-10 px-5 text-xs">
+                                <Button variant="outline" className="border-[#CBD5E1] text-[#111827] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/40 font-bold rounded-full h-10 px-5 text-xs role-transition">
                                     {t("howItWorks.exploreServicesCta")}
                                 </Button>
                             </Link>

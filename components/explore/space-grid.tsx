@@ -13,9 +13,9 @@ export function SpaceGrid({ spaces }: SpaceGridProps) {
 
     if (spaces.length === 0) {
         return (
-            <div className="text-center py-20 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">{t("grid.noSpaces")}</h3>
-                <p className="mt-2 text-gray-500">{t("grid.tryAdjusting")}</p>
+            <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl border border-[#E2E8F0] dark:border-gray-700 shadow-sm">
+                <h3 className="text-lg font-bold text-[#111827] dark:text-gray-100">{t("grid.noSpaces")}</h3>
+                <p className="mt-2 text-[#4B5563] dark:text-gray-400">{t("grid.tryAdjusting")}</p>
             </div>
         );
     }

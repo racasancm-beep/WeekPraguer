@@ -47,7 +47,7 @@ function Calendar({
                 ),
                 range_start: "day-range-start",
                 range_end: "day-range-end",
-                selected: "bg-violet-600 text-white hover:bg-violet-700 focus:bg-violet-700 rounded-md",
+                selected: "bg-[var(--role-accent)] text-white hover:bg-[var(--role-accent-hover)] focus:bg-[var(--role-accent-hover)] rounded-md role-transition",
                 today: "bg-accent text-accent-foreground",
                 outside:
                     "day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",

@@ -287,19 +287,19 @@ For questions, contact support. This policy complies with GDPR and EU consumer l
 
 export default function TermsOfServicePage() {
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
                 <div className="mb-8">
                     <Link href="/">
-                        <Button variant="ghost" className="pl-0 hover:bg-transparent -ml-2">
+                        <Button variant="ghost" className="pl-0 hover:bg-transparent -ml-2 text-[#111827]">
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Home
                         </Button>
                     </Link>
                 </div>
 
-                <div className="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700">
-                    <div className="p-8 md:p-12 prose prose-violet dark:prose-invert max-w-none">
+                <div className="bg-white dark:bg-gray-800 shadow-sm rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-gray-700">
+                    <div className="p-8 md:p-12 prose max-w-none">
                         <pre className="whitespace-pre-wrap font-sans text-gray-800 dark:text-gray-200 leading-relaxed text-sm md:text-base">
                             {LEGAL_TEXT}
                         </pre>

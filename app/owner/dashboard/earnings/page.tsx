@@ -267,14 +267,14 @@ function EarningsPageContent() {
             <div className="space-y-4 pt-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-2xl bg-teal-50 text-[#008080] flex items-center justify-center font-bold shrink-0">
-                            <Sparkles className="w-5 h-5 text-[#008080]" />
+                        <div className="w-10 h-10 rounded-2xl bg-[var(--role-accent-tint)] text-[var(--role-accent)] flex items-center justify-center font-bold shrink-0">
+                            <Sparkles className="w-5 h-5 text-[var(--role-accent)]" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-black text-gray-900 dark:text-gray-100 tracking-tight">
+                            <h2 className="text-xl font-black text-[#111827] dark:text-gray-100 tracking-tight">
                                 {t("owner.mySpacesOnPlatform") || "Spațiile & Serviciile Mele Adăugate"}
                             </h2>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-[#4B5563]">
                                 {spaces.length} {spaces.length === 1 ? "listare activă" : "listări active"} ({spaces.filter((s: any) => !s.isService).length} spații, {spaces.filter((s: any) => s.isService).length} servicii)
                             </p>
                         </div>
@@ -282,7 +282,7 @@ function EarningsPageContent() {
                 </div>
 
                 {spaces.length === 0 ? (
-                    <Card className="p-8 text-center rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800 bg-white/50">
+                    <Card className="p-8 text-center rounded-3xl border-2 border-dashed border-[#E2E8F0] dark:border-gray-800 bg-white/50">
                         <Sparkles className="w-10 h-10 text-gray-300 mx-auto mb-3" />
                         <p className="text-sm font-bold text-gray-700 dark:text-gray-300">
                             {t("owner.listings.noListingsYet") || "Nu ai adăugat încă nicio listare."}
@@ -294,22 +294,22 @@ function EarningsPageContent() {
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {spaces.map((space: any) => (
-                            <Card key={space.id} className="rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
+                            <Card key={space.id} className="rounded-2xl border border-[#E2E8F0] dark:border-gray-800 shadow-sm overflow-hidden hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
                                 <div className="h-36 bg-gray-100 dark:bg-gray-900 relative overflow-hidden">
                                     {space.photos?.[0]?.url ? (
                                         <img src={space.photos[0].url} alt={space.name} className="w-full h-full object-cover" />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center bg-teal-50 dark:bg-teal-950/20 text-[#008080]">
+                                        <div className="w-full h-full flex items-center justify-center bg-[var(--role-accent-tint)] dark:bg-gray-800 text-[var(--role-accent)]">
                                             <Sparkles className="w-8 h-8 opacity-40" />
                                         </div>
                                     )}
                                     {space.isService ? (
-                                        <span className="absolute top-2.5 left-2.5 bg-[#008080] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
+                                        <span className="absolute top-2.5 left-2.5 bg-[var(--role-accent)] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
                                             <Sparkles className="w-3 h-3" />
                                             <span>★ {space.serviceCategory || space.category || "Serviciu"}</span>
                                         </span>
                                     ) : (
-                                        <span className="absolute top-2.5 left-2.5 bg-teal-800 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
+                                        <span className="absolute top-2.5 left-2.5 bg-[#111827] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
                                             <Building2 className="w-3 h-3" />
                                             <span>🏢 {space.category || "Spațiu"}</span>
                                         </span>
@@ -321,19 +321,19 @@ function EarningsPageContent() {
                                     </span>
                                 </div>
                                 <CardContent className="p-4 space-y-2.5">
-                                    <h3 className="font-bold text-sm text-gray-900 dark:text-gray-100 truncate" title={space.name}>
+                                    <h3 className="font-bold text-sm text-[#111827] dark:text-gray-100 truncate" title={space.name}>
                                         {space.name}
                                     </h3>
                                     <div className="flex items-center text-xs text-gray-500">
-                                        <MapPin className="w-3.5 h-3.5 mr-1 text-[#008080] shrink-0" />
+                                        <MapPin className="w-3.5 h-3.5 mr-1 text-[var(--role-accent)] shrink-0" />
                                         <span className="truncate">{space.city}{space.district ? ` • ${space.district}` : ""}</span>
                                     </div>
                                     <div className="flex items-center justify-between text-xs pt-1.5 border-t border-gray-100 dark:border-gray-700">
-                                        <div className="font-extrabold text-[#008080] text-sm">
+                                        <div className="font-extrabold text-[var(--role-accent)] text-sm">
                                             {space.hourlyRate} RON <span className="text-[10px] text-gray-400 font-normal">/ h</span>
                                         </div>
-                                        <div className="flex items-center text-[11px] text-gray-600 dark:text-gray-300 font-bold bg-gray-50 dark:bg-gray-700/60 px-2 py-0.5 rounded-md border border-gray-200 dark:border-gray-600">
-                                            <Clock className="w-3 h-3 mr-1 text-[#008080]" />
+                                        <div className="flex items-center text-[11px] text-gray-600 dark:text-gray-300 font-bold bg-[#F8FAFC] dark:bg-gray-700/60 px-2 py-0.5 rounded-md border border-[#E2E8F0] dark:border-gray-600">
+                                            <Clock className="w-3 h-3 mr-1 text-[var(--role-accent)]" />
                                             {space.availableHours || "09:00 - 18:00"}
                                         </div>
                                     </div>
@@ -344,7 +344,7 @@ function EarningsPageContent() {
                                             </Button>
                                         </Link>
                                         <Link href={space.isService ? `/services/${space.id}` : `/spaces/${space.id}`} className="flex-1">
-                                            <Button size="sm" className="w-full bg-[#1A2020] hover:bg-[#008080] text-white text-xs font-semibold h-8 rounded-lg transition-colors">
+                                            <Button size="sm" className="w-full bg-[#111827] hover:bg-[var(--role-accent)] text-white text-xs font-semibold h-8 rounded-lg role-transition">
                                                 <ExternalLink className="w-3 h-3 mr-1" /> Vezi
                                             </Button>
                                         </Link>
@@ -376,14 +376,14 @@ function RecentConfirmedBookingItem({ booking, isAdmin = false }: { booking: any
                 onClick={() => setIsExpanded(true)}
                 role="button"
                 tabIndex={0}
-                className="p-3 rounded-2xl bg-gray-50/80 hover:bg-teal-50/30 border border-gray-200 hover:border-teal-300 transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                className="p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[var(--role-accent-tint)]/35 border border-[#E2E8F0] hover:border-[var(--role-accent-border)] role-transition cursor-pointer flex items-center justify-between gap-3 group"
             >
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-teal-100 text-[#008080] flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[var(--role-accent-tint)] text-[var(--role-accent)] flex items-center justify-center font-bold text-xs shrink-0">
                         {booking.space?.name?.[0] || "S"}
                     </div>
                     <div className="min-w-0">
-                        <p className="font-bold text-xs text-gray-900 group-hover:text-[#008080] transition-colors truncate">
+                        <p className="font-bold text-xs text-[#111827] group-hover:text-[var(--role-accent)] transition-colors truncate">
                             {booking.space?.name}
                         </p>
                         <p className="text-[11px] text-gray-500 flex items-center gap-1.5 flex-wrap">
@@ -392,8 +392,8 @@ function RecentConfirmedBookingItem({ booking, isAdmin = false }: { booking: any
                                 {startDate.toLocaleDateString()}
                             </span>
                             <span>•</span>
-                            <span className="flex items-center gap-1 font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
-                                <Clock className="w-3 h-3 text-[#008080] shrink-0" />
+                            <span className="flex items-center gap-1 font-bold text-[var(--role-accent)] bg-[var(--role-accent-tint)]/60 px-1.5 py-0.5 rounded border border-[var(--role-accent-border)]">
+                                <Clock className="w-3 h-3 text-[var(--role-accent)] shrink-0" />
                                 {timeIntervalStr}
                             </span>
                         </p>
@@ -404,7 +404,7 @@ function RecentConfirmedBookingItem({ booking, isAdmin = false }: { booking: any
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200">
                         {booking.space?.isService ? (t("service.statusConfirmed") || "SERVICIU CONFIRMAT") : (t("renter.status.approved") || "Confirmat")}
                     </span>
-                    <div className="p-1 rounded-full bg-white group-hover:bg-[#008080] group-hover:text-white text-gray-400 transition-colors shadow-sm">
+                    <div className="p-1 rounded-full bg-white group-hover:bg-[var(--role-accent)] group-hover:text-white text-gray-400 role-transition shadow-sm">
                         <ChevronDown className="w-3.5 h-3.5" />
                     </div>
                 </div>
@@ -414,18 +414,18 @@ function RecentConfirmedBookingItem({ booking, isAdmin = false }: { booking: any
 
     // Expanded view showing all details (Customer contact, Time interval, Total, Platform fee, Owner price)
     return (
-        <div className="p-3.5 rounded-2xl bg-white border-2 border-teal-200 shadow-sm transition-all space-y-3">
+        <div className="p-3.5 rounded-2xl bg-white border-2 border-[var(--role-accent-border)] shadow-sm transition-all space-y-3">
             <div className="flex items-start justify-between gap-2 pb-2 border-b border-gray-100">
                 <div>
-                    <p className="font-black text-sm text-gray-900">{booking.space?.name}</p>
+                    <p className="font-black text-sm text-[#111827]">{booking.space?.name}</p>
                     <div className="flex items-center gap-1.5 text-xs text-gray-600 mt-1">
                         <span className="flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5 text-gray-400" />
                             {startDate.toLocaleDateString()}
                         </span>
                         <span>•</span>
-                        <span className="flex items-center gap-1 font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
-                            <Clock className="w-3.5 h-3.5 text-[#008080]" />
+                        <span className="flex items-center gap-1 font-bold text-[var(--role-accent)] bg-[var(--role-accent-tint)]/60 px-2 py-0.5 rounded-md border border-[var(--role-accent-border)]">
+                            <Clock className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                             {timeIntervalStr}
                         </span>
                     </div>
@@ -463,7 +463,7 @@ function RecentConfirmedBookingItem({ booking, isAdmin = false }: { booking: any
                             </p>
                         </>
                     ) : (
-                        <p className="text-[11px] font-semibold text-teal-800">
+                        <p className="text-[11px] font-semibold text-[var(--role-accent)]">
                             💬 {t("privacy.useChatShort") || "Comunicare securizată exclusiv prin Chat-ul platformei"}
                         </p>
                     )}

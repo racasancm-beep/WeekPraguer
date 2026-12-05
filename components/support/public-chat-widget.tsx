@@ -125,7 +125,7 @@ export function PublicChatWidget() {
                 {!isOpen && (
                     <button
                         onClick={() => setIsOpen(true)}
-                        className="group flex items-center justify-center gap-2.5 w-10 h-10 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold shadow-2xl hover:scale-105 transition-all duration-300 border-2 border-white/20"
+                        className="group flex items-center justify-center gap-2.5 w-10 h-10 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold shadow-2xl hover:scale-105 role-transition border-2 border-white/20"
                         title={t("inquiry.widgetBtn") || "Asistență & Întrebări"}
                         aria-label={t("inquiry.widgetBtn") || "Asistență / Raportare"}
                     >
@@ -139,9 +139,9 @@ export function PublicChatWidget() {
 
             {/* Chat Box Modal / Drawer */}
             {isOpen && (
-                <div className={`fixed inset-x-3 sm:inset-x-auto sm:right-6 z-50 w-auto sm:w-[92vw] sm:max-w-md bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border-2 border-teal-200 dark:border-teal-900/60 overflow-hidden flex flex-col max-h-[82vh] animate-in slide-in-from-bottom-5 duration-300 ${bottomPositionClass}`}>
+                <div className={`fixed inset-x-3 sm:inset-x-auto sm:right-6 z-50 w-auto sm:w-[92vw] sm:max-w-md bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-[#CBD5E1] dark:border-gray-700 overflow-hidden flex flex-col max-h-[82vh] animate-in slide-in-from-bottom-5 duration-300 ${bottomPositionClass}`}>
                     {/* Header */}
-                    <div className="p-4 bg-gradient-to-r from-teal-700 to-[#008080] text-white flex items-center justify-between shadow-sm">
+                    <div className="p-4 bg-[var(--role-rail-bg)] text-white flex items-center justify-between shadow-sm role-transition">
                         <div className="flex items-center gap-2 min-w-0">
                             <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                                 <MessageSquare className="w-4 h-4 text-white" />
@@ -150,7 +150,7 @@ export function PublicChatWidget() {
                                 <h3 className="text-sm font-black truncate">
                                     {t("inquiry.headerTitle") || "Asistență & Contact Direct"}
                                 </h3>
-                                <p className="text-[10px] text-teal-100 truncate">
+                                <p className="text-[10px] text-white/80 truncate">
                                     {t("inquiry.headerSubtitle") || "Mesajele sunt transmise direct Administratorilor"}
                                 </p>
                             </div>
@@ -190,7 +190,7 @@ export function PublicChatWidget() {
                         ) : !selectedCategory ? (
                             /* Step 1: Select one of the 3 options */
                             <div className="space-y-3">
-                                <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900 font-semibold leading-relaxed">
+                                <div className="p-2.5 rounded-xl bg-[var(--role-accent-tint)]/60 border border-[var(--role-accent-border)] text-xs text-[#111827] font-semibold leading-relaxed">
                                     {t("inquiry.introNotice") ||
                                         "Selectează una dintre cele 3 opțiuni de mai jos pentru a trimite un mesaj direct echipei de administrare:"}
                                 </div>
@@ -200,13 +200,13 @@ export function PublicChatWidget() {
                                         <button
                                             key={cat.key}
                                             onClick={() => setSelectedCategory(cat.key)}
-                                            className="w-full p-3 rounded-2xl border-2 border-gray-200 hover:border-[#008080] hover:bg-teal-50/50 text-left transition-all group flex items-start gap-3"
+                                            className="w-full p-3 rounded-2xl border border-[#E2E8F0] hover:border-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/35 text-left role-transition group flex items-start gap-3"
                                         >
                                             <div className={`p-2 rounded-xl shrink-0 ${cat.color}`}>
                                                 <cat.icon className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-xs font-black text-gray-900 dark:text-gray-100 group-hover:text-[#008080] transition-colors leading-tight">
+                                                <p className="text-xs font-black text-[#111827] dark:text-gray-100 group-hover:text-[var(--role-accent)] transition-colors leading-tight">
                                                     {cat.title}
                                                 </p>
                                                 <p className="text-[11px] text-gray-500 mt-1 leading-snug">
@@ -224,12 +224,12 @@ export function PublicChatWidget() {
                                     <button
                                         type="button"
                                         onClick={() => setSelectedCategory(null)}
-                                        className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500 hover:text-[#008080]"
+                                        className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500 hover:text-[var(--role-accent)]"
                                     >
                                         <ArrowLeft className="w-3.5 h-3.5" />
                                         <span>{t("common.back") || "Schimbă opțiunea"}</span>
                                     </button>
-                                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)]">
                                         {categories.find((c) => c.key === selectedCategory)?.title.split(".")[0]}
                                     </span>
                                 </div>
@@ -286,7 +286,7 @@ export function PublicChatWidget() {
                                 <Button
                                     type="submit"
                                     disabled={loading || !message.trim() || !email.trim()}
-                                    className="w-full h-10 bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl text-xs shadow-md"
+                                    className="w-full h-10 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl text-xs shadow-md role-transition"
                                 >
                                     {loading ? (
                                         <>

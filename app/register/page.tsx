@@ -314,26 +314,26 @@ function RegisterForm() {
                         <button
                             type="button"
                             onClick={() => setRole("OWNER")}
-                            className={`p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center text-center ${
+                            className={`p-4 rounded-xl border-2 role-transition flex flex-col items-center justify-center text-center ${
                                 role === "OWNER"
-                                    ? "border-[#008080] bg-[#008080]/10 shadow-sm font-bold"
-                                    : "border-gray-200 hover:border-gray-300"
+                                    ? "border-[#1E3A8A] bg-[#DBEAFE]/60 text-[#1E3A8A] shadow-sm font-bold"
+                                    : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#94A3B8]"
                             }`}
                         >
-                            <User className="w-6 h-6 mb-2 text-[#008080]" />
+                            <User className={`w-6 h-6 mb-2 ${role === "OWNER" ? "text-[#1E3A8A]" : "text-[#4B5563]"}`} />
                             <div className="text-sm font-semibold">{t("register.listSpace")}</div>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setRole("SERVICE_OWNER")}
-                            className={`p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center text-center ${
+                            className={`p-4 rounded-xl border-2 role-transition flex flex-col items-center justify-center text-center ${
                                 role === "SERVICE_OWNER"
-                                    ? "border-[#008080] bg-[#008080]/10 shadow-sm font-bold"
-                                    : "border-gray-200 hover:border-gray-300"
+                                    ? "border-[#1F6E58] bg-[#D1FAE5]/60 text-[#1F6E58] shadow-sm font-bold"
+                                    : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#94A3B8]"
                             }`}
                         >
-                            <Sparkles className="w-6 h-6 mb-2 text-[#008080]" />
+                            <Sparkles className={`w-6 h-6 mb-2 ${role === "SERVICE_OWNER" ? "text-[#1F6E58]" : "text-[#4B5563]"}`} />
                             <div className="text-sm font-semibold">{t("register.serviceOwner") || "Service owner"}</div>
                         </button>
                     </div>
@@ -342,39 +342,39 @@ function RegisterForm() {
                         <button
                             type="button"
                             onClick={() => setRole("RENTER")}
-                            className={`p-2.5 sm:p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center text-center ${
+                            className={`p-2.5 sm:p-4 rounded-xl border-2 role-transition flex flex-col items-center justify-center text-center ${
                                 role === "RENTER"
-                                    ? "border-[#008080] bg-[#008080]/10 shadow-sm"
-                                    : "border-gray-200 hover:border-gray-300"
+                                    ? "border-[#0F5C66] bg-[#E0F2F3]/60 text-[#0F5C66] shadow-sm"
+                                    : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#94A3B8]"
                             }`}
                         >
-                            <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-[#008080]" />
+                            <Briefcase className={`w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 ${role === "RENTER" ? "text-[#0F5C66]" : "text-[#4B5563]"}`} />
                             <div className="text-[11px] sm:text-sm font-bold leading-tight">{t("register.rentSpace")}</div>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setRole("OWNER")}
-                            className={`p-2.5 sm:p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center text-center ${
+                            className={`p-2.5 sm:p-4 rounded-xl border-2 role-transition flex flex-col items-center justify-center text-center ${
                                 role === "OWNER"
-                                    ? "border-[#008080] bg-[#008080]/10 shadow-sm"
-                                    : "border-gray-200 hover:border-gray-300"
+                                    ? "border-[#1E3A8A] bg-[#DBEAFE]/60 text-[#1E3A8A] shadow-sm"
+                                    : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#94A3B8]"
                             }`}
                         >
-                            <User className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-[#008080]" />
+                            <User className={`w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 ${role === "OWNER" ? "text-[#1E3A8A]" : "text-[#4B5563]"}`} />
                             <div className="text-[11px] sm:text-sm font-bold leading-tight">{t("register.listSpace")}</div>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setRole("SERVICE_OWNER")}
-                            className={`p-2.5 sm:p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center text-center ${
+                            className={`p-2.5 sm:p-4 rounded-xl border-2 role-transition flex flex-col items-center justify-center text-center ${
                                 role === "SERVICE_OWNER"
-                                    ? "border-[#008080] bg-[#008080]/10 shadow-sm"
-                                    : "border-gray-200 hover:border-gray-300"
+                                    ? "border-[#1F6E58] bg-[#D1FAE5]/60 text-[#1F6E58] shadow-sm"
+                                    : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#94A3B8]"
                             }`}
                         >
-                            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-[#008080]" />
+                            <Sparkles className={`w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 ${role === "SERVICE_OWNER" ? "text-[#1F6E58]" : "text-[#4B5563]"}`} />
                             <div className="text-[11px] sm:text-sm font-bold leading-tight">{t("register.serviceOwner") || "Service owner"}</div>
                         </button>
                     </div>
@@ -456,13 +456,13 @@ function RegisterForm() {
             </div>
 
             {/* Referral QR Code Option */}
-            <div className="p-4 rounded-2xl bg-teal-50/40 border border-teal-200/80 space-y-3">
+            <div className="p-4 rounded-2xl bg-[var(--role-accent-tint)]/35 border border-[var(--role-accent-border)] space-y-3 role-transition">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                        <QrCode className="w-4 h-4 text-[#008080]" />
+                    <label className="text-sm font-bold text-[#111827] flex items-center gap-2">
+                        <QrCode className="w-4 h-4 text-[var(--role-accent)]" />
                         {t("register.hasQrQuestion") || "Ai un cod QR de la un utilizator existent?"}
                     </label>
-                    <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-teal-200/60 text-xs font-semibold self-start sm:self-auto">
+                    <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#CBD5E1] text-xs font-semibold self-start sm:self-auto">
                         <button
                             type="button"
                             onClick={() => {
@@ -481,8 +481,8 @@ function RegisterForm() {
                         <button
                             type="button"
                             onClick={() => setHasQrCode(true)}
-                            className={`px-3 py-1 rounded-lg transition-all ${
-                                hasQrCode ? "bg-[#008080] text-white font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
+                            className={`px-3 py-1 rounded-lg role-transition ${
+                                hasQrCode ? "bg-[var(--role-accent)] text-white font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                             }`}
                         >
                             {t("common.yes") || "Da, am cod QR"}
@@ -491,13 +491,13 @@ function RegisterForm() {
                 </div>
 
                 {hasQrCode && (
-                    <div className="space-y-3 pt-2 border-t border-teal-200/40">
+                    <div className="space-y-3 pt-2 border-t border-[var(--role-accent-border)]/50">
                         {/* Upload QR Image Box */}
                         <div>
                             <label className="block text-xs font-bold text-gray-700 mb-1.5">
                                 {t("register.uploadQrLabel") || "Încarcă imaginea codului QR (poză / captură de ecran):"}
                             </label>
-                            <div className="relative border-2 border-dashed border-teal-300 hover:border-[#008080] bg-white rounded-xl p-3 text-center transition-colors">
+                            <div className="relative border-2 border-dashed border-[var(--role-accent-border)] hover:border-[var(--role-accent)] bg-white rounded-xl p-3 text-center role-transition">
                                 <input
                                     type="file"
                                     accept="image/*"
@@ -505,8 +505,8 @@ function RegisterForm() {
                                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                 />
                                 {scanningQr ? (
-                                    <div className="flex items-center justify-center gap-2 text-xs text-teal-700 font-bold py-2">
-                                        <QrCode className="w-4 h-4 animate-spin text-[#008080]" />
+                                    <div className="flex items-center justify-center gap-2 text-xs text-[var(--role-accent)] font-bold py-2">
+                                        <QrCode className="w-4 h-4 animate-spin text-[var(--role-accent)]" />
                                         {t("register.scanningQr") || "Se scanează imaginea codului QR..."}
                                     </div>
                                 ) : qrImagePreview ? (
@@ -514,10 +514,10 @@ function RegisterForm() {
                                         <img
                                             src={qrImagePreview}
                                             alt="QR Preview"
-                                            className="w-12 h-12 object-contain rounded-lg border border-teal-200"
+                                            className="w-12 h-12 object-contain rounded-lg border border-[var(--role-accent-border)]"
                                         />
                                         <div className="text-left">
-                                            <p className="text-xs font-bold text-teal-900">
+                                            <p className="text-xs font-bold text-[#111827]">
                                                 {t("register.qrImageLoaded") || "Imagine QR încărcată"}
                                             </p>
                                             <p className="text-[10px] text-gray-500">
@@ -527,7 +527,7 @@ function RegisterForm() {
                                     </div>
                                 ) : (
                                     <div className="flex flex-col items-center justify-center py-1">
-                                        <Upload className="w-6 h-6 text-[#008080] mb-1" />
+                                        <Upload className="w-6 h-6 text-[var(--role-accent)] mb-1" />
                                         <p className="text-xs font-bold text-gray-800">
                                             {t("register.uploadQrAction") || "Apasă sau trage poza codului QR aici"}
                                         </p>
@@ -582,22 +582,22 @@ function RegisterForm() {
                 <input
                     type="checkbox"
                     required
-                    className="mt-1 w-4 h-4 text-[#008080] border-gray-300 rounded focus:ring-[#008080]"
+                    className="mt-1 w-4 h-4 text-[var(--role-accent)] accent-[var(--role-accent)] border-[#CBD5E1] rounded focus:ring-[var(--role-accent)]"
                 />
-                <label className="text-sm text-gray-600 dark:text-gray-400">
+                <label className="text-sm text-[#4B5563] dark:text-gray-400">
                     {t("register.gdprPrefix")}{" "}
-                    <Link href="/terms" className="text-[#008080] hover:underline">
+                    <Link href="/terms" className="text-[var(--role-accent)] hover:underline">
                         {t("footer.terms")}
                     </Link>{" "}
                     {t("register.and")}{" "}
-                    <Link href="/privacy" className="text-[#008080] hover:underline">
+                    <Link href="/privacy" className="text-[var(--role-accent)] hover:underline">
                         {t("footer.privacy")}
                     </Link>
                     {t("register.gdprSuffix")}
                 </label>
             </div>
 
-            <Button type="submit" className="w-full h-12 text-base bg-[#008080] hover:bg-[#006F6F] text-white font-bold" disabled={loading}>
+            <Button type="submit" className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading}>
                 {loading ? t("register.creating") : t("register.createBtn")}
             </Button>
 
@@ -617,7 +617,7 @@ function RegisterForm() {
                     type="button"
                     variant="outline"
                     onClick={() => handleSocialClick("google")}
-                    className="h-12 border-gray-300 hover:border-[#008080] hover:bg-teal-50/30 transition-all font-semibold"
+                    className="h-12 border-[#CBD5E1] hover:border-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/30 role-transition font-semibold rounded-xl"
                 >
                     <svg className="w-5 h-5 mr-2 shrink-0" viewBox="0 0 24 24">
                         <path
@@ -643,7 +643,7 @@ function RegisterForm() {
                     type="button"
                     variant="outline"
                     onClick={() => handleSocialClick("apple")}
-                    className="h-12 border-gray-300 hover:border-gray-900 hover:bg-gray-50 transition-all font-semibold"
+                    className="h-12 border-[#CBD5E1] hover:border-[#111827] hover:bg-[#F8FAFC] transition-all font-semibold rounded-xl"
                 >
                     <svg className="w-5 h-5 mr-2 shrink-0 fill-current" viewBox="0 0 24 24">
                         <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
@@ -652,18 +652,18 @@ function RegisterForm() {
                 </Button>
             </div>
 
-            <p className="text-center text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-center text-sm text-[#4B5563] dark:text-gray-400">
                 {t("register.alreadyHaveAccount")}{" "}
-                <Link href={loginHref} className="text-[#008080] font-semibold hover:underline">
+                <Link href={loginHref} className="text-[var(--role-accent)] font-semibold hover:underline">
                     {t("register.signIn")}
                 </Link>
             </p>
 
             {/* Social Auth Modal based on user choice */}
             <Dialog open={socialModalOpen} onOpenChange={setSocialModalOpen}>
-                <DialogContent className="sm:max-w-md rounded-2xl border-2 border-teal-500/30 shadow-2xl p-6 bg-white dark:bg-gray-900">
+                <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] shadow-2xl p-6 bg-white dark:bg-gray-900">
                     <DialogHeader className="text-center pb-2">
-                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center mb-2 shadow-sm border border-gray-200 bg-white">
+                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center mb-2 shadow-sm border border-[#E2E8F0] bg-white">
                             {socialProvider === "google" ? (
                                 <svg className="w-6 h-6" viewBox="0 0 24 24">
                                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -686,28 +686,28 @@ function RegisterForm() {
                     </DialogHeader>
 
                     {/* Prominent Role Badge showing User's Choice */}
-                    <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-gray-800 border border-[#E2E8F0] dark:border-gray-700 flex items-center justify-between">
                         <span className="text-xs font-bold text-gray-500">Profil selectat:</span>
                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wide ${
                             role === "SERVICE_OWNER"
-                                ? "bg-teal-100 text-teal-900 border border-teal-300"
+                                ? "bg-[#D1FAE5] text-[#1F6E58] border border-[#6EE7B7]"
                                 : role === "OWNER"
-                                ? "bg-purple-100 text-purple-900 border border-purple-300"
-                                : "bg-blue-100 text-blue-900 border border-blue-300"
+                                ? "bg-[#DBEAFE] text-[#1E3A8A] border border-[#93C5FD]"
+                                : "bg-[#E0F2F3] text-[#0F5C66] border border-[#99D1D6]"
                         }`}>
                             {role === "SERVICE_OWNER" ? (
                                 <>
-                                    <Sparkles className="w-3.5 h-3.5 text-teal-700" />
+                                    <Sparkles className="w-3.5 h-3.5 text-[#1F6E58]" />
                                     <span>{t("register.serviceOwner") || "Service owner"}</span>
                                 </>
                             ) : role === "OWNER" ? (
                                 <>
-                                    <User className="w-3.5 h-3.5 text-purple-700" />
+                                    <User className="w-3.5 h-3.5 text-[#1E3A8A]" />
                                     <span>{t("register.listSpace") || "Space owner"}</span>
                                 </>
                             ) : (
                                 <>
-                                    <Briefcase className="w-3.5 h-3.5 text-blue-700" />
+                                    <Briefcase className="w-3.5 h-3.5 text-[#0F5C66]" />
                                     <span>{t("register.rentSpace") || "Customer"}</span>
                                 </>
                             )}
@@ -756,7 +756,7 @@ function RegisterForm() {
                             type="button"
                             onClick={handleSocialSubmit}
                             disabled={socialLoading || !socialEmail.trim()}
-                            className="w-full h-11 bg-[#008080] hover:bg-[#006F6F] text-white font-extrabold rounded-xl shadow-md transition-all text-sm"
+                            className="w-full h-11 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-extrabold rounded-xl shadow-md role-transition text-sm"
                         >
                             {socialLoading ? (
                                 "Se conectează..."
@@ -784,13 +784,13 @@ function RegisterForm() {
 export default function RegisterPage() {
     const { t } = useLanguage();
     return (
-        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-purple-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
-            <Card className="w-full max-w-2xl shadow-2xl border-t-4 border-t-[#008080]">
+        <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
+            <Card className="w-full max-w-2xl shadow-xl border border-[#E2E8F0] border-t-4 border-t-[var(--role-accent)]">
                 <CardHeader className="text-center p-4 sm:p-6 pb-2 sm:pb-4">
                     <Link href="/" className="flex items-center justify-center gap-2 mb-2 sm:mb-4">
-                        <Calendar className="w-7 h-7 sm:w-8 sm:h-8 text-[#008080]" />
-                        <span className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
-                            My<span className="text-[#008080]">Genie</span>
+                        <Calendar className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--role-accent)]" />
+                        <span className="text-xl sm:text-2xl font-black text-[#111827] dark:text-white">
+                            My<span className="text-[var(--role-accent)]">Genie</span>
                         </span>
                     </Link>
                     <CardTitle className="text-2xl sm:text-3xl font-bold">{t("register.title")}</CardTitle>

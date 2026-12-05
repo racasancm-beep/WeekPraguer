@@ -495,10 +495,10 @@ export default function SpaceDetailsPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+            <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"></div>
-                    <p className="text-sm font-semibold text-gray-500">{t("space.loading")}</p>
+                    <div className="w-8 h-8 border-4 border-[var(--role-accent)] border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-sm font-semibold text-[#4B5563]">{t("space.loading")}</p>
                 </div>
             </div>
         );
@@ -506,11 +506,11 @@ export default function SpaceDetailsPage() {
 
     if (!space) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">{t("space.notFound")}</h2>
-                <p className="text-gray-500 mb-6">{t("space.notFoundDesc")}</p>
+            <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8FAFC] p-6">
+                <h2 className="text-2xl font-bold text-[#111827] mb-2">{t("space.notFound")}</h2>
+                <p className="text-[#4B5563] mb-6">{t("space.notFoundDesc")}</p>
                 <Link href="/explore">
-                    <Button className="bg-violet-600 text-white rounded-xl">{t("space.backToExplore")}</Button>
+                    <Button className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white rounded-xl role-transition">{t("space.backToExplore")}</Button>
                 </Link>
             </div>
         );
@@ -535,20 +535,20 @@ export default function SpaceDetailsPage() {
     const upcomingOwnerBlocks = occupancy.upcomingOwnerBlocks;
 
     return (
-        <div className="min-h-screen bg-gray-50/50 pb-24 sm:pb-20">
+        <div className="min-h-screen bg-[#F8FAFC] pb-24 sm:pb-20">
             {/* Header breadcrumb */}
-            <div className="bg-white border-b border-gray-100">
+            <div className="bg-white border-b border-[#E2E8F0]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
                     <Link
                         href={space.isService ? "/explore?type=servicii" : "/explore?type=spaces"}
-                        className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-violet-600 transition-colors"
+                        className="inline-flex items-center gap-2 text-xs font-bold text-[#4B5563] hover:text-[var(--role-accent)] transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         {space.isService ? t("space.backToServices") : t("space.backToSpaces")}
                     </Link>
                     <div className="flex items-center gap-3">
                         {space.category && (
-                            <span className="text-xs font-bold uppercase tracking-wider text-violet-600 bg-violet-50 px-3 py-1 rounded-full">
+                            <span className="text-xs font-bold uppercase tracking-wider text-[var(--role-accent)] bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] px-3 py-1 rounded-full">
                                 {translateCategory(space.category)}
                             </span>
                         )}
@@ -556,7 +556,7 @@ export default function SpaceDetailsPage() {
                             <Button
                                 size="sm"
                                 onClick={() => setIsEditing((prev) => !prev)}
-                                className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl shadow-sm"
+                                className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl shadow-sm role-transition"
                             >
                                 <Pencil className="w-3.5 h-3.5 mr-1.5" />
                                 {t("owner.listings.editSpace")}
@@ -573,7 +573,7 @@ export default function SpaceDetailsPage() {
                         <div className="flex flex-wrap items-center gap-3 mb-2">
                             {space.isService ? (
                                 <>
-                                    <span className="text-xs font-black uppercase tracking-wider bg-[#008080] text-white px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
+                                    <span className="text-xs font-black uppercase tracking-wider bg-[var(--role-accent)] text-white px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5 role-transition">
                                         <Sparkles className="w-3.5 h-3.5" />
                                         {space.serviceCategory || space.category || t("service.badge") || "Serviciu Profesional"}
                                     </span>
@@ -588,7 +588,7 @@ export default function SpaceDetailsPage() {
                             ) : (
                                 <>
                                     {space.category && (
-                                        <span className="text-xs font-bold uppercase tracking-wider bg-violet-100 text-violet-800 px-3 py-1 rounded-full">
+                                        <span className="text-xs font-bold uppercase tracking-wider bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] px-3 py-1 rounded-full">
                                             {translateCategory(space.category)}
                                         </span>
                                     )}
@@ -600,15 +600,15 @@ export default function SpaceDetailsPage() {
                             )}
                         </div>
 
-                        <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight mb-2">
+                        <h1 className="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight mb-2">
                             {space.name}
                         </h1>
 
-                        <div className="flex items-center text-sm text-gray-500 gap-1.5">
-                            <MapPin className="w-4 h-4 text-violet-600 flex-shrink-0" />
+                        <div className="flex items-center text-sm text-[#4B5563] gap-1.5">
+                            <MapPin className="w-4 h-4 text-[var(--role-accent)] flex-shrink-0" />
                             <span>{space.address}</span>
                             <span>•</span>
-                            <span className="font-semibold text-gray-700">{space.city}</span>
+                            <span className="font-semibold text-[#111827]">{space.city}</span>
                         </div>
                     </div>
 
@@ -616,7 +616,7 @@ export default function SpaceDetailsPage() {
                         {canEditSpace && (
                             <Button
                                 onClick={() => setIsEditing((prev) => !prev)}
-                                className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-2xl px-6 h-11 shadow-md"
+                                className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-2xl px-6 h-11 shadow-md role-transition"
                             >
                                 <Pencil className="w-4 h-4 mr-2" />
                                 {t("owner.listings.editSpace")}
@@ -637,7 +637,7 @@ export default function SpaceDetailsPage() {
 
                 {/* Inline Full Space Editor when Owner clicks "Make Changes / Edit Space" */}
                 {canEditSpace && isEditing && (
-                    <div className="mb-10 p-6 sm:p-8 bg-white rounded-3xl border-2 border-[#008080] shadow-2xl animate-in fade-in duration-300">
+                    <div className="mb-10 p-6 sm:p-8 bg-white rounded-3xl border-2 border-[var(--role-accent)] shadow-2xl animate-in fade-in duration-300">
                         <div className="flex items-center justify-between mb-6 pb-4 border-b">
                             <div>
                                 <h2 className="text-2xl font-black text-gray-900">{t("owner.form.editTitle")}</h2>
@@ -704,7 +704,7 @@ export default function SpaceDetailsPage() {
                                     onClick={() => setSelectedPhotoIndex(idx)}
                                     className={`relative w-20 h-14 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
                                         selectedPhotoIndex === idx
-                                            ? "border-violet-600 ring-2 ring-violet-200 scale-105"
+                                            ? "border-[var(--role-accent)] ring-2 ring-[var(--role-accent-border)] scale-105"
                                             : "border-transparent opacity-70 hover:opacity-100"
                                     }`}
                                 >
@@ -717,10 +717,10 @@ export default function SpaceDetailsPage() {
                 </div>
 
                 {/* Mobile Quick Price & Jump-to-Book Bar */}
-                <div className="lg:hidden mb-5 p-3.5 rounded-2xl bg-white border border-teal-200 shadow-sm flex items-center justify-between gap-3">
+                <div className="lg:hidden mb-5 p-3.5 rounded-2xl bg-white border border-[var(--role-accent-border)] shadow-sm flex items-center justify-between gap-3">
                     <div className="min-w-0">
                         <div className="flex items-baseline gap-1.5 flex-wrap">
-                            <span className="text-xl font-black text-gray-900">
+                            <span className="text-xl font-black text-[#111827]">
                                 {formatPrice(calculateSpaceCustomerPrice(activeHourlyRate, Boolean(space.isService)))}
                             </span>
                             <span className="text-xs text-gray-500 font-semibold">{t("space.perHour")}</span>
@@ -728,7 +728,7 @@ export default function SpaceDetailsPage() {
                     </div>
                     <a
                         href="#booking-panel"
-                        className="inline-flex items-center justify-center px-4 h-9 rounded-xl bg-[#008080] hover:bg-[#006F6F] text-white text-xs font-bold shadow-sm shrink-0"
+                        className="inline-flex items-center justify-center px-4 h-9 rounded-xl bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-bold shadow-sm shrink-0 role-transition"
                     >
                         {space.isService ? (t("service.bookService") || "Rezervă Serviciu") : t("space.requestBooking")}
                     </a>
@@ -740,9 +740,9 @@ export default function SpaceDetailsPage() {
                     <div className="lg:col-span-8 space-y-6 sm:space-y-8">
                         {/* Quick Stats Banner */}
                         {space.isService ? (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 p-3.5 sm:p-5 bg-white rounded-3xl border border-teal-100 shadow-sm">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 p-3.5 sm:p-5 bg-white rounded-3xl border border-[#E2E8F0] shadow-sm">
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F1F5F9] flex items-center justify-center text-[var(--role-accent)] shrink-0">
                                         <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
@@ -754,7 +754,7 @@ export default function SpaceDetailsPage() {
                                 </div>
 
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F1F5F9] flex items-center justify-center text-[var(--role-accent)] shrink-0">
                                         <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
@@ -766,7 +766,7 @@ export default function SpaceDetailsPage() {
                                 </div>
 
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F1F5F9] flex items-center justify-center text-[var(--role-accent)] shrink-0">
                                         <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
@@ -778,7 +778,7 @@ export default function SpaceDetailsPage() {
                                 </div>
 
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-50 flex items-center justify-center text-[#008080] shrink-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F1F5F9] flex items-center justify-center text-[var(--role-accent)] shrink-0">
                                         <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
@@ -790,9 +790,9 @@ export default function SpaceDetailsPage() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 p-3.5 sm:p-5 bg-white rounded-3xl border border-gray-100 shadow-sm">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 p-3.5 sm:p-5 bg-white rounded-3xl border border-[#E2E8F0] shadow-sm">
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F1F5F9] flex items-center justify-center text-[var(--role-accent)] shrink-0">
                                         <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
@@ -804,7 +804,7 @@ export default function SpaceDetailsPage() {
                                 </div>
 
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F1F5F9] flex items-center justify-center text-[var(--role-accent)] shrink-0">
                                         <Ruler className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
@@ -814,7 +814,7 @@ export default function SpaceDetailsPage() {
                                 </div>
 
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F1F5F9] flex items-center justify-center text-[var(--role-accent)] shrink-0">
                                         <Wifi className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
@@ -826,7 +826,7 @@ export default function SpaceDetailsPage() {
                                 </div>
 
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F1F5F9] flex items-center justify-center text-[var(--role-accent)] shrink-0">
                                         <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
@@ -838,27 +838,27 @@ export default function SpaceDetailsPage() {
                         )}
 
                         {/* Description */}
-                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-gray-100 shadow-sm space-y-4">
-                            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                {space.isService ? <Sparkles className="w-5 h-5 text-[#008080]" /> : <Clock className="w-5 h-5 text-violet-600" />}
+                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4">
+                            <h3 className="text-xl font-bold text-[#111827] flex items-center gap-2">
+                                {space.isService ? <Sparkles className="w-5 h-5 text-[var(--role-accent)]" /> : <Clock className="w-5 h-5 text-[var(--role-accent)]" />}
                                 {space.isService ? (t("service.descriptionLabel") || "Descrierea Serviciului") : t("space.descriptionTitle")}
                             </h3>
-                            <div className="text-gray-600 leading-relaxed text-sm sm:text-base whitespace-pre-line font-normal">
+                            <div className="text-[#4B5563] leading-relaxed text-sm sm:text-base whitespace-pre-line font-normal">
                                 {space.description}
                             </div>
                         </div>
 
                         {/* Amenities */}
-                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-gray-100 shadow-sm space-y-4">
-                            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                <Sparkles className="w-5 h-5 text-violet-600" />
+                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4">
+                            <h3 className="text-xl font-bold text-[#111827] flex items-center gap-2">
+                                <Sparkles className="w-5 h-5 text-[var(--role-accent)]" />
                                 {t("space.amenitiesTitle")}
                             </h3>
                             <div className="flex flex-wrap gap-2.5">
                                 {amenities.map((a: string, i: number) => (
                                     <span
                                         key={i}
-                                        className="px-4 py-2 bg-violet-50 text-violet-800 rounded-2xl text-xs font-semibold border border-violet-100"
+                                        className="px-4 py-2 bg-[var(--role-accent-tint)] text-[var(--role-accent)] rounded-2xl text-xs font-semibold border border-[var(--role-accent-border)]"
                                     >
                                         ✓ {translateAmenity(a)}
                                     </span>
@@ -867,10 +867,10 @@ export default function SpaceDetailsPage() {
                         </div>
 
                         {/* Google Map & Location Section */}
-                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-gray-100 shadow-sm space-y-4">
+                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                    <MapPin className="w-5 h-5 text-violet-600" />
+                                <h3 className="text-xl font-bold text-[#111827] flex items-center gap-2">
+                                    <MapPin className="w-5 h-5 text-[var(--role-accent)]" />
                                     {t("space.locationTitle")}
                                 </h3>
                                 <span className="text-xs text-gray-500 font-medium">
@@ -942,7 +942,7 @@ export default function SpaceDetailsPage() {
                                                                 <div className="font-black text-xs text-gray-900 flex items-center gap-1.5 truncate">
                                                                     <span>{t(pol.definition.titleKey)}</span>
                                                                     {isSelected && (
-                                                                        <span className="text-[10px] font-extrabold bg-[#008080] text-white px-1.5 py-0.2 rounded-full">
+                                                                        <span className="text-[10px] font-extrabold bg-[var(--role-accent)] text-white px-1.5 py-0.2 rounded-full">
                                                                             ✓
                                                                         </span>
                                                                     )}
@@ -978,7 +978,7 @@ export default function SpaceDetailsPage() {
                                                                 setInspectPolicyId(pol.id);
                                                                 setPolicyModalOpen(true);
                                                             }}
-                                                            className="text-[11px] font-bold text-violet-600 hover:text-violet-800 hover:underline shrink-0"
+                                                            className="text-[11px] font-bold text-[var(--role-accent)] hover:underline shrink-0"
                                                         >
                                                             {t("policy.customer.viewDetails") || "Vezi condiții"}
                                                         </button>
@@ -1016,30 +1016,30 @@ export default function SpaceDetailsPage() {
                             <hr className="border-gray-100" />
 
                             {isOwnerProfile && (
-                                <div className="p-3.5 rounded-2xl bg-violet-50 border border-violet-200 space-y-1">
-                                    <div className="text-xs font-extrabold text-violet-900 uppercase tracking-wide flex items-center gap-1.5">
-                                        <Ban className="w-4 h-4 text-violet-700" />
+                                <div className="p-3.5 rounded-2xl bg-[var(--role-accent-tint)]/55 border border-[var(--role-accent-border)] space-y-1">
+                                    <div className="text-xs font-extrabold text-[#111827] uppercase tracking-wide flex items-center gap-1.5">
+                                        <Ban className="w-4 h-4 text-[var(--role-accent)]" />
                                         {t("space.ownerBlockTitle")}
                                     </div>
-                                    <p className="text-xs text-violet-700 leading-relaxed">
+                                    <p className="text-xs text-[#4B5563] leading-relaxed">
                                         {t("space.ownerBlockDesc")}
                                     </p>
                                 </div>
                             )}
 
                             {!isOwnerProfile && !space.isService && (
-                                <div className="space-y-2 p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80">
+                                <div className="space-y-2 p-3.5 rounded-2xl bg-[var(--role-accent-tint)]/45 border border-[var(--role-accent-border)]">
                                     <div className="flex items-center justify-between gap-2">
                                         <label
                                             htmlFor="booking-guest-count"
-                                            className="text-xs font-extrabold uppercase tracking-wider text-teal-950 flex items-center gap-1.5"
+                                            className="text-xs font-extrabold uppercase tracking-wider text-[#111827] flex items-center gap-1.5"
                                         >
-                                            <Users className="w-4 h-4 text-[#008080]" />
+                                            <Users className="w-4 h-4 text-[var(--role-accent)]" />
                                             <span>{t("space.numberOfPeopleLabel") || "Număr de persoane"}</span>
                                             <span className="text-red-500">*</span>
                                         </label>
                                         {space.capacity > 0 && (
-                                            <span className="text-[11px] font-bold text-teal-800 bg-white px-2 py-0.5 rounded-full border border-teal-200">
+                                            <span className="text-[11px] font-bold text-[var(--role-accent)] bg-white px-2 py-0.5 rounded-full border border-[var(--role-accent-border)]">
                                                 {t("space.maxCapacityHint") || "Max."} {space.capacity} {t("explore.ppl")}
                                             </span>
                                         )}
@@ -1054,7 +1054,7 @@ export default function SpaceDetailsPage() {
                                         value={guestCount}
                                         onChange={(e) => setGuestCount(e.target.value)}
                                         placeholder={t("space.numberOfPeoplePlaceholder") || "Introdu numărul de persoane..."}
-                                        className="w-full h-10 px-3.5 rounded-xl border border-teal-200 bg-white text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#008080]"
+                                        className="w-full h-10 px-3.5 rounded-xl border border-[#CBD5E1] bg-white text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[var(--role-accent)]"
                                     />
                                     {guestCount.trim() !== "" &&
                                         (Number(guestCount) < 1 ||
@@ -1105,7 +1105,7 @@ export default function SpaceDetailsPage() {
                                                 {selectedDates.map((d) => (
                                                     <span
                                                         key={toLocalDateKey(d)}
-                                                        className="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-800 text-xs font-bold"
+                                                        className="px-2.5 py-1 rounded-lg bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] text-xs font-bold"
                                                     >
                                                         {format(d, "dd.MM.yyyy")}
                                                     </span>
@@ -1181,7 +1181,7 @@ export default function SpaceDetailsPage() {
                                                                     onChange={(e) =>
                                                                         updateSlot(key, { isFullDay: e.target.checked })
                                                                     }
-                                                                    className="rounded text-violet-600"
+                                                                    className="rounded text-[var(--role-accent)] accent-[var(--role-accent)]"
                                                                 />
                                                                 {t("space.fullDay")}
                                                             </label>
@@ -1295,9 +1295,9 @@ export default function SpaceDetailsPage() {
 
                                     {Object.keys(slots).length > 0 && (
                                         <div className="pt-2 border-t border-gray-100 space-y-2">
-                                            <div className="flex justify-between items-center text-lg font-black text-gray-900">
+                                            <div className="flex justify-between items-center text-lg font-black text-[#111827]">
                                                 <span>{t("space.estimatedTotal")}</span>
-                                                <span className="text-violet-600">{formatPrice(totalPrice)}</span>
+                                                <span className="text-[var(--role-accent)]">{formatPrice(totalPrice)}</span>
                                             </div>
                                             {!space.isService && (
                                                 <>
@@ -1318,7 +1318,7 @@ export default function SpaceDetailsPage() {
                                     <Button
                                         onClick={handleBook}
                                         disabled={bookingLoading}
-                                        className="w-full h-12 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl font-bold shadow-lg shadow-violet-200"
+                                        className="w-full h-12 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white rounded-2xl font-bold shadow-lg role-transition"
                                     >
                                         {bookingLoading ? t("space.processing") : t("space.requestBooking")}
                                     </Button>
@@ -1436,15 +1436,15 @@ export default function SpaceDetailsPage() {
                                 </div>
 
                                 {/* Starting Clock Clarification Note */}
-                                <div className="p-3 rounded-2xl bg-teal-50/90 border border-teal-200 text-xs font-bold text-teal-900 leading-relaxed flex items-start gap-2">
-                                    <Clock className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
+                                <div className="p-3 rounded-2xl bg-[var(--role-accent-tint)]/60 border border-[var(--role-accent-border)] text-xs font-bold text-[#111827] leading-relaxed flex items-start gap-2">
+                                    <Clock className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
                                     <span>{t("policy.common.clockStartNote")}</span>
                                 </div>
 
                                 {/* Cancellation Table */}
-                                <div className="border rounded-2xl overflow-hidden">
+                                <div className="border border-[#E2E8F0] rounded-2xl overflow-hidden">
                                     <table className="w-full text-xs">
-                                        <thead className="bg-gray-100/80 font-bold text-gray-700">
+                                        <thead className="bg-[#F8FAFC] font-bold text-[#111827]">
                                             <tr>
                                                 <th className="py-2 px-3 text-left">{t("policy.common.cancellationTime") || "Momentul Anulării"}</th>
                                                 <th className="py-2 px-3 text-right">{t("policy.common.refund") || "Rambursare"}</th>
@@ -1452,9 +1452,9 @@ export default function SpaceDetailsPage() {
                                         </thead>
                                         <tbody className="divide-y divide-gray-100">
                                             {def.schedule.map((item, idx) => (
-                                                <tr key={idx} className="hover:bg-gray-50">
+                                                <tr key={idx} className="hover:bg-[#F8FAFC]">
                                                     <td className="py-2.5 px-3 font-medium text-gray-800">{t(item.timeKey)}</td>
-                                                    <td className="py-2.5 px-3 text-right font-black text-[#008080]">{t(item.refundKey)}</td>
+                                                    <td className="py-2.5 px-3 text-right font-black text-[var(--role-accent)]">{t(item.refundKey)}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -1467,7 +1467,7 @@ export default function SpaceDetailsPage() {
                                             setSelectedPolicy(inspectPolicyId);
                                             setPolicyModalOpen(false);
                                         }}
-                                        className="w-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl"
+                                        className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition"
                                     >
                                         {t("common.save") || "Selectează această opțiune"}
                                     </Button>

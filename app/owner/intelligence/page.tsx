@@ -5,11 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts";
 import { TrendingUp, Activity } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useRoleTheme } from "@/components/theme/role-theme-sync";
 
 export default function OwnerIntelligencePage() {
     const [data, setData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const { t } = useLanguage();
+    const roleTheme = useRoleTheme();
 
     useEffect(() => {
         fetch("/api/owner/intelligence")
@@ -25,21 +27,21 @@ export default function OwnerIntelligencePage() {
 
     return (
         <div className="p-8 space-y-8">
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-                <Activity className="w-8 h-8 text-violet-600" />
+            <h1 className="text-3xl font-black text-[#111827] dark:text-white flex items-center gap-2">
+                <Activity className="w-8 h-8 text-[var(--role-accent)]" />
                 {t("owner.intelligence.title")}
             </h1>
             <p className="text-muted-foreground text-lg">{t("owner.intelligence.subtitle")}</p>
 
             <div className="grid gap-6 md:grid-cols-3">
                 {/* Utilization Card */}
-                <Card className="border-t-4 border-t-blue-500 shadow-lg">
+                <Card className="border border-[#E2E8F0] border-t-4 border-t-[var(--role-accent)] shadow-sm">
                     <CardHeader>
                         <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t("owner.intelligence.utilization")}</CardTitle>
                         <CardDescription>{t("owner.intelligence.currentMonth")}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-4xl font-bold text-gray-900 dark:text-white">
+                        <div className="text-4xl font-bold text-[#111827] dark:text-white">
                             {data.utilization}%
                         </div>
                         <p className="text-sm text-muted-foreground mt-2">{t("owner.intelligence.slotsBooked")}</p>
@@ -47,16 +49,16 @@ export default function OwnerIntelligencePage() {
                 </Card>
 
                 {/* Forecast Card */}
-                <Card className="border-t-4 border-t-green-500 shadow-lg">
+                <Card className="border border-[#E2E8F0] border-t-4 border-t-emerald-600 shadow-sm">
                     <CardHeader>
                         <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t("owner.intelligence.forecast")}</CardTitle>
                         <CardDescription>{t("owner.intelligence.nextMonth")}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-4xl font-bold text-gray-900 dark:text-white">
+                        <div className="text-4xl font-bold text-[#111827] dark:text-white">
                             {data.forecast.toLocaleString()} RON
                         </div>
-                        <div className="flex items-center gap-1 mt-2 text-green-600 font-medium text-sm">
+                        <div className="flex items-center gap-1 mt-2 text-emerald-600 font-medium text-sm">
                             <TrendingUp className="w-4 h-4" />
                             <span>+10% {t("owner.intelligence.predictedGrowth")}</span>
                         </div>
@@ -64,13 +66,13 @@ export default function OwnerIntelligencePage() {
                 </Card>
 
                 {/* Active Listings (Spaces & Services) */}
-                <Card className="border-t-4 border-t-purple-500 shadow-lg">
+                <Card className="border border-[#E2E8F0] border-t-4 border-t-[var(--role-accent)] shadow-sm">
                     <CardHeader>
                         <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t("owner.intelligence.activeListings") || "Listări Active (Spații & Servicii)"}</CardTitle>
                         <CardDescription>{t("owner.intelligence.contributing")}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-4xl font-bold text-gray-900 dark:text-white">
+                        <div className="text-4xl font-bold text-[#111827] dark:text-white">
                             {data.spacesCount}
                         </div>
                         <p className="text-sm text-muted-foreground mt-2">
@@ -81,7 +83,7 @@ export default function OwnerIntelligencePage() {
             </div>
 
             {/* Main Chart */}
-            <Card className="col-span-4 shadow-md">
+            <Card className="col-span-4 border border-[#E2E8F0] shadow-sm">
                 <CardHeader>
                     <CardTitle>{t("owner.intelligence.chartTitle")}</CardTitle>
                     <CardDescription>{t("owner.intelligence.chartDesc")}</CardDescription>
@@ -92,14 +94,14 @@ export default function OwnerIntelligencePage() {
                             <AreaChart data={data.history}>
                                 <defs>
                                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8} />
-                                        <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                                        <stop offset="5%" stopColor={roleTheme.chartFill} stopOpacity={0.75} />
+                                        <stop offset="95%" stopColor={roleTheme.chartFill} stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <XAxis dataKey="month" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
                                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value} RON`} />
                                 <Tooltip />
-                                <Area type="monotone" dataKey="revenue" stroke="#8b5cf6" fillOpacity={1} fill="url(#colorRevenue)" />
+                                <Area type="monotone" dataKey="revenue" stroke={roleTheme.chartFill} fillOpacity={1} fill="url(#colorRevenue)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>

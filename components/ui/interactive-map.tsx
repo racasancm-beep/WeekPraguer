@@ -24,7 +24,7 @@ const googlePinSvg = encodeURIComponent(`
 
 const googleSearchPinSvg = encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" width="30" height="42" viewBox="0 0 32 44">
-  <path d="M16 1C8.268 1 2 7.268 2 15c0 10.5 14 27 14 27s14-16.5 14-27C30 7.268 23.732 1 16 1z" fill="#008080" stroke="#004D4D" stroke-width="1.5"/>
+  <path d="M16 1C8.268 1 2 7.268 2 15c0 10.5 14 27 14 27s14-16.5 14-27C30 7.268 23.732 1 16 1z" fill="#0F5C66" stroke="#0B4750" stroke-width="1.5"/>
   <circle cx="16" cy="15" r="5" fill="#FFFFFF"/>
 </svg>
 `);
@@ -316,12 +316,12 @@ export default function InteractiveMap({
                     <div className="relative pointer-events-auto w-full sm:w-80">
                         <form
                             onSubmit={handleSearchSubmit}
-                            className="bg-white/95 backdrop-blur-md rounded-xl shadow-lg border border-gray-200 flex items-center px-3 py-2"
+                            className="bg-white/95 backdrop-blur-md rounded-xl shadow-lg border border-[#CBD5E1] flex items-center px-3 py-2"
                         >
                             {searching ? (
-                                <Loader2 className="w-4 h-4 text-[#008080] mr-2 animate-spin flex-shrink-0" />
+                                <Loader2 className="w-4 h-4 text-[var(--role-accent)] mr-2 animate-spin flex-shrink-0" />
                             ) : (
-                                <Search className="w-4 h-4 text-[#008080] mr-2 flex-shrink-0" />
+                                <Search className="w-4 h-4 text-[var(--role-accent)] mr-2 flex-shrink-0" />
                             )}
                             <input
                                 type="text"
@@ -334,13 +334,13 @@ export default function InteractiveMap({
                         </form>
 
                         {showDropdown && suggestions.length > 0 && (
-                            <div className="mt-1 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden divide-y divide-gray-100 max-h-60 overflow-y-auto">
+                            <div className="mt-1 bg-white rounded-xl shadow-2xl border border-[#CBD5E1] overflow-hidden divide-y divide-gray-100 max-h-60 overflow-y-auto">
                                 {suggestions.map((place) => (
                                     <button
                                         key={place.id}
                                         type="button"
                                         onClick={() => selectPlace(place)}
-                                        className="w-full text-left px-3 py-2.5 hover:bg-teal-50/60 transition-colors flex items-start gap-2"
+                                        className="w-full text-left px-3 py-2.5 hover:bg-[var(--role-accent-tint)]/50 transition-colors flex items-start gap-2"
                                     >
                                         <MapPin className="w-4 h-4 text-[#EA4335] mt-0.5 flex-shrink-0" />
                                         <div className="min-w-0">
@@ -361,7 +361,7 @@ export default function InteractiveMap({
                         <button
                             type="button"
                             onClick={handleResetMapFilter}
-                            className="pointer-events-auto inline-flex items-center gap-1.5 bg-[#008080] hover:bg-[#006666] text-white text-xs font-bold px-3 py-2 rounded-xl shadow-lg transition-colors"
+                            className="pointer-events-auto inline-flex items-center gap-1.5 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-bold px-3 py-2 rounded-xl shadow-lg role-transition"
                         >
                             <RotateCcw className="w-3.5 h-3.5" />
                             {t("map.showAllSpaces")}
@@ -371,14 +371,14 @@ export default function InteractiveMap({
             )}
 
             {/* Top-right Google Map / Satellite switcher */}
-            <div className="absolute top-3 right-3 z-[1000] bg-white rounded-xl shadow-md border border-gray-200 p-0.5 flex text-xs font-bold">
+            <div className="absolute top-3 right-3 z-[1000] bg-white rounded-xl shadow-md border border-[#CBD5E1] p-0.5 flex text-xs font-bold">
                 <button
                     type="button"
                     onClick={() => setMapType("roadmap")}
-                    className={`px-2.5 py-1.5 rounded-lg transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-lg role-transition ${
                         mapType === "roadmap"
-                            ? "bg-[#008080] text-white"
-                            : "text-gray-700 hover:bg-gray-100"
+                            ? "bg-[var(--role-accent)] text-white"
+                            : "text-[#334155] hover:bg-[#F8FAFC]"
                     }`}
                 >
                     {t("map.map")}
@@ -386,10 +386,10 @@ export default function InteractiveMap({
                 <button
                     type="button"
                     onClick={() => setMapType("hybrid")}
-                    className={`px-2.5 py-1.5 rounded-lg transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-lg role-transition ${
                         mapType === "hybrid"
-                            ? "bg-[#008080] text-white"
-                            : "text-gray-700 hover:bg-gray-100"
+                            ? "bg-[var(--role-accent)] text-white"
+                            : "text-[#334155] hover:bg-[#F8FAFC]"
                     }`}
                 >
                     {t("map.satellite")}
@@ -458,12 +458,12 @@ export default function InteractiveMap({
                                             {space.city}
                                         </div>
                                         <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
-                                            <span className="text-sm font-black text-[#008080]">
+                                            <span className="text-sm font-black text-[var(--role-accent)]">
                                                 {calculateSpaceCustomerPrice(space.hourlyRate, Boolean((space as any).isService))} RON/h
                                             </span>
                                             <Link
                                                 href={`/spaces/${space.id}`}
-                                                className="text-xs font-bold bg-[#008080] !text-white px-2.5 py-1 rounded-lg hover:bg-[#006666] transition-colors"
+                                                className="text-xs font-bold bg-[var(--role-accent)] !text-white px-2.5 py-1 rounded-lg hover:bg-[var(--role-accent-hover)] role-transition"
                                             >
                                                 {t("map.viewSpace")}
                                             </Link>
@@ -510,7 +510,7 @@ export default function InteractiveMap({
                     rel="noopener noreferrer"
                     className="absolute bottom-3 left-3 z-[1000] inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-gray-900 text-xs font-bold px-3 py-2 rounded-xl shadow-md border border-gray-200 transition-all"
                 >
-                    <Navigation className="w-3.5 h-3.5 text-[#008080]" />
+                    <Navigation className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                     {t("map.openInGoogleMaps")}
                 </a>
             )}

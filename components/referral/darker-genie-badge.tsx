@@ -43,7 +43,7 @@ export function DarkerGenieBadge({
 
     return (
         <div
-            className={`relative inline-flex items-center justify-center shrink-0 select-none rounded-xl bg-gradient-to-br from-teal-50/80 to-teal-100/40 dark:from-gray-800 dark:to-gray-900 border border-teal-200/60 dark:border-teal-700/60 p-0.5 group/badge ${dimension} ${className}`}
+            className={`relative inline-flex items-center justify-center shrink-0 select-none rounded-xl bg-gradient-to-br from-[var(--role-accent-tint)]/80 to-white dark:from-gray-800 dark:to-gray-900 border border-[var(--role-accent-border)] dark:border-gray-700 p-0.5 group/badge ${dimension} ${className} role-transition`}
             title={showTooltip ? levelDescriptions[safeLevel] : undefined}
         >
             {/* Ambient Aura */}
@@ -100,7 +100,7 @@ export function DarkerGenieBadge({
                         ? "bg-amber-400 text-amber-950 border-amber-300"
                         : safeLevel > 0
                         ? "bg-gray-900 text-white border-gray-700"
-                        : "bg-teal-100 text-teal-800 border-teal-200"
+                        : "bg-[var(--role-accent-tint)] text-[var(--role-accent)] border-[var(--role-accent-border)]"
                 }`}
             >
                 L{safeLevel}

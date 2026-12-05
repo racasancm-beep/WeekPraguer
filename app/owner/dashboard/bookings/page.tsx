@@ -161,15 +161,15 @@ export default function BookingsPage() {
                                                         {formatReservationPeriod(booking)}
                                                     </p>
                                                     {booking.space?.isService ? (
-                                                        <span className="font-black text-xs text-[#008080] px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200">
+                                                        <span className="font-black text-xs text-[var(--role-accent)] px-2.5 py-0.5 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)]">
                                                             {booking.totalPrice} RON
                                                         </span>
                                                     ) : (
                                                         <>
                                                             <BookingPriceBreakdown booking={booking} highlightOwnerNet />
                                                             {Number(booking.guestCount) > 0 && (
-                                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
-                                                                    <Users className="w-3 h-3 text-teal-600" />
+                                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--role-accent)] bg-[var(--role-accent-tint)] px-2.5 py-0.5 rounded-full border border-[var(--role-accent-border)]">
+                                                                    <Users className="w-3 h-3 text-[var(--role-accent)]" />
                                                                     {booking.guestCount} {t("explore.ppl")}
                                                                 </span>
                                                             )}
@@ -180,7 +180,7 @@ export default function BookingsPage() {
                                                 {booking.status === "OWNER_PROPOSED" &&
                                                     booking.proposedStartTime &&
                                                     booking.proposedEndTime && (
-                                                        <p className="text-xs font-bold text-violet-700">
+                                                        <p className="text-xs font-bold text-[var(--role-accent)]">
                                                             {t("renter.newProposedInterval")}{" "}
                                                             {new Date(booking.proposedStartTime).toLocaleString()} -{" "}
                                                             {new Date(booking.proposedEndTime).toLocaleString()}
@@ -190,7 +190,7 @@ export default function BookingsPage() {
                                                 {/* Renter Info (No direct email/phone shared between profiles — use Chat) */}
                                                 <div className="p-2.5 rounded-xl bg-white/90 border border-yellow-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
                                                     <span className="inline-flex items-center gap-1 font-bold text-gray-900">
-                                                        <User className="w-3.5 h-3.5 text-violet-600" />
+                                                        <User className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                                                         {booking.renter?.name || (sessionRole === "ADMIN" ? booking.renter?.email : null) || "Client"}
                                                     </span>
                                                     {sessionRole === "ADMIN" ? (
@@ -221,8 +221,8 @@ export default function BookingsPage() {
                                                             </span>
                                                         </>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
-                                                            <MessageSquare className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--role-accent)]">
+                                                            <MessageSquare className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
                                                             {t("privacy.useChatEncourage") || "Finalizează rezervarea și comunică exclusiv prin Chat-ul platformei."}
                                                         </span>
                                                     )}
@@ -257,7 +257,7 @@ export default function BookingsPage() {
                                                     <Button
                                                         variant="outline"
                                                         onClick={() => openSuggestPanel(booking)}
-                                                        className="text-xs h-8 border-violet-300 text-violet-800 hover:bg-violet-50 font-semibold"
+                                                        className="text-xs h-8 border-[var(--role-accent-border)] text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/40 font-semibold"
                                                     >
                                                         <CalendarClock className="w-3.5 h-3.5 mr-1.5" />
                                                         {t("owner.bookings.suggestAlternative")}
@@ -301,9 +301,9 @@ export default function BookingsPage() {
 
                                         {/* Inline Date & Time Interval Picker to Reject Current Slot & Suggest Alternative Interval */}
                                         {canApproveThisBooking && isSuggestOpen && (
-                                            <div className="p-3.5 rounded-xl bg-white border border-violet-200 shadow-sm space-y-3">
-                                                <div className="text-xs font-extrabold text-violet-900 uppercase tracking-wide flex items-center gap-1.5">
-                                                    <CalendarClock className="w-4 h-4 text-violet-600" />
+                                            <div className="p-3.5 rounded-xl bg-white border border-[var(--role-accent-border)] shadow-sm space-y-3">
+                                                <div className="text-xs font-extrabold text-[#111827] uppercase tracking-wide flex items-center gap-1.5">
+                                                    <CalendarClock className="w-4 h-4 text-[var(--role-accent)]" />
                                                     {t("owner.bookings.suggestAlternative")} — {t("renter.newProposedInterval")}
                                                 </div>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -342,7 +342,7 @@ export default function BookingsPage() {
                                                     <Button
                                                         size="sm"
                                                         onClick={() => handleSendSuggestedInterval(booking.id)}
-                                                        className="h-8 text-xs bg-violet-600 hover:bg-violet-700 text-white font-bold"
+                                                        className="h-8 text-xs bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold role-transition"
                                                     >
                                                         {t("owner.bookings.suggestAlternative")}
                                                     </Button>
@@ -356,7 +356,7 @@ export default function BookingsPage() {
                     </div>
                 </div>
             ) : (
-                <div className="bg-white p-8 rounded-2xl text-center border border-gray-200">
+                <div className="bg-white p-8 rounded-2xl text-center border border-[#E2E8F0]">
                     <p className="text-gray-500">{t("owner.bookings.noPending")}</p>
                 </div>
             )}
@@ -374,17 +374,17 @@ export default function BookingsPage() {
 
             {/* My Customer Bookings for Other Spaces / Services */}
             {myCustomerBookings.length > 0 && (
-                <div className="mt-12 pt-8 border-t-2 border-dashed border-teal-300">
+                <div className="mt-12 pt-8 border-t-2 border-dashed border-[var(--role-accent-border)]">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <span className="p-1.5 rounded-lg bg-teal-100 text-[#008080]">
+                                <span className="p-1.5 rounded-lg bg-[var(--role-accent-tint)] text-[var(--role-accent)]">
                                     <User className="w-5 h-5" />
                                 </span>
                                 <h2 className="text-xl font-black text-gray-900 tracking-tight">
                                     {t("owner.bookings.myCustomerBookingsTitle") || "Rezervările mele pentru alte spații (Ca Client)"}
                                 </h2>
-                                <span className="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 text-[10px] font-black uppercase tracking-wider">
+                                <span className="px-2.5 py-0.5 rounded-full bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] text-[10px] font-black uppercase tracking-wider">
                                     {t("owner.bookings.asCustomerBadge") || "CA CLIENT"}
                                 </span>
                             </div>
@@ -392,7 +392,7 @@ export default function BookingsPage() {
                                 {t("owner.bookings.myCustomerBookingsDesc") || "Rezervări create de tine pentru alte spații sau servicii de pe platformă. Gestionează plata și comunică direct cu gazda pe chat."}
                             </p>
                         </div>
-                        <span className="px-3 py-1 rounded-full bg-teal-50 text-[#008080] border border-teal-200 text-xs font-bold w-fit">
+                        <span className="px-3 py-1 rounded-full bg-[var(--role-accent-tint)]/60 text-[var(--role-accent)] border border-[var(--role-accent-border)] text-xs font-bold w-fit">
                             {myCustomerBookings.length} {t("renter.bookingsCount") || "rezervări"}
                         </span>
                     </div>
@@ -436,7 +436,7 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
         isOwnerBlock || isRejected
             ? "bg-red-100 text-red-800 border border-red-200"
             : isService && (booking.status === "CONFIRMED" || booking.status === "COMPLETED")
-            ? "bg-teal-600 text-white"
+            ? "bg-[var(--role-accent)] text-white"
             : hasProof
             ? "bg-emerald-600 text-white"
             : "bg-blue-100 text-blue-800 border border-blue-200"
@@ -455,9 +455,9 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
                         setIsExpanded(true);
                     }
                 }}
-                className={`cursor-pointer transition-all hover:shadow-md hover:border-violet-300 group ${
+                className={`cursor-pointer role-transition hover:shadow-md hover:border-[var(--role-accent)] group ${
                     isService && (booking.status === "CONFIRMED" || booking.status === "COMPLETED")
-                        ? "bg-teal-50/30 border-teal-200"
+                        ? "bg-[var(--role-accent-tint)]/30 border-[var(--role-accent-border)]"
                         : hasProof
                         ? "bg-emerald-50/30 border-emerald-200"
                         : "bg-white border-blue-200"
@@ -465,7 +465,7 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
             >
                 <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0">
-                        <div className="font-bold text-base text-gray-900 group-hover:text-[#008080] transition-colors truncate">
+                        <div className="font-bold text-base text-[#111827] group-hover:text-[var(--role-accent)] transition-colors truncate">
                             {booking.space?.name}
                         </div>
                         <div className="text-sm font-medium text-gray-600 flex items-center gap-1.5">
@@ -493,7 +493,7 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
                             </span>
                         )}
                         <span className={badgeClassName}>{statusBadgeText}</span>
-                        <div className="p-1.5 rounded-full bg-gray-100 group-hover:bg-[#008080] group-hover:text-white text-gray-500 transition-colors">
+                        <div className="p-1.5 rounded-full bg-gray-100 group-hover:bg-[var(--role-accent)] group-hover:text-white text-gray-500 role-transition">
                             <ChevronDown className="w-4 h-4" />
                         </div>
                     </div>
@@ -508,7 +508,7 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
                 isOwnerBlock || isRejected
                     ? "bg-red-50/40 border-red-200"
                     : isService && (booking.status === "CONFIRMED" || booking.status === "COMPLETED")
-                    ? "bg-teal-50/30 border-teal-200"
+                    ? "bg-[var(--role-accent-tint)]/30 border-[var(--role-accent-border)]"
                     : hasProof
                     ? "bg-emerald-50/30 border-emerald-200"
                     : "bg-white border-gray-200"
@@ -525,15 +525,15 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
                         </p>
                         {!isOwnerBlock && (
                             booking.space?.isService ? (
-                                <span className="font-black text-xs text-[#008080] px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200">
+                                <span className="font-black text-xs text-[var(--role-accent)] px-2.5 py-0.5 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)]">
                                     {booking.totalPrice} RON
                                 </span>
                             ) : (
                                 <>
                                     <BookingPriceBreakdown booking={booking} highlightOwnerNet />
                                     {Number(booking.guestCount) > 0 && (
-                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
-                                            <Users className="w-3 h-3 text-teal-600" />
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--role-accent)] bg-[var(--role-accent-tint)] px-2.5 py-0.5 rounded-full border border-[var(--role-accent-border)]">
+                                            <Users className="w-3 h-3 text-[var(--role-accent)]" />
                                             {booking.guestCount} {t("explore.ppl")}
                                         </span>
                                     )}
@@ -550,7 +550,7 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
                         /* Customer Info for Confirmed / Reserved Space (No direct email/phone shared — encourage Chat) */
                         <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
                             <span className="inline-flex items-center gap-1 font-bold text-gray-900">
-                                <User className="w-3.5 h-3.5 text-violet-600" />
+                                <User className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                                 {booking.renter?.name || (isAdmin ? booking.renter?.email : null) || "Customer"}
                             </span>
                             {isAdmin ? (
@@ -581,8 +581,8 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
                                     </span>
                                 </>
                             ) : (
-                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
-                                    <MessageSquare className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--role-accent)]">
+                                    <MessageSquare className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
                                     {t("privacy.useChatEncourage") || "Finalizează rezervarea și comunică exclusiv prin Chat-ul platformei."}
                                 </span>
                             )}
@@ -611,8 +611,8 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
                     <span className={badgeClassName}>{statusBadgeText}</span>
                     {chatEligible && (
                         <Link href={`/messages?bookingId=${booking.id}`}>
-                            <Button size="sm" variant="outline" className="h-8 text-xs font-bold text-teal-800 border-teal-200 hover:bg-teal-50 shadow-sm">
-                                <MessageSquare className="w-3.5 h-3.5 mr-1 text-teal-600" />
+                            <Button size="sm" variant="outline" className="h-8 text-xs font-bold text-[var(--role-accent)] border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)]/40 shadow-sm">
+                                <MessageSquare className="w-3.5 h-3.5 mr-1 text-[var(--role-accent)]" />
                                 {t("chat.openChatBtn") || "Chat Client"}
                             </Button>
                         </Link>
@@ -729,11 +729,11 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
         isRejected
             ? "bg-red-100 text-red-800 border border-red-200"
             : isOwnerProposed
-            ? "bg-purple-100 text-purple-800 border border-purple-200"
+            ? "bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)]"
             : isPending
             ? "bg-amber-100 text-amber-800 border border-amber-200"
             : isServiceConfirmed
-            ? "bg-teal-600 text-white"
+            ? "bg-[var(--role-accent)] text-white"
             : isReserved
             ? "bg-emerald-600 text-white"
             : "bg-blue-100 text-blue-800 border border-blue-200"
@@ -752,11 +752,11 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
                         setIsExpanded(true);
                     }
                 }}
-                className="cursor-pointer transition-all hover:shadow-md hover:border-teal-400 group bg-white border border-teal-200"
+                className="cursor-pointer role-transition hover:shadow-md hover:border-[var(--role-accent)] group bg-white border border-[var(--role-accent-border)]"
             >
                 <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0">
-                        <div className="font-bold text-base text-gray-900 group-hover:text-[#008080] transition-colors truncate">
+                        <div className="font-bold text-base text-[#111827] group-hover:text-[var(--role-accent)] transition-colors truncate">
                             {booking.space?.name}
                         </div>
                         <div className="text-sm font-medium text-gray-600 flex items-center gap-1.5">
@@ -792,14 +792,14 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
                                 <Button
                                     size="sm"
                                     variant="outline"
-                                    className="h-8 text-xs font-bold text-teal-800 border-teal-300 hover:bg-teal-50 shadow-sm"
+                                    className="h-8 text-xs font-bold text-[var(--role-accent)] border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)]/40 shadow-sm"
                                 >
-                                    <MessageSquare className="w-3.5 h-3.5 mr-1 text-teal-600" />
+                                    <MessageSquare className="w-3.5 h-3.5 mr-1 text-[var(--role-accent)]" />
                                     {t("chat.openChatBtn") || "Booking Chat"}
                                 </Button>
                             </Link>
                         )}
-                        <div className="p-1.5 rounded-full bg-teal-50 group-hover:bg-[#008080] group-hover:text-white text-teal-700 transition-colors">
+                        <div className="p-1.5 rounded-full bg-[var(--role-accent-tint)]/60 group-hover:bg-[var(--role-accent)] group-hover:text-white text-[var(--role-accent)] role-transition">
                             <ChevronDown className="w-4 h-4" />
                         </div>
                     </div>
@@ -809,18 +809,18 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
     }
 
     return (
-        <Card className="bg-white border-2 border-teal-200 shadow-sm">
+        <Card className="bg-white border-2 border-[var(--role-accent-border)] shadow-sm">
             <CardContent className="p-4 sm:p-5 space-y-4">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-2 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                             <Link
                                 href={booking.space?.isService ? `/services/${booking.spaceId}` : `/spaces/${booking.spaceId}`}
-                                className="font-bold text-lg text-gray-900 hover:text-[#008080] hover:underline"
+                                className="font-bold text-lg text-[#111827] hover:text-[var(--role-accent)] hover:underline"
                             >
                                 {booking.space?.name}
                             </Link>
-                            <span className="px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 text-[10px] font-black uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded-full bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] text-[10px] font-black uppercase tracking-wider">
                                 {t("owner.bookings.asCustomerBadge") || "CA CLIENT"}
                             </span>
                         </div>
@@ -831,15 +831,15 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
                                 {formatReservationPeriod(booking)}
                             </p>
                             {booking.space?.isService ? (
-                                <span className="font-black text-xs text-[#008080] px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200">
+                                <span className="font-black text-xs text-[var(--role-accent)] px-2.5 py-0.5 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)]">
                                     {booking.totalPrice} RON
                                 </span>
                             ) : (
                                 <>
                                     <BookingPriceBreakdown booking={booking} />
                                     {Number(booking.guestCount) > 0 && (
-                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
-                                            <Users className="w-3 h-3 text-teal-600" />
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--role-accent)] bg-[var(--role-accent-tint)] px-2.5 py-0.5 rounded-full border border-[var(--role-accent-border)]">
+                                            <Users className="w-3 h-3 text-[var(--role-accent)]" />
                                             {booking.guestCount} {t("explore.ppl")}
                                         </span>
                                     )}
@@ -848,9 +848,9 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
                         </div>
 
                         {/* HOST INFO (No direct email/phone shared — finalize booking & use Chat) */}
-                        <div className="p-2.5 rounded-xl bg-teal-50/70 border border-teal-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                        <div className="p-2.5 rounded-xl bg-[var(--role-accent-tint)]/45 border border-[var(--role-accent-border)] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
                             <span className="inline-flex items-center gap-1 font-bold text-gray-900">
-                                <User className="w-3.5 h-3.5 text-teal-700" />
+                                <User className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                                 {booking.space?.owner?.name || (isAdmin ? booking.space?.owner?.email : null) || "Host"}
                             </span>
                             {isAdmin ? (
@@ -881,15 +881,15 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
                                     </span>
                                 </>
                             ) : (
-                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
-                                    <MessageSquare className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--role-accent)]">
+                                    <MessageSquare className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
                                     {t("privacy.useChatEncourage") || "Finalizează rezervarea și comunică exclusiv prin Chat-ul platformei."}
                                 </span>
                             )}
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-0 border-teal-100">
+                    <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-0 border-[#E2E8F0]">
                         {!isService && booking.cancellationPolicy && (
                             <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border ${
                                 booking.cancellationPolicy === "NON_REFUNDABLE"
@@ -914,9 +914,9 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
                                 <Button
                                     size="sm"
                                     variant="outline"
-                                    className="h-8 text-xs font-bold text-teal-800 border-teal-300 hover:bg-teal-50 shadow-sm"
+                                    className="h-8 text-xs font-bold text-[var(--role-accent)] border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)]/40 shadow-sm"
                                 >
-                                    <MessageSquare className="w-3.5 h-3.5 mr-1 text-teal-600" />
+                                    <MessageSquare className="w-3.5 h-3.5 mr-1 text-[var(--role-accent)]" />
                                     {t("chat.openChatBtn") || "Booking Chat"}
                                 </Button>
                             </Link>
@@ -935,12 +935,12 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
 
                 {/* Host Proposed Alternative Interval */}
                 {isOwnerProposed && booking.proposedStartTime && booking.proposedEndTime && (
-                    <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="text-xs font-semibold text-purple-900 space-y-1">
+                    <div className="p-3.5 rounded-xl bg-[var(--role-accent-tint)]/55 border border-[var(--role-accent-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="text-xs font-semibold text-[#111827] space-y-1">
                             <span className="font-extrabold uppercase tracking-wide block">
                                 {t("renter.newProposedInterval")}:
                             </span>
-                            <span className="font-mono font-bold text-sm text-purple-950">
+                            <span className="font-mono font-bold text-sm text-[var(--role-accent)]">
                                 {new Date(booking.proposedStartTime).toLocaleString()} - {new Date(booking.proposedEndTime).toLocaleString()}
                             </span>
                         </div>

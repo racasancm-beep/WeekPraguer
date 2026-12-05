@@ -33,7 +33,7 @@ export default function AdminLayout({
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const { t } = useLanguage();
 
-    if (status === "loading") return <div className="flex py-16 items-center justify-center font-bold text-[#008080]">{t("admin.loading")}</div>;
+    if (status === "loading") return <div className="flex py-16 items-center justify-center font-bold text-[var(--role-accent)]">{t("admin.loading")}</div>;
 
     const navigation = [
         { name: t("admin.nav.graphsCommand"), href: "/admin/dashboard", icon: BarChart3 },

@@ -63,43 +63,45 @@ export default function OnboardingPage() {
     if (!session) return <div className="p-8 text-center">Loading...</div>;
 
     return (
-        <div className="max-w-md mx-auto mt-20 p-6 border rounded-lg shadow-sm bg-white">
-            <h1 className="text-2xl font-bold mb-4">Complete your Profile</h1>
-            <p className="text-muted-foreground mb-6">
-                We need a few more details before you can start {role === "RENTER" ? "booking" : "working"}.
-            </p>
+        <div className="min-h-screen bg-[#F8FAFC] py-16 px-4">
+            <div className="max-w-md mx-auto p-6 border border-[#E2E8F0] rounded-2xl shadow-sm bg-white">
+                <h1 className="text-2xl font-black text-[#111827] mb-2">Complete your Profile</h1>
+                <p className="text-[#4B5563] text-sm mb-6">
+                    We need a few more details before you can start {role === "RENTER" ? "booking" : "working"}.
+                </p>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                <div>
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" {...register("phone")} placeholder="+34 600 000 000" />
-                    {errors.phone && <p className="text-red-500 text-sm">{(errors.phone as any).message}</p>}
-                </div>
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                    <div>
+                        <Label htmlFor="phone">Phone Number</Label>
+                        <Input id="phone" {...register("phone")} placeholder="+34 600 000 000" />
+                        {errors.phone && <p className="text-red-500 text-sm">{(errors.phone as any).message}</p>}
+                    </div>
 
-                {(role === "OWNER" || role === "SERVICE_OWNER") && (
-                    <>
-                        <div>
-                            <Label htmlFor="companyName">Company Name (Optional)</Label>
-                            <Input id="companyName" {...register("companyName")} />
-                        </div>
-                        <div>
-                            <Label htmlFor="vatId">VAT ID (Optional)</Label>
-                            <Input id="vatId" {...register("vatId")} />
-                        </div>
-                        <div>
-                            <Label htmlFor="billingAddress">Billing Address</Label>
-                            <Input id="billingAddress" {...register("billingAddress")} />
-                            {errors.billingAddress && (
-                                <p className="text-red-500 text-sm">{(errors.billingAddress as any).message}</p>
-                            )}
-                        </div>
-                    </>
-                )}
+                    {(role === "OWNER" || role === "SERVICE_OWNER") && (
+                        <>
+                            <div>
+                                <Label htmlFor="companyName">Company Name (Optional)</Label>
+                                <Input id="companyName" {...register("companyName")} />
+                            </div>
+                            <div>
+                                <Label htmlFor="vatId">VAT ID (Optional)</Label>
+                                <Input id="vatId" {...register("vatId")} />
+                            </div>
+                            <div>
+                                <Label htmlFor="billingAddress">Billing Address</Label>
+                                <Input id="billingAddress" {...register("billingAddress")} />
+                                {errors.billingAddress && (
+                                    <p className="text-red-500 text-sm">{(errors.billingAddress as any).message}</p>
+                                )}
+                            </div>
+                        </>
+                    )}
 
-                <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? "Saving..." : "Complete Profile"}
-                </Button>
-            </form>
+                    <Button type="submit" className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl h-11 role-transition" disabled={loading}>
+                        {loading ? "Saving..." : "Complete Profile"}
+                    </Button>
+                </form>
+            </div>
         </div>
     );
 }

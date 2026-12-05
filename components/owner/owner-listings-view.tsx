@@ -90,13 +90,13 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                 {isOwnerProfile && (
                     <div className="flex items-center gap-2.5 flex-wrap">
                         <Link href="/owner/dashboard/listings/create">
-                            <Button variant="outline" className="border-teal-300 text-teal-800 hover:bg-teal-50 font-bold rounded-xl shadow-xs text-xs h-9">
-                                <Building2 className="mr-1.5 h-4 w-4 text-teal-600" />
+                            <Button variant="outline" className="border-[var(--role-accent-border)] text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)] font-bold rounded-xl shadow-xs text-xs h-9 role-transition">
+                                <Building2 className="mr-1.5 h-4 w-4 text-[var(--role-accent)]" />
                                 {t("owner.listings.addNewSpace") || "+ Adaugă Spațiu"}
                             </Button>
                         </Link>
                         <Link href="/owner/dashboard/listings/create?type=SERVICE">
-                            <Button className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl shadow-md text-xs h-9">
+                            <Button className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl shadow-md text-xs h-9 role-transition">
                                 <Sparkles className="mr-1.5 h-4 w-4" />
                                 {t("service.addNewServiceBtn") || t("service.addNewService") || "+ Adaugă Serviciu"}
                             </Button>
@@ -107,23 +107,23 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
 
             {/* Filter Tabs between All, Spaces, and Services */}
             {spaceList.length > 0 && (
-                <div className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-700 pb-3">
+                <div className="flex items-center gap-2 border-b border-[#E2E8F0] dark:border-gray-700 pb-3">
                     <button
                         onClick={() => setFilterType("ALL")}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                             filterType === "ALL"
-                                ? "bg-gray-900 text-white shadow-xs"
-                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                ? "bg-[#111827] text-white shadow-xs"
+                                : "bg-[#F8FAFC] text-[#4B5563] border border-[#E2E8F0] hover:bg-gray-100"
                         }`}
                     >
                         {t("common.all") || "Toate"} ({spaceList.length})
                     </button>
                     <button
                         onClick={() => setFilterType("SPACES")}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold role-transition flex items-center gap-1.5 ${
                             filterType === "SPACES"
-                                ? "bg-[#008080] text-white shadow-xs"
-                                : "bg-teal-50 text-teal-800 hover:bg-teal-100"
+                                ? "bg-[var(--role-accent)] text-white shadow-xs"
+                                : "bg-[var(--role-accent-tint)]/55 text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]"
                         }`}
                     >
                         <Building2 className="w-3.5 h-3.5" />
@@ -131,10 +131,10 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                     </button>
                     <button
                         onClick={() => setFilterType("SERVICES")}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold role-transition flex items-center gap-1.5 ${
                             filterType === "SERVICES"
-                                ? "bg-[#008080] text-white shadow-xs"
-                                : "bg-teal-50 text-teal-800 hover:bg-teal-100"
+                                ? "bg-[var(--role-accent)] text-white shadow-xs"
+                                : "bg-[var(--role-accent-tint)]/55 text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]"
                         }`}
                     >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -144,30 +144,30 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
             )}
 
             {filteredSpaces.length === 0 ? (
-                <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700">
-                    <div className="mx-auto w-12 h-12 bg-teal-50 text-[#008080] rounded-2xl flex items-center justify-center mb-4 shadow-sm">
-                        <Sparkles className="w-6 h-6 text-[#008080]" />
+                <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border-2 border-dashed border-[#E2E8F0] dark:border-gray-700">
+                    <div className="mx-auto w-12 h-12 bg-[var(--role-accent-tint)] text-[var(--role-accent)] rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                        <Sparkles className="w-6 h-6 text-[var(--role-accent)]" />
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                    <h3 className="text-lg font-bold text-[#111827] dark:text-gray-100">
                         {filterType === "SPACES"
                             ? (t("owner.listings.noSpacesTitle") || "Nu ai adăugat încă niciun spațiu.")
                             : filterType === "SERVICES"
                             ? (t("service.noServicesYet") || "Nu ai adăugat încă niciun serviciu.")
                             : (t("owner.listings.noListingsYet") || "Nu ai nicio listare încă.")}
                     </h3>
-                    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+                    <p className="mt-2 text-sm text-[#4B5563] dark:text-gray-400 max-w-sm mx-auto">
                         {t("owner.listings.createFirstListingDesc") || "Poți adăuga atât spații fizice cât și servicii profesionale sub același profil de proprietar."}
                     </p>
                     {isOwnerProfile && (
                         <div className="mt-6 flex items-center justify-center gap-3 flex-wrap">
                             <Link href="/owner/dashboard/listings/create">
-                                <Button variant="outline" className="border-teal-300 text-teal-800 font-bold rounded-xl">
+                                <Button variant="outline" className="border-[var(--role-accent-border)] text-[var(--role-accent)] font-bold rounded-xl">
                                     <Building2 className="mr-1.5 h-4 w-4" />
                                     {t("owner.listings.addNewSpace") || "+ Adaugă Spațiu"}
                                 </Button>
                             </Link>
                             <Link href="/owner/dashboard/listings/create?type=SERVICE">
-                                <Button className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl shadow-md">
+                                <Button className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl shadow-md role-transition">
                                     <Sparkles className="mr-1.5 h-4 w-4" />
                                     {t("service.addNewServiceBtn") || t("service.addNewService") || "+ Adaugă Serviciu"}
                                 </Button>
@@ -215,12 +215,12 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                         </div>
                                     )}
                                     {space.isService ? (
-                                        <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#008080] text-white shadow-md flex items-center gap-1">
+                                        <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[var(--role-accent)] text-white shadow-md flex items-center gap-1">
                                             <Sparkles className="w-3 h-3" />
                                             <span>★ {space.serviceCategory || "Serviciu"}</span>
                                         </div>
                                     ) : (
-                                        <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-800 text-white shadow-md flex items-center gap-1">
+                                        <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#111827] text-white shadow-md flex items-center gap-1">
                                             <Building2 className="w-3 h-3" />
                                             <span>🏢 {space.category || "Spațiu"}</span>
                                         </div>
@@ -237,11 +237,11 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                     <h3 className="font-bold text-lg truncate mb-1 text-gray-900 dark:text-gray-100">{space.name}</h3>
                                     <div className="flex items-center justify-between text-sm text-gray-500 mb-3">
                                         <span className="flex items-center">
-                                            <MapPin className="w-4 h-4 mr-1 text-[#008080]" />
+                                            <MapPin className="w-4 h-4 mr-1 text-[var(--role-accent)]" />
                                             {space.city}
                                         </span>
                                         {isAdmin && space.owner?.email && (
-                                            <span className="text-[11px] font-mono text-teal-700 truncate max-w-[140px]">
+                                            <span className="text-[11px] font-mono text-[var(--role-accent)] truncate max-w-[140px]">
                                                 {space.owner.email}
                                             </span>
                                         )}
@@ -250,7 +250,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                     {space.isService ? (
                                         <div className="grid grid-cols-2 gap-4 text-sm mb-3">
                                             <div className="flex items-center text-gray-700 dark:text-gray-300 font-medium">
-                                                <Clock className="w-4 h-4 mr-2 text-[#008080] shrink-0" />
+                                                <Clock className="w-4 h-4 mr-2 text-[var(--role-accent)] shrink-0" />
                                                 <span className="truncate">{space.availableHours || "09:00 - 18:00"}</span>
                                             </div>
                                             <div className="flex items-center text-gray-700 dark:text-gray-300">
@@ -275,14 +275,14 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
 
                                     {/* Space Access Code (Visible and editable for actual spaces, NOT services) */}
                                     {!space.isService && (
-                                        <div className="mb-3 px-2.5 py-1.5 rounded-lg bg-teal-50/80 border border-teal-200 flex items-center justify-between text-xs">
-                                            <span className="flex items-center text-teal-800 font-bold">
-                                                <KeyRound className="w-3.5 h-3.5 mr-1.5 text-teal-600 shrink-0" />
+                                        <div className="mb-3 px-2.5 py-1.5 rounded-lg bg-[var(--role-accent-tint)]/55 border border-[var(--role-accent-border)] flex items-center justify-between text-xs">
+                                            <span className="flex items-center text-[var(--role-accent)] font-bold">
+                                                <KeyRound className="w-3.5 h-3.5 mr-1.5 text-[var(--role-accent)] shrink-0" />
                                                 {t("owner.listings.accessCodeLabel") || "Cod Acces:"}
                                             </span>
                                             <span className={`font-mono font-bold px-2 py-0.5 rounded border text-[11px] ${
                                                 space.accessCode
-                                                    ? "bg-white text-teal-950 border-teal-300"
+                                                    ? "bg-white text-[#111827] border-[var(--role-accent-border)]"
                                                     : "bg-gray-100 text-gray-500 border-gray-200 font-sans"
                                             }`}>
                                                 {space.accessCode || t("owner.listings.noAccessCode") || "Nespecificat"}
@@ -331,7 +331,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                         <div className="flex items-center gap-1.5 flex-wrap justify-end">
                                             {canMakeChangesToThisSpace && (
                                                 <Link href={`/owner/dashboard/listings/${space.id}/edit`}>
-                                                    <Button size="sm" className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold h-8 text-xs">
+                                                    <Button size="sm" className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold h-8 text-xs role-transition">
                                                         <Pencil className="w-3.5 h-3.5 mr-1" />
                                                         {space.isService ? (t("service.editService") || "Editează Serviciul") : t("owner.listings.editSpace")}
                                                     </Button>
@@ -468,13 +468,13 @@ function OwnerConfirmedReservationItem({ bk, space, isAdmin = false }: { bk: any
                 <div className="mt-2 pt-2 border-t border-gray-100 space-y-1.5">
                     <BookingPriceBreakdown booking={bk} space={space} highlightOwnerNet compact />
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-gray-700 pt-1 border-t border-gray-100">
-                        <span className="inline-flex items-center gap-1 font-bold text-gray-900">
-                            <User className="w-3 h-3 text-violet-600" />
+                        <span className="inline-flex items-center gap-1 font-bold text-[#111827]">
+                            <User className="w-3 h-3 text-[var(--role-accent)]" />
                             {bk.renter?.name || (isAdmin ? bk.renter?.email : null) || "Customer"}
                         </span>
                         {!space?.isService && Number(bk.guestCount) > 0 && (
-                            <span className="inline-flex items-center gap-1 font-bold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
-                                <Users className="w-3 h-3 text-teal-600" />
+                            <span className="inline-flex items-center gap-1 font-bold text-[var(--role-accent)] bg-[var(--role-accent-tint)] px-1.5 py-0.5 rounded border border-[var(--role-accent-border)]">
+                                <Users className="w-3 h-3 text-[var(--role-accent)]" />
                                 {bk.guestCount} {t("explore.ppl")}
                             </span>
                         )}
@@ -495,7 +495,7 @@ function OwnerConfirmedReservationItem({ bk, space, isAdmin = false }: { bk: any
                                 </span>
                             </>
                         ) : (
-                            <span className="inline-flex items-center gap-1 font-semibold text-teal-800">
+                            <span className="inline-flex items-center gap-1 font-semibold text-[var(--role-accent)]">
                                 💬 {t("privacy.useChatShort") || "Comunicare exclusiv prin Chat"}
                             </span>
                         )}

@@ -541,9 +541,9 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 <button
                     type="button"
                     onClick={() => setListingType("SERVICE")}
-                    className={`flex-1 py-2.5 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
+                    className={`flex-1 py-2.5 px-4 rounded-xl font-bold text-sm role-transition flex items-center justify-center gap-2 ${
                         listingType === "SERVICE"
-                            ? "bg-[#008080] text-white shadow-md scale-[1.01]"
+                            ? "bg-[var(--role-accent)] text-white shadow-md scale-[1.01]"
                             : "text-gray-500 hover:text-gray-900"
                     }`}
                 >
@@ -556,10 +556,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 <div className="space-y-4">
                     <div className="flex items-center justify-between pb-2 border-b">
                         <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                            <Sparkles className="w-5 h-5 text-[#008080]" />
+                            <Sparkles className="w-5 h-5 text-[var(--role-accent)]" />
                             {t("service.typeService") || "Informații Serviciu Profesional"}
                         </h3>
-                        <span className="text-xs bg-teal-50 text-[#008080] border border-[#008080]/20 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                        <span className="text-xs bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                             {t("service.badge") || "Serviciu"}
                         </span>
                     </div>
@@ -603,7 +603,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                         value={customCategory}
                                         onChange={(e) => setCustomCategory(e.target.value)}
                                         placeholder={t("service.customCategoryPlaceholder") || "Introdu numele categoriei tale personalizate..."}
-                                        className="border-[#008080] focus-visible:ring-[#008080]"
+                                        className="border-[var(--role-accent)] focus-visible:ring-[var(--role-accent)]"
                                     />
                                 </div>
                             )}
@@ -617,7 +617,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                 <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded border ${
                                     (form.watch("description")?.length || 0) >= 480
                                         ? "text-red-600 bg-red-50 border-red-200"
-                                        : "text-teal-700 bg-teal-50 border-teal-200"
+                                        : "text-[var(--role-accent)] bg-[var(--role-accent-tint)] border-[var(--role-accent-border)]"
                                 }`}>
                                     {form.watch("description")?.length || 0} / 500 {t("service.charactersRemaining") || "caractere"}
                                 </span>
@@ -674,9 +674,9 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                     </div>
 
                     {/* Space Access Code (Cod Acces Spațiu) - Visible & Editable anytime by Owner */}
-                    <div className="space-y-3 p-4 rounded-xl border border-teal-200 bg-teal-50/50 dark:bg-gray-800 dark:border-teal-900/60 shadow-sm">
+                    <div className="space-y-3 p-4 rounded-xl border border-[var(--role-accent-border)] bg-[var(--role-accent-tint)]/45 dark:bg-gray-800 dark:border-gray-700 shadow-sm">
                         <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-lg bg-[#008080] text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <div className="w-8 h-8 rounded-lg bg-[var(--role-accent)] text-white flex items-center justify-center shrink-0 shadow-sm">
                                 <KeyRound className="w-4 h-4" />
                             </div>
                             <div>
@@ -692,18 +692,18 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                             <Input
                                 {...form.register("accessCode")}
                                 placeholder={t("owner.form.accessCodePlaceholder") || "ex. 482910 sau KEY-1234"}
-                                className="font-mono text-base font-bold tracking-wider bg-white dark:bg-gray-900 border-teal-300 dark:border-teal-800"
+                                className="font-mono text-base font-bold tracking-wider bg-white dark:bg-gray-900 border-[var(--role-accent-border)] dark:border-gray-700"
                             />
-                            <p className="text-[11px] text-teal-700 dark:text-teal-400 mt-1.5 font-medium">
+                            <p className="text-[11px] text-[var(--role-accent)] mt-1.5 font-medium">
                                 {t("owner.form.accessCodeHint") || "Acest cod este vizibil clienților cu rezervare confirmată și poate fi actualizat oricând de proprietar."}
                             </p>
                         </div>
                     </div>
 
                     {/* Automated Customer Messages Configuration (24h before renting & 12h before check-in) */}
-                    <div className="space-y-4 p-4 rounded-xl border border-violet-200 bg-violet-50/50 dark:bg-gray-800 dark:border-violet-900/60 shadow-sm">
+                    <div className="space-y-4 p-4 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] dark:bg-gray-800 dark:border-gray-700 shadow-sm">
                         <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-lg bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <div className="w-8 h-8 rounded-lg bg-[#111827] text-white flex items-center justify-center shrink-0 shadow-sm">
                                 <MessageSquare className="w-4 h-4" />
                             </div>
                             <div>
@@ -728,7 +728,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                     className="text-xs bg-white dark:bg-gray-900"
                                 />
                                 <p className="text-[10px] text-gray-500 mt-1">
-                                    Variabile: <code className="bg-gray-100 px-1 py-0.5 rounded text-violet-700 font-mono">{"{nume_client}"}</code>, <code className="bg-gray-100 px-1 py-0.5 rounded text-violet-700 font-mono">{"{nume_spatiu}"}</code>, <code className="bg-gray-100 px-1 py-0.5 rounded text-violet-700 font-mono">{"{ora_inceput}"}</code>, <code className="bg-gray-100 px-1 py-0.5 rounded text-violet-700 font-mono">{"{data_inceput}"}</code>, <code className="bg-gray-100 px-1 py-0.5 rounded text-violet-700 font-mono">{"{adresa_spatiu}"}</code>, <code className="bg-gray-100 px-1 py-0.5 rounded text-violet-700 font-mono">{"{cod_acces}"}</code>
+                                    Variabile: <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{nume_client}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{nume_spatiu}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{ora_inceput}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{data_inceput}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{adresa_spatiu}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{cod_acces}"}</code>
                                 </p>
                             </div>
 
@@ -751,11 +751,11 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
             <div className="space-y-4">
                 <div className="flex items-center justify-between">
                     <h3 className="text-lg font-medium">{t("owner.form.location")}</h3>
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#008080] bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--role-accent)] bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] px-2.5 py-1 rounded-full">
                         {geocoding ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#008080]" />
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--role-accent)]" />
                         ) : (
-                            <MapPin className="w-3.5 h-3.5 text-[#008080]" />
+                            <MapPin className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                         )}
                         <span>{mapFocusLabel}</span>
                     </div>
@@ -818,9 +818,9 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
 
             {listingType === "SERVICE" ? (
                 /* SERVICE MODE: Pricing, Time Interval & Availability */
-                <div className="space-y-4 p-5 rounded-2xl border border-teal-200 bg-teal-50/40 dark:bg-gray-800 dark:border-teal-900/60 shadow-sm">
+                <div className="space-y-4 p-5 rounded-2xl border border-[var(--role-accent-border)] bg-[var(--role-accent-tint)]/35 dark:bg-gray-800 dark:border-gray-700 shadow-sm">
                     <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                        <Clock className="w-5 h-5 text-[#008080]" />
+                        <Clock className="w-5 h-5 text-[var(--role-accent)]" />
                         {t("service.priceDisplay") || "Tarif & Interval Disponibil pentru Rezervare"}
                     </h3>
 
@@ -853,10 +853,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                         type="button"
                                         key={preset}
                                         onClick={() => setAvailableHours(preset)}
-                                        className={`text-[11px] px-2 py-0.5 rounded-full border transition-all ${
+                                        className={`text-[11px] px-2 py-0.5 rounded-full border role-transition ${
                                             availableHours === preset
-                                                ? "bg-[#008080] text-white border-[#008080] font-bold"
-                                                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-teal-400"
+                                                ? "bg-[var(--role-accent)] text-white border-[var(--role-accent)] font-bold"
+                                                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-[#CBD5E1] dark:border-gray-700 hover:border-[var(--role-accent)]"
                                         }`}
                                     >
                                         {preset}
@@ -977,10 +977,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                     </div>
 
                     {/* 3 Pricing Options & Cancellation Policies for Spaces (Not applicable to Services) */}
-                    <div className="space-y-5 p-5 rounded-2xl border-2 border-indigo-100 bg-gradient-to-b from-indigo-50/40 via-white to-purple-50/30 dark:from-gray-800 dark:border-indigo-900/50 shadow-sm">
+                    <div className="space-y-5 p-5 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] dark:bg-gray-800 dark:border-gray-700 shadow-sm">
                         <div>
-                            <h3 className="text-lg font-black text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                                <Sparkles className="w-5 h-5 text-indigo-600" />
+                            <h3 className="text-lg font-black text-[#111827] dark:text-gray-100 flex items-center gap-2">
+                                <Sparkles className="w-5 h-5 text-[var(--role-accent)]" />
                                 {t("policy.owner.sectionTitle") || "Opțiuni de Preț și Politici de Anulare"}
                             </h3>
                             <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
@@ -1174,8 +1174,8 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                         </div>
                     </div>
 
-                        <div className="pt-6 mt-4 border-t-2 border-dashed border-violet-100 dark:border-violet-900/30">
-                            <div className="flex items-start space-x-3 p-4 bg-violet-50 dark:bg-violet-900/10 rounded-2xl border border-violet-100 dark:border-violet-800">
+                        <div className="pt-6 mt-4 border-t-2 border-dashed border-[#CBD5E1] dark:border-gray-700">
+                            <div className="flex items-start space-x-3 p-4 bg-[var(--role-accent-tint)]/45 dark:bg-gray-800 rounded-2xl border border-[var(--role-accent-border)] dark:border-gray-700">
                                 <Checkbox
                                     id="selfCleaning"
                                     checked={Boolean(form.watch("selfCleaning"))}
@@ -1184,11 +1184,11 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                 <div className="grid gap-1.5 leading-none">
                                     <label
                                         htmlFor="selfCleaning"
-                                        className="text-sm font-black leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-violet-900 dark:text-violet-200"
+                                        className="text-sm font-black leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-[#111827] dark:text-gray-100"
                                     >
                                         {t("owner.form.selfCleaningTitle")}
                                     </label>
-                                    <p className="text-[11px] text-violet-600 dark:text-violet-400 font-bold uppercase tracking-wider">
+                                    <p className="text-[11px] text-[var(--role-accent)] font-bold uppercase tracking-wider">
                                         {t("owner.form.selfCleaningLaw")}
                                     </p>
                                     <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -1240,7 +1240,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                             }
                         }}
                         variant="secondary"
-                        className="bg-violet-100 text-violet-700 hover:bg-violet-200 dark:bg-violet-900/40 dark:text-violet-300"
+                        className="bg-[var(--role-accent-tint)] text-[var(--role-accent)] hover:bg-[var(--role-accent)] hover:text-white role-transition"
                     >
                         <Plus className="w-4 h-4 mr-1" />
                         {photoUrl ? t("owner.form.add") : t("owner.form.browse")}
@@ -1250,7 +1250,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 {photos.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4">
                         {photos.map((url, i) => (
-                            <div key={i} className="relative group aspect-video border-2 border-violet-100 dark:border-violet-900/30 rounded-xl overflow-hidden shadow-sm">
+                            <div key={i} className="relative group aspect-video border border-[#CBD5E1] dark:border-gray-700 rounded-xl overflow-hidden shadow-sm">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={url} alt={`Preview ${i}`} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -1271,10 +1271,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 ) : (
                     <div
                         onClick={() => document.getElementById('photo-upload')?.click()}
-                        className="text-center py-12 text-gray-400 border-2 border-dashed border-violet-100 dark:border-violet-900/30 rounded-xl bg-violet-50/30 dark:bg-violet-900/10 cursor-pointer hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors group"
+                        className="text-center py-12 text-gray-400 border-2 border-dashed border-[#CBD5E1] dark:border-gray-700 rounded-xl bg-[#F8FAFC] dark:bg-gray-800/40 cursor-pointer hover:border-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/25 role-transition group"
                     >
                         <div className="flex flex-col items-center gap-2">
-                            <Plus className="w-8 h-8 text-violet-300 group-hover:text-violet-500 transition-colors" />
+                            <Plus className="w-8 h-8 text-slate-400 group-hover:text-[var(--role-accent)] transition-colors" />
                             <p className="text-sm">{t("owner.form.uploadClick")}</p>
                             <p className="text-xs text-muted-foreground">{t("owner.form.supportedFormats")}</p>
                         </div>
@@ -1294,7 +1294,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                         {t("common.cancel")}
                     </Button>
                 )}
-                <Button type="submit" className="flex-1 h-12 text-lg bg-[#008080] hover:bg-[#006F6F] text-white font-bold" disabled={loading}>
+                <Button type="submit" className="flex-1 h-12 text-lg bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {loading
                         ? isEditMode

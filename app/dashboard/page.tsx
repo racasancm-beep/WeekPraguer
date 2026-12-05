@@ -627,7 +627,7 @@ function BookingClientCard({
     else if (isRejected) statusText = t("renter.status.rejected");
 
     const stripeClass = isServiceConfirmed
-        ? "border-l-4 border-l-teal-500"
+        ? "border-l-4 border-l-[var(--role-accent)]"
         : isReserved
         ? "border-l-4 border-l-emerald-500"
         : isConfirmedAwaitingPayment
@@ -637,7 +637,7 @@ function BookingClientCard({
         : "border-l-4 border-l-rose-400 opacity-85";
 
     const badgeClass = isServiceConfirmed
-        ? "bg-teal-600 hover:bg-teal-700 text-white"
+        ? "bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white"
         : isReserved
         ? "bg-emerald-600 hover:bg-emerald-700 text-white"
         : isConfirmedAwaitingPayment
@@ -728,8 +728,8 @@ function BookingClientCard({
                             <span className="truncate">{booking.space?.city || booking.space?.address}</span>
                         </span>
                         {!isService && Number(booking.guestCount) > 0 && (
-                            <span className="inline-flex items-center gap-1 font-semibold text-teal-700">
-                                <Users className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                            <span className="inline-flex items-center gap-1 font-semibold text-[var(--role-accent)]">
+                                <Users className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
                                 <span>
                                     {booking.guestCount} {t("explore.ppl")}
                                 </span>
@@ -1024,16 +1024,16 @@ function BookingClientCard({
                     )}
 
                     {isServiceConfirmed && (
-                        <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="p-3 rounded-xl bg-[var(--role-accent-tint)]/55 border border-[var(--role-accent-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="flex items-start gap-2.5">
-                                <div className="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0">
+                                <div className="w-8 h-8 rounded-lg bg-[var(--role-accent)] text-white flex items-center justify-center shrink-0">
                                     <CheckCircle2 className="w-4 h-4" />
                                 </div>
                                 <div>
-                                    <div className="text-xs font-black text-teal-950 uppercase tracking-wide">
+                                    <div className="text-xs font-black text-[#111827] uppercase tracking-wide">
                                         {t("service.confirmedNoticeTitle")}
                                     </div>
-                                    <p className="text-xs text-teal-900 mt-0.5 font-medium">
+                                    <p className="text-xs text-[#4B5563] mt-0.5 font-medium">
                                         {t("service.confirmedNoticeDesc")}
                                     </p>
                                 </div>

@@ -231,12 +231,12 @@ function MessagesContent() {
     // 1. Unauthenticated view with DISCLAIMER as requested
     if (status === "unauthenticated") {
         return (
-            <div className="min-h-[70vh] flex items-center justify-center p-4">
-                <div className="max-w-md w-full p-8 bg-white dark:bg-gray-800 rounded-3xl border shadow-xl text-center space-y-4">
-                    <div className="w-16 h-16 rounded-2xl bg-teal-50 text-[#008080] flex items-center justify-center mx-auto shadow-sm">
+            <div className="min-h-[70vh] flex items-center justify-center p-4 bg-[#F8FAFC]">
+                <div className="max-w-md w-full p-8 bg-white dark:bg-gray-800 rounded-3xl border border-[#E2E8F0] shadow-xl text-center space-y-4">
+                    <div className="w-16 h-16 rounded-2xl bg-[#F1F5F9] text-[var(--role-accent)] flex items-center justify-center mx-auto shadow-sm">
                         <Lock className="w-8 h-8" />
                     </div>
-                    <h2 className="text-2xl font-black text-gray-900 dark:text-gray-100">
+                    <h2 className="text-2xl font-black text-[#111827] dark:text-gray-100">
                         {t("chat.loginRequiredTitle") || "Autentificare Necesară"}
                     </h2>
                     <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 leading-relaxed">
@@ -246,7 +246,7 @@ function MessagesContent() {
                     </div>
                     <Button
                         onClick={() => router.push("/login?callbackUrl=/messages")}
-                        className="w-full h-11 bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl"
+                        className="w-full h-11 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition"
                     >
                         {t("nav.signIn") || "Conectează-te în Cont"}
                     </Button>
@@ -258,7 +258,7 @@ function MessagesContent() {
     if (status === "loading" || loadingList) {
         return (
             <div className="min-h-[70vh] flex items-center justify-center">
-                <div className="flex items-center gap-2 text-teal-700 font-bold">
+                <div className="flex items-center gap-2 text-[var(--role-accent)] font-bold">
                     <RefreshCw className="w-5 h-5 animate-spin" />
                     <span>{t("common.loading") || "Se încarcă mesajele..."}</span>
                 </div>
@@ -274,11 +274,11 @@ function MessagesContent() {
         <div className="max-w-7xl mx-auto py-3 sm:py-5 px-2.5 sm:px-6">
             <div className="mb-3 flex items-center justify-between">
                 <div>
-                    <h1 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-gray-100 flex items-center gap-2.5">
-                        <MessageSquare className="w-6 h-6 text-[#008080]" />
+                    <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#111827] dark:text-gray-100 flex items-center gap-2.5">
+                        <MessageSquare className="w-6 h-6 text-[var(--role-accent)]" />
                         <span>{t("chat.platformChatTitle") || "Mesagerie & Notificări Platformă"}</span>
                     </h1>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <p className="text-xs text-[#4B5563] mt-0.5">
                         {t("chat.platformChatSubtitle") ||
                             "Chat securizat între proprietari și clienți, activ de la confirmare până la 48h după check-out."}
                     </p>
@@ -286,18 +286,18 @@ function MessagesContent() {
             </div>
 
             {/* Responsive split-pane chat card */}
-            <div className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden flex flex-col md:flex-row h-[calc(100dvh-215px)] sm:h-[78vh] min-h-[460px] sm:min-h-[580px] max-h-[900px]">
+            <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E2E8F0] dark:border-gray-700 shadow-xl overflow-hidden flex flex-col md:flex-row h-[calc(100dvh-215px)] sm:h-[78vh] min-h-[460px] sm:min-h-[580px] max-h-[900px]">
                 {/* Left Panel: Conversation List */}
                 <div
                     className={`${
                         selectedConvId ? "hidden md:flex" : "flex"
-                    } w-full md:w-80 lg:w-[380px] shrink-0 border-r border-gray-200 dark:border-gray-700 flex-col h-full min-h-0 bg-gray-50/60 dark:bg-gray-900/40`}
+                    } w-full md:w-80 lg:w-[380px] shrink-0 border-r border-[#E2E8F0] dark:border-gray-700 flex-col h-full min-h-0 bg-[#F8FAFC] dark:bg-gray-900/40`}
                 >
-                    <div className="p-3.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between shrink-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
+                    <div className="p-3.5 border-b border-[#E2E8F0] dark:border-gray-700 flex items-center justify-between shrink-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
                         <span className="text-xs font-black uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-2">
-                            <MessageSquare className="w-4 h-4 text-[#008080]" />
+                            <MessageSquare className="w-4 h-4 text-[var(--role-accent)]" />
                             <span>{t("chat.conversationsTitle") || "Conversații Active"}</span>
-                            <span className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-[10px] font-black px-1.5 py-0.2 rounded-full">
+                            <span className="bg-[#E2E8F0] dark:bg-gray-700 text-[#111827] dark:text-gray-300 text-[10px] font-black px-1.5 py-0.2 rounded-full">
                                 {conversations.length}
                             </span>
                         </span>
@@ -305,7 +305,7 @@ function MessagesContent() {
                             variant="ghost"
                             size="sm"
                             onClick={() => fetchConversations(false)}
-                            className="h-7 w-7 p-0 text-gray-500 hover:text-teal-700"
+                            className="h-7 w-7 p-0 text-gray-500 hover:text-[var(--role-accent)]"
                             title="Reîmprospătează"
                         >
                             <RefreshCw className="w-3.5 h-3.5" />
@@ -331,11 +331,11 @@ function MessagesContent() {
                                         onClick={() => setSelectedConvId(conv.id)}
                                         className={`w-full p-3.5 text-left transition-colors flex items-start gap-3 ${
                                             isSelected
-                                                ? "bg-teal-50/80 dark:bg-teal-950/30 border-l-4 border-l-[#008080]"
-                                                : "hover:bg-gray-100/70 dark:hover:bg-gray-800/60"
+                                                ? "bg-[var(--role-accent-tint)]/55 dark:bg-gray-800 border-l-4 border-l-[var(--role-accent)]"
+                                                : "hover:bg-white dark:hover:bg-gray-800/60"
                                         }`}
                                     >
-                                        <div className="relative w-10 h-10 rounded-2xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
+                                        <div className="relative w-10 h-10 rounded-2xl bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
                                             {(conv.otherParty?.name?.[0] || (role === "ADMIN" ? conv.otherParty?.email?.[0] : null) || (conv.isUserOwner ? "C" : "G")).toUpperCase()}
                                             {conv.unreadCount && conv.unreadCount > 0 && !isSelected ? (
                                                 <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-md ring-2 ring-white animate-pulse">
@@ -345,7 +345,7 @@ function MessagesContent() {
                                         </div>
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center justify-between gap-1 mb-0.5">
-                                                <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">
+                                                <p className="text-xs font-bold text-[#111827] dark:text-gray-100 truncate">
                                                     {conv.otherParty?.name || (role === "ADMIN" ? conv.otherParty?.email?.split("@")[0] : null) || (conv.isUserOwner ? (t("renter.roleBadge") || "Client") : (t("owner.roleBadge") || "Gazdă"))}
                                                 </p>
                                                 <div className="flex items-center gap-1">
@@ -359,7 +359,7 @@ function MessagesContent() {
                                                             isExpired
                                                                 ? "bg-gray-200 text-gray-600"
                                                                 : conv.space?.isService
-                                                                ? "bg-teal-100 text-teal-800"
+                                                                ? "bg-[#D1FAE5] text-[#1F6E58]"
                                                                 : "bg-emerald-100 text-emerald-800"
                                                         }`}
                                                     >
@@ -373,7 +373,7 @@ function MessagesContent() {
                                                         Serviciu
                                                     </span>
                                                 )}
-                                                <p className="text-[11px] font-semibold text-[#008080] truncate">
+                                                <p className="text-[11px] font-semibold text-[var(--role-accent)] truncate">
                                                     {conv.space.name}
                                                 </p>
                                             </div>
@@ -406,7 +406,7 @@ function MessagesContent() {
                     ) : (
                         <>
                             {/* Chat Header */}
-                            <div className="p-3 sm:p-3.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 shrink-0">
+                            <div className="p-3 sm:p-3.5 border-b border-[#E2E8F0] dark:border-gray-700 bg-[#F8FAFC] dark:bg-gray-900/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 shrink-0">
                                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                     {/* Mobile Back Button to conversation list */}
                                     <Button
@@ -418,15 +418,21 @@ function MessagesContent() {
                                     >
                                         <ArrowLeft className="w-5 h-5 text-gray-700" />
                                     </Button>
-                                    <div className="w-10 h-10 rounded-2xl bg-teal-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm text-sm">
+                                    <div className="w-10 h-10 rounded-2xl bg-[var(--role-accent)] text-white font-bold flex items-center justify-center shrink-0 shadow-sm text-sm role-transition">
                                         {(currentConversation.otherParty?.name?.[0] || (role === "ADMIN" ? currentConversation.otherParty?.email?.[0] : null) || (currentConversation.isUserOwner ? "C" : "G")).toUpperCase()}
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h2 className="text-sm font-black text-gray-900 dark:text-gray-100 truncate">
+                                            <h2 className="text-sm font-black text-[#111827] dark:text-gray-100 truncate">
                                                 {currentConversation.otherParty?.name || (role === "ADMIN" ? currentConversation.otherParty?.email : null) || (currentConversation.isUserOwner ? (t("renter.roleBadge") || "Client") : (t("owner.roleBadge") || "Gazdă"))}
                                             </h2>
-                                            <span className="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                                            <span className={`shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                                                currentConversation.isUserOwner
+                                                    ? "bg-[#E0F2F3] text-[#0F5C66]"
+                                                    : currentConversation.space?.isService
+                                                    ? "bg-[#D1FAE5] text-[#1F6E58]"
+                                                    : "bg-[#DBEAFE] text-[#1E3A8A]"
+                                            }`}>
                                                 {currentConversation.isUserOwner
                                                     ? (t("renter.roleBadge") || "Customer")
                                                     : currentConversation.space?.isService
@@ -454,8 +460,8 @@ function MessagesContent() {
                                                 : "Închis (+48h după check-out)"}
                                         </span>
                                     ) : currentConversation.space?.isService ? (
-                                        <span className="inline-flex items-center gap-1 max-w-full leading-tight text-[10px] font-extrabold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
-                                            <CheckCircle2 className="w-3 h-3 shrink-0 text-teal-600" />
+                                        <span className="inline-flex items-center gap-1 max-w-full leading-tight text-[10px] font-extrabold text-[#1F6E58] bg-[#D1FAE5]/60 border border-[#6EE7B7] px-2.5 py-1 rounded-full">
+                                            <CheckCircle2 className="w-3 h-3 shrink-0 text-[#1F6E58]" />
                                             {t("chat.serviceChatActive") || "Chat Activ (deschis până la 24h după serviciu)"}
                                         </span>
                                     ) : (
@@ -469,26 +475,26 @@ function MessagesContent() {
 
                             {/* Access code reminder banner inside chat - Only for spaces, NEVER for services */}
                             {!currentConversation.space?.isService && (currentConversation.space.accessCode || currentConversation.booking.accessCode) && (
-                                <div className="bg-teal-50 px-4 py-2 border-b border-teal-200 flex items-center justify-between text-xs text-teal-900 shrink-0">
+                                <div className="bg-[var(--role-accent-tint)]/55 px-4 py-2 border-b border-[var(--role-accent-border)] flex items-center justify-between text-xs text-[#111827] shrink-0">
                                     <span className="flex items-center gap-1.5 font-bold">
-                                        <KeyRound className="w-3.5 h-3.5 text-teal-700" />
+                                        <KeyRound className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                                         Cod Acces Spațiu:
                                     </span>
-                                    <span className="font-mono font-black text-teal-950 bg-white px-2 py-0.5 rounded border border-teal-300">
+                                    <span className="font-mono font-black text-[#111827] bg-white px-2 py-0.5 rounded border border-[var(--role-accent-border)]">
                                         {currentConversation.space.accessCode || currentConversation.booking.accessCode}
                                     </span>
                                 </div>
                             )}
 
                             {/* Visual Role Alignment Guide: Strict Profile Layout */}
-                            <div className="bg-slate-100/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold shrink-0">
-                                <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-300">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200 shrink-0" />
+                            <div className="bg-[#F8FAFC] dark:bg-slate-900/60 border-b border-[#E2E8F0] dark:border-slate-800 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold shrink-0">
+                                <div className={`flex items-center gap-1.5 ${currentConversation.space?.isService ? "text-[#1F6E58]" : "text-[#1E3A8A]"} dark:text-slate-200`}>
+                                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${currentConversation.space?.isService ? "bg-[#1F6E58] ring-2 ring-[#6EE7B7]" : "bg-[#1E3A8A] ring-2 ring-[#93C5FD]"}`} />
                                     <span>⬅️ {currentConversation.space?.isService ? "Prestator Serviciu (Stânga)" : "Proprietar / Host (Stânga)"}</span>
                                 </div>
-                                <div className="flex items-center gap-1.5 text-teal-800 dark:text-teal-300">
+                                <div className="flex items-center gap-1.5 text-[#0F5C66] dark:text-slate-200">
                                     <span>Client / Customer (Dreapta) ➡️</span>
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#008080] ring-2 ring-teal-200 shrink-0" />
+                                    <span className="w-2.5 h-2.5 rounded-full bg-[#0F5C66] ring-2 ring-[#99D1D6] shrink-0" />
                                 </div>
                             </div>
 
@@ -507,18 +513,18 @@ function MessagesContent() {
                                         // Automated system reminder (24h or 12h)
                                         if (msg.isAutomated && (msg.automatedType === "REMINDER_24H" || msg.automatedType === "REMINDER_12H")) {
                                             return (
-                                                <div key={msg.id} className="my-2 p-3.5 rounded-2xl bg-teal-50/90 border border-teal-200 shadow-sm max-w-lg mx-auto">
-                                                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase text-teal-800 mb-1.5">
-                                                        <Bot className="w-3.5 h-3.5 text-teal-600" />
+                                                <div key={msg.id} className="my-2 p-3.5 rounded-2xl bg-[var(--role-accent-tint)]/60 border border-[var(--role-accent-border)] shadow-sm max-w-lg mx-auto">
+                                                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase text-[var(--role-accent)] mb-1.5">
+                                                        <Bot className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                                                         <span>
                                                             {msg.automatedType === "REMINDER_24H" ? "Reamintire Automată 24h" : "Reamintire Automată 12h"}
                                                         </span>
-                                                        <span className="text-[9px] text-teal-600 font-semibold">• Trimis pe chat & email client</span>
+                                                        <span className="text-[9px] text-[var(--role-accent)]/80 font-semibold">• Trimis pe chat & email client</span>
                                                     </div>
-                                                    <p className="text-xs text-teal-950 leading-relaxed font-medium">
+                                                    <p className="text-xs text-[#111827] leading-relaxed font-medium">
                                                         {msg.content}
                                                     </p>
-                                                    <div className="text-[9px] text-teal-600 mt-1 text-right">
+                                                    <div className="text-[9px] text-[#4B5563] mt-1 text-right">
                                                         {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                                     </div>
                                                 </div>
@@ -541,8 +547,8 @@ function MessagesContent() {
                                         }
 
                                         // Regular user messages: strictly aligned by profile role
-                                        // Customer: ALWAYS ON THE RIGHT SIDE with distinct teal theme
-                                        // Owner/Service Owner: ALWAYS ON THE LEFT SIDE with distinct slate/indigo theme
+                                        // Customer: ALWAYS ON THE RIGHT SIDE with Deep Petrol (#0F5C66) theme
+                                        // Owner/Service Owner: ALWAYS ON THE LEFT SIDE with Executive Navy (#1E3A8A) or Sage Forest (#1F6E58)
                                         const isCustomerMsg =
                                             msg.senderRole === "CUSTOMER" ||
                                             msg.senderRole === "RENTER" ||
@@ -558,7 +564,7 @@ function MessagesContent() {
 
                                         const isMine = msg.senderId === currentUserId;
 
-                                        // Customer Message Bubble (Always on RIGHT)
+                                        // Customer Message Bubble (Always on RIGHT - Deep Petrol #0F5C66)
                                         if (isCustomerMsg) {
                                             const customerName = msg.sender?.name || (msg.senderId === currentConversation.customerId ? currentConversation.customer?.name : null) || (isMine ? "Tu" : "Client");
                                             return (
@@ -567,19 +573,19 @@ function MessagesContent() {
                                                         <span className="text-[9px] text-gray-400 font-medium">
                                                             {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                                         </span>
-                                                        <span className="text-xs font-bold text-teal-950 dark:text-teal-100">
+                                                        <span className="text-xs font-bold text-[#111827] dark:text-slate-100">
                                                             {customerName}
                                                         </span>
                                                         {isMine && (
-                                                            <span className="text-[10px] font-extrabold text-[#008080] bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200">
+                                                            <span className="text-[10px] font-extrabold text-[#0F5C66] bg-[#E0F2F3] px-1.5 py-0.2 rounded border border-[#99D1D6]">
                                                                 (Tu)
                                                             </span>
                                                         )}
-                                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 shadow-xs">
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#E0F2F3] text-[#0F5C66] border border-[#99D1D6] shadow-xs">
                                                             👤 {t("renter.roleBadge") || "CLIENT"}
                                                         </span>
                                                     </div>
-                                                    <div className="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-xs text-xs sm:text-[13px] leading-relaxed font-medium shadow-md break-words bg-[#008080] text-white border border-teal-600">
+                                                    <div className="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-xs text-xs sm:text-[13px] leading-relaxed font-medium shadow-md break-words bg-[#0F5C66] text-white border border-[#0B4750]">
                                                         {msg.content}
                                                     </div>
                                                 </div>
@@ -588,21 +594,30 @@ function MessagesContent() {
 
                                         // Owner / Service Owner Message Bubble (Always on LEFT)
                                         if (isOwnerMsg) {
-                                            const ownerLabel = currentConversation.space?.isService
+                                            const isSvcOwner = currentConversation.space?.isService || msg.senderRole === "SERVICE_OWNER";
+                                            const ownerLabel = isSvcOwner
                                                 ? (t("service.serviceOwner") || "PRESTATOR SERVICIU")
                                                 : (t("owner.roleBadge") || "PROPRIETAR");
-                                            const ownerName = msg.sender?.name || (msg.senderId === currentConversation.ownerId ? currentConversation.owner?.name : null) || (isMine ? "Tu" : (currentConversation.space?.isService ? "Prestator" : "Proprietar"));
+                                            const ownerName = msg.sender?.name || (msg.senderId === currentConversation.ownerId ? currentConversation.owner?.name : null) || (isMine ? "Tu" : (isSvcOwner ? "Prestator" : "Proprietar"));
                                             return (
                                                 <div key={msg.id} className="flex flex-col items-start my-2.5 w-full">
                                                     <div className="flex items-center justify-start gap-1.5 mb-1 px-1">
-                                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-800 shadow-xs">
+                                                        <span className={`inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full shadow-xs border ${
+                                                            isSvcOwner
+                                                                ? "bg-[#D1FAE5] text-[#1F6E58] border-[#6EE7B7]"
+                                                                : "bg-[#DBEAFE] text-[#1E3A8A] border-[#93C5FD]"
+                                                        }`}>
                                                             🏢 {ownerLabel}
                                                         </span>
-                                                        <span className="text-xs font-bold text-gray-900 dark:text-gray-100">
+                                                        <span className="text-xs font-bold text-[#111827] dark:text-gray-100">
                                                             {ownerName}
                                                         </span>
                                                         {isMine && (
-                                                            <span className="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-200">
+                                                            <span className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded border ${
+                                                                isSvcOwner
+                                                                    ? "text-[#1F6E58] bg-[#D1FAE5]/60 border-[#6EE7B7]"
+                                                                    : "text-[#1E3A8A] bg-[#DBEAFE]/60 border-[#93C5FD]"
+                                                            }`}>
                                                                 (Tu)
                                                             </span>
                                                         )}
@@ -610,7 +625,9 @@ function MessagesContent() {
                                                             {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                                         </span>
                                                     </div>
-                                                    <div className="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tl-xs text-xs sm:text-[13px] leading-relaxed font-medium shadow-md break-words bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-2 border-indigo-200 dark:border-indigo-800">
+                                                    <div className={`max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tl-xs text-xs sm:text-[13px] leading-relaxed font-medium shadow-md break-words bg-[#F8FAFC] dark:bg-slate-800 text-[#111827] dark:text-slate-100 border-2 ${
+                                                        isSvcOwner ? "border-[#6EE7B7]" : "border-[#93C5FD]"
+                                                    }`}>
                                                         {msg.content}
                                                     </div>
                                                 </div>
@@ -665,7 +682,7 @@ function MessagesContent() {
                                     <Button
                                         type="submit"
                                         disabled={!newMessage.trim() || sending}
-                                        className="h-10 px-4 bg-[#008080] hover:bg-[#006F6F] text-white font-bold rounded-xl shrink-0"
+                                        className="h-10 px-4 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl shrink-0 role-transition"
                                     >
                                         <Send className="w-4 h-4 mr-1" />
                                         <span>{t("common.send") || "Trimite"}</span>
@@ -682,7 +699,7 @@ function MessagesContent() {
 
 export default function MessagesPage() {
     return (
-        <Suspense fallback={<div className="p-8 text-center text-teal-700 font-bold">Se încarcă chat-ul...</div>}>
+        <Suspense fallback={<div className="p-8 text-center text-[var(--role-accent)] font-bold">Se încarcă chat-ul...</div>}>
             <MessagesContent />
         </Suspense>
     );

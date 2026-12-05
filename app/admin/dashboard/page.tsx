@@ -306,8 +306,8 @@ export default function AdminDashboard() {
 
     if (loading) {
         return (
-            <div className="p-8 py-12 flex items-center justify-center font-bold text-lg text-[#008080]">
-                <Activity className="animate-spin mr-2 text-[#008080]" /> {t("admin.loadingCenter")}
+            <div className="p-8 py-12 flex items-center justify-center font-bold text-lg text-[var(--role-accent)]">
+                <Activity className="animate-spin mr-2 text-[var(--role-accent)]" /> {t("admin.loadingCenter")}
             </div>
         );
     }
@@ -315,7 +315,7 @@ export default function AdminDashboard() {
         return (
             <div className="p-8 py-12 text-center space-y-4">
                 <p className="text-lg font-bold text-red-600">{t("admin.loadFailed")}</p>
-                <Button onClick={() => { setLoading(true); fetchStats(); }} className="bg-[#008080] hover:bg-[#006666] text-white font-bold">
+                <Button onClick={() => { setLoading(true); fetchStats(); }} className="bg-[#111827] hover:bg-[#1F2937] text-white font-bold">
                     {t("admin.retry")}
                 </Button>
             </div>
@@ -342,10 +342,10 @@ export default function AdminDashboard() {
         const safeLevel = Math.min(7, Math.max(0, Number(level) || 0));
         const pillStyle =
             safeLevel === 7
-                ? "bg-amber-100 text-amber-900 border-amber-300"
+                ? "bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]"
                 : safeLevel > 0
-                ? "bg-teal-900 text-teal-50 border-teal-700"
-                : "bg-teal-50 text-teal-800 border-teal-200";
+                ? "bg-[#111827] text-white border-[#1F2937]"
+                : "bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]";
         return (
             <span
                 className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-black border shrink-0 ${pillStyle}`}
@@ -378,21 +378,21 @@ export default function AdminDashboard() {
                     </p>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full lg:w-auto">
-                    <Card className="bg-blue-50 border-blue-100 p-4">
-                        <p className="text-[10px] font-bold text-blue-600 uppercase">{t("admin.kpi.renterSpend")}</p>
-                        <p className="text-xl font-black text-blue-900">{data.globalFinancials.totalRenterSpend.toLocaleString()} RON</p>
+                    <Card className="bg-[#E0F2F3] border-[#99D1D6] p-4">
+                        <p className="text-[10px] font-bold text-[#0F5C66] uppercase">{t("admin.kpi.renterSpend")}</p>
+                        <p className="text-xl font-black text-[#111827]">{data.globalFinancials.totalRenterSpend.toLocaleString()} RON</p>
                     </Card>
-                    <Card className="bg-violet-50 border-violet-100 p-4">
-                        <p className="text-[10px] font-bold text-violet-600 uppercase">{t("admin.kpi.ownerYield")}</p>
-                        <p className="text-xl font-black text-violet-900">{data.globalFinancials.totalOwnerYield.toLocaleString()} RON</p>
+                    <Card className="bg-[#DBEAFE] border-[#93C5FD] p-4">
+                        <p className="text-[10px] font-bold text-[#1E3A8A] uppercase">{t("admin.kpi.ownerYield")}</p>
+                        <p className="text-xl font-black text-[#111827]">{data.globalFinancials.totalOwnerYield.toLocaleString()} RON</p>
                     </Card>
-                    <Card className="bg-amber-50 border-amber-100 p-4">
-                        <p className="text-[10px] font-bold text-amber-600 uppercase">{t("admin.kpi.adminShare")}</p>
-                        <p className="text-xl font-black text-amber-900">{data.globalFinancials.totalAdminShare.toLocaleString()} RON</p>
+                    <Card className="bg-[#FEF3C7] border-[#FCD34D] p-4">
+                        <p className="text-[10px] font-bold text-[#B45309] uppercase">{t("admin.kpi.adminShare")}</p>
+                        <p className="text-xl font-black text-[#111827]">{data.globalFinancials.totalAdminShare.toLocaleString()} RON</p>
                     </Card>
-                    <Card className="bg-emerald-50 border-emerald-100 p-4">
-                        <p className="text-[10px] font-bold text-emerald-600 uppercase">{t("admin.kpi.activeSpaces")}</p>
-                        <p className="text-xl font-black text-emerald-900">{data.totalSpaces} {t("admin.spacesUnit")}</p>
+                    <Card className="bg-[#D1FAE5] border-[#6EE7B7] p-4">
+                        <p className="text-[10px] font-bold text-[#1F6E58] uppercase">{t("admin.kpi.activeSpaces")}</p>
+                        <p className="text-xl font-black text-[#111827]">{data.totalSpaces} {t("admin.spacesUnit")}</p>
                     </Card>
                 </div>
             </header>
@@ -404,61 +404,61 @@ export default function AdminDashboard() {
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     <Link href="/owner/dashboard/earnings">
-                        <Card className="p-4 hover:border-violet-500 hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-violet-600">
+                        <Card className="p-4 hover:border-[#1E3A8A] hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-[#1E3A8A]">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-xs font-bold text-violet-600 uppercase">{t("admin.card.ownerDashboard")}</p>
-                                    <p className="text-base font-black text-gray-900 mt-0.5">{t("admin.card.earningsGraphs")}</p>
+                                    <p className="text-xs font-bold text-[#1E3A8A] uppercase">{t("admin.card.ownerDashboard")}</p>
+                                    <p className="text-base font-black text-[#111827] mt-0.5">{t("admin.card.earningsGraphs")}</p>
                                 </div>
-                                <DollarSign className="w-6 h-6 text-violet-600" />
+                                <DollarSign className="w-6 h-6 text-[#1E3A8A]" />
                             </div>
                         </Card>
                     </Link>
 
                     <Link href="/owner/intelligence">
-                        <Card className="p-4 hover:border-indigo-500 hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-indigo-600">
+                        <Card className="p-4 hover:border-[#111827] hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-[#111827]">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-xs font-bold text-indigo-600 uppercase">{t("admin.card.aiForecast")}</p>
-                                    <p className="text-base font-black text-gray-900 mt-0.5">{t("admin.card.ownerIntelligence")}</p>
+                                    <p className="text-xs font-bold text-[#111827] uppercase">{t("admin.card.aiForecast")}</p>
+                                    <p className="text-base font-black text-[#111827] mt-0.5">{t("admin.card.ownerIntelligence")}</p>
                                 </div>
-                                <BarChart3 className="w-6 h-6 text-indigo-600" />
+                                <BarChart3 className="w-6 h-6 text-[#111827]" />
                             </div>
                         </Card>
                     </Link>
 
                     <Link href="/owner/dashboard/listings">
-                        <Card className="p-4 hover:border-teal-500 hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-[#008080]">
+                        <Card className="p-4 hover:border-[#1F6E58] hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-[#1F6E58]">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-xs font-bold text-[#008080] uppercase">{t("admin.card.allSpaces")} ({data.totalSpaces})</p>
-                                    <p className="text-base font-black text-gray-900 mt-0.5">{t("admin.card.listingsManager")}</p>
+                                    <p className="text-xs font-bold text-[#1F6E58] uppercase">{t("admin.card.allSpaces")} ({data.totalSpaces})</p>
+                                    <p className="text-base font-black text-[#111827] mt-0.5">{t("admin.card.listingsManager")}</p>
                                 </div>
-                                <Building2 className="w-6 h-6 text-[#008080]" />
+                                <Building2 className="w-6 h-6 text-[#1F6E58]" />
                             </div>
                         </Card>
                     </Link>
 
                     <Link href="/owner/dashboard/bookings">
-                        <Card className="p-4 hover:border-amber-500 hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-amber-500">
+                        <Card className="p-4 hover:border-[#D97706] hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-[#D97706]">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-xs font-bold text-amber-600 uppercase">{t("admin.card.hostReservations")}</p>
-                                    <p className="text-base font-black text-gray-900 mt-0.5">{t("admin.card.ownerBookings")}</p>
+                                    <p className="text-xs font-bold text-[#B45309] uppercase">{t("admin.card.hostReservations")}</p>
+                                    <p className="text-base font-black text-[#111827] mt-0.5">{t("admin.card.ownerBookings")}</p>
                                 </div>
-                                <Calendar className="w-6 h-6 text-amber-600" />
+                                <Calendar className="w-6 h-6 text-[#D97706]" />
                             </div>
                         </Card>
                     </Link>
 
                     <Link href="/dashboard">
-                        <Card className="p-4 hover:border-blue-500 hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-blue-600">
+                        <Card className="p-4 hover:border-[#0F5C66] hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-[#0F5C66]">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-xs font-bold text-blue-600 uppercase">{t("admin.card.renterPortal")}</p>
-                                    <p className="text-base font-black text-gray-900 mt-0.5">{t("admin.card.renterBookings")}</p>
+                                    <p className="text-xs font-bold text-[#0F5C66] uppercase">{t("admin.card.renterPortal")}</p>
+                                    <p className="text-base font-black text-[#111827] mt-0.5">{t("admin.card.renterBookings")}</p>
                                 </div>
-                                <UserCircle className="w-6 h-6 text-blue-600" />
+                                <UserCircle className="w-6 h-6 text-[#0F5C66]" />
                             </div>
                         </Card>
                     </Link>
@@ -467,14 +467,14 @@ export default function AdminDashboard() {
 
             {/* ADMIN ONLY: Public Inquiries & Fraud Reports Chat Box */}
             {isAdmin && (
-                <Card className="border-2 border-teal-200 shadow-2xl p-6 bg-white dark:bg-gray-950">
+                <Card className="border border-[#CBD5E1] shadow-xl p-6 bg-white dark:bg-gray-950">
                     <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b">
                         <div>
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-[11px] font-black uppercase tracking-wider mb-1.5 border border-teal-300">
-                                <MessageSquare className="w-3.5 h-3.5 text-teal-700" />
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-black uppercase tracking-wider mb-1.5 border border-[#FCD34D]">
+                                <MessageSquare className="w-3.5 h-3.5 text-[#D97706]" />
                                 <span>{t("admin.inquiriesBadge") || "Mesaje Suport & Raportări Fraudă (Exclusiv Admin)"}</span>
                             </div>
-                            <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-gray-100">
+                            <h2 className="text-xl sm:text-2xl font-black text-[#111827] dark:text-gray-100">
                                 {t("admin.inquiriesTitle") || "Căsuță Mesaje Vizitatori & Utilizatori"}
                             </h2>
                             <p className="text-xs text-gray-500 mt-0.5">
@@ -502,7 +502,7 @@ export default function AdminDashboard() {
                                 variant="outline"
                                 size="sm"
                                 onClick={fetchInquiries}
-                                className="h-9 px-2 text-gray-500 hover:text-teal-700"
+                                className="h-9 px-2 text-gray-500 hover:text-[#111827]"
                                 title="Reîmprospătează"
                             >
                                 <Activity className="w-4 h-4" />
@@ -529,8 +529,8 @@ export default function AdminDashboard() {
                                             !inq.isSeen
                                                 ? isFraud
                                                     ? "bg-red-50/70 border-red-300 shadow-md ring-2 ring-red-400/30"
-                                                    : "bg-teal-50/60 border-teal-300 shadow-md ring-2 ring-teal-400/20"
-                                                : "bg-white dark:bg-gray-900 border-gray-200"
+                                                    : "bg-[#FEF3C7]/45 border-[#FCD34D] shadow-md ring-2 ring-[#D97706]/20"
+                                                : "bg-white dark:bg-gray-900 border-[#E2E8F0]"
                                         }`}
                                     >
                                         <div className="space-y-2.5">
@@ -571,7 +571,7 @@ export default function AdminDashboard() {
 
                                             <div className="space-y-1 text-[11px] text-gray-500">
                                                 <div className="flex items-center gap-1 font-mono text-gray-700 dark:text-gray-300">
-                                                    <Mail className="w-3 h-3 text-teal-600 shrink-0" />
+                                                    <Mail className="w-3 h-3 text-[#D97706] shrink-0" />
                                                     <span className="truncate font-bold">{inq.email}</span>
                                                 </div>
                                                 <div className="flex items-center justify-between text-[10px] text-gray-400">
@@ -614,7 +614,7 @@ export default function AdminDashboard() {
                                                     setReplyingInquiry(inq);
                                                     setAdminReplyText("");
                                                 }}
-                                                className="h-7 text-[11px] font-bold bg-[#008080] hover:bg-[#006F6F] text-white"
+                                                className="h-7 text-[11px] font-bold bg-[#111827] hover:bg-[#D97706] text-white transition-colors"
                                             >
                                                 <Send className="w-3 h-3 mr-1" />
                                                 Răspunde
@@ -725,7 +725,7 @@ export default function AdminDashboard() {
                                                 </span>
                                                 <Link
                                                     href={`/spaces/${item.spaceId}`}
-                                                    className="text-lg font-black text-gray-900 hover:text-[#008080] transition-colors inline-flex items-center gap-1.5"
+                                                    className="text-lg font-black text-gray-900 hover:text-[#D97706] transition-colors inline-flex items-center gap-1.5"
                                                 >
                                                     {item.spaceName}
                                                     <ExternalLink className="w-3.5 h-3.5 text-gray-400" />
@@ -798,11 +798,11 @@ export default function AdminDashboard() {
 
                 {/* Selected Profile Inspector Drawer / Card */}
                 {selectedProfile && (
-                    <Card className="border-2 border-[#008080] shadow-2xl bg-gradient-to-br from-white to-teal-50/30 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                        <CardHeader className="bg-[#008080] text-white flex flex-row items-center justify-between py-4 px-6">
+                    <Card className="border-2 border-[#111827] shadow-2xl bg-gradient-to-br from-white to-[#F8FAFC] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                        <CardHeader className="bg-[#111827] text-white flex flex-row items-center justify-between py-4 px-6">
                             <div className="flex items-center gap-3">
-                                <Avatar className="h-11 w-11 border-2 border-white">
-                                    <AvatarFallback className="bg-white text-[#008080] font-black">
+                                <Avatar className="h-11 w-11 border-2 border-[#F59E0B]">
+                                    <AvatarFallback className="bg-white text-[#111827] font-black">
                                         {selectedProfile.name?.[0] || "U"}
                                     </AvatarFallback>
                                 </Avatar>
@@ -811,11 +811,11 @@ export default function AdminDashboard() {
                                         <CardTitle className="text-xl font-black text-white">
                                             {selectedProfile.name}
                                         </CardTitle>
-                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-gray-950">
+                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#F59E0B] text-gray-950">
                                             {selectedProfile.role}
                                         </span>
                                         {selectedProfile.role !== "ADMIN" && (
-                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black bg-white/95 text-teal-900 px-2 py-0.5 rounded-full border border-teal-200 shadow-xs">
+                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black bg-white/95 text-[#111827] px-2 py-0.5 rounded-full border border-[#CBD5E1] shadow-xs">
                                                 <DarkerGenieBadge level={selectedProfile.genieLevel ?? 0} size="sm" showTooltip={false} className="!w-5 !h-5" />
                                                 <span>{t("admin.field.genieLevel") || "Genie Level"} {selectedProfile.genieLevel ?? 0}</span>
                                             </span>
@@ -826,13 +826,13 @@ export default function AdminDashboard() {
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-xs text-teal-100 font-mono">{selectedProfile.email} • ID: {selectedProfile.id}</p>
+                                    <p className="text-xs text-slate-300 font-mono">{selectedProfile.email} • ID: {selectedProfile.id}</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
                                 {(selectedProfile.role === "OWNER" || selectedProfile.role === "SERVICE_OWNER") && (
                                     <Link href={`/owner/dashboard/earnings?userId=${selectedProfile.id}`}>
-                                        <Button size="sm" className="bg-amber-400 hover:bg-amber-300 text-gray-950 font-black">
+                                        <Button size="sm" className="bg-[#F59E0B] hover:bg-[#D97706] text-gray-950 font-black">
                                             <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
                                             {t("admin.openOwnerDashboard")}
                                         </Button>
@@ -840,7 +840,7 @@ export default function AdminDashboard() {
                                 )}
                                 {selectedProfile.role === "RENTER" && (
                                     <Link href={`/dashboard?userId=${selectedProfile.id}`}>
-                                        <Button size="sm" className="bg-amber-400 hover:bg-amber-300 text-gray-950 font-black">
+                                        <Button size="sm" className="bg-[#F59E0B] hover:bg-[#D97706] text-gray-950 font-black">
                                             <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
                                             {t("admin.openRenterDashboard")}
                                         </Button>
@@ -863,19 +863,19 @@ export default function AdminDashboard() {
                                     <p className="text-sm font-black text-gray-900">{selectedProfile.role}</p>
                                 </div>
                                 {selectedProfile.role !== "ADMIN" && (
-                                    <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200">
-                                        <p className="text-[10px] font-bold text-teal-700 uppercase">{t("admin.field.genieLevel") || "Genie Level"}</p>
-                                        <p className="text-sm font-black text-teal-900">
+                                    <div className="p-3 rounded-xl bg-[#FEF3C7]/60 border border-[#FCD34D]">
+                                        <p className="text-[10px] font-bold text-[#92400E] uppercase">{t("admin.field.genieLevel") || "Genie Level"}</p>
+                                        <p className="text-sm font-black text-[#111827]">
                                             Lv. {selectedProfile.genieLevel ?? 0}
                                         </p>
-                                        <p className="text-[10px] font-semibold text-teal-700">
+                                        <p className="text-[10px] font-semibold text-[#B45309]">
                                             {selectedProfile.confirmedReferrals ?? 0} {t("admin.confirmedReferralsShort") || "confirmed referrals"}
                                         </p>
                                     </div>
                                 )}
                                 <div className="p-3 rounded-xl bg-white border">
                                     <p className="text-[10px] font-bold text-gray-400 uppercase">{t("admin.field.subscription")}</p>
-                                    <p className="text-sm font-black text-violet-700">{selectedProfile.subscriptionTier}</p>
+                                    <p className="text-sm font-black text-[#1E3A8A]">{selectedProfile.subscriptionTier}</p>
                                 </div>
                                 <div className="p-3 rounded-xl bg-white border">
                                     <p className="text-[10px] font-bold text-gray-400 uppercase">{t("admin.field.phone")}</p>
@@ -883,7 +883,7 @@ export default function AdminDashboard() {
                                 </div>
                                 <div className="p-3 rounded-xl bg-white border">
                                     <p className="text-[10px] font-bold text-gray-400 uppercase">{t("admin.field.spacesListed")}</p>
-                                    <p className="text-sm font-black text-[#008080]">{selectedProfile.spacesCount}</p>
+                                    <p className="text-sm font-black text-[#0F5C66]">{selectedProfile.spacesCount}</p>
                                 </div>
                                 <div className="p-3 rounded-xl bg-white border">
                                     <p className="text-[10px] font-bold text-gray-400 uppercase">{t("admin.field.bookingsCount")}</p>
@@ -908,13 +908,13 @@ export default function AdminDashboard() {
                                     </h4>
                                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                         {selectedProfile.ownedSpaces.map((sp) => (
-                                            <div key={sp.id} className="p-3 rounded-xl bg-white border hover:border-[#008080] transition-colors flex justify-between items-center group">
+                                            <div key={sp.id} className="p-3 rounded-xl bg-white border hover:border-[#D97706] transition-colors flex justify-between items-center group">
                                                 <Link href={`/spaces/${sp.id}`} className="flex-1 min-w-0 pr-2">
                                                     <p className="text-xs font-bold text-gray-900 truncate">{sp.name}</p>
                                                     <p className="text-[10px] text-gray-500">{sp.city} • {sp.capacity} {t("explore.ppl")}</p>
                                                 </Link>
                                                 <div className="flex items-center gap-2 shrink-0">
-                                                    <span className="text-xs font-black text-[#008080]">{sp.hourlyRate} RON/{t("explore.perHour")}</span>
+                                                    <span className="text-xs font-black text-[#0F5C66]">{sp.hourlyRate} RON/{t("explore.perHour")}</span>
                                                     <button
                                                         onClick={async (e) => {
                                                             e.stopPropagation();
@@ -1034,25 +1034,25 @@ export default function AdminDashboard() {
                     </Card>
 
                     {/* Owners */}
-                    <Card className="border-none shadow-xl border-t-4 border-t-violet-500 overflow-hidden">
-                        <CardHeader className="bg-violet-50/50">
+                    <Card className="border-none shadow-xl border-t-4 border-t-[#1E3A8A] overflow-hidden">
+                        <CardHeader className="bg-[#DBEAFE]/50">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <CardTitle className="text-2xl font-black text-violet-900">{t("admin.col.owners")}</CardTitle>
-                                    <CardDescription className="font-bold text-violet-600">
+                                    <CardTitle className="text-2xl font-black text-[#1E3A8A]">{t("admin.col.owners")}</CardTitle>
+                                    <CardDescription className="font-bold text-[#1E3A8A]">
                                         {filteredOwners.length} {t("admin.col.profiles")}
                                     </CardDescription>
                                 </div>
-                                <Home className="w-8 h-8 text-violet-500" />
+                                <Home className="w-8 h-8 text-[#1E3A8A]" />
                             </div>
                         </CardHeader>
                         <CardContent className="p-0">
                             <div className="max-h-[380px] overflow-y-auto divide-y">
                                 {filteredOwners.map((u) => (
-                                    <div key={u.id} className="p-4 hover:bg-violet-50/30 flex items-center justify-between gap-2 transition-colors">
+                                    <div key={u.id} className="p-4 hover:bg-[#DBEAFE]/30 flex items-center justify-between gap-2 transition-colors">
                                         <div className="flex items-center gap-3 min-w-0">
                                             <Avatar className="h-9 w-9">
-                                                <AvatarFallback className="bg-violet-100 text-violet-700 text-xs font-bold">
+                                                <AvatarFallback className="bg-[#DBEAFE] text-[#1E3A8A] text-xs font-bold">
                                                     {u.name?.[0] || "O"}
                                                 </AvatarFallback>
                                             </Avatar>
@@ -1061,13 +1061,13 @@ export default function AdminDashboard() {
                                                     <p className="text-xs font-bold text-gray-900 truncate">{u.name}</p>
                                                     {renderGenieLevelPill(u.genieLevel ?? 0, u.confirmedReferrals)}
                                                     {u.role === "SERVICE_OWNER" && (
-                                                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-[#D1FAE5] text-[#1F6E58] border border-[#6EE7B7]">
                                                             Service
                                                         </span>
                                                     )}
                                                 </div>
                                                 <p className="text-[11px] text-gray-500 truncate">{u.email}</p>
-                                                <p className="text-[10px] text-violet-600 font-semibold">
+                                                <p className="text-[10px] text-[#1E3A8A] font-semibold">
                                                     {u.spacesCount} {t("admin.spacesLower")} • {u.totalOwnerEarned.toLocaleString()} RON {t("admin.yieldLower")}
                                                 </p>
                                             </div>
@@ -1083,7 +1083,7 @@ export default function AdminDashboard() {
                                                 {t("admin.profileBtn")}
                                             </Button>
                                             <Link href={`/owner/dashboard/earnings?userId=${u.id}`}>
-                                                <Button size="sm" className="h-8 px-2.5 text-[11px] font-bold bg-violet-600 hover:bg-violet-700 text-white">
+                                                <Button size="sm" className="h-8 px-2.5 text-[11px] font-bold bg-[#1E3A8A] hover:bg-[#172E6E] text-white">
                                                     <ExternalLink className="w-3.5 h-3.5" />
                                                 </Button>
                                             </Link>
@@ -1143,11 +1143,11 @@ export default function AdminDashboard() {
             </section>
 
             {/* CORRELATION GRAPH: Profiles (Customers & Owners) vs. Genie Level */}
-            <Card id="genie-correlation-graph" className="border-2 border-teal-100 shadow-2xl p-6 bg-white dark:bg-gray-950">
+            <Card id="genie-correlation-graph" className="border border-[#CBD5E1] shadow-xl p-6 bg-white dark:bg-gray-950">
                 <div className="mb-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
                     <div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-[#006F6F] text-[11px] font-black uppercase tracking-wider mb-2 border border-teal-200">
-                            <Sparkles className="w-3.5 h-3.5 text-[#008080]" />
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-black uppercase tracking-wider mb-2 border border-[#FCD34D]">
+                            <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
                             {t("admin.graphGenie.badge") || "Profiles × Genie Progression"}
                         </div>
                         <CardTitle className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
@@ -1158,21 +1158,21 @@ export default function AdminDashboard() {
                         </CardDescription>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full xl:w-auto">
-                        <div className="px-3.5 py-2.5 rounded-2xl bg-teal-50 border border-teal-200 text-right">
-                            <p className="text-[10px] uppercase font-bold text-teal-700">{t("admin.graphGenie.eligibleProfiles") || "Tracked Profiles"}</p>
-                            <p className="text-xl font-black text-teal-900">{data.genieSummary?.totalEligibleProfiles ?? (data.users.renters.length + data.users.owners.length)}</p>
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-right">
+                            <p className="text-[10px] uppercase font-bold text-[#4B5563]">{t("admin.graphGenie.eligibleProfiles") || "Tracked Profiles"}</p>
+                            <p className="text-xl font-black text-[#111827]">{data.genieSummary?.totalEligibleProfiles ?? (data.users.renters.length + data.users.owners.length)}</p>
                         </div>
-                        <div className="px-3.5 py-2.5 rounded-2xl bg-blue-50 border border-blue-200 text-right">
-                            <p className="text-[10px] uppercase font-bold text-blue-600">{t("admin.graphGenie.avgCustomer") || "Avg Customer Lv."}</p>
-                            <p className="text-xl font-black text-blue-900">Lv. {data.genieSummary?.avgCustomerLevel ?? 0}</p>
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-[#E0F2F3] border border-[#99D1D6] text-right">
+                            <p className="text-[10px] uppercase font-bold text-[#0F5C66]">{t("admin.graphGenie.avgCustomer") || "Avg Customer Lv."}</p>
+                            <p className="text-xl font-black text-[#111827]">Lv. {data.genieSummary?.avgCustomerLevel ?? 0}</p>
                         </div>
-                        <div className="px-3.5 py-2.5 rounded-2xl bg-violet-50 border border-violet-200 text-right">
-                            <p className="text-[10px] uppercase font-bold text-violet-600">{t("admin.graphGenie.avgOwner") || "Avg Owner Lv."}</p>
-                            <p className="text-xl font-black text-violet-900">Lv. {data.genieSummary?.avgOwnerLevel ?? 0}</p>
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-[#DBEAFE] border border-[#93C5FD] text-right">
+                            <p className="text-[10px] uppercase font-bold text-[#1E3A8A]">{t("admin.graphGenie.avgOwner") || "Avg Owner Lv."}</p>
+                            <p className="text-xl font-black text-[#111827]">Lv. {data.genieSummary?.avgOwnerLevel ?? 0}</p>
                         </div>
-                        <div className="px-3.5 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-right">
-                            <p className="text-[10px] uppercase font-bold text-amber-700">{t("admin.graphGenie.highestLevel") || "Highest Level"}</p>
-                            <p className="text-xl font-black text-amber-900">Lv. {data.genieSummary?.highestGenieLevel ?? 0}</p>
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-[#FEF3C7] border border-[#FCD34D] text-right">
+                            <p className="text-[10px] uppercase font-bold text-[#B45309]">{t("admin.graphGenie.highestLevel") || "Highest Level"}</p>
+                            <p className="text-xl font-black text-[#111827]">Lv. {data.genieSummary?.highestGenieLevel ?? 0}</p>
                         </div>
                     </div>
                 </div>
@@ -1193,23 +1193,23 @@ export default function AdminDashboard() {
                                         return names.length > 5 ? `${shown} (+${names.length - 5})` : shown;
                                     };
                                     return (
-                                        <div className="bg-white p-4 rounded-2xl shadow-2xl border border-teal-200 space-y-2 text-xs max-w-xs">
+                                        <div className="bg-white p-4 rounded-2xl shadow-2xl border border-[#CBD5E1] space-y-2 text-xs max-w-xs">
                                             <div className="flex items-center justify-between gap-3 border-b border-gray-100 pb-1.5">
-                                                <span className="font-black text-sm text-gray-900">
+                                                <span className="font-black text-sm text-[#111827]">
                                                     {t("admin.field.genieLevel") || "Genie Level"} {item.level}
                                                 </span>
-                                                <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-black text-[10px]">
+                                                <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] font-black text-[10px]">
                                                     {item.totalProfiles} {t("admin.graphGenie.totalAtLevel") || "Total profiles"}
                                                 </span>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="font-bold text-blue-700">
+                                                <p className="font-bold text-[#0F5C66]">
                                                     {t("admin.graphGenie.legendCustomers") || "Customers"}: {item.customers}
                                                 </p>
                                                 <p className="text-[11px] text-gray-600 leading-snug">{renderNames(item.customerNames)}</p>
                                             </div>
                                             <div className="space-y-1 pt-1 border-t border-gray-100">
-                                                <p className="font-bold text-violet-700">
+                                                <p className="font-bold text-[#1E3A8A]">
                                                     {t("admin.graphGenie.legendOwners") || "Owners"}: {item.owners}
                                                 </p>
                                                 <p className="text-[11px] text-gray-600 leading-snug">{renderNames(item.ownerNames)}</p>
@@ -1219,19 +1219,19 @@ export default function AdminDashboard() {
                                 }}
                             />
                             <Legend verticalAlign="top" align="center" iconType="circle" wrapperStyle={{ paddingBottom: "20px" }} />
-                            <Bar dataKey="customers" name={t("admin.graphGenie.legendCustomers") || "Customers"} fill="#3b82f6" radius={[6, 6, 0, 0]} barSize={26} />
-                            <Bar dataKey="owners" name={t("admin.graphGenie.legendOwners") || "Owners"} fill="#8b5cf6" radius={[6, 6, 0, 0]} barSize={26} />
+                            <Bar dataKey="customers" name={t("admin.graphGenie.legendCustomers") || "Customers"} fill="#0F5C66" radius={[6, 6, 0, 0]} barSize={26} />
+                            <Bar dataKey="owners" name={t("admin.graphGenie.legendOwners") || "Owners"} fill="#1E3A8A" radius={[6, 6, 0, 0]} barSize={26} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
             </Card>
 
             {/* WEBSITE TRAFFIC ANALYTICS: Built-in GDPR PageView Stats + GA4 Status */}
-            <Card id="site-traffic" className="scroll-mt-32 border-2 border-teal-200 shadow-2xl p-6 bg-white dark:bg-gray-950">
+            <Card id="site-traffic" className="scroll-mt-32 border border-[#CBD5E1] shadow-xl p-6 bg-white dark:bg-gray-950">
                 <div className="mb-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
                     <div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-[#006F6F] text-[11px] font-black uppercase tracking-wider mb-2 border border-teal-200">
-                            <Globe className="w-3.5 h-3.5 text-[#008080]" />
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-black uppercase tracking-wider mb-2 border border-[#FCD34D]">
+                            <Globe className="w-3.5 h-3.5 text-[#D97706]" />
                             {t("admin.traffic.badge") || "Website Traffic Analytics"}
                         </div>
                         <CardTitle className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
@@ -1263,7 +1263,7 @@ export default function AdminDashboard() {
                             href="https://analytics.google.com/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#008080] hover:bg-[#006F6F] text-white text-xs font-bold transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#111827] hover:bg-[#D97706] text-white text-xs font-bold transition-colors"
                         >
                             <span>{t("admin.traffic.openGa4") || "Open Google Analytics"}</span>
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -1273,21 +1273,21 @@ export default function AdminDashboard() {
 
                 {/* 4 Traffic KPI Tiles */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div className="p-4 rounded-2xl bg-teal-50/80 border border-teal-200">
-                        <p className="text-[10px] font-bold uppercase text-teal-700">{t("admin.traffic.viewsToday") || "Views Today"}</p>
-                        <p className="text-2xl font-black text-teal-950 mt-0.5">{(data.siteTraffic?.viewsToday ?? 0).toLocaleString()}</p>
+                    <div className="p-4 rounded-2xl bg-[#E0F2F3] border border-[#99D1D6]">
+                        <p className="text-[10px] font-bold uppercase text-[#0F5C66]">{t("admin.traffic.viewsToday") || "Views Today"}</p>
+                        <p className="text-2xl font-black text-[#111827] mt-0.5">{(data.siteTraffic?.viewsToday ?? 0).toLocaleString()}</p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-blue-50/80 border border-blue-200">
-                        <p className="text-[10px] font-bold uppercase text-blue-700">{t("admin.traffic.views30d") || "Views (30d)"}</p>
-                        <p className="text-2xl font-black text-blue-950 mt-0.5">{(data.siteTraffic?.viewsLast30Days ?? 0).toLocaleString()}</p>
+                    <div className="p-4 rounded-2xl bg-[#DBEAFE] border border-[#93C5FD]">
+                        <p className="text-[10px] font-bold uppercase text-[#1E3A8A]">{t("admin.traffic.views30d") || "Views (30d)"}</p>
+                        <p className="text-2xl font-black text-[#111827] mt-0.5">{(data.siteTraffic?.viewsLast30Days ?? 0).toLocaleString()}</p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-violet-50/80 border border-violet-200">
-                        <p className="text-[10px] font-bold uppercase text-violet-700">{t("admin.traffic.uniqueVisitors") || "Unique Visitors (30d)"}</p>
-                        <p className="text-2xl font-black text-violet-950 mt-0.5">{(data.siteTraffic?.uniqueVisitors30d ?? 0).toLocaleString()}</p>
+                    <div className="p-4 rounded-2xl bg-[#D1FAE5] border border-[#6EE7B7]">
+                        <p className="text-[10px] font-bold uppercase text-[#1F6E58]">{t("admin.traffic.uniqueVisitors") || "Unique Visitors (30d)"}</p>
+                        <p className="text-2xl font-black text-[#111827] mt-0.5">{(data.siteTraffic?.uniqueVisitors30d ?? 0).toLocaleString()}</p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                    <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
                         <p className="text-[10px] font-bold uppercase text-gray-500">{t("admin.traffic.allTimeViews") || "All-Time Views"}</p>
-                        <p className="text-2xl font-black text-gray-900 mt-0.5">{(data.siteTraffic?.totalPageViews ?? 0).toLocaleString()}</p>
+                        <p className="text-2xl font-black text-[#111827] mt-0.5">{(data.siteTraffic?.totalPageViews ?? 0).toLocaleString()}</p>
                     </div>
                 </div>
 
@@ -1304,16 +1304,16 @@ export default function AdminDashboard() {
                                 type="monotone"
                                 dataKey="pageViews"
                                 name={t("admin.traffic.legendViews") || "Page Views"}
-                                stroke="#008080"
-                                fill="#ccfbf1"
+                                stroke="#0F5C66"
+                                fill="#E0F2F3"
                                 strokeWidth={2.5}
                             />
                             <Area
                                 type="monotone"
                                 dataKey="uniqueVisitors"
                                 name={t("admin.traffic.legendVisitors") || "Unique Visitors"}
-                                stroke="#3b82f6"
-                                fill="#dbeafe"
+                                stroke="#1E3A8A"
+                                fill="#DBEAFE"
                                 strokeWidth={2.5}
                             />
                         </AreaChart>
@@ -1327,7 +1327,7 @@ export default function AdminDashboard() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div className="p-4 rounded-2xl bg-gray-50/70 border border-gray-200 space-y-3">
+                        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
                             <h3 className="text-xs font-black uppercase tracking-wider text-gray-700">
                                 {t("admin.traffic.topPages") || "Top Visited Pages"}
                             </h3>
@@ -1338,13 +1338,13 @@ export default function AdminDashboard() {
                                     return (
                                         <div key={tp.path} className="space-y-1">
                                             <div className="flex items-center justify-between text-xs">
-                                                <span className="font-mono font-bold text-gray-900 truncate pr-3">{tp.path}</span>
-                                                <span className="font-bold text-[#008080] shrink-0">
+                                                <span className="font-mono font-bold text-[#111827] truncate pr-3">{tp.path}</span>
+                                                <span className="font-bold text-[#0F5C66] shrink-0">
                                                     {tp.views} ({tp.uniqueVisitors} uniq)
                                                 </span>
                                             </div>
-                                            <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
-                                                <div className="h-full bg-[#008080] rounded-full" style={{ width: `${pct}%` }} />
+                                            <div className="h-2 w-full bg-[#E2E8F0] rounded-full overflow-hidden">
+                                                <div className="h-full bg-[#0F5C66] rounded-full" style={{ width: `${pct}%` }} />
                                             </div>
                                         </div>
                                     );
@@ -1352,7 +1352,7 @@ export default function AdminDashboard() {
                             </div>
                         </div>
 
-                        <div className="p-4 rounded-2xl bg-gray-50/70 border border-gray-200 space-y-4">
+                        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
                             <div className="space-y-2">
                                 <h3 className="text-xs font-black uppercase tracking-wider text-gray-700">
                                     {t("admin.traffic.topSources") || "Traffic Sources"}
@@ -1361,7 +1361,7 @@ export default function AdminDashboard() {
                                     {(data.siteTraffic?.topReferrers || []).map((ref) => (
                                         <div key={ref.source} className="flex items-center justify-between text-xs px-3 py-1.5 rounded-xl bg-white border border-gray-200">
                                             <span className="font-semibold text-gray-800 truncate">{ref.source}</span>
-                                            <span className="font-black text-blue-700">{ref.views}</span>
+                                            <span className="font-black text-[#1E3A8A]">{ref.views}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -1373,21 +1373,21 @@ export default function AdminDashboard() {
                                 </h3>
                                 <div className="grid grid-cols-3 gap-2.5 text-xs">
                                     <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
-                                        <Monitor className="w-4 h-4 text-[#008080]" />
+                                        <Monitor className="w-4 h-4 text-[#0F5C66]" />
                                         <div>
                                             <p className="text-[10px] text-gray-400 font-bold uppercase">Desktop</p>
                                             <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.desktop ?? 0}</p>
                                         </div>
                                     </div>
                                     <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
-                                        <Smartphone className="w-4 h-4 text-blue-600" />
+                                        <Smartphone className="w-4 h-4 text-[#1E3A8A]" />
                                         <div>
                                             <p className="text-[10px] text-gray-400 font-bold uppercase">Mobile</p>
                                             <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.mobile ?? 0}</p>
                                         </div>
                                     </div>
                                     <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
-                                        <Tablet className="w-4 h-4 text-violet-600" />
+                                        <Tablet className="w-4 h-4 text-[#1F6E58]" />
                                         <div>
                                             <p className="text-[10px] text-gray-400 font-bold uppercase">Tablet</p>
                                             <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.tablet ?? 0}</p>
@@ -1456,9 +1456,9 @@ export default function AdminDashboard() {
                                 contentStyle={{ borderRadius: "16px", border: "none", boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1)" }}
                             />
                             <Legend verticalAlign="top" align="center" iconType="circle" wrapperStyle={{ paddingBottom: "24px" }} />
-                            <Bar dataKey="renterRevenue" name={t("admin.graph2.legendRenter")} fill="#3b82f6" radius={[6, 6, 0, 0]} />
-                            <Bar dataKey="ownerRevenue" name={t("admin.graph2.legendOwner")} fill="#8b5cf6" radius={[6, 6, 0, 0]} />
-                            <Bar dataKey="adminRevenue" name={t("admin.graph2.legendAdmin")} fill="#f59e0b" radius={[6, 6, 0, 0]} />
+                            <Bar dataKey="renterRevenue" name={t("admin.graph2.legendRenter")} fill="#0F5C66" radius={[6, 6, 0, 0]} />
+                            <Bar dataKey="ownerRevenue" name={t("admin.graph2.legendOwner")} fill="#1E3A8A" radius={[6, 6, 0, 0]} />
+                            <Bar dataKey="adminRevenue" name={t("admin.graph2.legendAdmin")} fill="#D97706" radius={[6, 6, 0, 0]} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
@@ -1466,14 +1466,14 @@ export default function AdminDashboard() {
 
             {/* GRAPHS 3, 4, 5: Individual Role Analytics */}
             <div className="space-y-6">
-                <h2 className="text-3xl font-black italic border-l-8 border-[#008080] pl-4 uppercase tracking-tighter">
+                <h2 className="text-3xl font-black italic border-l-8 border-[#D97706] pl-4 uppercase tracking-tighter">
                     {t("admin.graph3.sectionTitle")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Renter Insights */}
-                    <Card className="p-6 border-none shadow-lg">
+                    <Card className="p-6 border border-[#E2E8F0] shadow-lg">
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="p-3 bg-blue-100 rounded-2xl"><DollarSign className="w-6 h-6 text-blue-600" /></div>
+                            <div className="p-3 bg-[#E0F2F3] rounded-2xl"><DollarSign className="w-6 h-6 text-[#0F5C66]" /></div>
                             <div>
                                 <h3 className="font-bold">{t("admin.graph3.renterFlow")}</h3>
                                 <p className="text-[10px] text-gray-500">{t("admin.graph3.renterFlowSub")}</p>
@@ -1483,20 +1483,20 @@ export default function AdminDashboard() {
                             <ResponsiveContainer width="100%" height="100%">
                                 <LineChart data={data.activityTrend}>
                                     <Tooltip />
-                                    <Line type="monotone" dataKey="renterRevenue" name={t("admin.graph2.legendRenter")} stroke="#3b82f6" strokeWidth={3} dot={false} />
+                                    <Line type="monotone" dataKey="renterRevenue" name={t("admin.graph2.legendRenter")} stroke="#0F5C66" strokeWidth={3} dot={false} />
                                 </LineChart>
                             </ResponsiveContainer>
                         </div>
                         <div className="mt-4 pt-4 border-t flex justify-between items-end">
                             <span className="text-xs font-bold text-gray-400 uppercase">{t("admin.field.totalSpend")}</span>
-                            <span className="text-2xl font-black text-blue-600">{data.globalFinancials.totalRenterSpend.toLocaleString()} <span className="text-xs text-gray-400">RON</span></span>
+                            <span className="text-2xl font-black text-[#0F5C66]">{data.globalFinancials.totalRenterSpend.toLocaleString()} <span className="text-xs text-gray-400">RON</span></span>
                         </div>
                     </Card>
 
                     {/* Owner Insights */}
-                    <Card className="p-6 border-none shadow-lg">
+                    <Card className="p-6 border border-[#E2E8F0] shadow-lg">
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="p-3 bg-violet-100 rounded-2xl"><TrendingUp className="w-6 h-6 text-violet-600" /></div>
+                            <div className="p-3 bg-[#DBEAFE] rounded-2xl"><TrendingUp className="w-6 h-6 text-[#1E3A8A]" /></div>
                             <div>
                                 <h3 className="font-bold">{t("admin.graph3.ownerYield")}</h3>
                                 <p className="text-[10px] text-gray-500">{t("admin.graph3.ownerYieldSub")}</p>
@@ -1506,20 +1506,20 @@ export default function AdminDashboard() {
                             <ResponsiveContainer width="100%" height="100%">
                                 <LineChart data={data.activityTrend}>
                                     <Tooltip />
-                                    <Line type="monotone" dataKey="ownerRevenue" name={t("admin.graph2.legendOwner")} stroke="#8b5cf6" strokeWidth={3} dot={false} />
+                                    <Line type="monotone" dataKey="ownerRevenue" name={t("admin.graph2.legendOwner")} stroke="#1E3A8A" strokeWidth={3} dot={false} />
                                 </LineChart>
                             </ResponsiveContainer>
                         </div>
                         <div className="mt-4 pt-4 border-t flex justify-between items-end">
                             <span className="text-xs font-bold text-gray-400 uppercase">{t("admin.graph3.totalYield")}</span>
-                            <span className="text-2xl font-black text-violet-600">{data.globalFinancials.totalOwnerYield.toLocaleString()} <span className="text-xs text-gray-400">RON</span></span>
+                            <span className="text-2xl font-black text-[#1E3A8A]">{data.globalFinancials.totalOwnerYield.toLocaleString()} <span className="text-xs text-gray-400">RON</span></span>
                         </div>
                     </Card>
 
                     {/* Admin Share Insights */}
-                    <Card className="p-6 border-none shadow-lg">
+                    <Card className="p-6 border border-[#E2E8F0] shadow-lg">
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="p-3 bg-amber-100 rounded-2xl"><ShieldCheck className="w-6 h-6 text-amber-600" /></div>
+                            <div className="p-3 bg-[#FEF3C7] rounded-2xl"><ShieldCheck className="w-6 h-6 text-[#D97706]" /></div>
                             <div>
                                 <h3 className="font-bold">{t("admin.graph3.adminCommission")}</h3>
                                 <p className="text-[10px] text-gray-500">{t("admin.graph3.adminCommissionSub")}</p>
@@ -1529,13 +1529,13 @@ export default function AdminDashboard() {
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={data.activityTrend}>
                                     <Tooltip />
-                                    <Area type="monotone" dataKey="adminRevenue" name={t("admin.graph2.legendAdmin")} stroke="#f59e0b" fill="#fef3c7" strokeWidth={3} />
+                                    <Area type="monotone" dataKey="adminRevenue" name={t("admin.graph2.legendAdmin")} stroke="#D97706" fill="#FEF3C7" strokeWidth={3} />
                                 </AreaChart>
                             </ResponsiveContainer>
                         </div>
                         <div className="mt-4 pt-4 border-t flex justify-between items-end">
                             <span className="text-xs font-bold text-gray-400 uppercase">{t("admin.graph3.totalAdminShare")}</span>
-                            <span className="text-2xl font-black text-amber-600">{data.globalFinancials.totalAdminShare.toLocaleString()} <span className="text-xs text-gray-400">RON</span></span>
+                            <span className="text-2xl font-black text-[#D97706]">{data.globalFinancials.totalAdminShare.toLocaleString()} <span className="text-xs text-gray-400">RON</span></span>
                         </div>
                     </Card>
                 </div>
@@ -1550,7 +1550,7 @@ export default function AdminDashboard() {
                         </DialogTitle>
                         <DialogDescription className="text-xs text-gray-500">
                             Răspunsul va fi transmis direct pe adresa de email specificată de utilizator:{" "}
-                            <span className="font-mono font-bold text-teal-700">{replyingInquiry?.email}</span>
+                            <span className="font-mono font-bold text-[#111827]">{replyingInquiry?.email}</span>
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1586,7 +1586,7 @@ export default function AdminDashboard() {
                         <Button
                             onClick={handleSendReply}
                             disabled={sendingReply || !adminReplyText.trim()}
-                            className="bg-[#008080] hover:bg-[#006F6F] text-white text-xs font-bold"
+                            className="bg-[#111827] hover:bg-[#D97706] text-white text-xs font-bold transition-colors"
                         >
                             {sendingReply ? (
                                 <>

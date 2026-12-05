@@ -131,28 +131,28 @@ function LoginFormContent() {
     return (
         <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6 pt-2">
             {/* Dedicated ADMIN Login Card */}
-            <div className="rounded-2xl bg-gradient-to-r from-[#004D4D] via-[#006F6F] to-[#008080] p-4 text-white shadow-lg border border-teal-400/30">
+            <div className="rounded-2xl bg-[#111827] p-4 text-white shadow-lg border border-amber-500/30">
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-5 h-5 text-amber-300" />
+                        <ShieldCheck className="w-5 h-5 text-[#F59E0B]" />
                         <span className="text-sm font-black uppercase tracking-wider">{t("login.adminProfile")}</span>
                     </div>
-                    <span className="text-[10px] font-bold bg-amber-400/20 text-amber-200 px-2 py-0.5 rounded-full border border-amber-300/30">
+                    <span className="text-[10px] font-bold bg-[#D97706]/20 text-[#FCD34D] px-2 py-0.5 rounded-full border border-[#F59E0B]/40">
                         {t("login.adminBadge")}
                     </span>
                 </div>
-                <p className="text-xs text-teal-100 mb-3 leading-relaxed">
+                <p className="text-xs text-slate-300 mb-3 leading-relaxed">
                     {t("login.adminDesc")}
                 </p>
-                <div className="bg-black/20 rounded-xl px-3 py-2 mb-3 text-xs font-mono flex flex-col gap-0.5 border border-white/10">
-                    <div><span className="text-teal-200">{t("login.emailLabel")}</span> <strong className="text-white">admin@mygenie.com</strong></div>
-                    <div><span className="text-teal-200">{t("login.passwordLabel")}</span> <strong className="text-white">admin123</strong></div>
+                <div className="bg-white/[0.07] rounded-xl px-3 py-2 mb-3 text-xs font-mono flex flex-col gap-0.5 border border-white/10">
+                    <div><span className="text-[#93C5FD]">{t("login.emailLabel")}</span> <strong className="text-white">admin@mygenie.com</strong></div>
+                    <div><span className="text-[#93C5FD]">{t("login.passwordLabel")}</span> <strong className="text-white">admin123</strong></div>
                 </div>
                 <Button
                     type="button"
                     onClick={handleAdminQuickLogin}
                     disabled={adminLoading || loading}
-                    className="w-full h-11 bg-amber-400 hover:bg-amber-300 text-gray-950 font-black rounded-xl shadow-md transition-all"
+                    className="w-full h-11 bg-[#D97706] hover:bg-[#B45309] text-white font-black rounded-xl shadow-md transition-all"
                 >
                     <BarChart3 className="w-4 h-4 mr-2" />
                     {adminLoading ? t("login.adminLoading") : t("login.adminBtn")}
@@ -161,7 +161,7 @@ function LoginFormContent() {
 
             <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200"></div>
+                    <div className="w-full border-t border-[#E2E8F0]"></div>
                 </div>
                 <div className="relative flex justify-center text-xs uppercase font-bold tracking-wider">
                     <span className="px-2 bg-white dark:bg-gray-900 text-gray-400">{t("login.orCredentials")}</span>
@@ -192,7 +192,7 @@ function LoginFormContent() {
                         <label htmlFor="password" className="block text-sm font-medium">
                             {t("login.password")}
                         </label>
-                        <Link href="/forgot-password" className="text-sm text-primary hover:underline">
+                        <Link href="/forgot-password" className="text-sm text-[var(--role-accent)] hover:underline">
                             {t("login.forgot")}
                         </Link>
                     </div>
@@ -221,13 +221,13 @@ function LoginFormContent() {
                     </div>
                 </div>
 
-                <Button type="submit" className="w-full h-12 text-base bg-[#008080] hover:bg-[#006F6F] text-white font-bold" disabled={loading || adminLoading}>
+                <Button type="submit" className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading || adminLoading}>
                     {loading ? t("login.signingIn") : t("login.signInBtn")}
                 </Button>
 
-                <p className="text-center text-sm text-gray-600 dark:text-gray-400">
+                <p className="text-center text-sm text-[#4B5563] dark:text-gray-400">
                     {t("login.noAccount")}{" "}
-                    <Link href={registerHref} className="text-[#008080] font-semibold hover:underline">
+                    <Link href={registerHref} className="text-[var(--role-accent)] font-semibold hover:underline">
                         {t("login.signUpFree")}
                     </Link>
                 </p>
@@ -240,13 +240,13 @@ export default function LoginPage() {
     const { t } = useLanguage();
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-purple-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
-            <Card className="w-full max-w-md shadow-2xl border-t-4 border-t-[#008080]">
+        <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
+            <Card className="w-full max-w-md shadow-xl border border-[#E2E8F0] border-t-4 border-t-[var(--role-accent)]">
                 <CardHeader className="text-center p-4 sm:p-6 pb-2 sm:pb-4">
                     <Link href="/" className="flex items-center justify-center gap-2 mb-2 sm:mb-4">
-                        <Calendar className="w-7 h-7 sm:w-8 sm:h-8 text-[#008080]" />
-                        <span className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
-                            My<span className="text-[#008080]">Genie</span>
+                        <Calendar className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--role-accent)]" />
+                        <span className="text-xl sm:text-2xl font-black text-[#111827] dark:text-white">
+                            My<span className="text-[var(--role-accent)]">Genie</span>
                         </span>
                     </Link>
                     <CardTitle className="text-2xl sm:text-3xl font-bold">{t("login.welcomeBack")}</CardTitle>

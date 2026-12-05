@@ -113,9 +113,9 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
 
     return (
         <>
-            <div className="p-2.5 m-2 rounded-2xl bg-gradient-to-br from-teal-50/90 via-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border-2 border-teal-200/80 dark:border-teal-900/50 shadow-sm">
+            <div className="p-2.5 m-2 rounded-2xl bg-gradient-to-br from-[var(--role-accent-tint)]/75 via-white to-[#F8FAFC] dark:from-gray-800 dark:to-gray-900 border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-sm role-transition">
                 {/* Header with Darker Genie preview */}
-                <div className="flex items-center justify-between gap-1.5 mb-1.5 pb-1.5 border-b border-teal-100 dark:border-gray-700">
+                <div className="flex items-center justify-between gap-1.5 mb-1.5 pb-1.5 border-b border-[var(--role-accent-border)]/50 dark:border-gray-700">
                     <div className="flex items-center gap-2 min-w-0">
                         <DarkerGenieBadge level={level} size="md" />
                         <div className="min-w-0">
@@ -131,10 +131,10 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                     <button
                         onClick={() => fetchCode(true)}
                         disabled={refreshing}
-                        className="p-1 rounded-md text-gray-400 hover:text-teal-600 hover:bg-teal-50 transition-colors shrink-0"
+                        className="p-1 rounded-md text-gray-400 hover:text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)] transition-colors shrink-0"
                         title={t("referral.refreshCode") || "Generate new QR code"}
                     >
-                        <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin text-teal-600" : ""}`} />
+                        <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin text-[var(--role-accent)]" : ""}`} />
                     </button>
                 </div>
 
@@ -144,7 +144,7 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                         onClick={() => setIsDialogOpen(true)}
                         role="button"
                         tabIndex={0}
-                        className="group relative bg-white p-1 rounded-lg border border-teal-200 shadow-sm flex items-center justify-center cursor-pointer hover:border-teal-500 transition-all shrink-0"
+                        className="group relative bg-white p-1 rounded-lg border border-[var(--role-accent-border)] shadow-sm flex items-center justify-center cursor-pointer hover:border-[var(--role-accent)] transition-all shrink-0"
                         title={t("referral.viewLarge") || "Enlarge QR code"}
                     >
                         {data?.qrDataUrl ? (
@@ -155,28 +155,28 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                             />
                         ) : (
                             <div className="w-14 h-14 flex items-center justify-center bg-gray-50 rounded">
-                                <QrCode className="w-6 h-6 text-teal-600 animate-spin" />
+                                <QrCode className="w-6 h-6 text-[var(--role-accent)] animate-spin" />
                             </div>
                         )}
-                        <div className="absolute inset-0 bg-teal-900/15 rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                            <Maximize2 className="w-3.5 h-3.5 text-teal-900 drop-shadow" />
+                        <div className="absolute inset-0 bg-[#111827]/15 rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <Maximize2 className="w-3.5 h-3.5 text-[#111827] drop-shadow" />
                         </div>
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-1">
-                        <span className="font-mono text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-teal-800 dark:text-teal-300 border border-teal-200/50 block truncate text-center">
+                        <span className="font-mono text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[#F8FAFC] dark:bg-gray-800 text-[var(--role-accent)] border border-[var(--role-accent-border)] block truncate text-center">
                             {code}
                         </span>
                         <div className="text-[8px] text-gray-400 leading-tight">
                             {t("referral.singleUseNotice") || "Unique per login session (1 use)"}
                         </div>
-                        <div className="w-full h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div className="w-full h-1 bg-[#E2E8F0] dark:bg-gray-700 rounded-full overflow-hidden">
                             <div
-                                className="h-full bg-gradient-to-r from-teal-500 to-teal-800 transition-all duration-500"
+                                className="h-full bg-[var(--role-accent)] transition-all duration-500"
                                 style={{ width: `${Math.min(100, (progressToNext / 10) * 100)}%` }}
                             />
                         </div>
-                        <div className="text-[7.5px] text-teal-700 font-bold">
+                        <div className="text-[7.5px] text-[var(--role-accent)] font-bold">
                             {progressToNext}/10 {t("referral.towardsDarker") || "towards darker Genie"}
                         </div>
                     </div>
@@ -188,7 +188,7 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                         size="sm"
                         variant="outline"
                         onClick={handleCopy}
-                        className="h-6 text-[9px] font-bold border-teal-200 hover:bg-teal-50 text-teal-900 px-1"
+                        className="h-6 text-[9px] font-bold border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)] text-[#111827] px-1"
                     >
                         {copied ? <Check className="w-2.5 h-2.5 mr-0.5 text-emerald-600" /> : <Copy className="w-2.5 h-2.5 mr-0.5" />}
                         {copied ? (t("referral.copied") || "Copied") : (t("referral.copyLink") || "Link")}
@@ -197,7 +197,7 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                         size="sm"
                         variant="outline"
                         onClick={handleDownload}
-                        className="h-6 text-[9px] font-bold border-teal-200 hover:bg-teal-50 text-teal-900 px-1"
+                        className="h-6 text-[9px] font-bold border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)] text-[#111827] px-1"
                     >
                         <Download className="w-2.5 h-2.5 mr-0.5" />
                         {t("referral.saveImage") || "Image"}
@@ -222,7 +222,7 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                     </DialogHeader>
 
                     <div className="my-4 flex flex-col items-center">
-                        <div className="p-4 bg-white rounded-2xl border-2 border-teal-200 shadow-lg">
+                        <div className="p-4 bg-white rounded-2xl border-2 border-[var(--role-accent-border)] shadow-lg">
                             {data?.qrDataUrl && (
                                 <img
                                     src={data.qrDataUrl}
@@ -231,7 +231,7 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                                 />
                             )}
                         </div>
-                        <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 bg-teal-50 text-teal-900 border border-teal-200 rounded-lg text-sm font-mono font-bold">
+                        <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] rounded-lg text-sm font-mono font-bold">
                             {code}
                         </div>
                         <p className="text-xs text-gray-500 mt-2 max-w-xs">
@@ -251,7 +251,7 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                         </Button>
                         <Button
                             onClick={handleDownload}
-                            className="bg-[#008080] hover:bg-[#006F6F] text-white font-bold text-xs"
+                            className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold text-xs role-transition"
                         >
                             <Download className="w-4 h-4 mr-1" />
                             {t("referral.downloadBtn") || "Descarcă QR"}

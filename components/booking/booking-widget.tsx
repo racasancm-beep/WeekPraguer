@@ -125,7 +125,7 @@ export function BookingWidget({ spaceId, dailyRate, weekendRate }: BookingWidget
                 {date?.from && date?.to && (
                     <div className="flex justify-between py-4 border-t">
                         <span className="font-medium">Total</span>
-                        <span className="font-bold text-lg text-violet-600">{formatPrice(calculateTotal())}</span>
+                        <span className="font-bold text-lg text-[var(--role-accent)]">{formatPrice(calculateTotal())}</span>
                     </div>
                 )}
 

@@ -28,15 +28,15 @@ function CreateListingContent() {
                 <h1 className="text-3xl font-black text-gray-900 dark:text-gray-100 flex items-center gap-2.5">
                     {isService ? (
                         <>
-                            <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-900/40 text-[#008080] flex items-center justify-center shadow-sm">
-                                <Sparkles className="w-6 h-6 text-[#008080]" />
+                            <div className="w-10 h-10 rounded-2xl bg-[var(--role-accent-tint)] dark:bg-gray-800 text-[var(--role-accent)] flex items-center justify-center shadow-sm">
+                                <Sparkles className="w-6 h-6 text-[var(--role-accent)]" />
                             </div>
                             <span>{t("service.addNewService") || "Adaugă un Serviciu Nou"}</span>
                         </>
                     ) : (
                         <>
-                            <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-900/40 text-[#008080] flex items-center justify-center shadow-sm">
-                                <Building2 className="w-6 h-6 text-[#008080]" />
+                            <div className="w-10 h-10 rounded-2xl bg-[var(--role-accent-tint)] dark:bg-gray-800 text-[var(--role-accent)] flex items-center justify-center shadow-sm">
+                                <Building2 className="w-6 h-6 text-[var(--role-accent)]" />
                             </div>
                             <span>{t("owner.listings.addNewSpace")}</span>
                         </>

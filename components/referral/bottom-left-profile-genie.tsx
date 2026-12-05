@@ -153,17 +153,17 @@ export function BottomLeftProfileGenie() {
                     /* Minimized: Ultra-compact circular badge with Genie avatar and Level indicator */
                     <button
                         onClick={() => setIsMinimized(false)}
-                        className="group relative flex items-center justify-center p-1 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-teal-300 dark:border-teal-700 shadow-xl hover:scale-105 transition-all"
+                        className="group relative flex items-center justify-center p-1 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-xl hover:scale-105 role-transition"
                         title={`${t("referral.genieLevel") || "Genie Level"} ${level} — ${t("referral.expand") || "Expand"}`}
                     >
                         <DarkerGenieBadge level={level} size="md" />
-                        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-teal-600 text-[9px] font-black text-white shadow-sm">
+                        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--role-accent)] text-[9px] font-black text-white shadow-sm">
                             <ChevronUp className="w-2.5 h-2.5" />
                         </span>
                     </button>
                 ) : (
                     /* Expanded: Compact, non-intrusive pill showing Genie image, Level, and quick action */
-                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-teal-300/90 dark:border-teal-700 shadow-xl max-w-[calc(100vw-80px)] sm:max-w-[270px] hover:border-teal-500 transition-all">
+                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-xl max-w-[calc(100vw-80px)] sm:max-w-[270px] hover:border-[var(--role-accent)] role-transition">
                         {/* Genie Image in line with profile level */}
                         <div
                             onClick={() => setIsDialogOpen(true)}
@@ -184,7 +184,7 @@ export function BottomLeftProfileGenie() {
                         >
                             <div className="flex items-center gap-1 font-black text-xs text-gray-900 dark:text-gray-100 truncate">
                                 <span>{t("referral.genieLevel") || "Genie Level"} {level}</span>
-                                <span className="text-[9px] font-bold text-teal-600 dark:text-teal-400">
+                                <span className="text-[9px] font-bold text-[var(--role-accent)]">
                                     ({roleLabel})
                                 </span>
                                 {level > 0 && (
@@ -199,7 +199,7 @@ export function BottomLeftProfileGenie() {
                         {/* Quick Copy Link Action */}
                         <button
                             onClick={handleCopy}
-                            className="p-1.5 rounded-lg text-teal-700 hover:text-teal-900 hover:bg-teal-50 dark:hover:bg-gray-800 transition-colors shrink-0"
+                            className="p-1.5 rounded-lg text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)] dark:hover:bg-gray-800 transition-colors shrink-0"
                             title={t("referral.copyLink") || "Copy Link"}
                         >
                             {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -219,7 +219,7 @@ export function BottomLeftProfileGenie() {
 
             {/* Modal Dialog with Full QR Code Details */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="max-w-md p-6 bg-white dark:bg-gray-900 rounded-3xl border-2 border-teal-200">
+                <DialogContent className="max-w-md p-6 bg-white dark:bg-gray-900 rounded-3xl border-2 border-[var(--role-accent-border)]">
                     <DialogHeader className="text-center pb-2">
                         <div className="flex justify-center mb-2">
                             <DarkerGenieBadge level={level} size="lg" />
@@ -234,20 +234,20 @@ export function BottomLeftProfileGenie() {
                     </DialogHeader>
 
                     {/* QR Code Presentation */}
-                    <div className="bg-gradient-to-b from-teal-50/60 to-white dark:from-gray-800 dark:to-gray-900 p-4 rounded-2xl border border-teal-200/70 flex flex-col items-center">
+                    <div className="bg-gradient-to-b from-[var(--role-accent-tint)]/60 to-white dark:from-gray-800 dark:to-gray-900 p-4 rounded-2xl border border-[var(--role-accent-border)] flex flex-col items-center">
                         {data?.qrDataUrl ? (
                             <img
                                 src={data.qrDataUrl}
                                 alt="QR Code"
-                                className="w-48 h-48 object-contain rounded-xl bg-white p-2 border border-teal-100 shadow-md"
+                                className="w-48 h-48 object-contain rounded-xl bg-white p-2 border border-[var(--role-accent-border)] shadow-md"
                             />
                         ) : (
                             <div className="w-48 h-48 flex items-center justify-center bg-gray-100 rounded-xl">
-                                <QrCode className="w-10 h-10 text-teal-600 animate-spin" />
+                                <QrCode className="w-10 h-10 text-[var(--role-accent)] animate-spin" />
                             </div>
                         )}
 
-                        <div className="mt-3 font-mono text-sm font-black text-teal-900 dark:text-teal-200 bg-teal-100/70 dark:bg-teal-950/60 px-3 py-1 rounded-lg border border-teal-300">
+                        <div className="mt-3 font-mono text-sm font-black text-[var(--role-accent)] bg-[var(--role-accent-tint)] dark:bg-gray-800 px-3 py-1 rounded-lg border border-[var(--role-accent-border)]">
                             {code}
                         </div>
 
@@ -255,11 +255,11 @@ export function BottomLeftProfileGenie() {
                         <div className="w-full mt-4 space-y-1">
                             <div className="flex justify-between text-xs font-bold text-gray-600 dark:text-gray-300">
                                 <span>{t("referral.towardsDarker") || "towards darker Genie"}</span>
-                                <span className="text-teal-700">{progressToNext} / 10</span>
+                                <span className="text-[var(--role-accent)]">{progressToNext} / 10</span>
                             </div>
-                            <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                            <div className="w-full h-2 bg-[#E2E8F0] dark:bg-gray-700 rounded-full overflow-hidden">
                                 <div
-                                    className="h-full bg-gradient-to-r from-teal-500 to-teal-800 transition-all duration-500"
+                                    className="h-full bg-[var(--role-accent)] transition-all duration-500"
                                     style={{ width: `${Math.min(100, (progressToNext / 10) * 100)}%` }}
                                 />
                             </div>
@@ -274,7 +274,7 @@ export function BottomLeftProfileGenie() {
                         <Button
                             variant="outline"
                             onClick={handleCopy}
-                            className="font-bold border-teal-200 hover:bg-teal-50 text-teal-900"
+                            className="font-bold border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)] text-[#111827]"
                         >
                             {copied ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <Copy className="w-4 h-4 mr-1.5" />}
                             {copied ? (t("referral.copied") || "Copied!") : (t("referral.copyLink") || "Copy Link")}
@@ -282,7 +282,7 @@ export function BottomLeftProfileGenie() {
                         <Button
                             variant="outline"
                             onClick={handleDownload}
-                            className="font-bold border-teal-200 hover:bg-teal-50 text-teal-900"
+                            className="font-bold border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)] text-[#111827]"
                         >
                             <Download className="w-4 h-4 mr-1.5" />
                             {t("referral.saveQr") || "Save QR"}
