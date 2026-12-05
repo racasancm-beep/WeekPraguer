@@ -381,7 +381,7 @@ export function AnytimeCitiesShowcase({
     );
 
     return (
-        <section className="relative py-8 sm:py-12 lg:py-14 bg-white border-t border-[#E2E8F0] overflow-x-clip">
+        <section className="relative py-8 sm:py-12 lg:pt-6 xl:pt-8 lg:pb-14 bg-white border-t border-[#E2E8F0] overflow-x-clip">
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
                 {/* MOBILE & TABLET HEADER */}
                 <div className="lg:hidden relative pt-2 sm:pt-4 mb-6 sm:mb-8 flex flex-col gap-3 sm:gap-4">
@@ -412,20 +412,20 @@ export function AnytimeCitiesShowcase({
                 </div>
 
                 {/* DESKTOP HEADER: Fluid Integrated 3-Column Stage (Option 10 Business Executive Surface) */}
-                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/60 border border-[#CBD5E1] px-6 lg:px-8 xl:px-10 py-2 mb-7 shadow-[0_10px_35px_rgba(17,24,39,0.05)] role-transition">
+                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/60 border border-[#CBD5E1] h-[335px] xl:h-[380px] px-8 xl:px-12 py-5 lg:mt-[105px] xl:mt-[140px] lg:mb-[120px] xl:mb-[162px] shadow-[0_10px_35px_rgba(17,24,39,0.05)] role-transition">
                     {/* Ambient Glow Backdrop */}
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]">
-                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[440px] rounded-full bg-[radial-gradient(circle,rgba(15,92,102,0.08)_0%,transparent_70%)]" />
+                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(15,92,102,0.08)_0%,transparent_70%)]" />
                     </div>
 
-                    <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 xl:gap-8">
+                    <div className="relative z-10 h-full grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 xl:gap-8">
                         {/* Left Column: Eyebrow Pill + Headline + Flowing Gradient Connector */}
                         <div className="relative z-20 text-left space-y-2.5">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] text-[var(--role-accent)] text-xs font-extrabold uppercase tracking-wider role-transition">
                                 <Sparkles className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
                                 <span>{t("anytime.beforeText")}</span>
                             </div>
-                            <h2 className="text-3xl xl:text-[42px] font-black tracking-tight text-[#111827] leading-[1.05]">
+                            <h2 className="text-3xl xl:text-[44px] font-black tracking-tight text-[#111827] leading-[1.05]">
                                 {t("anytime.title")}
                             </h2>
                             <div className="flex items-center gap-2 pt-1">
@@ -437,8 +437,8 @@ export function AnytimeCitiesShowcase({
                             </div>
                         </div>
 
-                        {/* Center Column: Double-Size Interactive Genie Centered Vertically */}
-                        <div className="relative z-10 flex justify-center items-center w-[300px] xl:w-[370px] shrink-0 overflow-visible">
+                        {/* Center Column: Double-Size Interactive Genie Floating Over the Compact Text Window */}
+                        <div className="relative z-30 flex justify-center items-center w-[300px] xl:w-[370px] h-0 shrink-0 overflow-visible">
                             {renderGenie("w-[440px] xl:w-[540px] shrink-0", { "data-genie-mascot-desktop": "true" })}
                         </div>
 
