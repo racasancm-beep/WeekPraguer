@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +10,24 @@ export interface TopCategoryItem {
     count: number;
 }
 
+export interface TopCitySpaceItem {
+    id: string;
+    name: string;
+    city: string;
+    district: string | null;
+    category: string | null;
+    hourlyRate: number;
+    customerHourlyRate: number;
+    photoUrl: string | null;
+    bookingsCount: number;
+    avgRating: number | null;
+    reviewsCount: number;
+}
+
 export interface TopCityItem {
     name: string;
     count: number;
+    spaces: TopCitySpaceItem[];
 }
 
 const CITY_DISPLAY_MAP: Record<string, string> = {
@@ -128,25 +144,101 @@ export async function GET() {
         const listings = await prisma.space.findMany({
             where: { active: true },
             select: {
+                id: true,
+                name: true,
                 isService: true,
                 category: true,
                 serviceCategory: true,
                 city: true,
+                district: true,
+                hourlyRate: true,
+                createdAt: true,
+                photos: {
+                    take: 1,
+                    orderBy: { createdAt: "asc" },
+                    select: { url: true },
+                },
+                reviews: {
+                    select: { rating: true },
+                },
+                bookings: {
+                    where: {
+                        status: { in: ["CONFIRMED", "COMPLETED", "PENDING"] },
+                    },
+                    select: {
+                        id: true,
+                        status: true,
+                        accessCode: true,
+                    },
+                },
             },
         });
 
         const spaceMap = new Map<string, TopCategoryItem>();
         const serviceMap = new Map<string, TopCategoryItem>();
-        const cityMap = new Map<string, TopCityItem>();
+        const cityMap = new Map<
+            string,
+            {
+                name: string;
+                count: number;
+                confirmedSum: number;
+                items: {
+                    item: TopCitySpaceItem;
+                    confirmedBookingsCount: number;
+                    totalBookingsCount: number;
+                    createdAtMs: number;
+                }[];
+            }
+        >();
 
         for (const item of listings) {
-            if (item.city && item.city.trim()) {
+            if (!item.isService && item.city && item.city.trim()) {
                 const { key, name } = normalizeCityDisplay(item.city);
+                const validBookings = item.bookings.filter((b) => b.accessCode !== "OWNER_BLOCK");
+                const confirmedBookingsCount = validBookings.filter(
+                    (b) => b.status === "CONFIRMED" || b.status === "COMPLETED"
+                ).length;
+                const totalBookingsCount = validBookings.length;
+
+                const reviewsCount = item.reviews.length;
+                const avgRating =
+                    reviewsCount > 0
+                        ? Math.round(
+                              (item.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewsCount) * 10
+                          ) / 10
+                        : null;
+
+                const spaceEntry = {
+                    item: {
+                        id: item.id,
+                        name: item.name,
+                        city: name,
+                        district: item.district,
+                        category: item.category,
+                        hourlyRate: item.hourlyRate,
+                        customerHourlyRate: calculateSpaceCustomerPrice(item.hourlyRate, false),
+                        photoUrl: item.photos[0]?.url ?? null,
+                        bookingsCount: confirmedBookingsCount > 0 ? confirmedBookingsCount : totalBookingsCount,
+                        avgRating,
+                        reviewsCount,
+                    },
+                    confirmedBookingsCount,
+                    totalBookingsCount,
+                    createdAtMs: item.createdAt.getTime(),
+                };
+
                 const existingCity = cityMap.get(key);
                 if (existingCity) {
                     existingCity.count += 1;
+                    existingCity.confirmedSum += confirmedBookingsCount;
+                    existingCity.items.push(spaceEntry);
                 } else {
-                    cityMap.set(key, { name, count: 1 });
+                    cityMap.set(key, {
+                        name,
+                        count: 1,
+                        confirmedSum: confirmedBookingsCount,
+                        items: [spaceEntry],
+                    });
                 }
             }
 
@@ -178,9 +270,32 @@ export async function GET() {
                 .sort((a, b) => (b.count !== a.count ? b.count - a.count : a.id.localeCompare(b.id)))
                 .slice(0, 3);
 
-        const topCities = Array.from(cityMap.values())
-            .sort((a, b) => (b.count !== a.count ? b.count - a.count : a.name.localeCompare(b.name)))
-            .slice(0, 5);
+        const topCities: TopCityItem[] = Array.from(cityMap.values())
+            .sort((a, b) => {
+                if (b.count !== a.count) return b.count - a.count;
+                if (b.confirmedSum !== a.confirmedSum) return b.confirmedSum - a.confirmedSum;
+                return a.name.localeCompare(b.name);
+            })
+            .slice(0, 5)
+            .map((cityGroup) => ({
+                name: cityGroup.name,
+                count: cityGroup.count,
+                spaces: cityGroup.items
+                    .sort((a, b) => {
+                        if (b.confirmedBookingsCount !== a.confirmedBookingsCount) {
+                            return b.confirmedBookingsCount - a.confirmedBookingsCount;
+                        }
+                        if (b.totalBookingsCount !== a.totalBookingsCount) {
+                            return b.totalBookingsCount - a.totalBookingsCount;
+                        }
+                        const ratingA = a.item.avgRating ?? 0;
+                        const ratingB = b.item.avgRating ?? 0;
+                        if (ratingB !== ratingA) return ratingB - ratingA;
+                        return b.createdAtMs - a.createdAtMs;
+                    })
+                    .slice(0, 4)
+                    .map((entry) => entry.item),
+            }));
 
         return NextResponse.json(
             {

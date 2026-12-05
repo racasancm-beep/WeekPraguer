@@ -52,6 +52,14 @@ export const en: Record<string, string> = {
         "hero.noDeposit": "No Deposit Required",
         "hero.badgeTag": "⭐ 4.9/5 • București & Cluj-Napoca",
         "hero.genieQuote": "With every wish you make, I grow more powerful. Dare to see how far I can go?",
+        "anytime.title": "Anytime, Anywhere",
+        "anytime.from": "from",
+        "anytime.perHour": "/ hr",
+        "anytime.seeMoreIn": "See more spaces in {city}",
+        "anytime.topRented": "Top rented",
+        "anytime.rentals": "bookings",
+        "anytime.rentalSingular": "booking",
+        "anytime.noSpacesYet": "Discover available spaces in this city",
 
         // Categories
         "cat.title": "Space categories",

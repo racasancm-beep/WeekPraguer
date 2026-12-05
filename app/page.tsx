@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
     Sparkles,
     ArrowRight,
     CheckCircle2,
-    MapPin,
     Clock,
     Utensils,
     Laptop,
@@ -29,13 +28,15 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { useSession } from "next-auth/react";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
+import { AnytimeCitiesShowcase } from "@/components/home/anytime-cities-showcase";
+import type { TopCityItem } from "@/app/api/categories/top/route";
 
-const DEFAULT_TOP_CITIES: { name: string; count: number }[] = [
-    { name: "București", count: 0 },
-    { name: "Cluj-Napoca", count: 0 },
-    { name: "Timișoara", count: 0 },
-    { name: "Iași", count: 0 },
-    { name: "Brașov", count: 0 },
+const DEFAULT_TOP_CITIES: TopCityItem[] = [
+    { name: "București", count: 0, spaces: [] },
+    { name: "Cluj-Napoca", count: 0, spaces: [] },
+    { name: "Timișoara", count: 0, spaces: [] },
+    { name: "Iași", count: 0, spaces: [] },
+    { name: "Brașov", count: 0, spaces: [] },
 ];
 
 export default function HomePage() {
@@ -43,7 +44,7 @@ export default function HomePage() {
     const { t, translateCategory } = useLanguage();
     const { data: session } = useSession();
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
-    const [topCities, setTopCities] = useState<{ name: string; count: number }[]>(DEFAULT_TOP_CITIES);
+    const [topCities, setTopCities] = useState<TopCityItem[]>(DEFAULT_TOP_CITIES);
     const [topSpaceCategories, setTopSpaceCategories] = useState<{ id: string; rawCategory: string; count: number }[]>([]);
     const [topServiceCategories, setTopServiceCategories] = useState<{ id: string; rawCategory: string; count: number }[]>([]);
     const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -66,50 +67,6 @@ export default function HomePage() {
             router.push("/explore?type=spaces");
         }
     };
-
-    // Genie interactive hover & solidification state (silent - no sound)
-    const [isGenieHovered, setIsGenieHovered] = useState(false);
-    const [solidProgress, setSolidProgress] = useState(0); // 0 (translucent) -> 1 (fully solid / non-translucent)
-    const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-    const stopGenieTimers = useCallback(() => {
-        if (progressIntervalRef.current) {
-            clearInterval(progressIntervalRef.current);
-            progressIntervalRef.current = null;
-        }
-    }, []);
-
-    const startGenieAnimation = useCallback(() => {
-        stopGenieTimers();
-        setIsGenieHovered(true);
-
-        const startTime = Date.now();
-        const totalDurationMs = 2500;
-
-        progressIntervalRef.current = setInterval(() => {
-            const elapsed = Date.now() - startTime;
-            const nextProgress = Math.min(1, elapsed / totalDurationMs);
-            setSolidProgress(nextProgress);
-            if (nextProgress >= 1 && progressIntervalRef.current) {
-                clearInterval(progressIntervalRef.current);
-                progressIntervalRef.current = null;
-            }
-        }, 40);
-    }, [stopGenieTimers]);
-
-    const handleGenieMouseEnter = useCallback(() => {
-        startGenieAnimation();
-    }, [startGenieAnimation]);
-
-    const handleGenieMouseLeave = useCallback(() => {
-        stopGenieTimers();
-        setIsGenieHovered(false);
-        setSolidProgress(0);
-    }, [stopGenieTimers]);
-
-    useEffect(() => {
-        return () => stopGenieTimers();
-    }, [stopGenieTimers]);
 
     useEffect(() => {
         let active = true;
@@ -192,15 +149,15 @@ export default function HomePage() {
         <div className="min-h-screen bg-[#F3F8F8] text-[#1A2020] selection:bg-[#E6F4F4]">
             {/* Hero Section */}
             <main>
-                <section className="relative py-5 sm:py-14 lg:py-24 overflow-x-clip bg-gradient-to-b from-[#E6F4F4]/60 via-[#F3F8F8] to-transparent">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-                        <div className="space-y-4 sm:space-y-8 relative z-20 animate-in fade-in slide-in-from-left duration-700">
+                <section className="relative py-6 sm:py-10 lg:py-14 overflow-x-clip bg-gradient-to-b from-[#E6F4F4]/60 via-[#F3F8F8] to-transparent">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                        <div className="space-y-4 sm:space-y-6 relative z-20 animate-in fade-in slide-in-from-left duration-700">
                             <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#E6F4F4] text-[#006F6F] text-[10px] sm:text-xs font-black uppercase tracking-widest border border-[#CCE4E4]">
                                 <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#008080]" />
                                 {t("hero.badge")}
                             </div>
 
-                            <h1 className="text-[28px] sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.12] sm:leading-[1.05] text-[#1A2020] relative z-20">
+                            <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] sm:leading-[1.05] text-[#1A2020] relative z-20">
                                 {t("hero.title1")} <br />
                                 <span className="text-[#008080]">{t("hero.title2")}</span>
                             </h1>
@@ -209,221 +166,54 @@ export default function HomePage() {
                                 {t("hero.subtitle")}
                             </p>
 
-                            {/* Hero Top 5 Cities + CTA Box (Genie tail emerges from green button) */}
-                            <div className="relative z-30 bg-white/95 backdrop-blur-md p-3.5 sm:p-5 rounded-3xl shadow-xl shadow-[#008080]/10 border border-[#D4E8E8]">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                                    <div className="flex-1 min-w-0 space-y-2 sm:space-y-2.5 sm:pr-4 sm:border-r sm:border-[#E2ECEC]">
-                                        <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#006F6F]">
-                                            <MapPin className="w-3.5 h-3.5 text-[#008080] shrink-0" />
-                                            <span>{t("hero.topCitiesTitle")}</span>
-                                        </div>
-                                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                            {topCities.map((city) => (
-                                                <button
-                                                    key={city.name}
-                                                    type="button"
-                                                    onClick={() => handleSearch(city.name)}
-                                                    className="group inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-[#F3FAFA] hover:bg-[#008080] text-[#1A2020] hover:text-white border border-[#CCE4E4] hover:border-[#008080] text-xs sm:text-[13px] font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#008080]/20 cursor-pointer"
-                                                >
-                                                    <MapPin className="w-3 h-3 text-[#008080] group-hover:text-white transition-colors shrink-0" />
-                                                    <span>{city.name}</span>
-                                                    {city.count > 0 && (
-                                                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white/90 text-[#006F6F] group-hover:bg-white/20 group-hover:text-white transition-colors">
-                                                            {city.count}
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-1 relative z-20">
+                                <Button
+                                    type="button"
+                                    size="lg"
+                                    onClick={handleListSpaceClick}
+                                    className="w-full sm:w-auto h-12 sm:h-13 px-6 rounded-2xl bg-gradient-to-r from-[#008080] to-[#006F6F] hover:from-[#006F6F] hover:to-[#005959] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#008080]/25 transition-all hover:scale-105 flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                                >
+                                    <Sparkles className="w-4 h-4 shrink-0" />
+                                    <span>{t("nav.listSpaceOrService") || "List a Space / Service Owner"}</span>
+                                </Button>
 
-                                    <div className="relative flex flex-col items-center sm:flex-row sm:items-center shrink-0 w-full sm:w-auto">
-                                        {/* Crisp Interactive Mobile Genie with tail rising seamlessly out of the green button */}
-                                        <div
-                                            onClick={startGenieAnimation}
-                                            title="Hover or click to awaken the Genie"
-                                            className="sm:hidden relative w-32 -mb-5 z-30 cursor-pointer select-none flex justify-center"
-                                        >
-                                            {(() => {
-                                                const genieLevel = isGenieHovered
-                                                    ? Math.min(7, Math.max(1, Math.ceil(solidProgress * 7)))
-                                                    : 0;
-                                                const levelFraction = genieLevel / 7;
-                                                const isFinalGoldLevel = genieLevel === 7;
-                                                return (
-                                                    <>
-                                                        <div
-                                                            className="pointer-events-none absolute inset-2 rounded-full blur-xl transition-opacity duration-300"
-                                                            style={{
-                                                                background: isFinalGoldLevel
-                                                                    ? "radial-gradient(circle, rgba(218,165,32,0.40) 0%, rgba(0,128,128,0.18) 58%, transparent 74%)"
-                                                                    : "radial-gradient(circle, rgba(0,128,128,0.28) 0%, rgba(0,111,111,0.10) 58%, transparent 74%)",
-                                                                opacity: 0.75 + levelFraction * 0.25,
-                                                            }}
-                                                        />
-                                                        <div
-                                                            className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 w-12 h-5 rounded-full bg-teal-100/90 blur-sm transition-opacity duration-300"
-                                                            style={{ opacity: 0.8 + levelFraction * 0.2 }}
-                                                        />
-                                                        <img
-                                                            src="/genie-solid.png?v=7lvl"
-                                                            alt="MyGenie Mascot"
-                                                            className="relative w-full h-auto object-contain transition-all duration-200"
-                                                            style={{
-                                                                opacity: isFinalGoldLevel ? 0 : 0.90,
-                                                                filter: "brightness(1.06) contrast(1.12) drop-shadow(0 8px 18px rgba(0, 111, 111, 0.38))",
-                                                            }}
-                                                        />
-                                                        <img
-                                                            src="/genie-gold.png?v=7lvl"
-                                                            alt="Level 7 Genie with Golden Hat and Arm Jewelry"
-                                                            className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
-                                                            style={{
-                                                                opacity: isFinalGoldLevel ? 1 : 0,
-                                                                filter: "contrast(1.12) drop-shadow(0 10px 22px rgba(184, 134, 11, 0.50))",
-                                                            }}
-                                                        />
-                                                    </>
-                                                );
-                                            })()}
-                                        </div>
-
-                                        {/* Interactive White Genie for Tablets & Desktop */}
-                                        <div
-                                            onMouseEnter={handleGenieMouseEnter}
-                                            onMouseLeave={handleGenieMouseLeave}
-                                            onClick={startGenieAnimation}
-                                            title="Hover or click to awaken the Genie"
-                                            className="hidden sm:block group/genie cursor-pointer select-none absolute bottom-[72%] left-1/2 -translate-x-[42%] lg:-translate-x-[32%] w-[280px] sm:w-[350px] lg:w-[420px] z-30 origin-bottom rotate-[6deg] hover:scale-105 transition-transform duration-700"
-                                        >
-                                            {/* Dynamic 7-level darkening and Level 7 Golden Hat & Arm Jewelry */}
-                                            {(() => {
-                                                const genieLevel = isGenieHovered
-                                                    ? Math.min(7, Math.max(1, Math.ceil(solidProgress * 7)))
-                                                    : 0;
-                                                const levelFraction = genieLevel / 7;
-                                                const isFinalGoldLevel = genieLevel === 7;
-
-                                                return (
-                                                    <>
-                                                        {/* Dynamic ambient glow that intensifies across 7 levels (warm gold on Level 7) */}
-                                                        <div
-                                                            className="pointer-events-none absolute inset-x-6 inset-y-8 rounded-full blur-2xl transition-all duration-200"
-                                                            style={{
-                                                                background: isFinalGoldLevel
-                                                                    ? "radial-gradient(circle, rgba(218,165,32,0.55) 0%, rgba(0,128,128,0.40) 55%, transparent 100%)"
-                                                                    : "radial-gradient(circle, rgba(0,128,128,0.48) 0%, rgba(26,32,32,0.38) 60%, transparent 100%)",
-                                                                opacity: 0.25 + levelFraction * 0.75,
-                                                            }}
-                                                        />
-
-                                                        {/* Glowing smoke wisp anchor right at the green button */}
-                                                        <div
-                                                            className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-white blur-md transition-opacity duration-300"
-                                                            style={{ opacity: 0.65 + levelFraction * 0.35 }}
-                                                        />
-
-                                                        {/* Level 0 Base Layer: White & Translucent Genie */}
-                                                        <img
-                                                            src="/genie-translucent.png?v=7lvl"
-                                                            alt="White Translucent Genie"
-                                                            className="relative w-full h-auto object-contain transition-all duration-200"
-                                                            style={{
-                                                                opacity: isGenieHovered ? Math.max(0.15, 1 - levelFraction * 0.85) : 0.72,
-                                                                filter: `drop-shadow(0 8px 24px rgba(0, 111, 111, ${0.28 + levelFraction * 0.42}))`,
-                                                            }}
-                                                        />
-
-                                                        {/* Levels 1..6 Overlay Layer: Steps through 6 progressively darker charcoal levels */}
-                                                        <img
-                                                            src="/genie-solid.png?v=7lvl"
-                                                            alt="Darkening Awakened Genie (Levels 1-6)"
-                                                            className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
-                                                            style={{
-                                                                opacity: isFinalGoldLevel ? 0 : levelFraction,
-                                                                filter: `brightness(${1.18 - levelFraction * 0.42}) contrast(${1 + levelFraction * 0.28}) drop-shadow(0 12px 32px rgba(15, 30, 30, ${levelFraction * 0.7}))`,
-                                                            }}
-                                                        />
-
-                                                        {/* Level 7 Final Overlay Layer: Darkest level WITH Golden Hat & Golden Arm Jewelry */}
-                                                        <img
-                                                            src="/genie-gold.png?v=7lvl"
-                                                            alt="Level 7 Genie with Golden Hat and Arm Jewelry"
-                                                            className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
-                                                            style={{
-                                                                opacity: isFinalGoldLevel ? 1 : 0,
-                                                                filter: "contrast(1.12) drop-shadow(0 12px 32px rgba(184, 134, 11, 0.55))",
-                                                            }}
-                                                        />
-                                                    </>
-                                                );
-                                            })()}
-
-                                            {/* Speech text emerging directly from the genie's mouth (only the text) */}
-                                            <div
-                                                className={`pointer-events-none absolute top-[21%] left-[54%] z-40 w-[230px] sm:w-[270px] origin-left -rotate-[6deg] transition-all duration-300 ${
-                                                    isGenieHovered
-                                                        ? "opacity-100 scale-100 translate-x-0"
-                                                        : "opacity-0 scale-75 -translate-x-4"
-                                                }`}
-                                            >
-                                                <div
-                                                    className="relative bg-white/95 backdrop-blur-md text-[#111A1A] px-4 py-3 rounded-2xl shadow-2xl border-2 border-[#008080] text-xs sm:text-sm font-black leading-snug tracking-tight"
-                                                    style={{
-                                                        boxShadow: `0 10px 30px rgba(0, 128, 128, ${0.25 + solidProgress * 0.45})`,
-                                                    }}
-                                                >
-                                                    {/* Speech bubble tail pointing right into the genie's mouth */}
-                                                    <div className="absolute top-4 -left-2.5 w-4 h-4 bg-white border-l-2 border-b-2 border-[#008080] rotate-45" />
-                                                    <p className="relative z-10 text-[#006F6F]">
-                                                        &ldquo;{t("hero.genieQuote")}&rdquo;
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <Button
-                                            type="button"
-                                            size="lg"
-                                            onClick={handleListSpaceClick}
-                                            className="relative z-40 w-full sm:w-auto h-12 sm:h-14 px-5 sm:px-6 rounded-2xl bg-gradient-to-r from-[#008080] to-[#006F6F] hover:from-[#006F6F] hover:to-[#005959] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#008080]/25 transition-all hover:scale-105 flex items-center justify-center gap-2 whitespace-nowrap"
-                                        >
-                                            <Sparkles className="w-4 h-4 shrink-0" />
-                                            <span>{t("nav.listSpaceOrService") || "List a Space / Service Owner"}</span>
-                                        </Button>
-                                    </div>
+                                <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    <span className="flex items-center gap-1.5">
+                                        <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0" />
+                                        {t("hero.verified")}
+                                    </span>
+                                    <span className="flex items-center gap-1.5">
+                                        <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0" />
+                                        {t("hero.noDeposit")}
+                                    </span>
                                 </div>
                             </div>
-
-                        <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1 text-xs font-bold text-gray-500 uppercase tracking-wider relative z-20">
-                            <span className="flex items-center gap-2">
-                                <CheckCircle2 className="w-4 h-4 text-[#008080]" />
-                                {t("hero.verified")}
-                            </span>
-                            <span className="flex items-center gap-2">
-                                <CheckCircle2 className="w-4 h-4 text-[#008080]" />
-                                {t("hero.noDeposit")}
-                            </span>
                         </div>
-                    </div>
 
-                    {/* Hero Image Showcase */}
-                    <div className="relative z-10 animate-in fade-in slide-in-from-right duration-700">
-                        <div className="relative rounded-2xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl shadow-[#008080]/10 border-4 sm:border-[8px] border-white">
-                            <img
-                                src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
-                                alt="MyGenie Exclusive Space"
-                                className="w-full aspect-[16/10] sm:aspect-[4/3] object-cover hover:scale-105 transition-transform duration-700"
-                            />
-                            <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-white/95 backdrop-blur-md px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-gray-900 shadow-md border border-[#E2ECEC] flex items-center gap-1">
-                                <span>⭐ 4.9/5</span>
-                                <span className="text-gray-400">•</span>
-                                <span>București & Cluj-Napoca</span>
+                        {/* Hero Image Showcase */}
+                        <div className="relative z-10 animate-in fade-in slide-in-from-right duration-700">
+                            <div className="relative rounded-2xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl shadow-[#008080]/10 border-4 sm:border-[8px] border-white">
+                                <img
+                                    src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
+                                    alt="MyGenie Exclusive Space"
+                                    className="w-full aspect-[16/10] sm:aspect-[4/3] object-cover hover:scale-105 transition-transform duration-700"
+                                />
+                                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-white/95 backdrop-blur-md px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-gray-900 shadow-md border border-[#E2ECEC] flex items-center gap-1">
+                                    <span>⭐ 4.9/5</span>
+                                    <span className="text-gray-400">•</span>
+                                    <span>București & Cluj-Napoca</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    </div>
                 </section>
+
+                {/* Full-Width "Anytime, Anywhere" Top 5 Cities & Top-Rented Spaces Showcase */}
+                <AnytimeCitiesShowcase
+                    cities={topCities}
+                    loading={categoriesLoading}
+                    onSearchCity={handleSearch}
+                />
 
                 {/* Categorii de spații (3 Categories as requested) */}
                 <section className="py-20 bg-white border-y border-[#E2ECEC]">

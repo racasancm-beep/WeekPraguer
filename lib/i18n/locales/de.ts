@@ -52,6 +52,14 @@ export const de: Record<string, string> = {
         "hero.noDeposit": "Keine Kaution erforderlich",
         "hero.badgeTag": "⭐ 4.9/5 • Bukarest & Klausenburg",
         "hero.genieQuote": "Mit jedem Wunsch, den du äußerst, werde ich mächtiger. Wagst du zu sehen, wie weit ich gehen kann?",
+        "anytime.title": "Jederzeit, Überall",
+        "anytime.from": "ab",
+        "anytime.perHour": "/ Std.",
+        "anytime.seeMoreIn": "Mehr Räume in {city} ansehen",
+        "anytime.topRented": "Meistgebucht",
+        "anytime.rentals": "Buchungen",
+        "anytime.rentalSingular": "Buchung",
+        "anytime.noSpacesYet": "Entdecke verfügbare Räume in dieser Stadt",
 
         // Categories
         "cat.title": "Raumkategorien",

@@ -52,6 +52,14 @@ export const hu: Record<string, string> = {
         "hero.noDeposit": "Kaució Nem Szükséges",
         "hero.badgeTag": "⭐ 4.9/5 • Bukarest & Kolozsvár",
         "hero.genieQuote": "Minden kívánságoddal egyre erősebbé válok. Mered látni, meddig tudok elmenni?",
+        "anytime.title": "Bármikor, Bárhol",
+        "anytime.from": "már",
+        "anytime.perHour": "/ óra",
+        "anytime.seeMoreIn": "További helyszínek itt: {city}",
+        "anytime.topRented": "Legtöbbet bérelt",
+        "anytime.rentals": "foglalás",
+        "anytime.rentalSingular": "foglalás",
+        "anytime.noSpacesYet": "Fedezd fel az elérhető helyszíneket ebben a városban",
 
         // Categories
         "cat.title": "Helyszínkategóriák",

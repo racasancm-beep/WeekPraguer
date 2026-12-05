@@ -52,6 +52,14 @@ export const ro: Record<string, string> = {
         "hero.noDeposit": "Fără Garanție Obligatorie",
         "hero.badgeTag": "⭐ 4.9/5 • București & Cluj-Napoca",
         "hero.genieQuote": "Cu fiecare dorință pe care ți-o pui, devin tot mai puternic. Îndrăznești să vezi cât de departe pot ajunge?",
+        "anytime.title": "Oricând, Oriunde",
+        "anytime.from": "de la",
+        "anytime.perHour": "/ oră",
+        "anytime.seeMoreIn": "Vezi mai multe spații în {city}",
+        "anytime.topRented": "Top închiriat",
+        "anytime.rentals": "rezervări",
+        "anytime.rentalSingular": "rezervare",
+        "anytime.noSpacesYet": "Descoperă spații disponibile în acest oraș",
 
         // Categories
         "cat.title": "Categorii de spații",
