@@ -311,8 +311,8 @@ export function AnytimeCitiesShowcase({
         >
             {/* Soft smoke-wisp anchor where Genie tail meets the baseline */}
             <div
-                className="pointer-events-none absolute bottom-1 left-[20%] w-16 sm:w-24 h-5 sm:h-7 rounded-full bg-teal-200/80 blur-md transition-opacity duration-300"
-                style={{ opacity: 0.7 + levelFraction * 0.3 }}
+                className="pointer-events-none absolute bottom-1 left-[20%] w-16 sm:w-24 h-5 sm:h-7 rounded-full blur-md transition-opacity duration-300"
+                style={{ backgroundColor: "var(--role-accent-tint)", opacity: 0.75 + levelFraction * 0.25 }}
             />
 
             {/* Dynamic ambient glow across 7 levels */}
@@ -320,8 +320,8 @@ export function AnytimeCitiesShowcase({
                 className="pointer-events-none absolute inset-x-4 inset-y-4 rounded-full blur-2xl transition-all duration-200"
                 style={{
                     background: isFinalGoldLevel
-                        ? "radial-gradient(circle, rgba(218,165,32,0.52) 0%, rgba(0,128,128,0.34) 55%, transparent 100%)"
-                        : "radial-gradient(circle, rgba(0,128,128,0.34) 0%, rgba(26,32,32,0.22) 60%, transparent 100%)",
+                        ? "radial-gradient(circle, rgba(217,119,6,0.48) 0%, rgba(15,92,102,0.30) 55%, transparent 100%)"
+                        : "radial-gradient(circle, rgba(15,92,102,0.30) 0%, rgba(17,24,39,0.18) 60%, transparent 100%)",
                     opacity: 0.4 + levelFraction * 0.6,
                 }}
             />
@@ -333,7 +333,7 @@ export function AnytimeCitiesShowcase({
                 className="relative w-full h-auto object-contain transition-all duration-200"
                 style={{
                     opacity: isGenieHovered ? Math.max(0.15, 0.85 - levelFraction * 0.7) : 0.85,
-                    filter: `contrast(1.08) drop-shadow(0 8px 20px rgba(0, 111, 111, ${0.32 + levelFraction * 0.35}))`,
+                    filter: `contrast(1.08) drop-shadow(0 8px 20px rgba(15, 92, 102, ${0.28 + levelFraction * 0.35}))`,
                 }}
             />
 
@@ -344,7 +344,7 @@ export function AnytimeCitiesShowcase({
                 className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
                 style={{
                     opacity: isFinalGoldLevel ? 0 : Math.max(0.38, levelFraction),
-                    filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 10px 24px rgba(15, 30, 30, ${0.24 + levelFraction * 0.55}))`,
+                    filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 10px 24px rgba(17, 24, 39, ${0.22 + levelFraction * 0.55}))`,
                 }}
             />
 
@@ -369,13 +369,10 @@ export function AnytimeCitiesShowcase({
                 }`}
             >
                 <div
-                    className="relative bg-white/95 backdrop-blur-md text-[#111A1A] px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-2xl border-2 border-[#008080] text-[11px] sm:text-xs lg:text-sm font-black leading-snug tracking-tight"
-                    style={{
-                        boxShadow: `0 10px 28px rgba(0, 128, 128, ${0.22 + solidProgress * 0.42})`,
-                    }}
+                    className="relative bg-white/95 backdrop-blur-md text-[#111827] px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-2xl border-2 border-[var(--role-accent)] text-[11px] sm:text-xs lg:text-sm font-black leading-snug tracking-tight role-transition"
                 >
-                    <div className="absolute top-6 sm:top-auto sm:bottom-3 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[#008080] rotate-45" />
-                    <p className="relative z-10 text-[#006F6F]">
+                    <div className="absolute top-6 sm:top-auto sm:bottom-3 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[var(--role-accent)] rotate-45 role-transition" />
+                    <p className="relative z-10 text-[var(--role-accent)]">
                         &ldquo;{t("hero.genieQuote")}&rdquo;
                     </p>
                 </div>
@@ -384,15 +381,15 @@ export function AnytimeCitiesShowcase({
     );
 
     return (
-        <section className="relative py-8 sm:py-12 lg:py-14 bg-white border-t border-[#E2ECEC] overflow-x-clip">
+        <section className="relative py-8 sm:py-12 lg:py-14 bg-white border-t border-[#E2E8F0] overflow-x-clip">
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
                 {/* MOBILE & TABLET HEADER */}
                 <div className="lg:hidden relative pt-2 sm:pt-4 mb-6 sm:mb-8 flex flex-col gap-3 sm:gap-4">
                     <div className="shrink-0 z-10 text-center">
-                        <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#008080] mb-1.5">
+                        <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--role-accent)] mb-1.5 role-transition">
                             {t("anytime.beforeText")}
                         </p>
-                        <h2 className="text-[28px] sm:text-4xl font-black tracking-tight text-[#111A1A] leading-[1.05]">
+                        <h2 className="text-[28px] sm:text-4xl font-black tracking-tight text-[#111827] leading-[1.05]">
                             {t("anytime.title")}
                         </h2>
                     </div>
@@ -408,32 +405,35 @@ export function AnytimeCitiesShowcase({
                     </div>
 
                     <div className="flex-1 min-w-0 z-10 text-center">
-                        <p className="text-lg sm:text-xl font-extrabold tracking-tight text-[#006F6F] leading-snug">
+                        <p className="text-lg sm:text-xl font-extrabold tracking-tight text-[var(--role-accent)] leading-snug role-transition">
                             {t("anytime.afterGenie")}
                         </p>
                     </div>
                 </div>
 
-                {/* DESKTOP HEADER: Fluid Integrated 3-Column Stage */}
-                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F1F9F9] via-white to-[#F1F9F9] border border-[#D8EBEB] px-10 xl:px-14 py-5 mb-7 shadow-[0_10px_35px_rgba(0,128,128,0.06)]">
-                    {/* Ambient Teal Glow Backdrop */}
+                {/* DESKTOP HEADER: Fluid Integrated 3-Column Stage (Option 10 Business Executive Surface) */}
+                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/60 border border-[#CBD5E1] px-10 xl:px-14 py-5 mb-7 shadow-[0_10px_35px_rgba(17,24,39,0.05)] role-transition">
+                    {/* Ambient Glow Backdrop */}
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]">
-                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(0,128,128,0.10)_0%,transparent_70%)]" />
+                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(15,92,102,0.08)_0%,transparent_70%)]" />
                     </div>
 
                     <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-8 xl:gap-12">
                         {/* Left Column: Eyebrow Pill + Headline + Flowing Gradient Connector */}
                         <div className="text-left space-y-2.5">
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6F4F4] border border-[#CCE4E4] text-[#006F6F] text-xs font-extrabold uppercase tracking-wider">
-                                <Sparkles className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] text-[var(--role-accent)] text-xs font-extrabold uppercase tracking-wider role-transition">
+                                <Sparkles className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
                                 <span>{t("anytime.beforeText")}</span>
                             </div>
-                            <h2 className="text-4xl xl:text-[46px] font-black tracking-tight text-[#111A1A] leading-[1.05]">
+                            <h2 className="text-4xl xl:text-[46px] font-black tracking-tight text-[#111827] leading-[1.05]">
                                 {t("anytime.title")}
                             </h2>
                             <div className="flex items-center gap-2 pt-1">
-                                <span className="h-[3px] w-20 rounded-full bg-gradient-to-r from-[#008080] to-teal-300/60" />
-                                <span className="w-2 h-2 rounded-full bg-[#008080]" />
+                                <span
+                                    className="h-[3px] w-20 rounded-full role-transition"
+                                    style={{ background: "linear-gradient(90deg, var(--role-accent), #93C5FD)" }}
+                                />
+                                <span className="w-2 h-2 rounded-full bg-[var(--role-accent)] role-transition" />
                             </div>
                         </div>
 
@@ -443,12 +443,12 @@ export function AnytimeCitiesShowcase({
                         </div>
 
                         {/* Right Column: Integrated Value Statement + Downward City Selector Cue */}
-                        <div className="border-l-2 border-[#008080]/20 pl-7 xl:pl-9 space-y-2.5 text-left">
-                            <p className="text-2xl xl:text-[28px] font-black tracking-tight text-[#006F6F] leading-snug">
+                        <div className="border-l-2 border-[var(--role-accent-border)] pl-7 xl:pl-9 space-y-2.5 text-left role-transition">
+                            <p className="text-2xl xl:text-[28px] font-black tracking-tight text-[var(--role-accent)] leading-snug role-transition">
                                 {t("anytime.afterGenie")}
                             </p>
                             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                                <span className="w-6 h-6 rounded-full bg-[#E6F4F4] border border-[#CCE4E4] flex items-center justify-center text-[#008080]">
+                                <span className="w-6 h-6 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] flex items-center justify-center text-[var(--role-accent)] role-transition">
                                     <ArrowDown className="w-3.5 h-3.5" />
                                 </span>
                                 <span>{t("hero.topCitiesTitle")}</span>
@@ -468,7 +468,7 @@ export function AnytimeCitiesShowcase({
                             onPointerMove={handleTrackPointerMove}
                             onPointerUp={finishPointerDrag}
                             onPointerCancel={finishPointerDrag}
-                            className={`relative flex items-center bg-[#F0F5F7] border border-[#DCE8EB] rounded-full p-1 sm:p-1.5 shadow-inner min-w-full w-max sm:w-full touch-pan-y select-none ${
+                            className={`relative flex items-center bg-[#E2E8F0]/80 border border-[#CBD5E1] rounded-full p-1 sm:p-1.5 shadow-inner min-w-full w-max sm:w-full touch-pan-y select-none ${
                                 isDragging ? "cursor-grabbing" : "cursor-grab sm:cursor-pointer"
                             }`}
                         >
@@ -476,7 +476,7 @@ export function AnytimeCitiesShowcase({
                             {pillStyle.ready && currentPillWidth > 0 && (
                                 <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute top-1 bottom-1 sm:top-1.5 sm:bottom-1.5 left-0 rounded-full bg-white shadow-md shadow-[#008080]/10 border border-[#D4E6E6]"
+                                    className="pointer-events-none absolute top-1 bottom-1 sm:top-1.5 sm:bottom-1.5 left-0 rounded-full bg-white shadow-md shadow-black/5 border border-[var(--role-accent-border)]"
                                     style={{
                                         width: `${currentPillWidth}px`,
                                         transform: `translate3d(${currentPillLeft}px, 0, 0)`,
@@ -503,8 +503,8 @@ export function AnytimeCitiesShowcase({
                                         onKeyDown={(e) => handleTabKeyDown(e, idx)}
                                         className={`relative z-10 flex-1 px-2.5 sm:px-5 py-2 sm:py-3 rounded-full text-[11px] sm:text-sm whitespace-nowrap transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
                                             isActive
-                                                ? "font-black text-[#111A1A]"
-                                                : "font-semibold text-gray-500 hover:text-[#006F6F]"
+                                                ? "font-black text-[#111827]"
+                                                : "font-semibold text-[#4B5563] hover:text-[var(--role-accent)]"
                                         }`}
                                     >
                                         <span>{city.name}</span>
@@ -515,12 +515,12 @@ export function AnytimeCitiesShowcase({
                     </div>
                 )}
 
-                {/* Top Rented Spaces Grid for the Selected City (up to 4 cards like Screenshot 1) */}
+                {/* Top Rented Spaces Grid for the Selected City (up to 4 cards) */}
                 {loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
                         {[0, 1, 2, 3].map((idx) => (
                             <div key={idx} className="animate-pulse">
-                                <div className="aspect-[16/10] w-full rounded-2xl bg-[#E8F1F1] mb-3" />
+                                <div className="aspect-[16/10] w-full rounded-2xl bg-[#E2E8F0] mb-3" />
                                 <div className="h-3 w-20 bg-gray-200 rounded mb-2" />
                                 <div className="h-4 w-3/4 bg-gray-200 rounded mb-1.5" />
                                 <div className="h-3 w-1/3 bg-gray-100 rounded mb-2" />
@@ -548,7 +548,7 @@ export function AnytimeCitiesShowcase({
                                     className="group block"
                                 >
                                     {/* Card Image */}
-                                    <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#E8F1F1] mb-3 shadow-sm border border-[#E2ECEC] group-hover:shadow-lg group-hover:shadow-[#008080]/10 transition-all duration-300">
+                                    <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#F1F5F9] mb-3 shadow-sm border border-[#CBD5E1]/70 group-hover:shadow-lg transition-all duration-300">
                                         {space.photoUrl ? (
                                             <img
                                                 src={space.photoUrl}
@@ -557,20 +557,20 @@ export function AnytimeCitiesShowcase({
                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#E6F4F4] to-[#D4E8E8] text-[#008080]">
+                                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#F1F5F9] to-[#E2E8F0] text-[var(--role-accent)]">
                                                 <Building2 className="w-10 h-10 opacity-60" />
                                             </div>
                                         )}
 
                                         {idx === 0 && (
-                                            <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#008080]/95 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm">
+                                            <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--role-accent)]/95 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm role-transition">
                                                 <Sparkles className="w-3 h-3" />
                                                 <span>#1 {t("anytime.topRented")}</span>
                                             </div>
                                         )}
 
                                         {space.bookingsCount > 0 && (
-                                            <div className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#111A1A]/75 backdrop-blur-sm text-white text-[11px] font-semibold">
+                                            <div className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#111827]/80 backdrop-blur-sm text-white text-[11px] font-semibold">
                                                 {space.bookingsCount} {rentalsLabel}
                                             </div>
                                         )}
@@ -578,13 +578,13 @@ export function AnytimeCitiesShowcase({
 
                                     {/* Rating Stars + Category Row */}
                                     <div className="flex items-center justify-between gap-2 mb-1">
-                                        <div className="flex items-center gap-0.5 text-[#111A1A]">
+                                        <div className="flex items-center gap-0.5 text-[#111827]">
                                             {[0, 1, 2, 3, 4].map((starIdx) => (
                                                 <Star
                                                     key={starIdx}
                                                     className={`w-3 h-3 ${
                                                         starIdx < filledStars
-                                                            ? "fill-[#111A1A] text-[#111A1A]"
+                                                            ? "fill-[#111827] text-[#111827]"
                                                             : "fill-gray-200 text-gray-200"
                                                     }`}
                                                 />
@@ -596,7 +596,7 @@ export function AnytimeCitiesShowcase({
                                             )}
                                         </div>
                                         {space.category && (
-                                            <span className="text-[11px] font-bold uppercase tracking-wide text-[#008080] truncate">
+                                            <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--role-accent)] truncate role-transition">
                                                 {translateCategory(space.category)}
                                             </span>
                                         )}
@@ -604,7 +604,7 @@ export function AnytimeCitiesShowcase({
 
                                     {/* Listing Name */}
                                     <h3
-                                        className="font-bold text-[15px] text-[#111A1A] group-hover:text-[#008080] transition-colors line-clamp-1"
+                                        className="font-bold text-[15px] text-[#111827] group-hover:text-[var(--role-accent)] transition-colors line-clamp-1"
                                         title={space.name}
                                     >
                                         {space.name}
@@ -619,7 +619,7 @@ export function AnytimeCitiesShowcase({
                                     {/* Hourly Price ("from XX RON / hr") */}
                                     <div className="mt-1.5 flex items-baseline gap-1">
                                         <span className="text-xs text-gray-500">{t("anytime.from")}</span>
-                                        <span className="text-base font-black text-[#111A1A]">
+                                        <span className="text-base font-black text-[#111827]">
                                             {space.customerHourlyRate} RON
                                         </span>
                                         <span className="text-xs text-gray-500">{t("anytime.perHour")}</span>
@@ -629,7 +629,7 @@ export function AnytimeCitiesShowcase({
                         })}
                     </div>
                 ) : (
-                    <div className="py-10 text-center rounded-3xl bg-[#F3FAFA] border border-[#DCE8EB] text-sm text-gray-600 font-medium">
+                    <div className="py-10 text-center rounded-3xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-gray-600 font-medium">
                         {t("anytime.noSpacesYet")}
                     </div>
                 )}
@@ -640,7 +640,7 @@ export function AnytimeCitiesShowcase({
                         <button
                             type="button"
                             onClick={() => onSearchCity(activeCity.name)}
-                            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#111A1A] hover:bg-[#006F6F] text-white text-sm font-bold shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#111827] hover:bg-[var(--role-accent)] text-white text-sm font-bold shadow-lg shadow-black/10 role-transition hover:-translate-y-0.5 cursor-pointer"
                         >
                             {t("anytime.seeMoreIn").replace("{city}", activeCity.name)}
                         </button>

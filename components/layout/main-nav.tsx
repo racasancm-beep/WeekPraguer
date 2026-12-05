@@ -80,10 +80,10 @@ export function MainNav() {
         >
             {/* Top Scrolling Ticker Bar */}
             <div
-                className={`text-white text-xs py-2.5 overflow-hidden border-b transition-colors duration-300 ${
+                className={`text-white text-xs py-2.5 overflow-hidden border-b role-transition ${
                     isTransparentHeroNav
-                        ? "bg-[#006F6F]/80 backdrop-blur-sm border-white/10 shadow-none"
-                        : "bg-[#008080] border-[#006F6F] shadow-sm"
+                        ? "bg-[#111827]/75 backdrop-blur-sm border-white/10 shadow-none"
+                        : "bg-[var(--role-rail-bg)] border-black/10 shadow-sm"
                 }`}
             >
                 <div className="animate-marquee-left whitespace-nowrap font-semibold tracking-wide">
@@ -94,10 +94,10 @@ export function MainNav() {
 
             {/* Second Navigation Bar */}
             <nav
-                className={`w-full transition-all duration-300 ${
+                className={`w-full role-transition ${
                     isTransparentHeroNav
-                        ? "bg-gradient-to-b from-black/55 via-black/25 to-transparent border-b border-white/10 shadow-none"
-                        : "bg-white/95 backdrop-blur-xl border-b border-[#E2ECEC] shadow-sm"
+                        ? "bg-gradient-to-b from-[#111827]/75 via-[#111827]/35 to-transparent border-b border-white/10 shadow-none"
+                        : "bg-white/95 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm"
                 }`}
             >
                 <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 min-h-[64px] sm:min-h-[80px] py-2 flex justify-between items-center gap-2 sm:gap-3">
@@ -108,10 +108,10 @@ export function MainNav() {
                                 {/* Mobile-only compact user avatar */}
                                 <Link
                                     href={isOwner ? "/owner/dashboard/bookings" : isAdmin ? "/admin/dashboard" : "/dashboard"}
-                                    className={`relative flex sm:hidden h-9 w-9 rounded-full items-center justify-center font-bold text-sm shrink-0 border shadow-xs ${
+                                    className={`relative flex sm:hidden h-9 w-9 rounded-full items-center justify-center font-bold text-sm shrink-0 border shadow-xs role-transition ${
                                         isTransparentHeroNav
                                             ? "bg-white/20 text-white border-white/30 backdrop-blur-md"
-                                            : "bg-violet-100 text-violet-700 border-violet-200"
+                                            : "bg-[var(--role-accent-tint)] text-[var(--role-accent)] border-[var(--role-accent-border)]"
                                     }`}
                                     title={userName}
                                 >
@@ -125,10 +125,10 @@ export function MainNav() {
 
                                 {/* Desktop / Tablet full user box */}
                                 <div
-                                    className={`hidden sm:flex items-center gap-2.5 sm:gap-3 rounded-2xl px-2.5 sm:px-3.5 py-1.5 shadow-sm border transition-colors ${
+                                    className={`hidden sm:flex items-center gap-2.5 sm:gap-3 rounded-2xl px-2.5 sm:px-3.5 py-1.5 shadow-sm border role-transition ${
                                         isTransparentHeroNav
                                             ? "bg-white/15 backdrop-blur-md border-white/25"
-                                            : "bg-gray-50/90 border-gray-200/90"
+                                            : "bg-[#F8FAFC] border-[#CBD5E1]"
                                     }`}
                                 >
                                     <Link
@@ -137,10 +137,10 @@ export function MainNav() {
                                         title={isOwner ? (t("nav.ownerDashboard") || "Owner Dashboard") : (t("nav.dashboard") || "Dashboard")}
                                     >
                                         <div
-                                            className={`relative h-9 w-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${
+                                            className={`relative h-9 w-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 role-transition ${
                                                 isTransparentHeroNav
                                                     ? "bg-white/20 text-white"
-                                                    : "bg-violet-100 text-violet-700"
+                                                    : "bg-[var(--role-accent)] text-white"
                                             }`}
                                         >
                                             {userInitial}
@@ -154,20 +154,18 @@ export function MainNav() {
                                             <div className="flex items-center gap-1.5 flex-wrap">
                                                 <span
                                                     className={`text-sm font-bold truncate max-w-[110px] sm:max-w-[150px] ${
-                                                        isTransparentHeroNav ? "text-white" : "text-gray-900"
+                                                        isTransparentHeroNav ? "text-white" : "text-[#111827]"
                                                     }`}
                                                 >
                                                     {userName}
                                                 </span>
                                                 <span
-                                                    className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                                                    className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border role-transition ${
                                                         isTransparentHeroNav
                                                             ? "bg-white/20 text-white border-white/30"
                                                             : isAdmin
-                                                            ? "bg-amber-100 text-amber-800 border-amber-300"
-                                                            : isOwner
-                                                            ? "bg-violet-100 text-violet-700 border-violet-200"
-                                                            : "bg-[#E6F4F4] text-[#008080] border-[#008080]/20"
+                                                            ? "bg-amber-100 text-amber-900 border-amber-300"
+                                                            : "bg-[var(--role-accent-tint)] text-[var(--role-accent)] border-[var(--role-accent-border)]"
                                                     }`}
                                                 >
                                                     {userRoleLabel}
@@ -212,10 +210,10 @@ export function MainNav() {
 
                         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
                             <div
-                                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300 ${
+                                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300 role-transition ${
                                     isTransparentHeroNav
-                                        ? "bg-[#008080]/90 backdrop-blur-md shadow-black/25 border border-white/20"
-                                        : "bg-[#008080] shadow-[#008080]/20"
+                                        ? "bg-[var(--role-accent)]/95 backdrop-blur-md shadow-black/25 border border-white/20"
+                                        : "bg-[var(--role-accent)] shadow-black/10"
                                 }`}
                             >
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
@@ -224,10 +222,10 @@ export function MainNav() {
                                 className={`text-base sm:text-2xl font-black tracking-tight transition-colors ${
                                     isTransparentHeroNav
                                         ? "text-white drop-shadow-sm"
-                                        : "text-gray-900 group-hover:text-[#008080]"
+                                        : "text-[#111827] group-hover:text-[var(--role-accent)]"
                                 }`}
                             >
-                                My<span className={isTransparentHeroNav ? "text-teal-300" : "text-[#008080]"}>Genie</span>
+                                My<span className={isTransparentHeroNav ? "text-[#93C5FD]" : "text-[var(--role-accent)]"}>Genie</span>
                             </span>
                         </Link>
                     </div>
@@ -235,12 +233,12 @@ export function MainNav() {
                     <div className="hidden lg:flex items-center gap-3 xl:gap-4">
                         <Link
                             href="/how-it-works"
-                            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition-all ${
+                            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl role-transition ${
                                 isTransparentHeroNav
                                     ? "font-semibold text-white/90 hover:text-white hover:bg-white/15"
                                     : pathname === "/how-it-works"
-                                    ? "bg-teal-50 font-bold text-[#008080]"
-                                    : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
+                                    ? "bg-[var(--role-accent-tint)] font-bold text-[var(--role-accent)]"
+                                    : "font-semibold text-gray-600 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)]"
                             }`}
                         >
                             <HelpCircle className="w-7 h-7" strokeWidth={2.5} />
@@ -251,12 +249,12 @@ export function MainNav() {
                         {!isServiceOwner && (
                             <Link
                                 href="/explore?type=spaces"
-                                className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition-all ${
+                                className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl role-transition ${
                                     isTransparentHeroNav
                                         ? "font-semibold text-white/90 hover:text-white hover:bg-white/15"
                                         : isOwner
-                                        ? "opacity-40 hover:opacity-100 font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50"
-                                        : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
+                                        ? "opacity-45 hover:opacity-100 font-medium text-gray-500 hover:text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/50"
+                                        : "font-semibold text-gray-600 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)]"
                                 }`}
                             >
                                 <Building2 className="w-7 h-7" strokeWidth={2.5} />
@@ -268,12 +266,12 @@ export function MainNav() {
                         
                         <Link
                             href="/explore?type=servicii"
-                            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition-all ${
+                            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl role-transition ${
                                 isTransparentHeroNav
                                     ? "font-semibold text-white/90 hover:text-white hover:bg-white/15"
                                     : isOwner
-                                    ? "opacity-40 hover:opacity-100 font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50"
-                                    : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
+                                    ? "opacity-45 hover:opacity-100 font-medium text-gray-500 hover:text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/50"
+                                    : "font-semibold text-gray-600 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)]"
                             }`}
                         >
                             <Sparkles className="w-7 h-7" strokeWidth={2.5} />
@@ -285,15 +283,15 @@ export function MainNav() {
                         {session?.user && (
                             <Link
                                 href="/messages"
-                                className={`relative flex items-center gap-1.5 text-sm transition-all ${
+                                className={`relative flex items-center gap-1.5 text-sm role-transition ${
                                     isTransparentHeroNav
-                                        ? "font-bold text-white hover:text-teal-200 bg-white/15 hover:bg-white/25 border border-white/25 px-3 py-2 rounded-xl backdrop-blur-md"
+                                        ? "font-bold text-white hover:text-[#93C5FD] bg-white/15 hover:bg-white/25 border border-white/25 px-3 py-2 rounded-xl backdrop-blur-md"
                                         : isOwner
-                                        ? "font-black text-[#008080] bg-teal-50 hover:bg-teal-100 border-2 border-[#008080]/30 px-3.5 py-2 rounded-xl shadow-sm hover:scale-105"
-                                        : "font-bold text-gray-700 hover:text-[#008080]"
+                                        ? "font-black text-[var(--role-accent)] bg-[var(--role-accent-tint)] hover:opacity-90 border-2 border-[var(--role-accent-border)] px-3.5 py-2 rounded-xl shadow-sm hover:scale-105"
+                                        : "font-bold text-gray-700 hover:text-[var(--role-accent)]"
                                 }`}
                             >
-                                <MessageSquare className={`w-4 h-4 ${isTransparentHeroNav ? "text-teal-300" : "text-[#008080]"}`} />
+                                <MessageSquare className={`w-4 h-4 ${isTransparentHeroNav ? "text-[#93C5FD]" : "text-[var(--role-accent)]"}`} />
                                 <span>{t("nav.chat") || "Chat"}</span>
                                 {unreadCount > 0 && (
                                     <span className="flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-xs animate-pulse">
@@ -306,15 +304,15 @@ export function MainNav() {
                         {isAdmin ? (
                             <Link
                                 href="/admin/dashboard"
-                                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black uppercase tracking-wider hover:bg-amber-200 transition-colors"
+                                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] text-amber-400 border border-amber-500/40 text-xs font-black uppercase tracking-wider hover:bg-[#1F2937] role-transition"
                             >
-                                <ShieldCheck className="w-4 h-4 text-amber-700" />
+                                <ShieldCheck className="w-4 h-4 text-amber-400" />
                                 {t("nav.adminHub")}
                             </Link>
                         ) : isOwner ? (
                             <Link
                                 href="/owner/dashboard/earnings"
-                                className="flex items-center gap-1.5 text-sm font-black text-white bg-[#008080] hover:bg-[#006F6F] px-4 py-2 rounded-xl shadow-md shadow-[#008080]/30 border border-[#006F6F] hover:scale-105 transition-all"
+                                className="flex items-center gap-1.5 text-sm font-black text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] px-4 py-2 rounded-xl shadow-md border border-white/15 hover:scale-105 role-transition"
                             >
                                 <LayoutDashboard className="w-4 h-4 text-white" />
                                 <span>{t("nav.dashboard")}</span>
@@ -322,10 +320,10 @@ export function MainNav() {
                         ) : session ? (
                             <Link
                                 href="/dashboard"
-                                className={`flex items-center gap-1.5 text-sm font-bold transition-colors ${
+                                className={`flex items-center gap-1.5 text-sm font-bold px-3.5 py-2 rounded-xl role-transition ${
                                     isTransparentHeroNav
-                                        ? "text-white hover:text-teal-200"
-                                        : "text-[#008080] hover:text-[#006F6F]"
+                                        ? "text-white bg-white/15 hover:bg-white/25 border border-white/25"
+                                        : "text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)]"
                                 }`}
                             >
                                 <LayoutDashboard className="w-4 h-4" />
@@ -334,12 +332,12 @@ export function MainNav() {
                         ) : (
                             <Link
                                 href={loginNavHref}
-                                className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition-all ${
+                                className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl role-transition ${
                                     isTransparentHeroNav
                                         ? "font-semibold text-white/90 hover:text-white hover:bg-white/15"
                                         : pathname === "/login"
-                                        ? "bg-teal-50 font-bold text-[#008080]"
-                                        : "font-semibold text-gray-600 hover:bg-teal-50/70 hover:text-[#008080]"
+                                        ? "bg-[var(--role-accent-tint)] font-bold text-[var(--role-accent)]"
+                                        : "font-semibold text-gray-600 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)]"
                                 }`}
                             >
                                 <LogIn className="w-7 h-7" strokeWidth={2.5} />
@@ -354,7 +352,7 @@ export function MainNav() {
                         {!session && !isHomePage && (
                             <Button
                                 onClick={() => setListSpaceModalOpen(true)}
-                                className="bg-[#008080] hover:bg-[#006F6F] text-white rounded-2xl px-5 h-11 font-bold shadow-md shadow-[#008080]/20 transition-all hover:-translate-y-0.5 active:translate-y-0"
+                                className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white rounded-2xl px-5 h-11 font-bold shadow-md role-transition hover:-translate-y-0.5 active:translate-y-0"
                             >
                                 {t("nav.listSpaceOrService") || "List a Space / Service Owner"}
                             </Button>
@@ -372,14 +370,14 @@ export function MainNav() {
                             variant="outline"
                             size="sm"
                             onClick={() => setMobileMenuOpen(true)}
-                            className={`relative h-10 w-10 p-0 rounded-2xl border flex items-center justify-center shadow-xs transition-colors ${
+                            className={`relative h-10 w-10 p-0 rounded-2xl border flex items-center justify-center shadow-xs role-transition ${
                                 isTransparentHeroNav
                                     ? "bg-white/15 backdrop-blur-md border-white/30 text-white hover:bg-white/25"
-                                    : "bg-teal-50 border-teal-200 text-[#008080] hover:bg-teal-100"
+                                    : "bg-[var(--role-accent-tint)] border-[var(--role-accent-border)] text-[var(--role-accent)] hover:opacity-90"
                             }`}
                             aria-label="Open mobile menu"
                         >
-                            <Menu className={`w-5 h-5 ${isTransparentHeroNav ? "text-white" : "text-[#008080]"}`} />
+                            <Menu className={`w-5 h-5 ${isTransparentHeroNav ? "text-white" : "text-[var(--role-accent)]"}`} />
                             {unreadCount > 0 && (
                                 <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-xs animate-pulse">
                                     {unreadCount > 9 ? "9+" : unreadCount}
@@ -388,16 +386,16 @@ export function MainNav() {
                         </Button>
                     </div>
 
-                    {/* Mobile Navigation Drawer (Option 1) */}
+                    {/* Mobile Navigation Drawer */}
                     <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                         <SheetContent side="right" className="w-[85vw] max-w-sm p-0 flex flex-col bg-white">
                             <SheetHeader className="p-4 border-b border-gray-100 flex flex-row items-center justify-between text-left">
                                 <SheetTitle className="flex items-center gap-2">
-                                    <div className="w-8 h-8 bg-[#008080] rounded-xl flex items-center justify-center shadow-xs">
+                                    <div className="w-8 h-8 bg-[var(--role-accent)] rounded-xl flex items-center justify-center shadow-xs role-transition">
                                         <Clock className="w-4 h-4 text-white" />
                                     </div>
-                                    <span className="text-lg font-black tracking-tight text-gray-900">
-                                        My<span className="text-[#008080]">Genie</span>
+                                    <span className="text-lg font-black tracking-tight text-[#111827]">
+                                        My<span className="text-[var(--role-accent)]">Genie</span>
                                     </span>
                                 </SheetTitle>
                             </SheetHeader>
@@ -405,9 +403,9 @@ export function MainNav() {
                             <div className="flex-1 overflow-y-auto p-4 space-y-4">
                                 {/* Logged in user profile card */}
                                 {status === "authenticated" && session?.user ? (
-                                    <div className="p-3 rounded-2xl bg-gray-50 border border-gray-200 space-y-2">
+                                    <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] space-y-2">
                                         <div className="flex items-center gap-3">
-                                            <div className="relative h-10 w-10 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-base shrink-0">
+                                            <div className="relative h-10 w-10 rounded-full bg-[var(--role-accent)] text-white flex items-center justify-center font-bold text-base shrink-0 role-transition">
                                                 {userInitial}
                                                 {unreadCount > 0 && (
                                                     <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-xs animate-pulse">
@@ -417,15 +415,13 @@ export function MainNav() {
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <span className="text-sm font-bold text-gray-900 truncate">
+                                                    <span className="text-sm font-bold text-[#111827] truncate">
                                                         {userName}
                                                     </span>
-                                                    <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${
+                                                    <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full border role-transition ${
                                                         isAdmin
-                                                            ? "bg-amber-100 text-amber-800 border-amber-300"
-                                                            : isOwner
-                                                            ? "bg-violet-100 text-violet-700 border-violet-200"
-                                                            : "bg-[#E6F4F4] text-[#008080] border-[#008080]/20"
+                                                            ? "bg-amber-100 text-amber-900 border-amber-300"
+                                                            : "bg-[var(--role-accent-tint)] text-[var(--role-accent)] border-[var(--role-accent-border)]"
                                                     }`}>
                                                         {userRoleLabel}
                                                     </span>
@@ -452,7 +448,7 @@ export function MainNav() {
                                         )}
                                     </div>
                                 ) : (
-                                    <div className="p-3 rounded-2xl bg-teal-50/70 border border-teal-200 text-xs text-teal-900 font-medium">
+                                    <div className="p-3 rounded-2xl bg-[var(--role-accent-tint)]/70 border border-[var(--role-accent-border)] text-xs text-[#111827] font-medium">
                                         {t("nav.welcomeGuest") || "Bine ai venit pe MyGenie! Închiriază spații și servicii flexibile cu ora."}
                                     </div>
                                 )}
@@ -462,31 +458,31 @@ export function MainNav() {
                                     <Link
                                         href="/how-it-works"
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-colors ${
+                                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm role-transition ${
                                             pathname === "/how-it-works"
-                                                ? "bg-teal-50 text-[#008080]"
-                                                : "text-gray-800 hover:bg-teal-50 hover:text-[#008080]"
+                                                ? "bg-[var(--role-accent-tint)] text-[var(--role-accent)]"
+                                                : "text-gray-800 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)]"
                                         }`}
                                     >
-                                        <HelpCircle className="w-4 h-4 text-[#008080]" />
+                                        <HelpCircle className="w-4 h-4 text-[var(--role-accent)]" />
                                         <span>{t("nav.howItWorks")}</span>
                                     </Link>
 
                                     <Link
                                         href="/explore?type=spaces"
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-teal-50 hover:text-[#008080] transition-colors"
+                                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)] role-transition"
                                     >
-                                        <Building2 className="w-4 h-4 text-[#008080]" />
+                                        <Building2 className="w-4 h-4 text-[var(--role-accent)]" />
                                         <span>{t("nav.explore")}</span>
                                     </Link>
 
                                     <Link
                                         href="/explore?type=servicii"
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-teal-50 hover:text-[#008080] transition-colors"
+                                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)] role-transition"
                                     >
-                                        <Sparkles className="w-4 h-4 text-[#008080]" />
+                                        <Sparkles className="w-4 h-4 text-[var(--role-accent)]" />
                                         <span>{t("nav.services")}</span>
                                     </Link>
 
@@ -494,10 +490,10 @@ export function MainNav() {
                                         <Link
                                             href="/messages"
                                             onClick={() => setMobileMenuOpen(false)}
-                                            className="flex items-center justify-between px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-teal-50 hover:text-[#008080] transition-colors"
+                                            className="flex items-center justify-between px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)] role-transition"
                                         >
                                             <div className="flex items-center gap-3">
-                                                <MessageSquare className="w-4 h-4 text-[#008080]" />
+                                                <MessageSquare className="w-4 h-4 text-[var(--role-accent)]" />
                                                 <span>{t("nav.chat") || "Chat"}</span>
                                             </div>
                                             {unreadCount > 0 && (
@@ -512,16 +508,16 @@ export function MainNav() {
                                         <Link
                                             href="/admin/dashboard"
                                             onClick={() => setMobileMenuOpen(false)}
-                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-amber-900 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition-colors"
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-amber-400 bg-[#111827] border border-amber-500/30 hover:bg-[#1F2937] role-transition"
                                         >
-                                            <ShieldCheck className="w-4 h-4 text-amber-700" />
+                                            <ShieldCheck className="w-4 h-4 text-amber-400" />
                                             <span>{t("nav.adminHub")}</span>
                                         </Link>
                                     ) : isOwner ? (
                                         <Link
                                             href="/owner/dashboard/bookings"
                                             onClick={() => setMobileMenuOpen(false)}
-                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-[#008080] hover:bg-[#006F6F] transition-colors shadow-xs"
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] role-transition shadow-xs"
                                         >
                                             <LayoutDashboard className="w-4 h-4 text-white" />
                                             <span>{t("nav.dashboard")}</span>
@@ -530,9 +526,9 @@ export function MainNav() {
                                         <Link
                                             href="/dashboard"
                                             onClick={() => setMobileMenuOpen(false)}
-                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-[#008080] bg-teal-50 hover:bg-teal-100 transition-colors"
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] role-transition"
                                         >
-                                            <LayoutDashboard className="w-4 h-4" />
+                                            <LayoutDashboard className="w-4 h-4 text-white" />
                                             <span>{t("nav.dashboard")}</span>
                                         </Link>
                                     ) : null}
@@ -556,7 +552,7 @@ export function MainNav() {
                                                     setMobileMenuOpen(false);
                                                     setListSpaceModalOpen(true);
                                                 }}
-                                                className="w-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold h-11 rounded-xl shadow-sm text-xs"
+                                                className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold h-11 rounded-xl shadow-sm text-xs role-transition"
                                             >
                                                 <PlusCircle className="w-4 h-4 mr-1.5" />
                                                 {t("nav.listSpaceOrService") || "List a Space / Service Owner"}
@@ -584,7 +580,7 @@ export function MainNav() {
                                             onClick={() => setMobileMenuOpen(false)}
                                             className="block w-full"
                                         >
-                                            <Button className="w-full bg-[#008080] hover:bg-[#006F6F] text-white font-bold h-11 rounded-xl shadow-sm text-xs">
+                                            <Button className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold h-11 rounded-xl shadow-sm text-xs role-transition">
                                                 <PlusCircle className="w-4 h-4 mr-1.5" />
                                                 {t("service.addNewServiceBtn") || "+ Adaugă Spațiu / Serviciu"}
                                             </Button>

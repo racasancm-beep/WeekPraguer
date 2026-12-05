@@ -50,38 +50,38 @@ export default function RenterLayout({
     ];
 
     const Sidebar = () => (
-        <div className="flex min-h-full flex-col bg-white dark:bg-gray-900 border-r dark:border-gray-800 overflow-y-auto">
-            <div className="p-4 border-b dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+        <div className="flex min-h-full flex-col bg-[var(--role-rail-bg)] text-white border-r border-black/15 overflow-y-auto role-transition">
+            <div className="p-4 border-b border-white/15 bg-black/15">
                 <div className="flex items-center mb-3 px-1">
-                    <Avatar className="h-9 w-9 mr-3 border-2 border-white dark:border-gray-800 shadow-sm">
-                        <AvatarFallback className="bg-violet-100 text-violet-700 text-xs font-bold uppercase">
+                    <Avatar className="h-9 w-9 mr-3 border-2 border-white/30 shadow-sm">
+                        <AvatarFallback className="bg-white/20 text-white text-xs font-bold uppercase">
                             {session.user?.name?.[0] || session.user?.email?.[0] || "U"}
                         </AvatarFallback>
                     </Avatar>
                     <div className="overflow-hidden">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                            <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                            <p className="text-sm font-bold text-white truncate">
                                 {session.user?.name || session.user?.email?.split("@")[0] || "Member"}
                             </p>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400 uppercase tracking-tighter">
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/25 uppercase tracking-tighter">
                                 {isAdmin ? "Admin → Customer" : t("renter.roleBadge")}
                             </span>
                         </div>
-                        <p className="text-[11px] text-gray-500 truncate">{session.user?.email}</p>
+                        <p className="text-[11px] text-white/75 truncate">{session.user?.email}</p>
                     </div>
                 </div>
                 <Button
                     variant="outline"
-                    className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/10 border-red-200 dark:border-red-900/30 bg-white rounded-xl font-semibold text-xs"
+                    className="w-full justify-start text-white hover:text-white hover:bg-white/20 border-white/25 bg-white/10 rounded-xl font-semibold text-xs"
                     onClick={() => signOut({ callbackUrl: "/" })}
                 >
-                    <LogOut className="mr-2 h-4 w-4 text-red-600" />
+                    <LogOut className="mr-2 h-4 w-4 text-white" />
                     {t("nav.signOut")}
                 </Button>
             </div>
 
             {isAdmin && (
-                <div className="p-3 bg-amber-50 border-b border-amber-200">
+                <div className="p-3 bg-amber-500/20 border-b border-amber-400/30">
                     <Link href="/admin/dashboard">
                         <Button size="sm" className="w-full bg-amber-500 hover:bg-amber-600 text-gray-950 font-black text-xs">
                             <ShieldCheck className="w-4 h-4 mr-1.5" />
@@ -91,7 +91,7 @@ export default function RenterLayout({
                 </div>
             )}
 
-            <div className="py-4 px-4">
+            <div className="py-4 px-3">
                 <nav className="space-y-1">
                     {navigation.map((item) => {
                         const isActive = pathname === item.href;
@@ -100,13 +100,13 @@ export default function RenterLayout({
                                 key={item.href}
                                 href={item.href}
                                 onClick={() => setIsMobileOpen(false)}
-                                className={`flex items-center px-3 py-2 text-sm font-medium rounded-xl transition-all ${
+                                className={`flex items-center px-3 py-2.5 text-sm rounded-xl transition-all ${
                                     isActive
-                                        ? "bg-violet-50 text-violet-700 dark:bg-violet-900/20 dark:text-violet-400 shadow-sm font-bold"
-                                        : "text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800"
+                                        ? "bg-white/20 text-white border-l-[3px] border-white shadow-sm font-bold"
+                                        : "text-white/80 hover:bg-white/10 hover:text-white font-medium"
                                 }`}
                             >
-                                <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-violet-600 dark:text-violet-400" : "text-gray-400"}`} />
+                                <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-white" : "text-white/70"}`} />
                                 {item.name}
                             </Link>
                         );
@@ -114,32 +114,34 @@ export default function RenterLayout({
                 </nav>
             </div>
 
-            {/* Bottom-Left Corner: Unique Referral QR Code with Darker Genie */}
+            {/* Bottom-Left Corner: Crisp White QR Card nestled inside the Full-Color Rail */}
             {!isAdmin && (
-                <div className="mt-auto pb-16 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 sticky bottom-0">
-                    <ProfileQrCard role="CUSTOMER" />
+                <div className="mt-auto pb-16 pt-2 sticky bottom-0">
+                    <div className="mx-3 rounded-2xl bg-white text-[#111827] shadow-lg overflow-hidden">
+                        <ProfileQrCard role="CUSTOMER" />
+                    </div>
                 </div>
             )}
         </div>
     );
 
     return (
-        <div className="flex flex-col md:flex-row min-h-screen bg-gray-50 dark:bg-black">
+        <div className="flex flex-col md:flex-row min-h-screen bg-[#F8FAFC] dark:bg-black">
             {/* Desktop Sidebar positioned below MainNav */}
-            <aside className="hidden md:flex w-64 flex-col fixed top-[116px] bottom-0 left-0 z-30 shadow-2xl shadow-violet-500/5">
+            <aside className="hidden md:flex w-64 flex-col fixed top-[116px] bottom-0 left-0 z-30 shadow-2xl shadow-black/15">
                 <Sidebar />
             </aside>
 
             {/* Mobile Header */}
-            <div className="md:hidden bg-white/80 dark:bg-black/80 backdrop-blur-md border-b dark:border-gray-800 px-4 h-14 flex items-center justify-between">
-                <span className="font-bold text-violet-600">MyGenie</span>
+            <div className="md:hidden bg-[var(--role-rail-bg)] text-white border-b border-white/15 px-4 h-14 flex items-center justify-between role-transition">
+                <span className="font-bold text-white tracking-tight">MyGenie</span>
                 <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
                     <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon" className="rounded-full">
-                            <Menu className="h-6 w-6" />
+                        <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/15">
+                            <Menu className="h-6 w-6 text-white" />
                         </Button>
                     </SheetTrigger>
-                    <SheetContent side="left" className="p-0 w-72 border-none">
+                    <SheetContent side="left" className="p-0 w-72 border-none bg-[var(--role-rail-bg)]">
                         <Sidebar />
                     </SheetContent>
                 </Sheet>

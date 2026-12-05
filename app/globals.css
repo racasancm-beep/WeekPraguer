@@ -29,6 +29,61 @@
     --chart-3: 43 74% 66%;
     --chart-4: 27 87% 67%;
     --chart-5: 12 76% 61%;
+
+    /* Option 10: Executive Command Rail Role Theme Tokens (Public Default: Deep Petrol) */
+    --role-accent: #0F5C66;
+    --role-accent-hover: #0B4750;
+    --role-accent-tint: #E0F2F3;
+    --role-accent-border: #B4DCE0;
+    --role-rail-bg: #0F5C66;
+    --role-rail-active: rgba(255, 255, 255, 0.20);
+    --role-rail-highlight: #FFFFFF;
+    --role-canvas: #F8FAFC;
+    --role-surface: #FFFFFF;
+    --role-track: #E2E8F0;
+    --role-border: #CBD5E1;
+    --role-ink: #111827;
+    --role-muted: #4B5563;
+  }
+
+  html[data-role-theme="renter"] {
+    --role-accent: #0F5C66;
+    --role-accent-hover: #0B4750;
+    --role-accent-tint: #E0F2F3;
+    --role-accent-border: #99D1D6;
+    --role-rail-bg: #0F5C66;
+    --role-rail-active: rgba(255, 255, 255, 0.20);
+    --role-rail-highlight: #FFFFFF;
+  }
+
+  html[data-role-theme="owner"] {
+    --role-accent: #1E3A8A;
+    --role-accent-hover: #172E6E;
+    --role-accent-tint: #DBEAFE;
+    --role-accent-border: #93C5FD;
+    --role-rail-bg: #1E3A8A;
+    --role-rail-active: rgba(255, 255, 255, 0.20);
+    --role-rail-highlight: #FFFFFF;
+  }
+
+  html[data-role-theme="service_owner"] {
+    --role-accent: #1F6E58;
+    --role-accent-hover: #175745;
+    --role-accent-tint: #D1FAE5;
+    --role-accent-border: #6EE7B7;
+    --role-rail-bg: #1F6E58;
+    --role-rail-active: rgba(255, 255, 255, 0.20);
+    --role-rail-highlight: #FFFFFF;
+  }
+
+  html[data-role-theme="admin"] {
+    --role-accent: #111827;
+    --role-accent-hover: #1F2937;
+    --role-accent-tint: #FEF3C7;
+    --role-accent-border: #FCD34D;
+    --role-rail-bg: #111827;
+    --role-rail-active: rgba(217, 119, 6, 0.24);
+    --role-rail-highlight: #F59E0B;
   }
 
   .dark {
@@ -113,6 +168,14 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  .role-transition {
+    transition:
+      background-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 

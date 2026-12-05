@@ -322,12 +322,12 @@ function RenterDashboardContent() {
                     )}
 
                     {confirmedServices.length > 0 && (
-                        <div className="px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="px-3 py-2 rounded-xl bg-[var(--role-accent-tint)]/60 border border-[var(--role-accent-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 role-transition">
                             <div className="flex items-center gap-2 min-w-0">
-                                <div className="w-6 h-6 rounded-lg bg-[#008080] text-white flex items-center justify-center shrink-0">
+                                <div className="w-6 h-6 rounded-lg bg-[var(--role-accent)] text-white flex items-center justify-center shrink-0 role-transition">
                                     <CheckCircle2 className="w-3.5 h-3.5" />
                                 </div>
-                                <div className="text-[11px] sm:text-xs font-extrabold text-teal-950 uppercase tracking-wide">
+                                <div className="text-[11px] sm:text-xs font-extrabold text-[#111827] uppercase tracking-wide">
                                     {t("service.notificationApprovedTitle")}
                                 </div>
                             </div>
@@ -336,11 +336,11 @@ function RenterDashboardContent() {
                                     <Link
                                         key={b.id}
                                         href={`/messages?bookingId=${b.id}`}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-teal-200 hover:border-teal-400 text-[11px] font-bold text-teal-900 transition-colors"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[var(--role-accent-border)] hover:border-[var(--role-accent)] text-[11px] font-bold text-[#111827] transition-colors"
                                     >
-                                        <MessageSquare className="w-3 h-3 text-teal-600 shrink-0" />
+                                        <MessageSquare className="w-3 h-3 text-[var(--role-accent)] shrink-0" />
                                         <span className="truncate max-w-[140px]">{b.space?.name}</span>
-                                        <span className="text-teal-700 font-black">• {b.totalPrice} RON</span>
+                                        <span className="text-[var(--role-accent)] font-black">• {b.totalPrice} RON</span>
                                     </Link>
                                 ))}
                                 {confirmedServices.length > 2 && (
@@ -350,7 +350,7 @@ function RenterDashboardContent() {
                                             setTypeFilter("SERVICE");
                                             setStatusFilter("CONFIRMED");
                                         }}
-                                        className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#008080] text-white text-[11px] font-black hover:bg-[#006F6F] transition-colors cursor-pointer"
+                                        className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[var(--role-accent)] text-white text-[11px] font-black hover:bg-[var(--role-accent-hover)] role-transition cursor-pointer"
                                     >
                                         +{confirmedServices.length - 2}
                                     </button>
@@ -382,7 +382,7 @@ function RenterDashboardContent() {
                             onClick={() => setTypeFilter("SPACE")}
                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all ${
                                 typeFilter === "SPACE"
-                                    ? "bg-white text-violet-700 shadow-xs"
+                                    ? "bg-white text-[var(--role-accent)] shadow-xs"
                                     : "text-gray-600 hover:text-gray-900"
                             }`}
                         >
@@ -394,7 +394,7 @@ function RenterDashboardContent() {
                             onClick={() => setTypeFilter("SERVICE")}
                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all ${
                                 typeFilter === "SERVICE"
-                                    ? "bg-white text-[#008080] shadow-xs"
+                                    ? "bg-white text-[var(--role-accent)] shadow-xs"
                                     : "text-gray-600 hover:text-gray-900"
                             }`}
                         >
@@ -669,12 +669,12 @@ function BookingClientCard({
                 <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                         {isService ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 shrink-0">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] shrink-0">
                                 <Sparkles className="w-3 h-3" />
                                 {t("renter.type.service")}
                             </span>
                         ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md bg-violet-50 text-violet-800 border border-violet-200 shrink-0">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] shrink-0">
                                 <Building2 className="w-3 h-3" />
                                 {t("renter.type.space")}
                             </span>
@@ -758,7 +758,7 @@ function BookingClientCard({
                                 size="sm"
                                 className={`h-7 px-2.5 text-[11px] font-bold rounded-lg text-white ${
                                     isServiceConfirmed
-                                        ? "bg-[#008080] hover:bg-[#006F6F]"
+                                        ? "bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)]"
                                         : "bg-emerald-600 hover:bg-emerald-700"
                                 }`}
                             >
@@ -1039,7 +1039,7 @@ function BookingClientCard({
                                 </div>
                             </div>
                             <Link href={`/messages?bookingId=${booking.id}`}>
-                                <Button size="sm" className="h-8 px-3.5 text-xs font-bold bg-[#008080] hover:bg-[#006F6F] text-white shrink-0">
+                                <Button size="sm" className="h-8 px-3.5 text-xs font-bold bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white shrink-0 role-transition">
                                     <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
                                     {t("chat.openChatBtn")}
                                 </Button>

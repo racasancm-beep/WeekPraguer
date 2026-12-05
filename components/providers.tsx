@@ -9,6 +9,7 @@ import { UnreadChatProvider } from "@/lib/unread-chat-context";
 import { CookieConsentProvider } from "@/components/cookies/cookie-consent-context";
 import { CookieSettingsModal } from "@/components/cookies/cookie-settings-modal";
 import { SiteAnalyticsTracker } from "@/components/analytics/site-analytics-tracker";
+import { RoleThemeSync } from "@/components/theme/role-theme-sync";
 
 export function Providers({ children }: { children: React.ReactNode }) {
     const [queryClient] = useState(() => new QueryClient({
@@ -22,6 +23,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
     return (
         <SessionProvider>
+            <RoleThemeSync />
             <QueryClientProvider client={queryClient}>
                 <LanguageProvider>
                     <CookieConsentProvider>

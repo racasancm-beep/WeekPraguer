@@ -48,35 +48,35 @@ export default function AdminLayout({
     ];
 
     const Sidebar = () => (
-        <div className="flex h-full flex-col bg-white dark:bg-gray-900 border-r dark:border-gray-800">
-            <div className="border-b dark:border-gray-800 p-4 bg-gray-50/60">
+        <div className="flex h-full flex-col bg-[#111827] text-white border-r border-slate-800 role-transition">
+            <div className="border-b border-white/10 p-4 bg-black/25">
                 <div className="flex items-center mb-3 px-1">
-                    <Avatar className="h-9 w-9 mr-3">
-                        <AvatarFallback className="bg-[#008080] text-white font-bold">
+                    <Avatar className="h-9 w-9 mr-3 border border-amber-400/50">
+                        <AvatarFallback className="bg-amber-500 text-gray-950 font-black">
                             {session?.user?.name?.[0] || "A"}
                         </AvatarFallback>
                     </Avatar>
                     <div className="overflow-hidden">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                            <p className="text-sm font-bold truncate">{session?.user?.name || "MyGenie Super Admin"}</p>
-                            <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                            <p className="text-sm font-bold text-white truncate">{session?.user?.name || "MyGenie Super Admin"}</p>
+                            <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
                                 ADMIN
                             </span>
                         </div>
-                        <p className="text-xs text-gray-500 truncate">{session?.user?.email}</p>
+                        <p className="text-xs text-slate-400 truncate">{session?.user?.email}</p>
                     </div>
                 </div>
                 <Button
                     variant="outline"
-                    className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 border-red-200 bg-white rounded-xl font-semibold text-xs"
+                    className="w-full justify-start text-white hover:text-white hover:bg-white/15 border-white/20 bg-white/10 rounded-xl font-semibold text-xs"
                     onClick={() => signOut({ callbackUrl: "/" })}
                 >
-                    <LogOut className="mr-2 h-4 w-4 text-red-600" />
+                    <LogOut className="mr-2 h-4 w-4 text-white" />
                     {t("nav.signOut")}
                 </Button>
             </div>
             <div className="px-4 pt-3">
-                <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] font-bold text-amber-900">
+                <div className="rounded-xl bg-amber-500/15 border border-amber-400/30 px-3 py-2 text-[11px] font-bold text-amber-300">
                     {t("admin.superAdminBanner")}
                 </div>
             </div>
@@ -91,13 +91,13 @@ export default function AdminLayout({
                                 onClick={() => setIsMobileOpen(false)}
                                 className={`flex items-center px-3 py-2.5 text-sm font-semibold rounded-xl transition-colors ${
                                     isActive
-                                        ? "bg-[#E6F4F4] text-[#006F6F] dark:bg-teal-900/20 dark:text-teal-300"
-                                        : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                                        ? "bg-amber-500/20 text-amber-300 border-l-[3px] border-amber-400 font-bold"
+                                        : "text-slate-300 hover:bg-white/10 hover:text-white"
                                 }`}
                             >
                                 <item.icon
                                     className={`mr-3 h-5 w-5 ${
-                                        isActive ? "text-[#008080]" : "text-gray-400"
+                                        isActive ? "text-amber-400" : "text-slate-400"
                                     }`}
                                 />
                                 {item.name}
@@ -110,22 +110,22 @@ export default function AdminLayout({
     );
 
     return (
-        <div className="flex flex-col md:flex-row min-h-screen bg-gray-50 dark:bg-black">
+        <div className="flex flex-col md:flex-row min-h-screen bg-[#F8FAFC] dark:bg-black">
             {/* Desktop Sidebar positioned below MainNav */}
-            <div className="hidden md:flex w-64 flex-col fixed top-[116px] bottom-0 left-0 z-30">
+            <div className="hidden md:flex w-64 flex-col fixed top-[116px] bottom-0 left-0 z-30 shadow-2xl shadow-black/20">
                 <Sidebar />
             </div>
 
             {/* Mobile Sidebar */}
-            <div className="md:hidden bg-white border-b px-4 h-14 flex items-center justify-between">
-                <span className="font-bold text-[#008080]">MyGenie Admin</span>
+            <div className="md:hidden bg-[#111827] text-white border-b border-slate-800 px-4 h-14 flex items-center justify-between">
+                <span className="font-bold text-amber-400">MyGenie Admin</span>
                 <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
                     <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                            <Menu className="h-6 w-6" />
+                        <Button variant="ghost" size="icon" className="text-white hover:bg-white/15">
+                            <Menu className="h-6 w-6 text-white" />
                         </Button>
                     </SheetTrigger>
-                    <SheetContent side="left" className="p-0 w-64">
+                    <SheetContent side="left" className="p-0 w-64 border-none bg-[#111827]">
                         <Sidebar />
                     </SheetContent>
                 </Sheet>

@@ -9,6 +9,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useSession } from "next-auth/react";
 import { ChevronDown, ChevronUp, Calendar, Sparkles, MapPin, Clock, Pencil, ExternalLink, Building2 } from "lucide-react";
+import { useRoleTheme } from "@/components/theme/role-theme-sync";
 
 interface StatItem {
     name: string;
@@ -31,6 +32,7 @@ function EarningsPageContent() {
     const searchParams = useSearchParams();
     const userId = searchParams?.get("userId");
     const { t } = useLanguage();
+    const roleTheme = useRoleTheme();
     const { data: session } = useSession();
     const role = (session?.user as any)?.role;
     const isServiceOwner = role === "SERVICE_OWNER";
@@ -116,13 +118,13 @@ function EarningsPageContent() {
                 {isOwnerRole && (
                     <div className="grid grid-cols-2 sm:flex items-center gap-2">
                         <Link href="/owner/dashboard/listings/create" className="w-full sm:w-auto">
-                            <Button variant="outline" className="w-full sm:w-auto border-teal-300 text-teal-800 hover:bg-teal-50 font-bold rounded-xl shadow-xs text-[11px] sm:text-xs h-9 px-2.5 sm:px-3.5">
-                                <Building2 className="w-3.5 h-3.5 mr-1 sm:mr-1.5 text-teal-600 shrink-0" />
+                            <Button variant="outline" className="w-full sm:w-auto border-[var(--role-accent-border)] text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/50 font-bold rounded-xl shadow-xs text-[11px] sm:text-xs h-9 px-2.5 sm:px-3.5 role-transition">
+                                <Building2 className="w-3.5 h-3.5 mr-1 sm:mr-1.5 text-[var(--role-accent)] shrink-0" />
                                 <span className="truncate">{t("owner.earnings.listNewSpace") || "+ Adaugă Spațiu"}</span>
                             </Button>
                         </Link>
                         <Link href="/owner/dashboard/listings/create?type=SERVICE" className="w-full sm:w-auto">
-                            <Button className="w-full sm:w-auto bg-[#008080] hover:bg-[#006F6F] text-white rounded-xl shadow-md font-bold text-[11px] sm:text-xs h-9 px-2.5 sm:px-3.5 flex items-center justify-center gap-1 sm:gap-1.5">
+                            <Button className="w-full sm:w-auto bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white rounded-xl shadow-md font-bold text-[11px] sm:text-xs h-9 px-2.5 sm:px-3.5 flex items-center justify-center gap-1 sm:gap-1.5 role-transition">
                                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                                 <span className="truncate">{t("service.addNewService") || "+ Adaugă Serviciu"}</span>
                             </Button>
@@ -132,12 +134,18 @@ function EarningsPageContent() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
-                <Card className="col-span-2 md:col-span-1 rounded-2xl sm:rounded-3xl border-0 shadow-md sm:shadow-lg bg-gradient-to-br from-white to-violet-50 dark:from-gray-900 dark:to-violet-900/20 overflow-hidden relative group">
+                <Card
+                    className="col-span-2 md:col-span-1 rounded-2xl sm:rounded-3xl border border-[#CBD5E1]/70 shadow-md sm:shadow-lg overflow-hidden relative group role-transition"
+                    style={{ background: `linear-gradient(135deg, #FFFFFF 0%, ${roleTheme.accentTint} 100%)` }}
+                >
                     <div className="hidden sm:block absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                         <span className="text-6xl">💶</span>
                     </div>
                     <CardHeader className="p-3.5 sm:p-6 pb-1 sm:pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-bold text-violet-600 uppercase tracking-wider">
+                        <CardTitle
+                            className="text-xs sm:text-sm font-bold uppercase tracking-wider"
+                            style={{ color: roleTheme.accent }}
+                        >
                             {t("owner.earnings.totalRevenue")}
                         </CardTitle>
                     </CardHeader>
@@ -145,7 +153,7 @@ function EarningsPageContent() {
                         <div className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-gray-100">
                             RON{stats.revenue.toFixed(2)}
                         </div>
-                        <p className="text-[11px] sm:text-xs font-semibold text-emerald-600 mt-1 sm:mt-2 flex items-center">
+                        <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 mt-1 sm:mt-2 flex items-center">
                             +RON{stats.revenueThisMonth.toFixed(2)} {t("owner.earnings.thisMonth")}
                         </p>
                     </CardContent>
@@ -161,7 +169,7 @@ function EarningsPageContent() {
                         <div className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-gray-100">
                             {stats.bookings}
                         </div>
-                        <p className="text-[11px] sm:text-xs font-semibold text-violet-600 mt-1 sm:mt-2">
+                        <p className="text-[11px] sm:text-xs font-semibold mt-1 sm:mt-2" style={{ color: roleTheme.accent }}>
                             +{stats.newBookingsTrend} {t("owner.earnings.fromLastMonth")}
                         </p>
                     </CardContent>
@@ -221,7 +229,7 @@ function EarningsPageContent() {
                                         {chartData.map((entry, index) => (
                                             <Cell
                                                 key={`cell-${index}`}
-                                                fill={entry.isProjection ? '#E2E8F0' : '#8B5CF6'}
+                                                fill={entry.isProjection ? '#CBD5E1' : roleTheme.chartFill}
                                                 className={entry.isProjection ? 'opacity-50' : ''}
                                             />
                                         ))}

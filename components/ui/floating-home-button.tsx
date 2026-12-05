@@ -18,7 +18,7 @@ export function FloatingHomeButton() {
     return (
         <Link
             href="/"
-            className="fixed bottom-2.5 right-2.5 sm:bottom-6 sm:right-6 z-40 flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 bg-[#008080] hover:bg-[#006F6F] text-white rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 group"
+            className="fixed bottom-2.5 right-2.5 sm:bottom-6 sm:right-6 z-40 flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white rounded-full shadow-xl hover:shadow-2xl role-transition hover:-translate-y-1 group"
             aria-label={t("common.backToHome")}
         >
             <Home className="w-5 h-5 sm:w-6 sm:h-6 group-hover:scale-110 transition-transform duration-300" />
