@@ -359,21 +359,22 @@ export function AnytimeCitiesShowcase({
                 }}
             />
 
-            {/* Desktop/Tablet Speech Bubble positioned cleanly beside Genie's upper shoulder */}
+            {/* Speech Bubble positioned cleanly beside Genie's mouth (mobile) / upper shoulder (desktop) */}
             <div
-                className={`hidden sm:block pointer-events-none absolute top-2 left-[84%] z-40 w-[230px] lg:w-[250px] origin-bottom-left transition-all duration-300 ${
+                data-genie-speech="true"
+                className={`block pointer-events-none absolute top-[10%] left-[74%] sm:top-2 sm:left-[84%] z-40 w-[182px] max-w-[calc(100vw-170px)] sm:w-[230px] sm:max-w-none lg:w-[250px] origin-left sm:origin-bottom-left transition-all duration-300 ${
                     isGenieHovered
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-75 translate-y-2"
                 }`}
             >
                 <div
-                    className="relative bg-white/95 backdrop-blur-md text-[#111A1A] px-4 py-2.5 rounded-2xl shadow-2xl border-2 border-[#008080] text-xs lg:text-sm font-black leading-snug tracking-tight"
+                    className="relative bg-white/95 backdrop-blur-md text-[#111A1A] px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-2xl border-2 border-[#008080] text-[11px] sm:text-xs lg:text-sm font-black leading-snug tracking-tight"
                     style={{
                         boxShadow: `0 10px 28px rgba(0, 128, 128, ${0.22 + solidProgress * 0.42})`,
                     }}
                 >
-                    <div className="absolute bottom-3 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[#008080] rotate-45" />
+                    <div className="absolute top-6 sm:top-auto sm:bottom-3 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[#008080] rotate-45" />
                     <p className="relative z-10 text-[#006F6F]">
                         &ldquo;{t("hero.genieQuote")}&rdquo;
                     </p>
@@ -385,7 +386,7 @@ export function AnytimeCitiesShowcase({
     return (
         <section className="relative py-8 sm:py-12 lg:py-14 bg-white border-t border-[#E2ECEC] overflow-x-clip">
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                {/* MOBILE & TABLET HEADER (UNCHANGED) */}
+                {/* MOBILE & TABLET HEADER */}
                 <div className="lg:hidden relative pt-2 sm:pt-4 mb-6 sm:mb-8 flex flex-col gap-3 sm:gap-4">
                     <div className="shrink-0 z-10 text-center">
                         <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#008080] mb-1.5">
@@ -396,15 +397,14 @@ export function AnytimeCitiesShowcase({
                         </h2>
                     </div>
 
-                    <div className="relative shrink-0 self-center my-0 z-20 flex flex-col items-center">
-                        {renderGenie("w-[190px] sm:w-[240px]", { "data-genie-mascot": "true" })}
-
-                        {/* Mobile Speech Quote Pill */}
-                        {isGenieHovered && (
-                            <div className="sm:hidden mt-2 bg-[#F3FAFA] border border-[#008080]/30 text-[#006F6F] px-3.5 py-2 rounded-2xl text-xs font-bold shadow-sm max-w-full animate-in fade-in duration-200 text-center">
-                                &ldquo;{t("hero.genieQuote")}&rdquo;
-                            </div>
-                        )}
+                    <div className="relative w-full flex items-center justify-center my-0 z-20">
+                        <div
+                            className={`transition-transform duration-300 ease-out ${
+                                isGenieHovered ? "-translate-x-[74px] sm:translate-x-0" : "translate-x-0"
+                            }`}
+                        >
+                            {renderGenie("w-[190px] sm:w-[240px]", { "data-genie-mascot": "true" })}
+                        </div>
                     </div>
 
                     <div className="flex-1 min-w-0 z-10 text-center">
