@@ -6,7 +6,6 @@ import { Card } from "@/components/ui/card";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import {
-    Bell,
     Building2,
     Clock,
     CheckCircle2,
@@ -29,11 +28,11 @@ import { useSession } from "next-auth/react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { toast } from "sonner";
 import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakdown";
-import { formatReservationPeriod } from "@/lib/date-utils";
+import { formatReservationPeriod, getActivityTimestamp } from "@/lib/date-utils";
 import { useUnreadChat } from "@/lib/unread-chat-context";
 
 type TypeFilter = "ALL" | "SPACE" | "SERVICE";
-type StatusFilter = "ALL" | "PENDING" | "ACTION" | "CONFIRMED" | "REJECTED";
+type WorkspaceTab = "ATTENTION" | "CONFIRMED" | "HISTORY";
 
 function hasBookingProofOfPayment(booking: any): boolean {
     return (
@@ -52,7 +51,7 @@ function getBookingMeta(booking: any) {
     const isOwnerProposed = booking?.status === "OWNER_PROPOSED";
     const isRejected = booking?.status === "REJECTED" || booking?.status === "CANCELLED";
 
-    const statusBucket: Exclude<StatusFilter, "ALL"> =
+    const statusBucket: "PENDING" | "ACTION" | "CONFIRMED" | "REJECTED" =
         isReserved || isServiceConfirmed
             ? "CONFIRMED"
             : isConfirmedAwaitingPayment
@@ -98,7 +97,8 @@ function RenterDashboardContent() {
     const [inspectedUser, setInspectedUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
-    const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+    const [activeTab, setActiveTab] = useState<WorkspaceTab>("ATTENTION");
+    const tabInitializedRef = useRef(false);
     const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
     const notifiedIdsRef = useRef<Set<string>>(new Set());
 
@@ -128,6 +128,18 @@ function RenterDashboardContent() {
                 setBookings(list);
                 setInspectedUser(data.inspectedUser || null);
 
+                if (!tabInitializedRef.current) {
+                    tabInitializedRef.current = true;
+                    const hasAttention = list.some((b) => {
+                        const bucket = getBookingMeta(b).statusBucket;
+                        return bucket === "ACTION" || bucket === "PENDING";
+                    });
+                    const hasConfirmed = list.some((b) => getBookingMeta(b).statusBucket === "CONFIRMED");
+                    if (hasAttention) setActiveTab("ATTENTION");
+                    else if (hasConfirmed) setActiveTab("CONFIRMED");
+                    else setActiveTab("HISTORY");
+                }
+
                 list.forEach((b) => {
                     if (b.status === "CONFIRMED" && !notifiedIdsRef.current.has(b.id)) {
                         notifiedIdsRef.current.add(b.id);
@@ -152,9 +164,6 @@ function RenterDashboardContent() {
 
     if (loading) return <div className="p-4 text-sm text-gray-500">{t("owner.bookings.loading")}</div>;
 
-    const confirmedAwaitingPayment = bookings.filter((b) => getBookingMeta(b).isConfirmedAwaitingPayment);
-    const confirmedServices = bookings.filter((b) => getBookingMeta(b).isServiceConfirmed);
-
     const spaceCount = bookings.filter((b) => !getBookingMeta(b).isService).length;
     const serviceCount = bookings.filter((b) => getBookingMeta(b).isService).length;
 
@@ -165,17 +174,36 @@ function RenterDashboardContent() {
         return true;
     });
 
-    const statusCounts = {
-        PENDING: typeMatchedBookings.filter((b) => getBookingMeta(b).statusBucket === "PENDING").length,
-        ACTION: typeMatchedBookings.filter((b) => getBookingMeta(b).statusBucket === "ACTION").length,
-        CONFIRMED: typeMatchedBookings.filter((b) => getBookingMeta(b).statusBucket === "CONFIRMED").length,
-        REJECTED: typeMatchedBookings.filter((b) => getBookingMeta(b).statusBucket === "REJECTED").length,
-    };
+    const sortByRecentActivity = (list: any[], prioritizeAction: boolean = false) =>
+        [...list].sort((a, b) => {
+            if (prioritizeAction) {
+                const pa = getBookingMeta(a).statusBucket === "ACTION" || getBookingMeta(a).isOwnerProposed ? 0 : 1;
+                const pb = getBookingMeta(b).statusBucket === "ACTION" || getBookingMeta(b).isOwnerProposed ? 0 : 1;
+                if (pa !== pb) return pa - pb;
+            }
+            return getActivityTimestamp(b) - getActivityTimestamp(a);
+        });
 
-    const filteredBookings = typeMatchedBookings.filter((b) => {
-        if (statusFilter === "ALL") return true;
-        return getBookingMeta(b).statusBucket === statusFilter;
-    });
+    const attentionBookings = sortByRecentActivity(
+        typeMatchedBookings.filter((b) => {
+            const bucket = getBookingMeta(b).statusBucket;
+            return bucket === "ACTION" || bucket === "PENDING";
+        }),
+        true
+    );
+    const confirmedBookings = sortByRecentActivity(
+        typeMatchedBookings.filter((b) => getBookingMeta(b).statusBucket === "CONFIRMED")
+    );
+    const historyBookings = sortByRecentActivity(
+        typeMatchedBookings.filter((b) => getBookingMeta(b).statusBucket === "REJECTED")
+    );
+
+    const filteredBookings =
+        activeTab === "ATTENTION"
+            ? attentionBookings
+            : activeTab === "CONFIRMED"
+            ? confirmedBookings
+            : historyBookings;
 
     const allFilteredExpanded =
         filteredBookings.length > 0 && filteredBookings.every((b) => expandedIds.has(b.id));
@@ -199,22 +227,6 @@ function RenterDashboardContent() {
             }
             return next;
         });
-    };
-
-    const focusBooking = (id: string) => {
-        setTypeFilter("ALL");
-        setStatusFilter("ALL");
-        setExpandedIds((prev) => {
-            const next = new Set(prev);
-            next.add(id);
-            return next;
-        });
-        setTimeout(() => {
-            document.getElementById(`booking-card-${id}`)?.scrollIntoView({
-                behavior: "smooth",
-                block: "center",
-            });
-        }, 50);
     };
 
     return (
@@ -252,243 +264,161 @@ function RenterDashboardContent() {
                 </div>
             </div>
 
-            {/* Slim Actionable Alert Strips */}
-            {(unreadCount > 0 || confirmedAwaitingPayment.length > 0 || confirmedServices.length > 0) && (
-                <div className="space-y-2">
-                    {unreadCount > 0 && (
-                        <div className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-7 h-7 rounded-lg bg-rose-500 text-white flex items-center justify-center shrink-0">
-                                    <MessageSquare className="w-3.5 h-3.5" />
-                                </div>
-                                <div className="flex items-center gap-2 flex-wrap text-xs">
-                                    <span className="font-black text-rose-950 uppercase tracking-wide">
-                                        {unreadCount} {unreadCount === 1 ? t("chat.newMsgSingle") : t("chat.newMsgPlural")}
-                                    </span>
-                                    <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
-                                        {t("chat.unreadBadge")}
-                                    </span>
-                                    <span className="text-rose-800 font-medium hidden md:inline">
-                                        {t("chat.customerUnreadDesc")}
-                                    </span>
-                                </div>
-                            </div>
-                            <Link href="/messages">
-                                <Button size="sm" className="h-7 px-3 text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-lg">
-                                    <MessageSquare className="w-3 h-3 mr-1" />
-                                    {t("chat.openChatBtn")}
-                                </Button>
-                            </Link>
+            {/* Unread Chat Alert Only (Zero Duplicate Booking Strips) */}
+            {unreadCount > 0 && (
+                <div className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-7 h-7 rounded-lg bg-rose-500 text-white flex items-center justify-center shrink-0">
+                            <MessageSquare className="w-3.5 h-3.5" />
                         </div>
-                    )}
-
-                    {confirmedAwaitingPayment.length > 0 && (
-                        <div className="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <div className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-                                    <Bell className="w-3.5 h-3.5" />
-                                </div>
-                                <div className="text-[11px] sm:text-xs font-extrabold text-blue-950 uppercase tracking-wide">
-                                    {t("renter.confirmedNotificationTitle")}
-                                </div>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                {confirmedAwaitingPayment.slice(0, 2).map((b) => (
-                                    <button
-                                        key={b.id}
-                                        type="button"
-                                        onClick={() => focusBooking(b.id)}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-blue-200 hover:border-blue-400 text-[11px] font-bold text-blue-900 transition-colors cursor-pointer"
-                                    >
-                                        <CreditCard className="w-3 h-3 text-blue-600 shrink-0" />
-                                        <span className="truncate max-w-[140px]">{b.space?.name}</span>
-                                        <span className="text-blue-700 font-black">• {b.totalPrice} RON</span>
-                                    </button>
-                                ))}
-                                {confirmedAwaitingPayment.length > 2 && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setTypeFilter("SPACE");
-                                            setStatusFilter("ACTION");
-                                        }}
-                                        className="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-black hover:bg-blue-700 transition-colors cursor-pointer"
-                                    >
-                                        +{confirmedAwaitingPayment.length - 2}
-                                    </button>
-                                )}
-                            </div>
+                        <div className="flex items-center gap-2 flex-wrap text-xs">
+                            <span className="font-black text-rose-950 uppercase tracking-wide">
+                                {unreadCount} {unreadCount === 1 ? t("chat.newMsgSingle") : t("chat.newMsgPlural")}
+                            </span>
+                            <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+                                {t("chat.unreadBadge")}
+                            </span>
+                            <span className="text-rose-800 font-medium hidden md:inline">
+                                {t("chat.customerUnreadDesc")}
+                            </span>
                         </div>
-                    )}
-
-                    {confirmedServices.length > 0 && (
-                        <div className="px-3 py-2 rounded-xl bg-[var(--role-accent-tint)]/60 border border-[var(--role-accent-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 role-transition">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <div className="w-6 h-6 rounded-lg bg-[var(--role-accent)] text-white flex items-center justify-center shrink-0 role-transition">
-                                    <CheckCircle2 className="w-3.5 h-3.5" />
-                                </div>
-                                <div className="text-[11px] sm:text-xs font-extrabold text-[#111827] uppercase tracking-wide">
-                                    {t("service.notificationApprovedTitle")}
-                                </div>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                {confirmedServices.slice(0, 2).map((b) => (
-                                    <Link
-                                        key={b.id}
-                                        href={`/messages?bookingId=${b.id}`}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[var(--role-accent-border)] hover:border-[var(--role-accent)] text-[11px] font-bold text-[#111827] transition-colors"
-                                    >
-                                        <MessageSquare className="w-3 h-3 text-[var(--role-accent)] shrink-0" />
-                                        <span className="truncate max-w-[140px]">{b.space?.name}</span>
-                                        <span className="text-[var(--role-accent)] font-black">• {b.totalPrice} RON</span>
-                                    </Link>
-                                ))}
-                                {confirmedServices.length > 2 && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setTypeFilter("SERVICE");
-                                            setStatusFilter("CONFIRMED");
-                                        }}
-                                        className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[var(--role-accent)] text-white text-[11px] font-black hover:bg-[var(--role-accent-hover)] role-transition cursor-pointer"
-                                    >
-                                        +{confirmedServices.length - 2}
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    </div>
+                    <Link href="/messages">
+                        <Button size="sm" className="h-7 px-3 text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-lg">
+                            <MessageSquare className="w-3 h-3 mr-1" />
+                            {t("chat.openChatBtn")}
+                        </Button>
+                    </Link>
                 </div>
             )}
 
-            {/* Unified Compact Filter Toolbar */}
+            {/* Option 4: Single Zero-Noise Workspace Tabs Bar + Optional Type Filter */}
             {bookings.length > 0 && (
-                <div className="bg-white border border-gray-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-                    {/* Type Segmented Tabs */}
-                    <div className="inline-flex items-center bg-gray-100 p-0.5 rounded-lg gap-0.5">
+                <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-2.5 border-b border-[#E2E8F0]">
                         <button
                             type="button"
-                            onClick={() => setTypeFilter("ALL")}
-                            className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all ${
-                                typeFilter === "ALL"
-                                    ? "bg-white text-gray-900 shadow-xs"
-                                    : "text-gray-600 hover:text-gray-900"
+                            onClick={() => setActiveTab("ATTENTION")}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                                activeTab === "ATTENTION"
+                                    ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
+                                    : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
                             }`}
                         >
-                            {t("renter.filter.all")} ({bookings.length})
+                            <span>{t("dashboard.tab.attention") || "Necesită atenție"}</span>
+                            <span
+                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                                    activeTab === "ATTENTION" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
+                                }`}
+                            >
+                                {attentionBookings.length}
+                            </span>
                         </button>
+
                         <button
                             type="button"
-                            onClick={() => setTypeFilter("SPACE")}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all ${
-                                typeFilter === "SPACE"
-                                    ? "bg-white text-[var(--role-accent)] shadow-xs"
-                                    : "text-gray-600 hover:text-gray-900"
+                            onClick={() => setActiveTab("CONFIRMED")}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                                activeTab === "CONFIRMED"
+                                    ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
+                                    : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
                             }`}
                         >
-                            <Building2 className="w-3.5 h-3.5" />
-                            <span>{t("renter.filter.spaces")} ({spaceCount})</span>
+                            <span>{t("dashboard.tab.confirmed") || "Confirmate"}</span>
+                            <span
+                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                                    activeTab === "CONFIRMED" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
+                                }`}
+                            >
+                                {confirmedBookings.length}
+                            </span>
                         </button>
+
                         <button
                             type="button"
-                            onClick={() => setTypeFilter("SERVICE")}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all ${
-                                typeFilter === "SERVICE"
-                                    ? "bg-white text-[var(--role-accent)] shadow-xs"
-                                    : "text-gray-600 hover:text-gray-900"
+                            onClick={() => setActiveTab("HISTORY")}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                                activeTab === "HISTORY"
+                                    ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
+                                    : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
                             }`}
                         >
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>{t("renter.filter.services")} ({serviceCount})</span>
+                            <span>{t("dashboard.tab.history") || "Istoric"}</span>
+                            <span
+                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                                    activeTab === "HISTORY" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
+                                }`}
+                            >
+                                {historyBookings.length}
+                            </span>
                         </button>
                     </div>
 
-                    {/* Status Filter Pills + Expand/Collapse All */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                            type="button"
-                            onClick={() => setStatusFilter("ALL")}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
-                                statusFilter === "ALL"
-                                    ? "bg-gray-900 text-white border-gray-900"
-                                    : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
-                            }`}
-                        >
-                            {t("renter.filter.all")} ({typeMatchedBookings.length})
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setStatusFilter("PENDING")}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
-                                statusFilter === "PENDING"
-                                    ? "bg-amber-100 text-amber-900 border-amber-300"
-                                    : "bg-white text-gray-600 border-gray-200 hover:border-amber-300"
-                            }`}
-                        >
-                            <span className="w-2 h-2 rounded-full bg-amber-400" />
-                            <span>{t("renter.filter.pending")} ({statusCounts.PENDING})</span>
-                        </button>
-                        {(statusCounts.ACTION > 0 || statusFilter === "ACTION") && (
-                            <button
-                                type="button"
-                                onClick={() => setStatusFilter("ACTION")}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
-                                    statusFilter === "ACTION"
-                                        ? "bg-blue-100 text-blue-900 border-blue-300"
-                                        : "bg-white text-gray-600 border-gray-200 hover:border-blue-300"
-                                }`}
-                            >
-                                <span className="w-2 h-2 rounded-full bg-blue-500" />
-                                <span>{t("renter.filter.actionNeeded")} ({statusCounts.ACTION})</span>
-                            </button>
-                        )}
-                        <button
-                            type="button"
-                            onClick={() => setStatusFilter("CONFIRMED")}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
-                                statusFilter === "CONFIRMED"
-                                    ? "bg-emerald-100 text-emerald-900 border-emerald-300"
-                                    : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300"
-                            }`}
-                        >
-                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                            <span>{t("renter.filter.confirmed")} ({statusCounts.CONFIRMED})</span>
-                        </button>
-                        {(statusCounts.REJECTED > 0 || statusFilter === "REJECTED") && (
-                            <button
-                                type="button"
-                                onClick={() => setStatusFilter("REJECTED")}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
-                                    statusFilter === "REJECTED"
-                                        ? "bg-rose-100 text-rose-900 border-rose-300"
-                                        : "bg-white text-gray-600 border-gray-200 hover:border-rose-300"
-                                }`}
-                            >
-                                <span className="w-2 h-2 rounded-full bg-rose-500" />
-                                <span>{t("renter.filter.rejected")} ({statusCounts.REJECTED})</span>
-                            </button>
-                        )}
+                    {( (spaceCount > 0 && serviceCount > 0) || filteredBookings.length > 0 ) && (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            {spaceCount > 0 && serviceCount > 0 ? (
+                                <div className="inline-flex items-center bg-gray-100 p-0.5 rounded-lg gap-0.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setTypeFilter("ALL")}
+                                        className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                                            typeFilter === "ALL"
+                                                ? "bg-white text-gray-900 shadow-xs"
+                                                : "text-gray-600 hover:text-gray-900"
+                                        }`}
+                                    >
+                                        {t("renter.filter.all")} ({bookings.length})
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setTypeFilter("SPACE")}
+                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                                            typeFilter === "SPACE"
+                                                ? "bg-white text-[var(--role-accent)] shadow-xs"
+                                                : "text-gray-600 hover:text-gray-900"
+                                        }`}
+                                    >
+                                        <Building2 className="w-3.5 h-3.5" />
+                                        <span>{t("renter.filter.spaces")} ({spaceCount})</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setTypeFilter("SERVICE")}
+                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                                            typeFilter === "SERVICE"
+                                                ? "bg-white text-[var(--role-accent)] shadow-xs"
+                                                : "text-gray-600 hover:text-gray-900"
+                                        }`}
+                                    >
+                                        <Sparkles className="w-3.5 h-3.5" />
+                                        <span>{t("renter.filter.services")} ({serviceCount})</span>
+                                    </button>
+                                </div>
+                            ) : (
+                                <div />
+                            )}
 
-                        {filteredBookings.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={toggleExpandAll}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors ml-1"
-                            >
-                                {allFilteredExpanded ? (
-                                    <>
-                                        <ChevronUp className="w-3.5 h-3.5" />
-                                        <span>{t("renter.collapseAll")}</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <ChevronDown className="w-3.5 h-3.5" />
-                                        <span>{t("renter.expandAll")}</span>
-                                    </>
-                                )}
-                            </button>
-                        )}
-                    </div>
+                            {filteredBookings.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={toggleExpandAll}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                                >
+                                    {allFilteredExpanded ? (
+                                        <>
+                                            <ChevronUp className="w-3.5 h-3.5" />
+                                            <span>{t("renter.collapseAll")}</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <ChevronDown className="w-3.5 h-3.5" />
+                                            <span>{t("renter.expandAll")}</span>
+                                        </>
+                                    )}
+                                </button>
+                            )}
+                        </div>
+                    )}
                 </div>
             )}
 
@@ -508,10 +438,7 @@ function RenterDashboardContent() {
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => {
-                                setTypeFilter("ALL");
-                                setStatusFilter("ALL");
-                            }}
+                            onClick={() => setTypeFilter("ALL")}
                             className="h-8 text-xs font-bold"
                         >
                             {t("renter.resetFilters")}
@@ -619,11 +546,11 @@ function BookingClientCard({
     };
 
     let statusText = booking.status;
-    if (isPending) statusText = t("renter.status.pending");
+    if (isPending) statusText = t("renter.filter.pending") || "În așteptare";
     else if (isOwnerProposed) statusText = t("renter.newProposedInterval");
-    else if (isServiceConfirmed) statusText = t("service.statusConfirmed");
-    else if (isConfirmedAwaitingPayment) statusText = t("renter.status.approved");
-    else if (isReserved) statusText = t("renter.status.reserved");
+    else if (isServiceConfirmed) statusText = t("dashboard.tab.confirmed") || "Confirmat";
+    else if (isConfirmedAwaitingPayment) statusText = t("dashboard.status.payNow") || "De plătit";
+    else if (isReserved) statusText = t("dashboard.tab.confirmed") || "Confirmat";
     else if (isRejected) statusText = t("renter.status.rejected");
 
     const stripeClass = isServiceConfirmed
@@ -744,10 +671,39 @@ function BookingClientCard({
                     </span>
 
                     <Badge
-                        className={`px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide rounded-full ${badgeClass}`}
+                        className={`px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide rounded-full ${badgeClass}`}
                     >
                         {statusText}
                     </Badge>
+
+                    {isConfirmedAwaitingPayment && !isExpanded && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleExpand();
+                            }}
+                            className="h-8 px-3 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white"
+                        >
+                            <CreditCard className="w-3.5 h-3.5 mr-1" />
+                            {t("dashboard.action.payNow") || "Plătește"}
+                        </Button>
+                    )}
+
+                    {isOwnerProposed && !isExpanded && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleExpand();
+                            }}
+                            className="h-8 px-3 text-xs font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white"
+                        >
+                            {t("dashboard.action.viewProposal") || "Vezi propunere"}
+                        </Button>
+                    )}
 
                     {(isServiceConfirmed || isReserved) && (
                         <Link
@@ -756,19 +712,19 @@ function BookingClientCard({
                         >
                             <Button
                                 size="sm"
-                                className={`h-7 px-2.5 text-[11px] font-bold rounded-lg text-white ${
+                                className={`h-8 px-3 text-xs font-bold rounded-lg text-white ${
                                     isServiceConfirmed
                                         ? "bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)]"
                                         : "bg-emerald-600 hover:bg-emerald-700"
                                 }`}
                             >
-                                <MessageSquare className="w-3 h-3 mr-1" />
+                                <MessageSquare className="w-3.5 h-3.5 mr-1" />
                                 {t("nav.chat") || "Chat"}
                             </Button>
                         </Link>
                     )}
 
-                    <div className="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </div>
                 </div>

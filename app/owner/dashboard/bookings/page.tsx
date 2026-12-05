@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -24,8 +24,16 @@ import {
     CheckCircle2,
 } from "lucide-react";
 import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakdown";
-import { formatReservationPeriod, toDateTimeLocalValue } from "@/lib/date-utils";
+import {
+    formatReservationPeriod,
+    getActivityTimestamp,
+    groupOwnerCalendarBlocks,
+    toDateTimeLocalValue,
+    type GroupedCalendarBlock,
+} from "@/lib/date-utils";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
+
+type OwnerWorkspaceTab = "REQUESTS" | "CONFIRMED" | "BLOCKS" | "MY_BOOKINGS";
 
 function hasBookingProofOfPayment(booking: any): boolean {
     return (
@@ -39,6 +47,8 @@ export default function BookingsPage() {
     const [recentBookings, setRecentBookings] = useState<any[]>([]);
     const [myCustomerBookings, setMyCustomerBookings] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState<OwnerWorkspaceTab>("REQUESTS");
+    const tabInitializedRef = useRef(false);
     const [suggestingBookingId, setSuggestingBookingId] = useState<string | null>(null);
     const [proposedStart, setProposedStart] = useState<string>("");
     const [proposedEnd, setProposedEnd] = useState<string>("");
@@ -58,9 +68,36 @@ export default function BookingsPage() {
             const res = await fetch("/api/owner/dashboard-stats");
             if (res.ok) {
                 const data = await res.json();
-                setPendingBookings(data.pendingBookings || []);
-                setRecentBookings(data.bookings || []);
-                setMyCustomerBookings(data.myCustomerBookings || []);
+                const pending: any[] = data.pendingBookings || [];
+                const recent: any[] = data.bookings || [];
+                const myCust: any[] = data.myCustomerBookings || [];
+
+                setPendingBookings(pending);
+                setRecentBookings(recent);
+                setMyCustomerBookings(myCust);
+
+                if (!tabInitializedRef.current) {
+                    tabInitializedRef.current = true;
+                    const awaitingPayCount = recent.filter((b) => {
+                        const isBlock = b.accessCode === "OWNER_BLOCK";
+                        const isRej = b.status === "REJECTED" || b.status === "CANCELLED";
+                        const isSrv = Boolean(b.space?.isService);
+                        return !isBlock && !isRej && !isSrv && b.status === "CONFIRMED" && !hasBookingProofOfPayment(b);
+                    }).length;
+                    const confCount = recent.filter((b) => {
+                        const isBlock = b.accessCode === "OWNER_BLOCK";
+                        const isRej = b.status === "REJECTED" || b.status === "CANCELLED";
+                        const isSrv = Boolean(b.space?.isService);
+                        return !isBlock && (isRej || hasBookingProofOfPayment(b) || (isSrv && (b.status === "CONFIRMED" || b.status === "COMPLETED")));
+                    }).length;
+                    const blockCount = recent.filter((b) => b.accessCode === "OWNER_BLOCK").length;
+
+                    if (pending.length + awaitingPayCount > 0) setActiveTab("REQUESTS");
+                    else if (confCount > 0) setActiveTab("CONFIRMED");
+                    else if (blockCount > 0) setActiveTab("BLOCKS");
+                    else if (myCust.length > 0) setActiveTab("MY_BOOKINGS");
+                    else setActiveTab("REQUESTS");
+                }
             }
         } catch (e) {
             console.error(e);
@@ -111,300 +148,506 @@ export default function BookingsPage() {
         }
     };
 
-    if (loading) return <div className="p-8">{t("owner.bookings.loading")}</div>;
+    if (loading) return <div className="p-6 text-sm text-gray-500">{t("owner.bookings.loading")}</div>;
+
+    const sortRecent = (arr: any[]) =>
+        [...arr].sort((a, b) => getActivityTimestamp(b) - getActivityTimestamp(a));
+
+    const sortedPending = sortRecent(pendingBookings);
+
+    const awaitingPaymentBookings = sortRecent(
+        recentBookings.filter((b) => {
+            const isBlock = b.accessCode === "OWNER_BLOCK";
+            const isRejected = b.status === "REJECTED" || b.status === "CANCELLED";
+            const isService = Boolean(b.space?.isService);
+            return !isBlock && !isRejected && !isService && b.status === "CONFIRMED" && !hasBookingProofOfPayment(b);
+        })
+    );
+
+    const confirmedHistoryBookings = sortRecent(
+        recentBookings.filter((b) => {
+            const isBlock = b.accessCode === "OWNER_BLOCK";
+            const isRejected = b.status === "REJECTED" || b.status === "CANCELLED";
+            const isService = Boolean(b.space?.isService);
+            return !isBlock && !isRejected && (hasBookingProofOfPayment(b) || (isService && (b.status === "CONFIRMED" || b.status === "COMPLETED")));
+        })
+    );
+
+    const rejectedHistoryBookings = sortRecent(
+        recentBookings.filter((b) => b.accessCode !== "OWNER_BLOCK" && (b.status === "REJECTED" || b.status === "CANCELLED"))
+    );
+
+    const calendarBlockItems = recentBookings.filter((b) => b.accessCode === "OWNER_BLOCK");
+    const groupedBlocks = groupOwnerCalendarBlocks(calendarBlockItems);
+
+    const requestsCount = sortedPending.length + awaitingPaymentBookings.length;
+    const confirmedTabCount = confirmedHistoryBookings.length + rejectedHistoryBookings.length;
+    const blocksCount = calendarBlockItems.length;
+    const myBookingsCount = myCustomerBookings.length;
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-black text-gray-900 dark:text-gray-100 tracking-tight">
+        <div className="space-y-5 animate-in fade-in duration-500">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-gray-100 tracking-tight">
                     {t("owner.bookings.title") || "Rezervări Spații & Cereri Servicii"}
                 </h1>
             </div>
 
-            {/* Pending Requests */}
-            {pendingBookings.length > 0 ? (
-                <div className="mb-8">
-                    <h2 className="text-lg font-bold text-gray-900 mb-4">
-                        {t("owner.bookings.pendingTitle") || "Cereri în Așteptare (Spații & Servicii)"}
-                    </h2>
-                    <div className="grid gap-4">
-                        {pendingBookings.map((booking) => {
-                            // Strictly only the OWNER or SERVICE_OWNER profile of this specific space/service can approve, reject, or propose alternatives (never ADMIN)
-                            const canApproveThisBooking =
-                                status === "authenticated" &&
-                                (sessionRole === "OWNER" || sessionRole === "SERVICE_OWNER") &&
-                                Boolean(
-                                    (sessionUserId && booking.space?.ownerId === sessionUserId) ||
-                                    (sessionEmail &&
-                                        booking.space?.owner?.email?.trim().toLowerCase() === sessionEmail)
-                                );
+            {/* Option 4: Mobile-Ready Zero-Noise Workspace Tabs (All Tabs Visible Without Horizontal Scroll) */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-2.5 border-b border-[#E2E8F0]">
+                <button
+                    type="button"
+                    onClick={() => setActiveTab("REQUESTS")}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                        activeTab === "REQUESTS"
+                            ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
+                            : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
+                    }`}
+                >
+                    <span>{t("owner.tab.requestsAndPayments") || "Cereri & Plăți"}</span>
+                    <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                            activeTab === "REQUESTS" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
+                        }`}
+                    >
+                        {requestsCount}
+                    </span>
+                </button>
 
-                            const isSuggestOpen = suggestingBookingId === booking.id;
+                <button
+                    type="button"
+                    onClick={() => setActiveTab("CONFIRMED")}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                        activeTab === "CONFIRMED"
+                            ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
+                            : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
+                    }`}
+                >
+                    <span>{t("owner.tab.confirmed") || "Confirmate"}</span>
+                    <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                            activeTab === "CONFIRMED" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
+                        }`}
+                    >
+                        {confirmedTabCount}
+                    </span>
+                </button>
 
-                            return (
-                                <Card key={booking.id} className="border-yellow-200 bg-yellow-50/30">
-                                    <CardContent className="p-4 space-y-4">
-                                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                            <div className="space-y-2">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <p className="font-semibold text-gray-900">{booking.space?.name}</p>
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
-                                                        {booking.status === "OWNER_PROPOSED"
-                                                            ? t("renter.newProposedInterval")
-                                                            : t("renter.status.pending")}
-                                                    </span>
-                                                </div>
+                <button
+                    type="button"
+                    onClick={() => setActiveTab("BLOCKS")}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                        activeTab === "BLOCKS"
+                            ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
+                            : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
+                    }`}
+                >
+                    <span>{t("owner.tab.calendarBlocks") || "Blocări Calendar"}</span>
+                    <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                            activeTab === "BLOCKS" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
+                        }`}
+                    >
+                        {blocksCount}
+                    </span>
+                </button>
 
-                                                {/* Period + Reservation Pricing (15% Platform Fee + 85% Owner Net) */}
-                                                <div className="flex flex-wrap items-center gap-2.5">
-                                                    <p className="text-sm font-medium text-gray-700">
-                                                        {formatReservationPeriod(booking)}
-                                                    </p>
-                                                    {booking.space?.isService ? (
-                                                        <span className="font-black text-xs text-[var(--role-accent)] px-2.5 py-0.5 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)]">
-                                                            {booking.totalPrice} RON
+                {myBookingsCount > 0 && (
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab("MY_BOOKINGS")}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                            activeTab === "MY_BOOKINGS"
+                                ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
+                                : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
+                        }`}
+                    >
+                        <span>{t("owner.tab.myBookings") || "Rezervările Mele"}</span>
+                        <span
+                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                                activeTab === "MY_BOOKINGS" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
+                            }`}
+                        >
+                            {myBookingsCount}
+                        </span>
+                    </button>
+                )}
+            </div>
+
+            {/* TAB 1: REQUESTS & AWAITING CLIENT PAYMENT */}
+            {activeTab === "REQUESTS" && (
+                <div className="space-y-3.5">
+                    {requestsCount === 0 ? (
+                        <div className="bg-white p-8 rounded-2xl text-center border border-[#E2E8F0]">
+                            <p className="text-sm text-gray-500">{t("owner.bookings.noPending")}</p>
+                        </div>
+                    ) : (
+                        <>
+                            {sortedPending.map((booking) => {
+                                // Strictly only the OWNER or SERVICE_OWNER profile of this specific space/service can approve, reject, or propose alternatives (never ADMIN)
+                                const canApproveThisBooking =
+                                    status === "authenticated" &&
+                                    (sessionRole === "OWNER" || sessionRole === "SERVICE_OWNER") &&
+                                    Boolean(
+                                        (sessionUserId && booking.space?.ownerId === sessionUserId) ||
+                                        (sessionEmail &&
+                                            booking.space?.owner?.email?.trim().toLowerCase() === sessionEmail)
+                                    );
+
+                                const isSuggestOpen = suggestingBookingId === booking.id;
+
+                                return (
+                                    <Card key={booking.id} className="border-amber-200 bg-amber-50/35 border-l-4 border-l-[var(--role-accent)]">
+                                        <CardContent className="p-3.5 sm:p-4 space-y-3">
+                                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+                                                <div className="space-y-2 min-w-0 flex-1">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <p className="font-bold text-gray-900">{booking.space?.name}</p>
+                                                        <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
+                                                            {booking.status === "OWNER_PROPOSED"
+                                                                ? t("renter.newProposedInterval")
+                                                                : t("renter.filter.pending")}
                                                         </span>
-                                                    ) : (
-                                                        <>
-                                                            <BookingPriceBreakdown booking={booking} highlightOwnerNet />
-                                                            {Number(booking.guestCount) > 0 && (
-                                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--role-accent)] bg-[var(--role-accent-tint)] px-2.5 py-0.5 rounded-full border border-[var(--role-accent-border)]">
-                                                                    <Users className="w-3 h-3 text-[var(--role-accent)]" />
-                                                                    {booking.guestCount} {t("explore.ppl")}
-                                                                </span>
-                                                            )}
-                                                        </>
-                                                    )}
-                                                </div>
+                                                    </div>
 
-                                                {booking.status === "OWNER_PROPOSED" &&
-                                                    booking.proposedStartTime &&
-                                                    booking.proposedEndTime && (
-                                                        <p className="text-xs font-bold text-[var(--role-accent)]">
-                                                            {t("renter.newProposedInterval")}{" "}
-                                                            {new Date(booking.proposedStartTime).toLocaleString()} -{" "}
-                                                            {new Date(booking.proposedEndTime).toLocaleString()}
+                                                    <div className="flex flex-wrap items-center gap-2.5">
+                                                        <p className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
+                                                            <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                                                            <span>{formatReservationPeriod(booking)}</span>
                                                         </p>
-                                                    )}
-
-                                                {/* Renter Info (No direct email/phone shared between profiles — use Chat) */}
-                                                <div className="p-2.5 rounded-xl bg-white/90 border border-yellow-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-                                                    <span className="inline-flex items-center gap-1 font-bold text-gray-900">
-                                                        <User className="w-3.5 h-3.5 text-[var(--role-accent)]" />
-                                                        {booking.renter?.name || (sessionRole === "ADMIN" ? booking.renter?.email : null) || "Client"}
-                                                    </span>
-                                                    {sessionRole === "ADMIN" ? (
-                                                        <>
-                                                            {booking.renter?.email && (
-                                                                <a
-                                                                    href={`mailto:${booking.renter.email}`}
-                                                                    className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700 hover:underline"
-                                                                >
-                                                                    <Mail className="w-3.5 h-3.5 text-blue-600" />
-                                                                    {booking.renter.email}
-                                                                </a>
-                                                            )}
-                                                            <span className="inline-flex items-center gap-1 font-semibold text-gray-700">
-                                                                <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                                                                {booking.renter?.phone ? (
-                                                                    <a
-                                                                        href={`tel:${booking.renter.phone}`}
-                                                                        className="hover:underline text-emerald-800 font-bold"
-                                                                    >
-                                                                        {booking.renter.phone}
-                                                                    </a>
-                                                                ) : (
-                                                                    <span className="text-gray-400">
-                                                                        {t("owner.bookings.noPhoneProvided")}
+                                                        {booking.space?.isService ? (
+                                                            <span className="font-black text-xs text-[var(--role-accent)] px-2.5 py-0.5 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)]">
+                                                                {booking.totalPrice} RON
+                                                            </span>
+                                                        ) : (
+                                                            <>
+                                                                <BookingPriceBreakdown booking={booking} highlightOwnerNet />
+                                                                {Number(booking.guestCount) > 0 && (
+                                                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--role-accent)] bg-[var(--role-accent-tint)] px-2.5 py-0.5 rounded-full border border-[var(--role-accent-border)]">
+                                                                        <Users className="w-3 h-3 text-[var(--role-accent)]" />
+                                                                        {booking.guestCount} {t("explore.ppl")}
                                                                     </span>
                                                                 )}
-                                                            </span>
-                                                        </>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--role-accent)]">
-                                                            <MessageSquare className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
-                                                            {t("privacy.useChatEncourage") || "Finalizează rezervarea și comunică exclusiv prin Chat-ul platformei."}
+                                                            </>
+                                                        )}
+                                                    </div>
+
+                                                    {booking.status === "OWNER_PROPOSED" &&
+                                                        booking.proposedStartTime &&
+                                                        booking.proposedEndTime && (
+                                                            <p className="text-xs font-bold text-[var(--role-accent)]">
+                                                                {t("renter.newProposedInterval")}:{" "}
+                                                                {formatReservationPeriod({
+                                                                    startTime: booking.proposedStartTime,
+                                                                    endTime: booking.proposedEndTime,
+                                                                })}
+                                                            </p>
+                                                        )}
+
+                                                    {/* Renter Info */}
+                                                    <div className="p-2.5 rounded-xl bg-white/95 border border-amber-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                                                        <span className="inline-flex items-center gap-1 font-bold text-gray-900">
+                                                            <User className="w-3.5 h-3.5 text-[var(--role-accent)]" />
+                                                            {booking.renter?.name || (sessionRole === "ADMIN" ? booking.renter?.email : null) || "Client"}
                                                         </span>
-                                                    )}
+                                                        {sessionRole === "ADMIN" ? (
+                                                            <>
+                                                                {booking.renter?.email && (
+                                                                    <a
+                                                                        href={`mailto:${booking.renter.email}`}
+                                                                        className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700 hover:underline"
+                                                                    >
+                                                                        <Mail className="w-3.5 h-3.5 text-blue-600" />
+                                                                        {booking.renter.email}
+                                                                    </a>
+                                                                )}
+                                                                <span className="inline-flex items-center gap-1 font-semibold text-gray-700">
+                                                                    <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                                                                    {booking.renter?.phone ? (
+                                                                        <a
+                                                                            href={`tel:${booking.renter.phone}`}
+                                                                            className="hover:underline text-emerald-800 font-bold"
+                                                                        >
+                                                                            {booking.renter.phone}
+                                                                        </a>
+                                                                    ) : (
+                                                                        <span className="text-gray-400">
+                                                                            {t("owner.bookings.noPhoneProvided")}
+                                                                        </span>
+                                                                    )}
+                                                                </span>
+                                                            </>
+                                                        ) : (
+                                                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--role-accent)]">
+                                                                <MessageSquare className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
+                                                                {t("privacy.useChatEncourage") || "Finalizează rezervarea și comunică exclusiv prin Chat-ul platformei."}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </div>
+
+                                                {canApproveThisBooking ? (
+                                                    <div className="flex flex-wrap gap-2 w-full md:w-auto">
+                                                        <Button
+                                                            onClick={async () => {
+                                                                const res = await fetch(
+                                                                    `/api/owner/bookings/${booking.id}`,
+                                                                    {
+                                                                        method: "PATCH",
+                                                                        headers: { "Content-Type": "application/json" },
+                                                                        body: JSON.stringify({ action: "APPROVE" }),
+                                                                    }
+                                                                );
+                                                                if (res.ok) {
+                                                                    toast.success(t("owner.bookings.approvedToast"));
+                                                                    fetchData();
+                                                                } else {
+                                                                    const err = await res.json();
+                                                                    toast.error(err.error || "Unauthorized");
+                                                                }
+                                                            }}
+                                                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold h-9 flex-1 sm:flex-none"
+                                                        >
+                                                            <Check className="w-3.5 h-3.5 mr-1" />
+                                                            {t("admin.verification.approve")}
+                                                        </Button>
+
+                                                        <Button
+                                                            variant="outline"
+                                                            onClick={() => openSuggestPanel(booking)}
+                                                            className="text-xs h-9 border-[var(--role-accent-border)] text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/40 font-semibold flex-1 sm:flex-none"
+                                                        >
+                                                            <CalendarClock className="w-3.5 h-3.5 mr-1.5" />
+                                                            {t("owner.bookings.suggestAlternative")}
+                                                        </Button>
+
+                                                        <Button
+                                                            variant="destructive"
+                                                            onClick={async () => {
+                                                                const res = await fetch(
+                                                                    `/api/owner/bookings/${booking.id}`,
+                                                                    {
+                                                                        method: "PATCH",
+                                                                        headers: { "Content-Type": "application/json" },
+                                                                        body: JSON.stringify({ action: "REJECT" }),
+                                                                    }
+                                                                );
+                                                                if (res.ok) {
+                                                                    toast.success(t("renter.status.rejected"));
+                                                                    fetchData();
+                                                                } else {
+                                                                    const err = await res.json();
+                                                                    toast.error(err.error || "Unauthorized");
+                                                                }
+                                                            }}
+                                                            className="text-xs font-bold h-9 flex-1 sm:flex-none"
+                                                        >
+                                                            <X className="w-3.5 h-3.5 mr-1" />
+                                                            {t("common.reject")}
+                                                        </Button>
+                                                    </div>
+                                                ) : (
+                                                    <div>
+                                                        <span className="px-3 py-1 bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-full">
+                                                            {booking.space?.isService
+                                                                ? (t("service.onlyServiceOwnerCanApprove") || "Aprobare disponibilă exclusiv în profilul proprietarului serviciului")
+                                                                : t("owner.bookings.onlyOwnerCanApprove")}
+                                                        </span>
+                                                    </div>
+                                                )}
                                             </div>
-                                            {canApproveThisBooking ? (
-                                                <div className="flex flex-wrap gap-2">
-                                                    <Button
-                                                        onClick={async () => {
-                                                            const res = await fetch(
-                                                                `/api/owner/bookings/${booking.id}`,
-                                                                {
-                                                                    method: "PATCH",
-                                                                    headers: { "Content-Type": "application/json" },
-                                                                    body: JSON.stringify({ action: "APPROVE" }),
-                                                                }
-                                                            );
-                                                            if (res.ok) {
-                                                                toast.success(t("owner.bookings.approvedToast"));
-                                                                fetchData();
-                                                            } else {
-                                                                const err = await res.json();
-                                                                toast.error(err.error || "Unauthorized");
-                                                            }
-                                                        }}
-                                                        className="bg-green-600 hover:bg-green-700 text-white text-xs h-8"
-                                                    >
-                                                        <Check className="w-3.5 h-3.5 mr-1" />
-                                                        {t("admin.verification.approve")}
-                                                    </Button>
 
-                                                    <Button
-                                                        variant="outline"
-                                                        onClick={() => openSuggestPanel(booking)}
-                                                        className="text-xs h-8 border-[var(--role-accent-border)] text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/40 font-semibold"
-                                                    >
-                                                        <CalendarClock className="w-3.5 h-3.5 mr-1.5" />
-                                                        {t("owner.bookings.suggestAlternative")}
-                                                    </Button>
-
-                                                    <Button
-                                                        variant="destructive"
-                                                        onClick={async () => {
-                                                            const res = await fetch(
-                                                                `/api/owner/bookings/${booking.id}`,
-                                                                {
-                                                                    method: "PATCH",
-                                                                    headers: { "Content-Type": "application/json" },
-                                                                    body: JSON.stringify({ action: "REJECT" }),
-                                                                }
-                                                            );
-                                                            if (res.ok) {
-                                                                toast.success(t("renter.status.rejected"));
-                                                                fetchData();
-                                                            } else {
-                                                                const err = await res.json();
-                                                                toast.error(err.error || "Unauthorized");
-                                                            }
-                                                        }}
-                                                        className="text-xs h-8"
-                                                    >
-                                                        <X className="w-3.5 h-3.5 mr-1" />
-                                                        {t("common.reject")}
-                                                    </Button>
-                                                </div>
-                                            ) : (
-                                                <div>
-                                                    <span className="px-3 py-1 bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-full">
-                                                        {booking.space?.isService
-                                                            ? (t("service.onlyServiceOwnerCanApprove") || "Aprobare disponibilă exclusiv în profilul proprietarului serviciului")
-                                                            : t("owner.bookings.onlyOwnerCanApprove")}
-                                                    </span>
+                                            {/* Inline Date & Time Interval Picker */}
+                                            {canApproveThisBooking && isSuggestOpen && (
+                                                <div className="p-3.5 rounded-xl bg-white border border-[var(--role-accent-border)] shadow-sm space-y-3">
+                                                    <div className="text-xs font-extrabold text-[#111827] uppercase tracking-wide flex items-center gap-1.5">
+                                                        <CalendarClock className="w-4 h-4 text-[var(--role-accent)]" />
+                                                        {t("owner.bookings.suggestAlternative")} — {t("renter.newProposedInterval")}
+                                                    </div>
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                        <div>
+                                                            <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                                                                {t("space.start")}
+                                                            </label>
+                                                            <input
+                                                                type="datetime-local"
+                                                                value={proposedStart}
+                                                                onChange={(e) => setProposedStart(e.target.value)}
+                                                                className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs font-semibold"
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                                                                {t("space.end")}
+                                                            </label>
+                                                            <input
+                                                                type="datetime-local"
+                                                                value={proposedEnd}
+                                                                onChange={(e) => setProposedEnd(e.target.value)}
+                                                                className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs font-semibold"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex justify-end gap-2">
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => setSuggestingBookingId(null)}
+                                                            className="h-8 text-xs"
+                                                        >
+                                                            {t("common.cancel")}
+                                                        </Button>
+                                                        <Button
+                                                            size="sm"
+                                                            onClick={() => handleSendSuggestedInterval(booking.id)}
+                                                            className="h-8 text-xs bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold role-transition"
+                                                        >
+                                                            {t("owner.bookings.suggestAlternative")}
+                                                        </Button>
+                                                    </div>
                                                 </div>
                                             )}
-                                        </div>
+                                        </CardContent>
+                                    </Card>
+                                );
+                            })}
 
-                                        {/* Inline Date & Time Interval Picker to Reject Current Slot & Suggest Alternative Interval */}
-                                        {canApproveThisBooking && isSuggestOpen && (
-                                            <div className="p-3.5 rounded-xl bg-white border border-[var(--role-accent-border)] shadow-sm space-y-3">
-                                                <div className="text-xs font-extrabold text-[#111827] uppercase tracking-wide flex items-center gap-1.5">
-                                                    <CalendarClock className="w-4 h-4 text-[var(--role-accent)]" />
-                                                    {t("owner.bookings.suggestAlternative")} — {t("renter.newProposedInterval")}
-                                                </div>
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                                                            {t("space.start")}
-                                                        </label>
-                                                        <input
-                                                            type="datetime-local"
-                                                            value={proposedStart}
-                                                            onChange={(e) => setProposedStart(e.target.value)}
-                                                            className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs font-semibold"
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                                                            {t("space.end")}
-                                                        </label>
-                                                        <input
-                                                            type="datetime-local"
-                                                            value={proposedEnd}
-                                                            onChange={(e) => setProposedEnd(e.target.value)}
-                                                            className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs font-semibold"
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="flex justify-end gap-2">
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        onClick={() => setSuggestingBookingId(null)}
-                                                        className="h-8 text-xs"
-                                                    >
-                                                        {t("common.cancel")}
-                                                    </Button>
-                                                    <Button
-                                                        size="sm"
-                                                        onClick={() => handleSendSuggestedInterval(booking.id)}
-                                                        className="h-8 text-xs bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold role-transition"
-                                                    >
-                                                        {t("owner.bookings.suggestAlternative")}
-                                                    </Button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </CardContent>
-                                </Card>
-                            );
-                        })}
-                    </div>
-                </div>
-            ) : (
-                <div className="bg-white p-8 rounded-2xl text-center border border-[#E2E8F0]">
-                    <p className="text-gray-500">{t("owner.bookings.noPending")}</p>
+                            {awaitingPaymentBookings.map((booking) => (
+                                <OwnerBookingHistoryItem
+                                    key={booking.id}
+                                    booking={booking}
+                                    isAdmin={sessionRole === "ADMIN"}
+                                />
+                            ))}
+                        </>
+                    )}
                 </div>
             )}
 
-            <div className="mt-8">
-                <h2 className="text-lg font-bold text-gray-900 mb-4">
-                    {t("owner.bookings.historyTitle") || "Istoric Rezervări Confirmate (Spații & Servicii)"}
-                </h2>
-                <div className="grid gap-4">
-                    {recentBookings.map((booking) => (
-                        <OwnerBookingHistoryItem key={booking.id} booking={booking} isAdmin={sessionRole === "ADMIN"} />
-                    ))}
-                </div>
-            </div>
-
-            {/* My Customer Bookings for Other Spaces / Services */}
-            {myCustomerBookings.length > 0 && (
-                <div className="mt-12 pt-8 border-t-2 border-dashed border-[var(--role-accent-border)]">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-                        <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <span className="p-1.5 rounded-lg bg-[var(--role-accent-tint)] text-[var(--role-accent)]">
-                                    <User className="w-5 h-5" />
-                                </span>
-                                <h2 className="text-xl font-black text-gray-900 tracking-tight">
-                                    {t("owner.bookings.myCustomerBookingsTitle") || "Rezervările mele pentru alte spații (Ca Client)"}
-                                </h2>
-                                <span className="px-2.5 py-0.5 rounded-full bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] text-[10px] font-black uppercase tracking-wider">
-                                    {t("owner.bookings.asCustomerBadge") || "CA CLIENT"}
-                                </span>
-                            </div>
-                            <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                                {t("owner.bookings.myCustomerBookingsDesc") || "Rezervări create de tine pentru alte spații sau servicii de pe platformă. Gestionează plata și comunică direct cu gazda pe chat."}
-                            </p>
+            {/* TAB 2: CONFIRMED & PAID HISTORY */}
+            {activeTab === "CONFIRMED" && (
+                <div className="space-y-3">
+                    {confirmedTabCount === 0 ? (
+                        <div className="bg-white p-8 rounded-2xl text-center border border-[#E2E8F0]">
+                            <p className="text-sm text-gray-500">{t("owner.tab.emptyConfirmed") || "Nu există rezervări confirmate momentan."}</p>
                         </div>
-                        <span className="px-3 py-1 rounded-full bg-[var(--role-accent-tint)]/60 text-[var(--role-accent)] border border-[var(--role-accent-border)] text-xs font-bold w-fit">
-                            {myCustomerBookings.length} {t("renter.bookingsCount") || "rezervări"}
-                        </span>
-                    </div>
+                    ) : (
+                        <>
+                            {confirmedHistoryBookings.map((booking) => (
+                                <OwnerBookingHistoryItem
+                                    key={booking.id}
+                                    booking={booking}
+                                    isAdmin={sessionRole === "ADMIN"}
+                                />
+                            ))}
+                            {rejectedHistoryBookings.map((booking) => (
+                                <OwnerBookingHistoryItem
+                                    key={booking.id}
+                                    booking={booking}
+                                    isAdmin={sessionRole === "ADMIN"}
+                                />
+                            ))}
+                        </>
+                    )}
+                </div>
+            )}
 
-                    <div className="grid gap-4">
-                        {myCustomerBookings.map((booking) => (
-                            <OwnerCustomerBookingCard key={booking.id} booking={booking} onUpdate={fetchData} isAdmin={sessionRole === "ADMIN"} />
-                        ))}
-                    </div>
+            {/* TAB 3: GROUPED EXTERNAL CALENDAR BLOCKS (ZERO NOISE / NO REPEATED CARDS) */}
+            {activeTab === "BLOCKS" && (
+                <div className="space-y-3">
+                    {groupedBlocks.length === 0 ? (
+                        <div className="bg-white p-8 rounded-2xl text-center border border-[#E2E8F0]">
+                            <p className="text-sm text-gray-500">{t("owner.blocks.empty") || "Nu există blocări externe de calendar."}</p>
+                        </div>
+                    ) : (
+                        groupedBlocks.map((group) => (
+                            <GroupedCalendarBlockCard key={group.id} group={group} />
+                        ))
+                    )}
+                </div>
+            )}
+
+            {/* TAB 4: OWNER'S OWN BOOKINGS AS A CUSTOMER */}
+            {activeTab === "MY_BOOKINGS" && (
+                <div className="space-y-3.5">
+                    {myCustomerBookings.map((booking) => (
+                        <OwnerCustomerBookingCard
+                            key={booking.id}
+                            booking={booking}
+                            onUpdate={fetchData}
+                            isAdmin={sessionRole === "ADMIN"}
+                        />
+                    ))}
                 </div>
             )}
         </div>
+    );
+}
+
+function GroupedCalendarBlockCard({ group }: { group: GroupedCalendarBlock }) {
+    const { t } = useLanguage();
+    const [expanded, setExpanded] = useState(false);
+
+    const rangeLabel = formatReservationPeriod({
+        accessCode: "OWNER_BLOCK",
+        startTime: group.startTime,
+        endTime: group.endTime,
+    });
+
+    return (
+        <Card className="bg-rose-50/40 border border-rose-200 overflow-hidden">
+            <div
+                onClick={() => setExpanded((v) => !v)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setExpanded((v) => !v);
+                    }
+                }}
+                className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none"
+            >
+                <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-sm sm:text-base text-gray-900">{group.spaceName}</span>
+                        <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                            {group.dayCount}{" "}
+                            {group.dayCount === 1
+                                ? t("owner.blocks.singleDay") || "zi blocată extern"
+                                : t("owner.blocks.groupedDays") || "zile blocate extern"}
+                        </span>
+                    </div>
+                    <div className="text-xs font-medium text-rose-800 flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                        <span>{rangeLabel} • {t("card.otherSources")}</span>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                    <span className="text-xs font-bold text-rose-700">
+                        {expanded ? t("common.hideDetails") : t("common.showDetails")}
+                    </span>
+                    <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+                        {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </div>
+                </div>
+            </div>
+
+            {expanded && (
+                <div className="px-3.5 sm:px-4 pb-3.5 pt-2.5 border-t border-rose-200/70 bg-white/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {group.items.map((item) => (
+                        <div
+                            key={item.id}
+                            className="px-3 py-2 rounded-lg bg-rose-50/60 border border-rose-200 text-xs font-semibold text-rose-900 flex items-center gap-2"
+                        >
+                            <Calendar className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                            <span>{formatReservationPeriod(item)}</span>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </Card>
     );
 }
 
@@ -427,9 +670,9 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
         : isService && (booking.status === "CONFIRMED" || booking.status === "COMPLETED")
         ? (t("service.statusConfirmed") || "SERVICIU CONFIRMAT")
         : hasProof
-        ? t("renter.status.reserved")
+        ? (t("dashboard.tab.confirmed") || "Confirmat")
         : booking.status === "CONFIRMED"
-        ? t("renter.status.approved")
+        ? (t("owner.status.awaitingClientPayment") || "Așteaptă plata clientului")
         : booking.status;
 
     const badgeClassName = `px-3 py-1 text-xs font-bold rounded-full ${
