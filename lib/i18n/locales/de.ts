@@ -60,6 +60,12 @@ export const de: Record<string, string> = {
         "anytime.rentals": "Buchungen",
         "anytime.rentalSingular": "Buchung",
         "anytime.noSpacesYet": "Entdecke verfügbare Räume in dieser Stadt",
+        "hero.subtitleDynamic": "Marktplatz mit {count} einzigartigen verfügbaren Räumen. Profi-Küchen, Coworking, Foto- & Filmstudios, Veranstaltungsräume, Fitnessstudios und Terrassen.",
+        "hero.subtitleFallback": "Marktplatz mit einzigartigen stundenweise buchbaren Räumen. Profi-Küchen, Coworking, Foto- & Filmstudios, Veranstaltungsräume, Fitnessstudios und Terrassen.",
+        "hero.verifiedDynamic": "{count} Verifizierte Räume",
+        "hero.verifiedFallback": "Verifizierte Räume",
+        "anytime.beforeText": "Du brauchst einen besonderen Raum",
+        "anytime.afterGenie": "entdecke die besten Räume für dich.",
 
         // Categories
         "cat.title": "Raumkategorien",

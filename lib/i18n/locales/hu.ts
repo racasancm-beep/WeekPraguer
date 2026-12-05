@@ -60,6 +60,12 @@ export const hu: Record<string, string> = {
         "anytime.rentals": "foglalás",
         "anytime.rentalSingular": "foglalás",
         "anytime.noSpacesYet": "Fedezd fel az elérhető helyszíneket ebben a városban",
+        "hero.subtitleDynamic": "Platform {count} egyedi bérelhető helyszínnel. Felszerelt konyhák, coworking, fotó- és videóstúdiók, rendezvénytermek, edzőtermek és teraszok.",
+        "hero.subtitleFallback": "Platform óránként bérelhető egyedi helyszínekkel. Felszerelt konyhák, coworking, fotó- és videóstúdiók, rendezvénytermek, edzőtermek és teraszok.",
+        "hero.verifiedDynamic": "{count} Ellenőrzött Helyszín",
+        "hero.verifiedFallback": "Ellenőrzött Helyszínek",
+        "anytime.beforeText": "Különleges helyszínre van szükséged",
+        "anytime.afterGenie": "nézd meg a legjobb helyszíneket számodra.",
 
         // Categories
         "cat.title": "Helyszínkategóriák",

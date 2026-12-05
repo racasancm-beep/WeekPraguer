@@ -294,14 +294,20 @@ export function AnytimeCitiesShowcase({
     return (
         <section className="relative py-8 sm:py-12 lg:py-14 bg-white border-t border-[#E2ECEC] overflow-x-clip">
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                {/* Heading Row with Genie Tail Growing Out of "Anytime, Anywhere" */}
-                <div className="relative pt-16 sm:pt-24 lg:pt-28 mb-5 sm:mb-7 flex flex-col items-start">
-                    <div className="relative inline-flex items-end max-w-full">
-                        <h2 className="relative z-10 text-[24px] sm:text-4xl lg:text-[44px] font-black tracking-tight text-[#111A1A] leading-none whitespace-nowrap">
+                {/* Heading Row: Before text + "Anytime, Anywhere" -> Double-size Non-Overlapping Genie -> After Genie text */}
+                <div className="relative pt-2 sm:pt-4 mb-6 sm:mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 lg:gap-8">
+                    {/* Left: "You need a special space" + "Anytime, Anywhere" */}
+                    <div className="shrink-0 z-10 text-center lg:text-left lg:pb-2">
+                        <p className="text-xs sm:text-sm lg:text-base font-extrabold uppercase tracking-wider text-[#008080] mb-1.5">
+                            {t("anytime.beforeText")}
+                        </p>
+                        <h2 className="text-[28px] sm:text-4xl lg:text-[44px] font-black tracking-tight text-[#111A1A] leading-[1.05]">
                             {t("anytime.title")}
                         </h2>
+                    </div>
 
-                        {/* Interactive Genie emerging straight out of the end of "Anytime, Anywhere" */}
+                    {/* Middle: Double-Size Interactive Genie in-flow (zero overlap with text, buttons, or tabs) */}
+                    <div className="relative shrink-0 self-center lg:self-end my-0 z-20 flex flex-col items-center">
                         <div
                             onMouseEnter={handleGenieMouseEnter}
                             onMouseLeave={handleGenieMouseLeave}
@@ -316,17 +322,18 @@ export function AnytimeCitiesShowcase({
                             }}
                             aria-label="Awaken the MyGenie Mascot"
                             title="Hover or click to awaken the Genie"
-                            className="group/genie cursor-pointer select-none absolute -bottom-[6%] left-[calc(100%-22px)] sm:left-[calc(100%-38px)] lg:left-[calc(100%-46px)] w-[92px] sm:w-[144px] lg:w-[172px] z-20 origin-bottom-left rotate-[4deg] hover:scale-105 transition-transform duration-500"
+                            data-genie-mascot="true"
+                            className="group/genie relative cursor-pointer select-none w-[190px] sm:w-[240px] lg:w-[310px] origin-bottom rotate-[2deg] hover:scale-[1.03] transition-transform duration-500"
                         >
-                            {/* Soft smoke-wisp anchor where Genie tail meets the text */}
+                            {/* Soft smoke-wisp anchor where Genie tail meets the baseline */}
                             <div
-                                className="pointer-events-none absolute bottom-1 left-[18%] w-10 sm:w-14 h-4 sm:h-5 rounded-full bg-teal-200/80 blur-md transition-opacity duration-300"
+                                className="pointer-events-none absolute bottom-1 left-[20%] w-16 sm:w-24 h-5 sm:h-7 rounded-full bg-teal-200/80 blur-md transition-opacity duration-300"
                                 style={{ opacity: 0.7 + levelFraction * 0.3 }}
                             />
 
                             {/* Dynamic ambient glow across 7 levels */}
                             <div
-                                className="pointer-events-none absolute inset-x-3 inset-y-4 rounded-full blur-xl transition-all duration-200"
+                                className="pointer-events-none absolute inset-x-4 inset-y-4 rounded-full blur-2xl transition-all duration-200"
                                 style={{
                                     background: isFinalGoldLevel
                                         ? "radial-gradient(circle, rgba(218,165,32,0.52) 0%, rgba(0,128,128,0.34) 55%, transparent 100%)"
@@ -342,18 +349,18 @@ export function AnytimeCitiesShowcase({
                                 className="relative w-full h-auto object-contain transition-all duration-200"
                                 style={{
                                     opacity: isGenieHovered ? Math.max(0.15, 0.85 - levelFraction * 0.7) : 0.85,
-                                    filter: `contrast(1.08) drop-shadow(0 6px 16px rgba(0, 111, 111, ${0.32 + levelFraction * 0.35}))`,
+                                    filter: `contrast(1.08) drop-shadow(0 8px 20px rgba(0, 111, 111, ${0.32 + levelFraction * 0.35}))`,
                                 }}
                             />
 
-                            {/* Levels 1..6 Darkening Layer (subtle silhouette at rest so tail & details read cleanly) */}
+                            {/* Levels 1..6 Darkening Layer */}
                             <img
                                 src="/genie-solid.png?v=7lvl"
                                 alt="Awakened Genie"
                                 className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
                                 style={{
-                                    opacity: isFinalGoldLevel ? 0 : Math.max(0.32, levelFraction),
-                                    filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 8px 20px rgba(15, 30, 30, ${0.22 + levelFraction * 0.55}))`,
+                                    opacity: isFinalGoldLevel ? 0 : Math.max(0.35, levelFraction),
+                                    filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 10px 24px rgba(15, 30, 30, ${0.24 + levelFraction * 0.55}))`,
                                 }}
                             />
 
@@ -368,12 +375,12 @@ export function AnytimeCitiesShowcase({
                                 }}
                             />
 
-                            {/* Desktop/Tablet Speech Bubble */}
+                            {/* Desktop/Tablet Speech Bubble positioned above right shoulder so it never covers adjacent text */}
                             <div
-                                className={`hidden sm:block pointer-events-none absolute top-[18%] left-[88%] z-40 w-[230px] lg:w-[270px] origin-left -rotate-[4deg] transition-all duration-300 ${
+                                className={`hidden sm:block pointer-events-none absolute -top-2 left-[72%] z-40 w-[230px] lg:w-[260px] origin-bottom-left transition-all duration-300 ${
                                     isGenieHovered
-                                        ? "opacity-100 scale-100 translate-x-0"
-                                        : "opacity-0 scale-75 -translate-x-3"
+                                        ? "opacity-100 scale-100 translate-y-0"
+                                        : "opacity-0 scale-75 translate-y-2"
                                 }`}
                             >
                                 <div
@@ -382,21 +389,28 @@ export function AnytimeCitiesShowcase({
                                         boxShadow: `0 10px 28px rgba(0, 128, 128, ${0.22 + solidProgress * 0.42})`,
                                     }}
                                 >
-                                    <div className="absolute top-4 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[#008080] rotate-45" />
+                                    <div className="absolute bottom-3 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[#008080] rotate-45" />
                                     <p className="relative z-10 text-[#006F6F]">
                                         &ldquo;{t("hero.genieQuote")}&rdquo;
                                     </p>
                                 </div>
                             </div>
                         </div>
+
+                        {/* Mobile Speech Quote Pill (non-overlapping when tapped on mobile) */}
+                        {isGenieHovered && (
+                            <div className="sm:hidden mt-2 bg-[#F3FAFA] border border-[#008080]/30 text-[#006F6F] px-3.5 py-2 rounded-2xl text-xs font-bold shadow-sm max-w-full animate-in fade-in duration-200 text-center">
+                                &ldquo;{t("hero.genieQuote")}&rdquo;
+                            </div>
+                        )}
                     </div>
 
-                    {/* Mobile Speech Quote Pill (non-overlapping when tapped on mobile) */}
-                    {isGenieHovered && (
-                        <div className="sm:hidden mt-3 bg-[#F3FAFA] border border-[#008080]/30 text-[#006F6F] px-3.5 py-2 rounded-2xl text-xs font-bold shadow-sm max-w-full animate-in fade-in duration-200">
-                            &ldquo;{t("hero.genieQuote")}&rdquo;
-                        </div>
-                    )}
+                    {/* Right: "see the top spaces for you." */}
+                    <div className="flex-1 min-w-0 lg:pb-2.5 lg:pl-2 z-10 text-center lg:text-left">
+                        <p className="text-lg sm:text-xl lg:text-[26px] font-extrabold tracking-tight text-[#006F6F] leading-snug">
+                            {t("anytime.afterGenie")}
+                        </p>
+                    </div>
                 </div>
 
                 {/* Sliding-Glide Top 5 Cities Segmented Bar */}

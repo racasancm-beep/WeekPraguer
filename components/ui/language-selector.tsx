@@ -4,7 +4,13 @@ import React, { useState, useRef, useEffect } from "react";
 import { useLanguage, LANGUAGES, Language } from "@/lib/i18n/language-context";
 import { Globe, ChevronDown, Check } from "lucide-react";
 
-export function LanguageSelector({ variant = "dropdown" }: { variant?: "dropdown" | "pill" }) {
+export function LanguageSelector({
+    variant = "dropdown",
+    theme = "light",
+}: {
+    variant?: "dropdown" | "pill";
+    theme?: "light" | "dark";
+}) {
     const { language, setLanguage, t } = useLanguage();
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
@@ -46,17 +52,33 @@ export function LanguageSelector({ variant = "dropdown" }: { variant?: "dropdown
         );
     }
 
+    const isDarkTheme = theme === "dark";
+
     return (
         <div className="relative inline-block text-left" ref={ref}>
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-[#F3F8F8] text-[#1A1A1E] border border-[#DDE8E8] hover:border-[#008080] hover:bg-[#EAF3F3] transition-all shadow-sm focus:outline-none"
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border transition-all shadow-sm focus:outline-none ${
+                    isDarkTheme
+                        ? "bg-white/15 backdrop-blur-md text-white border-white/30 hover:bg-white/25 hover:border-white/50"
+                        : "bg-[#F3F8F8] text-[#1A1A1E] border-[#DDE8E8] hover:border-[#008080] hover:bg-[#EAF3F3]"
+                }`}
                 aria-expanded={open}
             >
                 <span className="text-sm">{currentLang.flag}</span>
                 <span className="font-semibold">{currentLang.label}</span>
-                <ChevronDown className={`w-3.5 h-3.5 text-gray-500 transition-transform ${open ? "rotate-180 text-[#008080]" : ""}`} />
+                <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                        open
+                            ? isDarkTheme
+                                ? "rotate-180 text-white"
+                                : "rotate-180 text-[#008080]"
+                            : isDarkTheme
+                            ? "text-white/80"
+                            : "text-gray-500"
+                    }`}
+                />
             </button>
 
             {open && (

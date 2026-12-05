@@ -60,6 +60,12 @@ export const ro: Record<string, string> = {
         "anytime.rentals": "rezervări",
         "anytime.rentalSingular": "rezervare",
         "anytime.noSpacesYet": "Descoperă spații disponibile în acest oraș",
+        "hero.subtitleDynamic": "Platformă cu {count} spații unice disponibile. Bucătării utilate, coworking, studiouri foto & video, săli de evenimente, săli de sport și terase.",
+        "hero.subtitleFallback": "Platformă cu spații unice disponibile cu ora. Bucătării utilate, coworking, studiouri foto & video, săli de evenimente, săli de sport și terase.",
+        "hero.verifiedDynamic": "{count} Spații Verificate",
+        "hero.verifiedFallback": "Spații Verificate",
+        "anytime.beforeText": "Ai nevoie de un spațiu special",
+        "anytime.afterGenie": "vezi cele mai bune spații pentru tine.",
 
         // Categories
         "cat.title": "Categorii de spații",

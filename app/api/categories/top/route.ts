@@ -191,7 +191,12 @@ export async function GET() {
             }
         >();
 
+        let totalActiveSpaces = 0;
+
         for (const item of listings) {
+            if (!item.isService) {
+                totalActiveSpaces += 1;
+            }
             if (!item.isService && item.city && item.city.trim()) {
                 const { key, name } = normalizeCityDisplay(item.city);
                 const validBookings = item.bookings.filter((b) => b.accessCode !== "OWNER_BLOCK");
@@ -302,6 +307,7 @@ export async function GET() {
                 spaceCategories: sortTop3(spaceMap),
                 serviceCategories: sortTop3(serviceMap),
                 topCities,
+                totalActiveSpaces,
             },
             {
                 headers: {
@@ -312,7 +318,7 @@ export async function GET() {
     } catch (error) {
         console.error("Error computing top categories:", error);
         return NextResponse.json(
-            { spaceCategories: [], serviceCategories: [], topCities: [] },
+            { spaceCategories: [], serviceCategories: [], topCities: [], totalActiveSpaces: 0 },
             { status: 500 }
         );
     }

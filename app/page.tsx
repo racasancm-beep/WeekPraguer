@@ -8,6 +8,7 @@ import {
     ArrowRight,
     CheckCircle2,
     Clock,
+    Star,
     Utensils,
     Laptop,
     Camera,
@@ -45,6 +46,7 @@ export default function HomePage() {
     const { data: session } = useSession();
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
     const [topCities, setTopCities] = useState<TopCityItem[]>(DEFAULT_TOP_CITIES);
+    const [totalActiveSpaces, setTotalActiveSpaces] = useState<number | null>(null);
     const [topSpaceCategories, setTopSpaceCategories] = useState<{ id: string; rawCategory: string; count: number }[]>([]);
     const [topServiceCategories, setTopServiceCategories] = useState<{ id: string; rawCategory: string; count: number }[]>([]);
     const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -78,6 +80,9 @@ export default function HomePage() {
                 if (Array.isArray(data.serviceCategories)) setTopServiceCategories(data.serviceCategories);
                 if (Array.isArray(data.topCities) && data.topCities.length > 0) {
                     setTopCities(data.topCities.slice(0, 5));
+                }
+                if (typeof data.totalActiveSpaces === "number") {
+                    setTotalActiveSpaces(data.totalActiveSpaces);
                 }
             })
             .catch(() => {})
@@ -145,65 +150,78 @@ export default function HomePage() {
         };
     });
 
+    const heroSubtitle =
+        totalActiveSpaces !== null
+            ? t("hero.subtitleDynamic").replace("{count}", String(totalActiveSpaces))
+            : t("hero.subtitleFallback");
+    const verifiedText =
+        totalActiveSpaces !== null
+            ? t("hero.verifiedDynamic").replace("{count}", String(totalActiveSpaces))
+            : t("hero.verifiedFallback");
+
     return (
         <div className="min-h-screen bg-[#F3F8F8] text-[#1A2020] selection:bg-[#E6F4F4]">
-            {/* Hero Section */}
+            {/* Hero Section (Option 3: Full-Bleed Cinema Hero without middle search bar) */}
             <main>
-                <section className="relative py-6 sm:py-10 lg:py-14 overflow-x-clip bg-gradient-to-b from-[#E6F4F4]/60 via-[#F3F8F8] to-transparent">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-                        <div className="space-y-4 sm:space-y-6 relative z-20 animate-in fade-in slide-in-from-left duration-700">
-                            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#E6F4F4] text-[#006F6F] text-[10px] sm:text-xs font-black uppercase tracking-widest border border-[#CCE4E4]">
-                                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#008080]" />
-                                {t("hero.badge")}
-                            </div>
+                <section className="relative pt-36 sm:pt-44 lg:pt-48 pb-16 sm:pb-24 min-h-[520px] sm:min-h-[580px] lg:min-h-[640px] flex items-center overflow-hidden bg-[#0A1414]">
+                    {/* Full-bleed atmospheric architectural space backdrop */}
+                    <img
+                        src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=85"
+                        alt="MyGenie Exclusive Space"
+                        className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02]"
+                    />
+                    {/* Rich warm/dark cinema scrim overlay */}
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-b from-[#081212]/80 via-[#0C1B1B]/65 to-[#081212]/85"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,128,128,0.18)_0%,transparent_70%)]"
+                    />
 
-                            <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] sm:leading-[1.05] text-[#1A2020] relative z-20">
-                                {t("hero.title1")} <br />
-                                <span className="text-[#008080]">{t("hero.title2")}</span>
-                            </h1>
-
-                            <p className="text-[13px] sm:text-lg text-gray-600 max-w-xl leading-relaxed font-normal relative z-20">
-                                {t("hero.subtitle")}
-                            </p>
-
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-1 relative z-20">
-                                <Button
-                                    type="button"
-                                    size="lg"
-                                    onClick={handleListSpaceClick}
-                                    className="w-full sm:w-auto h-12 sm:h-13 px-6 rounded-2xl bg-gradient-to-r from-[#008080] to-[#006F6F] hover:from-[#006F6F] hover:to-[#005959] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#008080]/25 transition-all hover:scale-105 flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
-                                >
-                                    <Sparkles className="w-4 h-4 shrink-0" />
-                                    <span>{t("nav.listSpaceOrService") || "List a Space / Service Owner"}</span>
-                                </Button>
-
-                                <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-gray-500 uppercase tracking-wider">
-                                    <span className="flex items-center gap-1.5">
-                                        <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0" />
-                                        {t("hero.verified")}
-                                    </span>
-                                    <span className="flex items-center gap-1.5">
-                                        <CheckCircle2 className="w-4 h-4 text-[#008080] shrink-0" />
-                                        {t("hero.noDeposit")}
-                                    </span>
-                                </div>
-                            </div>
+                    <div className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5 sm:space-y-6 animate-in fade-in duration-700">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/15 backdrop-blur-md text-teal-200 text-[10px] sm:text-xs font-black uppercase tracking-widest border border-white/25 shadow-sm">
+                            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-300" />
+                            <span>{t("hero.badge")}</span>
                         </div>
 
-                        {/* Hero Image Showcase */}
-                        <div className="relative z-10 animate-in fade-in slide-in-from-right duration-700">
-                            <div className="relative rounded-2xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl shadow-[#008080]/10 border-4 sm:border-[8px] border-white">
-                                <img
-                                    src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
-                                    alt="MyGenie Exclusive Space"
-                                    className="w-full aspect-[16/10] sm:aspect-[4/3] object-cover hover:scale-105 transition-transform duration-700"
-                                />
-                                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-white/95 backdrop-blur-md px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-gray-900 shadow-md border border-[#E2ECEC] flex items-center gap-1">
-                                    <span>⭐ 4.9/5</span>
-                                    <span className="text-gray-400">•</span>
-                                    <span>București & Cluj-Napoca</span>
-                                </div>
-                            </div>
+                        <h1 className="text-[32px] sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.08] text-white drop-shadow-md">
+                            {t("hero.title1")}{" "}
+                            <span className="text-teal-300 block sm:inline">{t("hero.title2")}</span>
+                        </h1>
+
+                        <p className="text-sm sm:text-lg lg:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-sm">
+                            {heroSubtitle}
+                        </p>
+
+                        {/* Trust Checkmarks & Rating Strip */}
+                        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-xs sm:text-sm font-bold text-white/95">
+                            <span className="flex items-center gap-1.5">
+                                <CheckCircle2 className="w-4 h-4 text-teal-300 shrink-0" />
+                                <span>{verifiedText}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                                <CheckCircle2 className="w-4 h-4 text-teal-300 shrink-0" />
+                                <span>{t("hero.noDeposit")}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                                <Star className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" />
+                                <span>4.9/5</span>
+                            </span>
+                        </div>
+
+                        {/* Centered Primary CTA */}
+                        <div className="pt-2 flex justify-center">
+                            <Button
+                                type="button"
+                                size="lg"
+                                onClick={handleListSpaceClick}
+                                className="h-12 sm:h-14 px-7 sm:px-9 rounded-full bg-gradient-to-r from-[#008080] to-[#00A3A3] hover:from-[#006F6F] hover:to-[#008080] text-white text-sm sm:text-base font-bold shadow-xl shadow-black/30 border border-white/20 transition-all hover:scale-105 flex items-center justify-center gap-2.5 whitespace-nowrap cursor-pointer"
+                            >
+                                <Sparkles className="w-4 h-4 shrink-0" />
+                                <span>{t("nav.listSpaceOrService") || "List a Space / Service Owner"}</span>
+                            </Button>
                         </div>
                     </div>
                 </section>

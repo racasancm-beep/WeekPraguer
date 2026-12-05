@@ -60,6 +60,12 @@ export const en: Record<string, string> = {
         "anytime.rentals": "bookings",
         "anytime.rentalSingular": "booking",
         "anytime.noSpacesYet": "Discover available spaces in this city",
+        "hero.subtitleDynamic": "Marketplace with {count} unique spaces available. Rental kitchens, coworking, photography & recording studios, event rooms, gyms and terraces.",
+        "hero.subtitleFallback": "Marketplace with unique spaces available by the hour. Rental kitchens, coworking, photography & recording studios, event rooms, gyms and terraces.",
+        "hero.verifiedDynamic": "{count} Verified Spaces",
+        "hero.verifiedFallback": "Verified Spaces",
+        "anytime.beforeText": "You need a special space",
+        "anytime.afterGenie": "see the top spaces for you.",
 
         // Categories
         "cat.title": "Space categories",
