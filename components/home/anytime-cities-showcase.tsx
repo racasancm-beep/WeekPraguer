@@ -307,69 +307,71 @@ export function AnytimeCitiesShowcase({
             aria-label="Awaken the MyGenie Mascot"
             title="Hover or click to awaken the Genie"
             {...dataAttr}
-            className={`group/genie relative cursor-pointer select-none ${widthClass} origin-bottom rotate-[2deg] hover:scale-[1.03] transition-transform duration-500`}
+            className={`group/genie relative cursor-pointer select-none ${widthClass}`}
         >
-            {/* Soft smoke-wisp anchor where Genie tail meets the baseline */}
-            <div
-                className="pointer-events-none absolute bottom-1 left-[20%] w-24 sm:w-36 h-6 sm:h-9 rounded-full blur-md transition-opacity duration-300"
-                style={{ backgroundColor: "var(--role-accent-tint)", opacity: 0.75 + levelFraction * 0.25 }}
-            />
+            <div className="relative w-full origin-bottom rotate-[2deg] group-hover/genie:scale-[1.03] transition-transform duration-500">
+                {/* Soft smoke-wisp anchor where Genie tail meets the baseline */}
+                <div
+                    className="pointer-events-none absolute bottom-1 left-[20%] w-24 sm:w-36 h-6 sm:h-9 rounded-full blur-md transition-opacity duration-300"
+                    style={{ backgroundColor: "var(--role-accent-tint)", opacity: 0.75 + levelFraction * 0.25 }}
+                />
 
-            {/* Dynamic ambient glow across 7 levels */}
-            <div
-                className="pointer-events-none absolute inset-x-4 inset-y-4 rounded-full blur-2xl transition-all duration-200"
-                style={{
-                    background: isFinalGoldLevel
-                        ? "radial-gradient(circle, rgba(217,119,6,0.48) 0%, rgba(15,92,102,0.30) 55%, transparent 100%)"
-                        : "radial-gradient(circle, rgba(15,92,102,0.30) 0%, rgba(17,24,39,0.18) 60%, transparent 100%)",
-                    opacity: 0.4 + levelFraction * 0.6,
-                }}
-            />
+                {/* Dynamic ambient glow across 7 levels */}
+                <div
+                    className="pointer-events-none absolute inset-x-4 inset-y-4 rounded-full blur-2xl transition-all duration-200"
+                    style={{
+                        background: isFinalGoldLevel
+                            ? "radial-gradient(circle, rgba(217,119,6,0.48) 0%, rgba(15,92,102,0.30) 55%, transparent 100%)"
+                            : "radial-gradient(circle, rgba(15,92,102,0.30) 0%, rgba(17,24,39,0.18) 60%, transparent 100%)",
+                        opacity: 0.4 + levelFraction * 0.6,
+                    }}
+                />
 
-            {/* Base Layer: White & Translucent Genie */}
-            <img
-                src="/genie-translucent.png?v=7lvl"
-                alt="MyGenie Mascot"
-                className="relative w-full h-auto object-contain transition-all duration-200"
-                style={{
-                    opacity: isGenieHovered ? Math.max(0.15, 0.85 - levelFraction * 0.7) : 0.85,
-                    filter: `contrast(1.08) drop-shadow(0 8px 20px rgba(15, 92, 102, ${0.28 + levelFraction * 0.35}))`,
-                }}
-            />
+                {/* Base Layer: White & Translucent Genie */}
+                <img
+                    src="/genie-translucent.png?v=7lvl"
+                    alt="MyGenie Mascot"
+                    className="relative w-full h-auto object-contain transition-all duration-200"
+                    style={{
+                        opacity: isGenieHovered ? Math.max(0.15, 0.85 - levelFraction * 0.7) : 0.85,
+                        filter: `contrast(1.08) drop-shadow(0 8px 20px rgba(15, 92, 102, ${0.28 + levelFraction * 0.35}))`,
+                    }}
+                />
 
-            {/* Levels 1..6 Darkening Layer */}
-            <img
-                src="/genie-solid.png?v=7lvl"
-                alt="Awakened Genie"
-                className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
-                style={{
-                    opacity: isFinalGoldLevel ? 0 : Math.max(0.38, levelFraction),
-                    filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 10px 24px rgba(17, 24, 39, ${0.22 + levelFraction * 0.55}))`,
-                }}
-            />
+                {/* Levels 1..6 Darkening Layer */}
+                <img
+                    src="/genie-solid.png?v=7lvl"
+                    alt="Awakened Genie"
+                    className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
+                    style={{
+                        opacity: isFinalGoldLevel ? 0 : Math.max(0.38, levelFraction),
+                        filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 10px 24px rgba(17, 24, 39, ${0.22 + levelFraction * 0.55}))`,
+                    }}
+                />
 
-            {/* Level 7 Gold Hat & Jewelry Layer */}
-            <img
-                src="/genie-gold.png?v=7lvl"
-                alt="Golden Level 7 Genie"
-                className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
-                style={{
-                    opacity: isFinalGoldLevel ? 1 : 0,
-                    filter: "contrast(1.12) drop-shadow(0 12px 28px rgba(184, 134, 11, 0.50))",
-                }}
-            />
+                {/* Level 7 Gold Hat & Jewelry Layer */}
+                <img
+                    src="/genie-gold.png?v=7lvl"
+                    alt="Golden Level 7 Genie"
+                    className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
+                    style={{
+                        opacity: isFinalGoldLevel ? 1 : 0,
+                        filter: "contrast(1.12) drop-shadow(0 12px 28px rgba(184, 134, 11, 0.50))",
+                    }}
+                />
+            </div>
 
             {/* Option 5: Obsidian & Champagne Gold Whisper Plaque */}
             <div
                 data-genie-speech="true"
-                className={`block pointer-events-none absolute top-[6%] left-[64%] sm:top-[7%] sm:left-[68%] lg:top-[8%] lg:left-[71%] z-40 w-[205px] max-w-[calc(100vw-176px)] sm:w-[250px] sm:max-w-none lg:w-[270px] xl:w-[310px] origin-left sm:origin-bottom-left transition-all duration-300 ${
+                className={`block pointer-events-none absolute top-[6%] left-[64%] sm:top-[7%] sm:left-[68%] lg:top-auto lg:bottom-[calc(50%+180px)] xl:bottom-[calc(50%+202px)] lg:left-[70%] xl:left-[70%] z-40 w-[205px] max-w-[calc(100vw-176px)] sm:w-[250px] sm:max-w-none lg:w-[285px] xl:w-[315px] origin-left sm:origin-bottom-left transition-all duration-300 ${
                     isGenieHovered
                         ? "opacity-100 scale-100 translate-y-0"
-                        : "opacity-0 scale-75 translate-y-2"
+                        : "opacity-0 scale-95 translate-y-2"
                 }`}
             >
                 <div className="relative rounded-2xl bg-gradient-to-br from-[#111827] to-[#1E293B] border-[1.5px] border-[#D97706] px-3.5 py-2.5 sm:px-4 sm:py-3 lg:px-5 lg:py-3.5 shadow-[0_22px_46px_-10px_rgba(17,24,39,0.45),0_0_24px_rgba(245,158,11,0.18)] text-[#F8FAFC]">
-                    <div className="absolute top-7 sm:top-9 lg:top-11 -left-[8px] w-3.5 h-3.5 bg-[#151E2E] border-l-[1.5px] border-b-[1.5px] border-[#D97706] rotate-45" />
+                    <div className="absolute top-1/2 -translate-y-1/2 -left-[8px] w-3.5 h-3.5 bg-[#151E2E] border-l-[1.5px] border-b-[1.5px] border-[#D97706] rotate-45" />
                     <div className="relative z-10 flex items-center gap-1.5 mb-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#F59E0B] shrink-0" />
                         <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#FBBF24]">
