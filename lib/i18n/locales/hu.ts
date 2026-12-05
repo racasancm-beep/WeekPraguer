@@ -89,7 +89,8 @@ export const hu: Record<string, string> = {
 
         // Services
         "services.title": "Szolgáltatások",
-        "services.subtitle": "Találj professzionális szolgáltatásokat a helyszínedhez vagy rendezvényedhez",
+        "services.subtitle": "Találj professzionális szolgáltatásokat a helyszínedhez, rendezvényedhez és azon túl is — fedezz fel még több igény szerinti szolgáltatást bármilyen feladathoz.",
+        "services.flexibilityHighlight": "Maximális rugalmasság az igényeidhez",
         "services.viewAll": "Összes szolgáltatás",
         "services.cleaning": "Takarítás és Fertőtlenítés",
         "services.cleaning.desc": "Teljes körű takarítás rendezvények vagy fotózások előtt és után",

@@ -233,30 +233,32 @@ export default function HomePage() {
                     onSearchCity={handleSearch}
                 />
 
-                {/* Categorii de spații (3 Categories as requested) */}
-                <section className="py-20 bg-white border-y border-[#E2ECEC]">
-                    <div className="max-w-7xl mx-auto px-6">
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
+                {/* Categorii de spații (3 Categories compact display) */}
+                <section className="py-10 sm:py-12 bg-white border-y border-[#E2ECEC]">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-5 sm:mb-6 gap-3">
                             <div>
-                                <h2 className="text-3xl lg:text-4xl font-black tracking-tight text-[#1A2020]">
+                                <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#1A2020]">
                                     {t("cat.title")}
                                 </h2>
-                                <p className="text-gray-500 mt-2">
+                                <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl leading-relaxed">
                                     {t("cat.subtitle")}
                                 </p>
                             </div>
-                            <Link href="/explore" className="text-sm font-bold text-[#008080] hover:text-[#006F6F] flex items-center gap-1">
-                                {t("cat.viewAll")} <ArrowRight className="w-4 h-4" />
+                            <Link href="/explore" className="text-xs sm:text-sm font-bold text-[#008080] hover:text-[#006F6F] flex items-center gap-1 shrink-0">
+                                {t("cat.viewAll")} <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                             </Link>
                         </div>
 
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                             {categoriesLoading ? (
                                 [0, 1, 2].map((idx) => (
-                                    <div key={idx} className="p-6 rounded-3xl border border-[#E2ECEC] bg-white animate-pulse space-y-4">
-                                        <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4]" />
-                                        <div className="h-5 bg-gray-100 rounded w-2/3" />
-                                        <div className="h-4 bg-gray-100 rounded w-full" />
+                                    <div key={idx} className="p-3.5 sm:p-4 rounded-2xl border border-[#E2ECEC] bg-white animate-pulse flex items-start gap-3.5">
+                                        <div className="w-10 h-10 rounded-xl bg-[#E6F4F4] shrink-0" />
+                                        <div className="flex-1 space-y-2">
+                                            <div className="h-4 bg-gray-100 rounded w-2/3" />
+                                            <div className="h-3 bg-gray-100 rounded w-full" />
+                                        </div>
                                     </div>
                                 ))
                             ) : (
@@ -264,20 +266,22 @@ export default function HomePage() {
                                     <Link
                                         key={cat.id}
                                         href={`/explore?type=spaces&category=${encodeURIComponent(cat.id)}`}
-                                        className="group p-6 rounded-3xl border border-[#E2ECEC] hover:border-[#008080] hover:shadow-xl hover:shadow-[#008080]/5 transition-all duration-300 bg-white"
+                                        className="group p-3.5 sm:p-4 rounded-2xl border border-[#E2ECEC] hover:border-[#008080] hover:shadow-md hover:shadow-[#008080]/5 transition-all duration-200 bg-white flex items-start gap-3.5"
                                     >
-                                        <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4] flex items-center justify-center text-[#008080] group-hover:bg-[#008080] group-hover:text-white transition-colors duration-300 mb-5">
-                                            <cat.icon className="w-7 h-7" />
+                                        <div className="w-10 h-10 rounded-xl bg-[#E6F4F4] flex items-center justify-center text-[#008080] group-hover:bg-[#008080] group-hover:text-white transition-colors duration-200 shrink-0">
+                                            <cat.icon className="w-5 h-5" />
                                         </div>
-                                        <div className="flex items-center justify-between mb-2 gap-2">
-                                            <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#008080] transition-colors truncate">
-                                                {cat.label}
-                                            </h3>
-                                            <span className="text-xs font-semibold text-[#008080] bg-[#E6F4F4] px-2.5 py-0.5 rounded-full shrink-0">{cat.count}</span>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <h3 className="text-sm sm:text-[15px] font-bold text-gray-900 group-hover:text-[#008080] transition-colors truncate">
+                                                    {cat.label}
+                                                </h3>
+                                                <span className="text-[10px] sm:text-[11px] font-semibold text-[#008080] bg-[#E6F4F4] px-2 py-0.5 rounded-full shrink-0">{cat.count}</span>
+                                            </div>
+                                            <p className="text-xs text-gray-500 font-normal leading-snug line-clamp-2 mt-1">
+                                                {cat.desc}
+                                            </p>
                                         </div>
-                                        <p className="text-sm text-gray-500 font-normal">
-                                            {cat.desc}
-                                        </p>
                                     </Link>
                                 ))
                             )}
@@ -285,31 +289,37 @@ export default function HomePage() {
                     </div>
                 </section>
 
-                {/* Servicii (3 Options + Vezi toate serviciile opens /explore?type=servicii) */}
-                <section className="py-20 bg-[#F3F8F8] border-b border-[#E2ECEC]">
-                    <div className="max-w-7xl mx-auto px-6">
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
+                {/* Servicii (Compact display + flexibility highlight) */}
+                <section className="py-10 sm:py-12 bg-[#F3F8F8] border-b border-[#E2ECEC]">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-5 sm:mb-6 gap-3">
                             <div>
-                                <h2 className="text-3xl lg:text-4xl font-black tracking-tight text-[#1A2020]">
+                                <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#1A2020]">
                                     {t("services.title")}
                                 </h2>
-                                <p className="text-gray-500 mt-2">
+                                <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl leading-relaxed">
                                     {t("services.subtitle")}
                                 </p>
+                                <span className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded-full bg-[#E6F4F4] border border-[#008080]/20 text-[#006F6F] text-[11px] font-bold">
+                                    <Sparkles className="w-3 h-3 text-[#008080] shrink-0" />
+                                    <span>{t("services.flexibilityHighlight")}</span>
+                                </span>
                             </div>
-                            <Link href="/explore?type=servicii" className="text-sm font-bold text-[#008080] hover:text-[#006F6F] flex items-center gap-1">
-                                {t("services.viewAll")} <ArrowRight className="w-4 h-4" />
+                            <Link href="/explore?type=servicii" className="text-xs sm:text-sm font-bold text-[#008080] hover:text-[#006F6F] flex items-center gap-1 shrink-0">
+                                {t("services.viewAll")} <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                             </Link>
                         </div>
 
                         {/* Top Service Categories dynamically ranked by listing count */}
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                             {categoriesLoading ? (
                                 [0, 1, 2].map((idx) => (
-                                    <div key={idx} className="p-6 rounded-3xl border border-[#E2ECEC] bg-white animate-pulse space-y-4">
-                                        <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4]" />
-                                        <div className="h-5 bg-gray-100 rounded w-2/3" />
-                                        <div className="h-4 bg-gray-100 rounded w-full" />
+                                    <div key={idx} className="p-3.5 sm:p-4 rounded-2xl border border-[#E2ECEC] bg-white animate-pulse flex items-start gap-3.5">
+                                        <div className="w-10 h-10 rounded-xl bg-[#E6F4F4] shrink-0" />
+                                        <div className="flex-1 space-y-2">
+                                            <div className="h-4 bg-gray-100 rounded w-2/3" />
+                                            <div className="h-3 bg-gray-100 rounded w-full" />
+                                        </div>
                                     </div>
                                 ))
                             ) : (
@@ -317,20 +327,22 @@ export default function HomePage() {
                                     <Link
                                         key={serv.id}
                                         href={`/explore?type=servicii&category=${encodeURIComponent(serv.id)}`}
-                                        className="group p-6 rounded-3xl border border-[#E2ECEC] hover:border-[#008080] hover:shadow-xl hover:shadow-[#008080]/5 transition-all duration-300 bg-white"
+                                        className="group p-3.5 sm:p-4 rounded-2xl border border-[#E2ECEC] hover:border-[#008080] hover:shadow-md hover:shadow-[#008080]/5 transition-all duration-200 bg-white flex items-start gap-3.5"
                                     >
-                                        <div className="w-14 h-14 rounded-2xl bg-[#E6F4F4] flex items-center justify-center text-[#008080] group-hover:bg-[#008080] group-hover:text-white transition-colors duration-300 mb-5">
-                                            <serv.icon className="w-7 h-7" />
+                                        <div className="w-10 h-10 rounded-xl bg-[#E6F4F4] flex items-center justify-center text-[#008080] group-hover:bg-[#008080] group-hover:text-white transition-colors duration-200 shrink-0">
+                                            <serv.icon className="w-5 h-5" />
                                         </div>
-                                        <div className="flex items-center justify-between mb-2 gap-2">
-                                            <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#008080] transition-colors truncate">
-                                                {serv.label}
-                                            </h3>
-                                            <span className="text-xs font-semibold text-[#008080] bg-[#E6F4F4] px-2.5 py-0.5 rounded-full shrink-0">{serv.count}</span>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <h3 className="text-sm sm:text-[15px] font-bold text-gray-900 group-hover:text-[#008080] transition-colors truncate">
+                                                    {serv.label}
+                                                </h3>
+                                                <span className="text-[10px] sm:text-[11px] font-semibold text-[#008080] bg-[#E6F4F4] px-2 py-0.5 rounded-full shrink-0">{serv.count}</span>
+                                            </div>
+                                            <p className="text-xs text-gray-500 font-normal leading-snug line-clamp-2 mt-1">
+                                                {serv.desc}
+                                            </p>
                                         </div>
-                                        <p className="text-sm text-gray-500 font-normal">
-                                            {serv.desc}
-                                        </p>
                                     </Link>
                                 ))
                             )}

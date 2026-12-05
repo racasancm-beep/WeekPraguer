@@ -89,7 +89,8 @@ export const ro: Record<string, string> = {
 
         // Services
         "services.title": "Servicii",
-        "services.subtitle": "Găsește servicii profesionale dedicate pentru spațiul sau evenimentul tău",
+        "services.subtitle": "Găsește servicii profesionale pentru spațiul tău, evenimentul tău și nu numai — descoperă mult mai multe tipuri de servicii la cerere pentru orice nevoie.",
+        "services.flexibilityHighlight": "Flexibilitate maximă pentru nevoile tale",
         "services.viewAll": "Vezi toate serviciile",
         "services.cleaning": "Curățenie & Igienizare",
         "services.cleaning.desc": "Igienizare completă înainte și după evenimente sau sesiuni foto",

@@ -89,7 +89,8 @@ export const de: Record<string, string> = {
 
         // Services
         "services.title": "Dienstleistungen",
-        "services.subtitle": "Professionelle Services rund um deinen Raum oder deine Veranstaltung",
+        "services.subtitle": "Finde professionelle Dienstleistungen für deinen Raum, dein Event und weit darüber hinaus — entdecke viele weitere On-Demand-Services für jeden Bedarf.",
+        "services.flexibilityHighlight": "Maximale Flexibilität für deine Bedürfnisse",
         "services.viewAll": "Alle Dienstleistungen ansehen",
         "services.cleaning": "Reinigung & Hygiene",
         "services.cleaning.desc": "Gründliche Reinigung vor und nach Events oder Foto-/Videoproduktionen",
