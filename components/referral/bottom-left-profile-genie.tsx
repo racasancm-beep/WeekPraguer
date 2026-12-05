@@ -22,8 +22,6 @@ import {
     Sparkles,
     Copy,
     Check,
-    Download,
-    QrCode,
     ChevronUp,
     ChevronDown,
     Share2,
@@ -36,7 +34,6 @@ interface ReferralData {
     code: string;
     shareUrl?: string;
     registrationUrl: string;
-    qrDataUrl: string;
     referrerRole: string;
     stats: DarkerGenieStats;
 }
@@ -64,7 +61,7 @@ export function BottomLeftProfileGenie() {
             const res = await fetch("/api/referrals/my-code", { cache: "no-store" });
             if (res.ok) {
                 const json = await res.json();
-                if (json?.code && json?.qrDataUrl) {
+                if (json?.code) {
                     setData(json);
                 }
             }
@@ -104,7 +101,6 @@ export function BottomLeftProfileGenie() {
     const confirmedCount = data.stats?.confirmedReferrals || 0;
     const pendingCount = data.stats?.pendingReferrals || 0;
     const progressToNext = data.stats?.progressToNext || 0;
-    const code = data.code;
     const shareUrl = data.shareUrl || data.registrationUrl || "";
     const inviteText =
         t("referral.inviteMessage") ||
@@ -155,17 +151,6 @@ export function BottomLeftProfileGenie() {
         window.open(buildWhatsAppShareUrl(shareUrl, inviteText), "_blank", "noopener,noreferrer");
     };
 
-    const handleDownload = () => {
-        if (!data?.qrDataUrl) return;
-        const link = document.createElement("a");
-        link.href = data.qrDataUrl;
-        link.download = `MyGenie-QR-${data.code}.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        toast.success(t("referral.downloadToast") || "Cod QR descărcat!");
-    };
-
     return (
         <>
             {/* Left Down Corner Floating Badge */}
@@ -192,7 +177,7 @@ export function BottomLeftProfileGenie() {
                             role="button"
                             tabIndex={0}
                             className="relative cursor-pointer hover:scale-105 transition-transform shrink-0"
-                            title={t("referral.dialogTitle") || "QR Code"}
+                            title={t("referral.yourLink") || "Linkul tău personal"}
                         >
                             <DarkerGenieBadge level={level} size="md" className="w-16 h-16 sm:w-20 sm:h-20" />
                         </div>
@@ -254,7 +239,7 @@ export function BottomLeftProfileGenie() {
                 )}
             </aside>
 
-            {/* Modal Dialog with Full QR Code & Personal Shareable Link */}
+            {/* Clean Link & Share Modal Dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-6 bg-white dark:bg-gray-900 rounded-3xl border-2 border-[var(--role-accent-border)]">
                     <DialogHeader className="text-center pb-2">
@@ -274,30 +259,13 @@ export function BottomLeftProfileGenie() {
                         </DialogDescription>
                     </DialogHeader>
 
-                    {/* QR Code Presentation */}
-                    <div className="bg-gradient-to-b from-[var(--role-accent-tint)]/60 to-white dark:from-gray-800 dark:to-gray-900 p-4 rounded-2xl border border-[var(--role-accent-border)] flex flex-col items-center">
-                        {data?.qrDataUrl ? (
-                            <img
-                                src={data.qrDataUrl}
-                                alt="QR Code"
-                                className="w-44 h-44 object-contain rounded-xl bg-white p-2 border border-[var(--role-accent-border)] shadow-md"
-                            />
-                        ) : (
-                            <div className="w-44 h-44 flex items-center justify-center bg-gray-100 rounded-xl">
-                                <QrCode className="w-10 h-10 text-[var(--role-accent)] animate-spin" />
-                            </div>
-                        )}
-
-                        <div className="mt-2.5 font-mono text-sm font-black text-[var(--role-accent)] bg-[var(--role-accent-tint)] dark:bg-gray-800 px-3 py-1 rounded-lg border border-[var(--role-accent-border)]">
-                            {code}
-                        </div>
-
+                    <div className="bg-gradient-to-b from-[var(--role-accent-tint)]/60 to-white dark:from-gray-800 dark:to-gray-900 p-4 rounded-2xl border border-[var(--role-accent-border)] flex flex-col items-center space-y-3">
                         {/* Visible Shareable Link */}
-                        <div className="w-full mt-3">
+                        <div className="w-full">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
                                 {t("referral.yourLink") || "Linkul tău personal"}
                             </p>
-                            <div className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-gray-900 border border-[var(--role-accent-border)]">
+                            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-gray-900 border border-[var(--role-accent-border)]">
                                 <Link2 className="w-4 h-4 text-[var(--role-accent)] shrink-0" />
                                 <span className="text-xs font-mono font-semibold text-[#111827] dark:text-gray-100 truncate flex-1 select-all">
                                     {shareUrl}
@@ -313,7 +281,7 @@ export function BottomLeftProfileGenie() {
                         </div>
 
                         {/* Darker Genie Progress */}
-                        <div className="w-full mt-3.5 space-y-1">
+                        <div className="w-full space-y-1">
                             <div className="flex justify-between text-xs font-bold text-gray-600 dark:text-gray-300">
                                 <span>{t("referral.towardsDarker") || "towards darker Genie"}</span>
                                 <span className="text-[var(--role-accent)]">{progressToNext} / 10</span>
@@ -330,12 +298,12 @@ export function BottomLeftProfileGenie() {
                         </div>
                     </div>
 
-                    {/* Actions: Share + WhatsApp + Copy Link + Save QR */}
+                    {/* Only the 2 Primary Share Actions */}
                     <div className="grid grid-cols-2 gap-2 pt-2">
                         <Button
                             type="button"
                             onClick={() => handleNativeShare()}
-                            className="font-bold bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white role-transition"
+                            className="h-10 font-bold bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white role-transition"
                         >
                             <Share2 className="w-4 h-4 mr-1.5" />
                             {t("referral.shareBtn") || "Distribuie"}
@@ -343,28 +311,10 @@ export function BottomLeftProfileGenie() {
                         <Button
                             type="button"
                             onClick={handleWhatsAppShare}
-                            className="font-bold bg-[#1F6E58] hover:bg-[#175544] text-white"
+                            className="h-10 font-bold bg-[#1F6E58] hover:bg-[#175544] text-white"
                         >
                             <MessageCircle className="w-4 h-4 mr-1.5" />
                             {t("referral.whatsappBtn") || "WhatsApp"}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => handleCopy()}
-                            className="font-bold border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)] text-[#111827]"
-                        >
-                            {copied ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <Copy className="w-4 h-4 mr-1.5" />}
-                            {copied ? t("referral.copied") || "Copied!" : t("referral.copyLink") || "Copy Link"}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={handleDownload}
-                            className="font-bold border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)] text-[#111827]"
-                        >
-                            <Download className="w-4 h-4 mr-1.5" />
-                            {t("referral.saveQr") || "Save QR"}
                         </Button>
                     </div>
                 </DialogContent>

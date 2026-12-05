@@ -114,9 +114,9 @@ export default function RenterLayout({
                 </nav>
             </div>
 
-            {/* Bottom-Left Corner: Crisp White QR Card nestled inside the Full-Color Rail */}
+            {/* Bottom-Left Corner: Crisp White Referral Link Card nestled inside the Full-Color Rail */}
             {!isAdmin && (
-                <div className="mt-auto pb-16 pt-2 sticky bottom-0">
+                <div className="mt-auto pb-20 pt-2 sticky bottom-0">
                     <div className="mx-3 rounded-2xl bg-white text-[#111827] shadow-lg overflow-hidden">
                         <ProfileQrCard role="CUSTOMER" />
                     </div>
