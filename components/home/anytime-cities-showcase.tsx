@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { Building2, Star, Sparkles } from "lucide-react";
+import { Building2, Star, Sparkles, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { TopCityItem } from "@/app/api/categories/top/route";
 
@@ -291,113 +291,115 @@ export function AnytimeCitiesShowcase({
     const currentPillLeft = isDragging && dragLeft !== null ? dragLeft : pillStyle.left;
     const currentPillWidth = isDragging && dragWidth !== null ? dragWidth : pillStyle.width;
 
+    const renderGenie = (widthClass: string, dataAttr: Record<string, string>) => (
+        <div
+            onMouseEnter={handleGenieMouseEnter}
+            onMouseLeave={handleGenieMouseLeave}
+            onClick={handleGenieClick}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleGenieClick();
+                }
+            }}
+            aria-label="Awaken the MyGenie Mascot"
+            title="Hover or click to awaken the Genie"
+            {...dataAttr}
+            className={`group/genie relative cursor-pointer select-none ${widthClass} origin-bottom rotate-[2deg] hover:scale-[1.03] transition-transform duration-500`}
+        >
+            {/* Soft smoke-wisp anchor where Genie tail meets the baseline */}
+            <div
+                className="pointer-events-none absolute bottom-1 left-[20%] w-16 sm:w-24 h-5 sm:h-7 rounded-full bg-teal-200/80 blur-md transition-opacity duration-300"
+                style={{ opacity: 0.7 + levelFraction * 0.3 }}
+            />
+
+            {/* Dynamic ambient glow across 7 levels */}
+            <div
+                className="pointer-events-none absolute inset-x-4 inset-y-4 rounded-full blur-2xl transition-all duration-200"
+                style={{
+                    background: isFinalGoldLevel
+                        ? "radial-gradient(circle, rgba(218,165,32,0.52) 0%, rgba(0,128,128,0.34) 55%, transparent 100%)"
+                        : "radial-gradient(circle, rgba(0,128,128,0.34) 0%, rgba(26,32,32,0.22) 60%, transparent 100%)",
+                    opacity: 0.4 + levelFraction * 0.6,
+                }}
+            />
+
+            {/* Base Layer: White & Translucent Genie */}
+            <img
+                src="/genie-translucent.png?v=7lvl"
+                alt="MyGenie Mascot"
+                className="relative w-full h-auto object-contain transition-all duration-200"
+                style={{
+                    opacity: isGenieHovered ? Math.max(0.15, 0.85 - levelFraction * 0.7) : 0.85,
+                    filter: `contrast(1.08) drop-shadow(0 8px 20px rgba(0, 111, 111, ${0.32 + levelFraction * 0.35}))`,
+                }}
+            />
+
+            {/* Levels 1..6 Darkening Layer */}
+            <img
+                src="/genie-solid.png?v=7lvl"
+                alt="Awakened Genie"
+                className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
+                style={{
+                    opacity: isFinalGoldLevel ? 0 : Math.max(0.38, levelFraction),
+                    filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 10px 24px rgba(15, 30, 30, ${0.24 + levelFraction * 0.55}))`,
+                }}
+            />
+
+            {/* Level 7 Gold Hat & Jewelry Layer */}
+            <img
+                src="/genie-gold.png?v=7lvl"
+                alt="Golden Level 7 Genie"
+                className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
+                style={{
+                    opacity: isFinalGoldLevel ? 1 : 0,
+                    filter: "contrast(1.12) drop-shadow(0 12px 28px rgba(184, 134, 11, 0.50))",
+                }}
+            />
+
+            {/* Desktop/Tablet Speech Bubble positioned cleanly beside Genie's upper shoulder */}
+            <div
+                className={`hidden sm:block pointer-events-none absolute top-2 left-[84%] z-40 w-[230px] lg:w-[250px] origin-bottom-left transition-all duration-300 ${
+                    isGenieHovered
+                        ? "opacity-100 scale-100 translate-y-0"
+                        : "opacity-0 scale-75 translate-y-2"
+                }`}
+            >
+                <div
+                    className="relative bg-white/95 backdrop-blur-md text-[#111A1A] px-4 py-2.5 rounded-2xl shadow-2xl border-2 border-[#008080] text-xs lg:text-sm font-black leading-snug tracking-tight"
+                    style={{
+                        boxShadow: `0 10px 28px rgba(0, 128, 128, ${0.22 + solidProgress * 0.42})`,
+                    }}
+                >
+                    <div className="absolute bottom-3 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[#008080] rotate-45" />
+                    <p className="relative z-10 text-[#006F6F]">
+                        &ldquo;{t("hero.genieQuote")}&rdquo;
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
+
     return (
         <section className="relative py-8 sm:py-12 lg:py-14 bg-white border-t border-[#E2ECEC] overflow-x-clip">
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                {/* Heading Row: Before text + "Anytime, Anywhere" -> Double-size Non-Overlapping Genie -> After Genie text */}
-                <div className="relative pt-2 sm:pt-4 mb-6 sm:mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 lg:gap-8">
-                    {/* Left: "You need a special space" + "Anytime, Anywhere" */}
-                    <div className="shrink-0 z-10 text-center lg:text-left lg:pb-2">
-                        <p className="text-xs sm:text-sm lg:text-base font-extrabold uppercase tracking-wider text-[#008080] mb-1.5">
+                {/* MOBILE & TABLET HEADER (UNCHANGED) */}
+                <div className="lg:hidden relative pt-2 sm:pt-4 mb-6 sm:mb-8 flex flex-col gap-3 sm:gap-4">
+                    <div className="shrink-0 z-10 text-center">
+                        <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#008080] mb-1.5">
                             {t("anytime.beforeText")}
                         </p>
-                        <h2 className="text-[28px] sm:text-4xl lg:text-[44px] font-black tracking-tight text-[#111A1A] leading-[1.05]">
+                        <h2 className="text-[28px] sm:text-4xl font-black tracking-tight text-[#111A1A] leading-[1.05]">
                             {t("anytime.title")}
                         </h2>
                     </div>
 
-                    {/* Middle: Double-Size Interactive Genie in-flow (zero overlap with text, buttons, or tabs) */}
-                    <div className="relative shrink-0 self-center lg:self-end my-0 z-20 flex flex-col items-center">
-                        <div
-                            onMouseEnter={handleGenieMouseEnter}
-                            onMouseLeave={handleGenieMouseLeave}
-                            onClick={handleGenieClick}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                    e.preventDefault();
-                                    handleGenieClick();
-                                }
-                            }}
-                            aria-label="Awaken the MyGenie Mascot"
-                            title="Hover or click to awaken the Genie"
-                            data-genie-mascot="true"
-                            className="group/genie relative cursor-pointer select-none w-[190px] sm:w-[240px] lg:w-[310px] origin-bottom rotate-[2deg] hover:scale-[1.03] transition-transform duration-500"
-                        >
-                            {/* Soft smoke-wisp anchor where Genie tail meets the baseline */}
-                            <div
-                                className="pointer-events-none absolute bottom-1 left-[20%] w-16 sm:w-24 h-5 sm:h-7 rounded-full bg-teal-200/80 blur-md transition-opacity duration-300"
-                                style={{ opacity: 0.7 + levelFraction * 0.3 }}
-                            />
+                    <div className="relative shrink-0 self-center my-0 z-20 flex flex-col items-center">
+                        {renderGenie("w-[190px] sm:w-[240px]", { "data-genie-mascot": "true" })}
 
-                            {/* Dynamic ambient glow across 7 levels */}
-                            <div
-                                className="pointer-events-none absolute inset-x-4 inset-y-4 rounded-full blur-2xl transition-all duration-200"
-                                style={{
-                                    background: isFinalGoldLevel
-                                        ? "radial-gradient(circle, rgba(218,165,32,0.52) 0%, rgba(0,128,128,0.34) 55%, transparent 100%)"
-                                        : "radial-gradient(circle, rgba(0,128,128,0.34) 0%, rgba(26,32,32,0.22) 60%, transparent 100%)",
-                                    opacity: 0.4 + levelFraction * 0.6,
-                                }}
-                            />
-
-                            {/* Base Layer: White & Translucent Genie */}
-                            <img
-                                src="/genie-translucent.png?v=7lvl"
-                                alt="MyGenie Mascot"
-                                className="relative w-full h-auto object-contain transition-all duration-200"
-                                style={{
-                                    opacity: isGenieHovered ? Math.max(0.15, 0.85 - levelFraction * 0.7) : 0.85,
-                                    filter: `contrast(1.08) drop-shadow(0 8px 20px rgba(0, 111, 111, ${0.32 + levelFraction * 0.35}))`,
-                                }}
-                            />
-
-                            {/* Levels 1..6 Darkening Layer */}
-                            <img
-                                src="/genie-solid.png?v=7lvl"
-                                alt="Awakened Genie"
-                                className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
-                                style={{
-                                    opacity: isFinalGoldLevel ? 0 : Math.max(0.35, levelFraction),
-                                    filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 10px 24px rgba(15, 30, 30, ${0.24 + levelFraction * 0.55}))`,
-                                }}
-                            />
-
-                            {/* Level 7 Gold Hat & Jewelry Layer */}
-                            <img
-                                src="/genie-gold.png?v=7lvl"
-                                alt="Golden Level 7 Genie"
-                                className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
-                                style={{
-                                    opacity: isFinalGoldLevel ? 1 : 0,
-                                    filter: "contrast(1.12) drop-shadow(0 12px 28px rgba(184, 134, 11, 0.50))",
-                                }}
-                            />
-
-                            {/* Desktop/Tablet Speech Bubble positioned above right shoulder so it never covers adjacent text */}
-                            <div
-                                className={`hidden sm:block pointer-events-none absolute -top-2 left-[72%] z-40 w-[230px] lg:w-[260px] origin-bottom-left transition-all duration-300 ${
-                                    isGenieHovered
-                                        ? "opacity-100 scale-100 translate-y-0"
-                                        : "opacity-0 scale-75 translate-y-2"
-                                }`}
-                            >
-                                <div
-                                    className="relative bg-white/95 backdrop-blur-md text-[#111A1A] px-4 py-2.5 rounded-2xl shadow-2xl border-2 border-[#008080] text-xs lg:text-sm font-black leading-snug tracking-tight"
-                                    style={{
-                                        boxShadow: `0 10px 28px rgba(0, 128, 128, ${0.22 + solidProgress * 0.42})`,
-                                    }}
-                                >
-                                    <div className="absolute bottom-3 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[#008080] rotate-45" />
-                                    <p className="relative z-10 text-[#006F6F]">
-                                        &ldquo;{t("hero.genieQuote")}&rdquo;
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Mobile Speech Quote Pill (non-overlapping when tapped on mobile) */}
+                        {/* Mobile Speech Quote Pill */}
                         {isGenieHovered && (
                             <div className="sm:hidden mt-2 bg-[#F3FAFA] border border-[#008080]/30 text-[#006F6F] px-3.5 py-2 rounded-2xl text-xs font-bold shadow-sm max-w-full animate-in fade-in duration-200 text-center">
                                 &ldquo;{t("hero.genieQuote")}&rdquo;
@@ -405,11 +407,53 @@ export function AnytimeCitiesShowcase({
                         )}
                     </div>
 
-                    {/* Right: "see the top spaces for you." */}
-                    <div className="flex-1 min-w-0 lg:pb-2.5 lg:pl-2 z-10 text-center lg:text-left">
-                        <p className="text-lg sm:text-xl lg:text-[26px] font-extrabold tracking-tight text-[#006F6F] leading-snug">
+                    <div className="flex-1 min-w-0 z-10 text-center">
+                        <p className="text-lg sm:text-xl font-extrabold tracking-tight text-[#006F6F] leading-snug">
                             {t("anytime.afterGenie")}
                         </p>
+                    </div>
+                </div>
+
+                {/* DESKTOP HEADER: Fluid Integrated 3-Column Stage */}
+                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F1F9F9] via-white to-[#F1F9F9] border border-[#D8EBEB] px-10 xl:px-14 py-5 mb-7 shadow-[0_10px_35px_rgba(0,128,128,0.06)]">
+                    {/* Ambient Teal Glow Backdrop */}
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]">
+                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(0,128,128,0.10)_0%,transparent_70%)]" />
+                    </div>
+
+                    <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-8 xl:gap-12">
+                        {/* Left Column: Eyebrow Pill + Headline + Flowing Gradient Connector */}
+                        <div className="text-left space-y-2.5">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6F4F4] border border-[#CCE4E4] text-[#006F6F] text-xs font-extrabold uppercase tracking-wider">
+                                <Sparkles className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                                <span>{t("anytime.beforeText")}</span>
+                            </div>
+                            <h2 className="text-4xl xl:text-[46px] font-black tracking-tight text-[#111A1A] leading-[1.05]">
+                                {t("anytime.title")}
+                            </h2>
+                            <div className="flex items-center gap-2 pt-1">
+                                <span className="h-[3px] w-20 rounded-full bg-gradient-to-r from-[#008080] to-teal-300/60" />
+                                <span className="w-2 h-2 rounded-full bg-[#008080]" />
+                            </div>
+                        </div>
+
+                        {/* Center Column: Double-Size Interactive Genie Centered Vertically */}
+                        <div className="flex justify-center">
+                            {renderGenie("w-[250px] xl:w-[280px]", { "data-genie-mascot-desktop": "true" })}
+                        </div>
+
+                        {/* Right Column: Integrated Value Statement + Downward City Selector Cue */}
+                        <div className="border-l-2 border-[#008080]/20 pl-7 xl:pl-9 space-y-2.5 text-left">
+                            <p className="text-2xl xl:text-[28px] font-black tracking-tight text-[#006F6F] leading-snug">
+                                {t("anytime.afterGenie")}
+                            </p>
+                            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
+                                <span className="w-6 h-6 rounded-full bg-[#E6F4F4] border border-[#CCE4E4] flex items-center justify-center text-[#008080]">
+                                    <ArrowDown className="w-3.5 h-3.5" />
+                                </span>
+                                <span>{t("hero.topCitiesTitle")}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
