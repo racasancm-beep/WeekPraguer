@@ -359,20 +359,24 @@ export function AnytimeCitiesShowcase({
                 }}
             />
 
-            {/* Speech Bubble positioned cleanly beside Genie's mouth (mobile) / upper shoulder (desktop) */}
+            {/* Option 5: Obsidian & Champagne Gold Whisper Plaque */}
             <div
                 data-genie-speech="true"
-                className={`block pointer-events-none absolute top-[6%] left-[64%] sm:top-[7%] sm:left-[68%] lg:top-[8%] lg:left-[68%] z-40 w-[205px] max-w-[calc(100vw-176px)] sm:w-[235px] sm:max-w-none lg:w-[260px] origin-left sm:origin-bottom-left transition-all duration-300 ${
+                className={`block pointer-events-none absolute top-[6%] left-[64%] sm:top-[7%] sm:left-[68%] lg:top-[8%] lg:left-[71%] z-40 w-[205px] max-w-[calc(100vw-176px)] sm:w-[250px] sm:max-w-none lg:w-[270px] xl:w-[310px] origin-left sm:origin-bottom-left transition-all duration-300 ${
                     isGenieHovered
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-75 translate-y-2"
                 }`}
             >
-                <div
-                    className="relative bg-white/95 backdrop-blur-md text-[#111827] px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-2xl border-2 border-[var(--role-accent)] text-[11px] sm:text-xs lg:text-sm font-black leading-snug tracking-tight role-transition"
-                >
-                    <div className="absolute top-6 sm:top-auto sm:bottom-3 -left-2 w-3.5 h-3.5 bg-white border-l-2 border-b-2 border-[var(--role-accent)] rotate-45 role-transition" />
-                    <p className="relative z-10 text-[var(--role-accent)]">
+                <div className="relative rounded-2xl bg-gradient-to-br from-[#111827] to-[#1E293B] border-[1.5px] border-[#D97706] px-3.5 py-2.5 sm:px-4 sm:py-3 lg:px-5 lg:py-3.5 shadow-[0_22px_46px_-10px_rgba(17,24,39,0.45),0_0_24px_rgba(245,158,11,0.18)] text-[#F8FAFC]">
+                    <div className="absolute top-7 sm:top-9 lg:top-11 -left-[8px] w-3.5 h-3.5 bg-[#151E2E] border-l-[1.5px] border-b-[1.5px] border-[#D97706] rotate-45" />
+                    <div className="relative z-10 flex items-center gap-1.5 mb-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#F59E0B] shrink-0" />
+                        <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#FBBF24]">
+                            MyGenie{genieLevel > 0 ? ` · Lv. ${genieLevel}` : ""}
+                        </span>
+                    </div>
+                    <p className="relative z-10 text-[11px] sm:text-xs lg:text-[13.5px] font-bold leading-snug tracking-tight text-[#F8FAFC]">
                         &ldquo;{t("hero.genieQuote")}&rdquo;
                     </p>
                 </div>
