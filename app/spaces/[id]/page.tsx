@@ -31,6 +31,7 @@ import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import MapComponent from "@/components/ui/map-component";
 import { SpaceForm } from "@/components/owner/space-form";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { parseSpaceAmenitiesForDisplay } from "@/lib/amenities-utils";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import {
     Dialog,
@@ -516,12 +517,15 @@ export default function SpaceDetailsPage() {
         );
     }
 
-    let amenities: string[] = [];
-    try {
-        amenities = JSON.parse(space.amenitiesList || "[]");
-    } catch {
-        amenities = ["High-Speed WiFi", "Natural Light", "Climate Control"];
-    }
+    const parsedAmenities = parseSpaceAmenitiesForDisplay(space.amenitiesList, {
+        hasWifi: space.hasWifi,
+        hasProjector: space.hasProjector,
+        hasKitchen: space.hasKitchen,
+        hasAC: space.hasAC,
+        hasParking: space.hasParking,
+    });
+    const includedAmenities = parsedAmenities.included;
+    const extraChargeAmenities = parsedAmenities.extraCharge;
 
     const ownerBasePrice = calculateOwnerBasePrice();
     const platformFee = space?.isService ? 0 : Math.round(ownerBasePrice * 15) / 100;
@@ -855,15 +859,31 @@ export default function SpaceDetailsPage() {
                                 {t("space.amenitiesTitle")}
                             </h3>
                             <div className="flex flex-wrap gap-2.5">
-                                {amenities.map((a: string, i: number) => (
+                                {includedAmenities.map((a: string, i: number) => (
                                     <span
-                                        key={i}
+                                        key={`inc-${i}`}
                                         className="px-4 py-2 bg-[var(--role-accent-tint)] text-[var(--role-accent)] rounded-2xl text-xs font-semibold border border-[var(--role-accent-border)]"
                                     >
                                         ✓ {translateAmenity(a)}
                                     </span>
                                 ))}
+                                {extraChargeAmenities.map((a: string, i: number) => (
+                                    <span
+                                        key={`extra-${i}`}
+                                        className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-950 rounded-2xl text-xs font-semibold border border-amber-300"
+                                    >
+                                        <span>+ {translateAmenity(a)}</span>
+                                        <span className="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[10px] font-bold uppercase tracking-wide">
+                                            {t("space.extraChargeBadge")}
+                                        </span>
+                                    </span>
+                                ))}
                             </div>
+                            {extraChargeAmenities.length > 0 && (
+                                <p className="text-xs text-amber-800 bg-amber-50/70 border border-amber-200 rounded-xl px-3.5 py-2 font-medium">
+                                    {t("space.extraChargeNote")}
+                                </p>
+                            )}
                         </div>
 
                         {/* Google Map & Location Section */}

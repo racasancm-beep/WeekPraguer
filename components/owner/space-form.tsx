@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
@@ -14,6 +14,11 @@ import { toast } from "sonner";
 import { Loader2, MapPin, Plus, X, KeyRound, ShieldCheck, MessageSquare, Sparkles, Clock, CheckCircle2 } from "lucide-react";
 import MapComponent from "@/components/ui/map-component";
 import { AMENITIES_OPTIONS } from "@/lib/constants/amenities";
+import {
+    hydrateSpaceAmenitiesForForm,
+    buildAmenitiesPayload,
+    parseFreeTextSpecifications,
+} from "@/lib/amenities-utils";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
@@ -234,19 +239,6 @@ interface SpaceFormProps {
     onCancel?: () => void;
 }
 
-function parseInitialAmenities(raw: any): string[] {
-    if (Array.isArray(raw)) return raw;
-    if (typeof raw === "string" && raw.trim()) {
-        try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
-        } catch {
-            return raw.split(",").map((s) => s.trim()).filter(Boolean);
-        }
-    }
-    return [];
-}
-
 export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFormProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -305,6 +297,24 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
     const [citySuggestions, setCitySuggestions] = useState<LocalitySuggestion[]>(LOCALITY_SUGGESTIONS.slice(0, 8));
     const [highlightedCityIndex, setHighlightedCityIndex] = useState(-1);
 
+    const initialAmenitiesState = useMemo(
+        () =>
+            hydrateSpaceAmenitiesForForm(
+                initialData?.amenitiesList,
+                {
+                    hasWifi: initialData?.hasWifi ?? true,
+                    hasProjector: initialData?.hasProjector ?? false,
+                    hasKitchen: initialData?.hasKitchen ?? false,
+                    hasAC: initialData?.hasAC ?? false,
+                    hasParking: initialData?.hasParking ?? false,
+                },
+                !initialData
+            ),
+        [initialData]
+    );
+    const [customSpecsText, setCustomSpecsText] = useState<string>(initialAmenitiesState.customSpecsText);
+    const [extraChargeText, setExtraChargeText] = useState<string>(initialAmenitiesState.extraChargeText);
+
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -335,14 +345,14 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
             priceModerate: initialData?.priceModerate ?? (initialData?.hourlyRate ? Math.round(initialData.hourlyRate * 0.9) : 90),
             hasNonRefundablePolicy: Boolean(initialData?.hasNonRefundablePolicy),
             priceNonRefundable: initialData?.priceNonRefundable ?? (initialData?.hourlyRate ? Math.round(initialData.hourlyRate * 0.8) : 80),
-            hasWifi: initialData?.hasWifi ?? true,
-            hasProjector: initialData?.hasProjector ?? false,
-            hasKitchen: initialData?.hasKitchen ?? false,
-            hasParking: initialData?.hasParking ?? false,
-            hasAC: initialData?.hasAC ?? false,
+            hasWifi: initialAmenitiesState.presetAmenities.includes("High-Speed Wi-Fi"),
+            hasProjector: initialAmenitiesState.presetAmenities.includes("Whiteboards/Projectors"),
+            hasKitchen: initialAmenitiesState.presetAmenities.includes("Kitchen Access"),
+            hasParking: initialAmenitiesState.presetAmenities.includes("On-site Parking"),
+            hasAC: initialAmenitiesState.presetAmenities.includes("Air Conditioning"),
             selfCleaning: initialData?.selfCleaning ?? false,
             active: initialData?.active ?? true,
-            amenitiesList: parseInitialAmenities(initialData?.amenitiesList),
+            amenitiesList: initialAmenitiesState.presetAmenities,
         },
     });
 
@@ -761,12 +771,23 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                   ].filter((p): p is number => typeof p === "number" && p > 0)
                 : [];
             const effectiveHourlyRate = !isServiceListing && activePrices.length > 0 ? Math.min(...activePrices) : values.hourlyRate;
+            const amenitiesPayload = !isServiceListing
+                ? buildAmenitiesPayload(values.amenitiesList || [], customSpecsText, extraChargeText)
+                : {
+                      amenitiesList: values.amenitiesList || [],
+                      hasWifi: Boolean(values.hasWifi),
+                      hasProjector: Boolean(values.hasProjector),
+                      hasKitchen: Boolean(values.hasKitchen),
+                      hasAC: Boolean(values.hasAC),
+                      hasParking: Boolean(values.hasParking),
+                  };
 
             const response = await fetch(endpoint, {
                 method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...values,
+                    ...amenitiesPayload,
                     hourlyRate: effectiveHourlyRate,
                     listingType,
                     isService: isServiceListing,
@@ -1253,101 +1274,172 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
             ) : (
                 /* SPACE MODE: Specs, Amenities & Rates */
                 <>
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-medium">{t("owner.form.specsAmenities")}</h3>
-                        <div className="grid grid-cols-3 gap-4">
-                            <div>
-                                <label className="text-sm font-medium mb-1 block">{t("owner.form.size")}</label>
-                                <Input type="number" {...form.register("size")} />
-                            </div>
-                            <div>
-                                <label className="text-sm font-medium mb-1 block">{t("owner.form.capacity")}</label>
-                                <Input type="number" {...form.register("capacity")} />
-                            </div>
-                            <div>
-                                <label className="text-sm font-medium mb-1 block">{t("owner.form.offices")}</label>
-                                <Input type="number" {...form.register("officeCount")} />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4 pt-2">
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="wifi"
-                                    checked={Boolean(form.watch("hasWifi"))}
-                                    onCheckedChange={(c) => form.setValue("hasWifi", Boolean(c))}
-                                />
-                                <label htmlFor="wifi" className="text-sm font-medium">{translateAmenity("High-Speed Wi-Fi")}</label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="proj"
-                                    checked={Boolean(form.watch("hasProjector"))}
-                                    onCheckedChange={(c) => form.setValue("hasProjector", Boolean(c))}
-                                />
-                                <label htmlFor="proj" className="text-sm font-medium">{translateAmenity("Projector / Screen")}</label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="kit"
-                                    checked={Boolean(form.watch("hasKitchen"))}
-                                    onCheckedChange={(c) => form.setValue("hasKitchen", Boolean(c))}
-                                />
-                                <label htmlFor="kit" className="text-sm font-medium">{translateAmenity("Kitchen Access")}</label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="ac"
-                                    checked={Boolean(form.watch("hasAC"))}
-                                    onCheckedChange={(c) => form.setValue("hasAC", Boolean(c))}
-                                />
-                                <label htmlFor="ac" className="text-sm font-medium">{translateAmenity("Air Conditioning")}</label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="parking"
-                                    checked={Boolean(form.watch("hasParking"))}
-                                    onCheckedChange={(c) => form.setValue("hasParking", Boolean(c))}
-                                />
-                                <label htmlFor="parking" className="text-sm font-medium">{translateAmenity("On-site Parking")}</label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="activeStatus"
-                                    checked={Boolean(form.watch("active"))}
-                                    onCheckedChange={(c) => form.setValue("active", Boolean(c))}
-                                />
-                                <label htmlFor="activeStatus" className="text-sm font-semibold text-emerald-700">
-                                    {t("owner.form.statusActive")}
-                                </label>
-                            </div>
-                        </div>
-
-                        <div className="pt-4 border-t">
-                            <label className="text-sm font-medium mb-3 block text-muted-foreground uppercase tracking-wider">{t("owner.form.additionalAmenities")}</label>
-                            <div className="grid grid-cols-2 gap-y-3">
-                                {AMENITIES_OPTIONS.map((amenity) => (
-                                    <div key={amenity} className="flex items-center space-x-2">
+                    {(() => {
+                        const parsedCustomSpecs = parseFreeTextSpecifications(customSpecsText);
+                        const parsedExtraCharge = parseFreeTextSpecifications(extraChargeText);
+                        return (
+                            <div
+                                id="specs-amenities-window"
+                                className="space-y-5 p-5 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] dark:bg-gray-800 dark:border-gray-700 shadow-sm"
+                            >
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-gray-700 pb-4">
+                                    <div>
+                                        <h3 className="text-lg font-bold text-[#111827] dark:text-gray-100">
+                                            {t("owner.form.specsAmenities")}
+                                        </h3>
+                                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                                            {t("owner.form.specsAmenitiesSubtitle")}
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center space-x-2 bg-white dark:bg-gray-900 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 shrink-0">
                                         <Checkbox
-                                            id={`amenity-${amenity}`}
-                                            checked={watchedAmenities.includes(amenity)}
-                                            onCheckedChange={(checked) => {
-                                                const current = form.getValues("amenitiesList") || [];
-                                                if (checked) {
-                                                    form.setValue("amenitiesList", [...current, amenity]);
-                                                } else {
-                                                    form.setValue("amenitiesList", current.filter(a => a !== amenity));
-                                                }
-                                            }}
+                                            id="activeStatus"
+                                            checked={Boolean(form.watch("active"))}
+                                            onCheckedChange={(c) => form.setValue("active", Boolean(c))}
                                         />
-                                        <label htmlFor={`amenity-${amenity}`} className="text-sm leading-none cursor-pointer">
-                                            {translateAmenity(amenity)}
+                                        <label
+                                            htmlFor="activeStatus"
+                                            className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 cursor-pointer"
+                                        >
+                                            {t("owner.form.statusActive")}
                                         </label>
                                     </div>
-                                ))}
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div>
+                                        <label className="text-sm font-medium mb-1 block">{t("owner.form.size")}</label>
+                                        <Input type="number" className="bg-white dark:bg-gray-900" {...form.register("size")} />
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-medium mb-1 block">{t("owner.form.capacity")}</label>
+                                        <Input type="number" className="bg-white dark:bg-gray-900" {...form.register("capacity")} />
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-medium mb-1 block">{t("owner.form.offices")}</label>
+                                        <Input type="number" className="bg-white dark:bg-gray-900" {...form.register("officeCount")} />
+                                    </div>
+                                </div>
+
+                                <div className="pt-3 border-t border-slate-200 dark:border-gray-700">
+                                    <label className="text-xs font-bold mb-3 block text-slate-600 dark:text-gray-300 uppercase tracking-wider">
+                                        {t("owner.form.includedAmenitiesLabel")}
+                                    </label>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4">
+                                        {AMENITIES_OPTIONS.map((amenity) => (
+                                            <div key={amenity} className="flex items-center space-x-2">
+                                                <Checkbox
+                                                    id={`amenity-${amenity}`}
+                                                    checked={watchedAmenities.includes(amenity)}
+                                                    onCheckedChange={(checked) => {
+                                                        const current = form.getValues("amenitiesList") || [];
+                                                        const nextList = checked
+                                                            ? Array.from(new Set([...current, amenity]))
+                                                            : current.filter((a) => a !== amenity);
+                                                        form.setValue("amenitiesList", nextList, { shouldDirty: true });
+                                                        if (amenity === "High-Speed Wi-Fi") form.setValue("hasWifi", Boolean(checked));
+                                                        if (amenity === "Whiteboards/Projectors") form.setValue("hasProjector", Boolean(checked));
+                                                        if (amenity === "Kitchen Access") form.setValue("hasKitchen", Boolean(checked));
+                                                        if (amenity === "Air Conditioning") form.setValue("hasAC", Boolean(checked));
+                                                        if (amenity === "On-site Parking") form.setValue("hasParking", Boolean(checked));
+                                                    }}
+                                                />
+                                                <label htmlFor={`amenity-${amenity}`} className="text-sm leading-snug cursor-pointer">
+                                                    {translateAmenity(amenity)}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Free-text custom specifications & amenities */}
+                                <div className="pt-4 border-t border-slate-200 dark:border-gray-700 space-y-2.5">
+                                    <div>
+                                        <label
+                                            htmlFor="customSpecsText"
+                                            className="text-sm font-bold text-[#111827] dark:text-gray-100 block"
+                                        >
+                                            {t("owner.form.customSpecsLabel")}
+                                        </label>
+                                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                                            {t("owner.form.customSpecsHint")}
+                                        </p>
+                                    </div>
+                                    <Textarea
+                                        id="customSpecsText"
+                                        rows={3}
+                                        value={customSpecsText}
+                                        onChange={(e) => setCustomSpecsText(e.target.value)}
+                                        placeholder={t("owner.form.customSpecsPlaceholder")}
+                                        className="bg-white dark:bg-gray-900 border-slate-300 dark:border-gray-600 text-sm"
+                                    />
+                                    {parsedCustomSpecs.length > 0 && (
+                                        <div className="space-y-1.5 pt-1">
+                                            <span className="text-[11px] font-semibold text-slate-500 dark:text-gray-400 block">
+                                                {t("owner.form.customSpecsPreview")} ({parsedCustomSpecs.length}):
+                                            </span>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {parsedCustomSpecs.map((spec, idx) => (
+                                                    <span
+                                                        key={`${spec}-${idx}`}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-white dark:bg-gray-900 text-slate-700 dark:text-gray-200 border border-slate-300 dark:border-gray-600"
+                                                    >
+                                                        ✓ {spec}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Extra-charge amenities (if solicited/requested) */}
+                                <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/20 dark:border-amber-800 space-y-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <label
+                                            htmlFor="extraChargeText"
+                                            className="text-sm font-bold text-amber-950 dark:text-amber-200"
+                                        >
+                                            {t("owner.form.extraChargeLabel")}
+                                        </label>
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200/80 text-amber-950 dark:bg-amber-900 dark:text-amber-100">
+                                            {t("space.extraChargeBadge")}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-amber-900/80 dark:text-amber-200/80">
+                                        {t("owner.form.extraChargeHint")}
+                                    </p>
+                                    <Textarea
+                                        id="extraChargeText"
+                                        rows={3}
+                                        value={extraChargeText}
+                                        onChange={(e) => setExtraChargeText(e.target.value)}
+                                        placeholder={t("owner.form.extraChargePlaceholder")}
+                                        className="bg-white dark:bg-gray-900 border-amber-300 dark:border-amber-700 text-sm"
+                                    />
+                                    {parsedExtraCharge.length > 0 && (
+                                        <div className="space-y-1.5 pt-1">
+                                            <span className="text-[11px] font-semibold text-amber-900 dark:text-amber-300 block">
+                                                {t("owner.form.extraChargePreview")} ({parsedExtraCharge.length}):
+                                            </span>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {parsedExtraCharge.map((item, idx) => (
+                                                    <span
+                                                        key={`${item}-${idx}`}
+                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-gray-900 text-amber-950 dark:text-amber-100 border border-amber-300 dark:border-amber-700"
+                                                    >
+                                                        <span>{item}</span>
+                                                        <span className="px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-900/70 text-[10px] font-bold text-amber-900 dark:text-amber-200">
+                                                            {t("space.extraChargeBadge")}
+                                                        </span>
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    </div>
+                        );
+                    })()}
 
                     {/* 3 Pricing Options & Cancellation Policies for Spaces (Not applicable to Services) */}
                     <div className="space-y-5 p-5 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] dark:bg-gray-800 dark:border-gray-700 shadow-sm">
