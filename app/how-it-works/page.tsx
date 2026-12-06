@@ -36,8 +36,7 @@ export default function HowItWorksPage() {
     const ownerFlowSteps = [
         { num: "01", title: t("howItWorks.step1"), desc: t("howItWorks.step1Desc"), icon: PlusCircle },
         { num: "02", title: t("howItWorks.step2"), desc: t("howItWorks.step2Desc"), icon: CalendarCheck2 },
-        { num: "03", title: t("howItWorks.step3"), desc: t("howItWorks.step3Desc"), icon: CheckCircle2 },
-        { num: "04", title: t("howItWorks.step4"), desc: t("howItWorks.step4Desc"), icon: Wallet },
+        { num: "03", title: t("howItWorks.step3"), desc: t("howItWorks.step3Desc"), icon: Wallet },
     ];
 
     const listHref = session ? "/owner/dashboard/listings/create" : null;
@@ -96,12 +95,12 @@ export default function HowItWorksPage() {
                         </h2>
                     </div>
 
-                    {/* Visual 4-step Flow: Listezi -> Primești cereri -> Accepți -> Primești banii */}
+                    {/* Visual 3-step Flow: Listezi -> Accepți / Respingi sau propui un alt interval -> Primești banii */}
                     <div className="space-y-4">
                         <p className="text-xs font-extrabold uppercase tracking-wider text-gray-500">
                             {t("howItWorks.ownersFlowTitle")}
                         </p>
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="grid md:grid-cols-3 gap-5">
                             {ownerFlowSteps.map((step, idx) => (
                                 <div
                                     key={step.num}
@@ -115,10 +114,10 @@ export default function HowItWorksPage() {
                                             {step.num}
                                         </span>
                                     </div>
-                                    <h3 className="text-lg font-black text-[#111827] flex items-center gap-1.5">
+                                    <h3 className="text-lg font-black text-[#111827] leading-snug flex items-center justify-between gap-2">
                                         <span>{step.title}</span>
                                         {idx < ownerFlowSteps.length - 1 && (
-                                            <ArrowRight className="w-4 h-4 text-[var(--role-accent)] hidden lg:inline shrink-0" />
+                                            <ArrowRight className="w-4 h-4 text-[var(--role-accent)] hidden md:inline shrink-0" />
                                         )}
                                     </h3>
                                     <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
