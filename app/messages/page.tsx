@@ -529,7 +529,7 @@ function MessagesContent() {
                                                     <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase text-[var(--role-accent)] mb-1.5">
                                                         <Bot className="w-3.5 h-3.5 text-[var(--role-accent)]" />
                                                         <span>
-                                                            {msg.automatedType === "REMINDER_24H" ? "Reamintire Automată 24h" : "Reamintire Automată 12h"}
+                                                            {msg.automatedType === "REMINDER_24H" ? "Reamintire Automată 24h" : "Reamintire Automată Check-out (12h)"}
                                                         </span>
                                                         <span className="text-[9px] text-[var(--role-accent)]/80 font-semibold">• Trimis pe chat & email client</span>
                                                     </div>

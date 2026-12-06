@@ -96,6 +96,8 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
             result.processedBookings++;
             const start = new Date(booking.startTime);
             const diffHours = (start.getTime() - now.getTime()) / (1000 * 60 * 60);
+            const end = new Date(booking.endTime);
+            const diffHoursToEnd = (end.getTime() - now.getTime()) / (1000 * 60 * 60);
 
             // Ensure conversation exists
             let conversation = booking.conversation;
@@ -118,12 +120,16 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
             const effectiveCode = booking.space.accessCode || booking.accessCode || "Va fi comunicat de proprietar";
             const dateStr = start.toLocaleDateString("ro-RO");
             const timeStr = start.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+            const endDateStr = end.toLocaleDateString("ro-RO");
+            const endTimeStr = end.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
             const templateVars: Record<string, string> = {
                 nume_client: customerName,
                 nume_spatiu: spaceName,
                 data_inceput: dateStr,
                 ora_inceput: timeStr,
+                data_sfarsit: endDateStr,
+                ora_sfarsit: endTimeStr,
                 adresa_spatiu: `${booking.space.address}, ${booking.space.city}`,
                 cod_acces: effectiveCode,
             };
@@ -188,10 +194,10 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                 result.reminders24hSent++;
             }
 
-            // 2. Check 12h reminder (between 0 and 12 hours before start)
-            if (diffHours <= 12 && diffHours > 0 && !booking.reminder12hSentAt) {
+            // 2. Check 12h pre-check-out reminder (between 0 and 12 hours before booking endTime)
+            if (diffHoursToEnd <= 12 && diffHoursToEnd > 0 && !booking.reminder12hSentAt) {
                 const default12h =
-                    "Bună ziua, {nume_client}! În 12 ore începe check-in-ul pentru spațiul \"{nume_spatiu}\". Vă rugăm să pregătiți codul de acces ({cod_acces}) și să verificați detaliile locației: {adresa_spatiu}.";
+                    "Bună ziua, {nume_client}! Vă reamintim că în 12 ore de la primirea acestui mesaj trebuie să eliberați spațiul \"{nume_spatiu}\" conform rezervării efectuate (check-out: {data_sfarsit}, ora {ora_sfarsit}). Vă mulțumim!";
                 const rawTemplate = booking.space.reminder12hTemplate?.trim() || default12h;
                 const messageText = renderTemplate(rawTemplate, templateVars);
 
@@ -215,7 +221,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         senderRole: "SYSTEM",
                         isAutomated: true,
                         automatedType: "OWNER_NOTIFICATION",
-                        content: `🔔 [Notificare Proprietar]: Mesajul automat de 12h înainte de check-in a fost trimis către clientul ${customerName}.`,
+                        content: `🔔 [Notificare Proprietar]: Mesajul automat de 12h înainte de check-out a fost trimis către clientul ${customerName}.`,
                         readByCustomer: true,
                         readByOwner: true,
                     },
@@ -224,13 +230,13 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                 // Send email to customer
                 await sendEmail({
                     to: booking.renter.email,
-                    subject: `Reamintire 12h: Check-in în curând pentru ${spaceName}!`,
+                    subject: `Reamintire 12h: Check-out în curând pentru ${spaceName}`,
                     html: `
                         <div style="font-family: sans-serif; padding: 20px; color: #1e293b;">
-                            <h2 style="color: #008080;">Reamintire Check-in (12h)</h2>
+                            <h2 style="color: #008080;">Reamintire Check-out (12h)</h2>
                             <p style="font-size: 15px; line-height: 1.6;">${messageText.replace(/\n/g, "<br/>")}</p>
                             <div style="margin-top: 20px; padding: 15px; background: #f0fdfa; border-radius: 8px; border: 1px solid #ccfbf1;">
-                                <strong style="color: #0f766e;">Cod de Acces Spațiu:</strong> <span style="font-family: monospace; font-size: 16px; font-weight: bold;">${effectiveCode}</span><br/>
+                                <strong style="color: #0f766e;">Check-out:</strong> ${endDateStr}, ${endTimeStr}<br/>
                                 <strong style="color: #0f766e;">Locație:</strong> ${booking.space.address}, ${booking.space.city}
                             </div>
                             <p style="margin-top: 20px; font-size: 12px; color: #64748b;">Echipa MyGenie • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>

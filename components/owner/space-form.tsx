@@ -117,7 +117,7 @@ const PRESET_SERVICE_CATEGORIES = [
 const DEFAULT_REMINDER_24H_TEMPLATE =
     "Bună ziua, {nume_client}! Vă reamintim că rezervarea dumneavoastră pentru {nume_spatiu} începe în 24 de ore ({ora_inceput}). Cod acces: {cod_acces}.";
 const DEFAULT_REMINDER_12H_TEMPLATE =
-    "Bună ziua, {nume_client}! În 12 ore începe check-in-ul pentru spațiul {nume_spatiu}. Vă rugăm să pregătiți codul de acces ({cod_acces}).";
+    "Bună ziua, {nume_client}! Vă reamintim că în 12 ore de la primirea acestui mesaj trebuie să eliberați spațiul {nume_spatiu} conform rezervării efectuate (check-out: {ora_sfarsit}). Vă mulțumim!";
 
 const formSchema = z.object({
     name: z.string().min(2, "Required"),
@@ -724,7 +724,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                     {t("owner.form.remindersTitle") || "Mesaje Automate în Chat & Email pentru Clienți"}
                                 </h3>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                                    {t("owner.form.remindersDesc") || "Personalizează mesajele automate trimise clientului cu 24h și 12h înainte de start. Când se trimit, vei primi notificare direct în chat."}
+                                    {t("owner.form.remindersDesc") || "Personalizează mesajele automate trimise clientului cu 24h înainte de start și cu 12h înainte de check-out. Când se trimit, vei primi notificare direct în chat."}
                                 </p>
                             </div>
                         </div>
@@ -744,7 +744,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
 
                             <div>
                                 <label className="text-xs font-bold text-gray-800 dark:text-gray-200 mb-1 block">
-                                    {t("owner.form.reminder12hLabel") || "Mesaj automat cu 12 ore înainte de check-in:"}
+                                    {t("owner.form.reminder12hLabel") || "Mesaj automat cu 12 ore înainte de check-out:"}
                                 </label>
                                 <Textarea
                                     {...form.register("reminder12hTemplate")}
