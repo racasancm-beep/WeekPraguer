@@ -37,8 +37,9 @@ interface ReferralData {
 }
 
 export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_OWNER" }) {
-    const { data: session } = useSession();
-    const isAdmin = (session?.user as any)?.role === "ADMIN";
+    const { data: session, status } = useSession();
+    const sessionRole = (session?.user as any)?.role;
+    const isAdmin = sessionRole === "ADMIN";
     const { t } = useLanguage();
     const [data, setData] = useState<ReferralData | null>(null);
     const [loading, setLoading] = useState(true);
@@ -63,9 +64,9 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
     };
 
     useEffect(() => {
-        if (isAdmin) return;
+        if (status !== "authenticated" || isAdmin) return;
         fetchCode();
-    }, [role, isAdmin]);
+    }, [status, session?.user?.email, role, isAdmin]);
 
     if (isAdmin) {
         return null;
@@ -122,7 +123,10 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
 
     return (
         <>
-            <div className="p-3 rounded-2xl bg-white dark:bg-gray-900 border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-md role-transition">
+            <div
+                data-profile-genie-card="true"
+                className="p-3 rounded-2xl bg-white dark:bg-gray-900 border-2 border-[var(--role-accent-border)] dark:border-gray-700 shadow-md role-transition"
+            >
                 {/* Top Header: Genie Badge + Level + Recommendations Count (Click to open details) */}
                 <div
                     onClick={() => isReady && setIsDialogOpen(true)}

@@ -295,7 +295,7 @@ function MessagesContent() {
                 <div
                     className={`${
                         selectedConvId ? "hidden md:flex" : "flex"
-                    } w-full md:w-80 lg:w-[380px] shrink-0 border-r border-[#E2E8F0] dark:border-gray-700 flex-col h-full min-h-0 bg-[#F8FAFC] dark:bg-gray-900/40`}
+                    } w-full md:w-64 lg:w-72 xl:w-[360px] shrink-0 border-r border-[#E2E8F0] dark:border-gray-700 flex-col h-full min-h-0 bg-[#F8FAFC] dark:bg-gray-900/40`}
                 >
                     <div className="p-3.5 border-b border-[#E2E8F0] dark:border-gray-700 flex items-center justify-between shrink-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
                         <span className="text-xs font-black uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-2">

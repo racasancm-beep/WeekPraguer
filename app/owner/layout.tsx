@@ -64,6 +64,11 @@ export default function OwnerLayout({
             href: "/owner/dashboard/bookings",
             icon: Calendar,
         },
+        {
+            name: t("nav.chat") || "Chat",
+            href: "/messages",
+            icon: MessageSquare,
+        },
     ];
 
     const SidebarContent = () => (
@@ -154,7 +159,7 @@ export default function OwnerLayout({
 
             {/* Bottom-Left Corner: Crisp White Referral Link Card inside the Full-Color Rail */}
             {!isAdmin && (
-                <div className="mt-auto pb-20 pt-2 sticky bottom-0">
+                <div className="mt-auto pt-3 pb-20">
                     <div className="mx-3 rounded-2xl bg-white text-[#111827] shadow-lg overflow-hidden">
                         <ProfileQrCard role={isServiceOwner ? "SERVICE_OWNER" : "OWNER"} />
                     </div>
@@ -196,6 +201,11 @@ export default function OwnerLayout({
                 </header>
                 <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 md:pb-8">
                     {children}
+                    {!isAdmin && (
+                        <div className="md:hidden pt-6 pb-8 max-w-md mx-auto w-full">
+                            <ProfileQrCard role={isServiceOwner ? "SERVICE_OWNER" : "OWNER"} />
+                        </div>
+                    )}
                 </main>
             </div>
         </div>

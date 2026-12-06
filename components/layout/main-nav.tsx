@@ -49,12 +49,13 @@ export function MainNav() {
         return () => window.removeEventListener("scroll", updateScroll);
     }, [pathname]);
 
-    const isTransparentHeroNav = isHomePage && !isScrolled;
     const role = (session?.user as any)?.role;
     const isAdmin = role === "ADMIN";
     const isServiceOwner = role === "SERVICE_OWNER";
     const isOwner = role === "OWNER" || isServiceOwner;
     const isOwnerOrAdmin = isOwner || isAdmin;
+    const hasAuthenticatedProfileRail = status === "authenticated" && Boolean(session?.user) && !isAdmin;
+    const isTransparentHeroNav = isHomePage && !isScrolled && !hasAuthenticatedProfileRail;
     const listSpaceHref = session ? "/owner/dashboard/listings/create" : "/register?role=OWNER&mode=owner";
     const loginNavHref =
         pathname && pathname.startsWith("/spaces/")
@@ -75,7 +76,7 @@ export function MainNav() {
 
     return (
         <div
-            className={`${isHomePage ? "fixed top-0 left-0 right-0" : "sticky top-0 w-full"} z-50 transition-all duration-300`}
+            className={`${isHomePage && !hasAuthenticatedProfileRail ? "fixed top-0 left-0 right-0" : "sticky top-0 w-full"} z-50 transition-all duration-300`}
             suppressHydrationWarning
         >
             {/* Top Scrolling Ticker Bar */}

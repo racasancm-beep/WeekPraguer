@@ -320,7 +320,7 @@ export default async function ExploreSpacesPage({
 
                 <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
                     {/* Sidebar Filters */}
-                    <div className="w-full lg:w-72 flex-shrink-0 relative z-20 overflow-visible">
+                    <div className="w-full lg:w-64 xl:w-72 flex-shrink-0 relative z-20 overflow-visible">
                         <div className="bg-white dark:bg-gray-800 p-3 sm:p-6 rounded-2xl border border-[#E2E8F0] dark:border-gray-700 shadow-sm lg:sticky lg:top-8 overflow-visible">
                             <React.Suspense fallback={<div className="h-96 animate-pulse bg-gray-100 dark:bg-gray-800 rounded-xl" />}>
                                 <SpaceFilters

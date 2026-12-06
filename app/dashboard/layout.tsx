@@ -4,7 +4,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Calendar, LogOut, Menu, ShieldCheck } from "lucide-react";
+import { Building2, Calendar, LogOut, Menu, MessageSquare, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -47,6 +47,9 @@ export default function RenterLayout({
 
     const navigation = [
         { name: t("renter.nav.myBookings"), href: "/dashboard", icon: Calendar },
+        { name: t("nav.explore"), href: "/explore?type=spaces", icon: Building2 },
+        { name: t("nav.services"), href: "/explore?type=servicii", icon: Sparkles },
+        { name: t("nav.chat") || "Chat", href: "/messages", icon: MessageSquare },
     ];
 
     const Sidebar = () => (
@@ -116,7 +119,7 @@ export default function RenterLayout({
 
             {/* Bottom-Left Corner: Crisp White Referral Link Card nestled inside the Full-Color Rail */}
             {!isAdmin && (
-                <div className="mt-auto pb-20 pt-2 sticky bottom-0">
+                <div className="mt-auto pt-3 pb-20">
                     <div className="mx-3 rounded-2xl bg-white text-[#111827] shadow-lg overflow-hidden">
                         <ProfileQrCard role="CUSTOMER" />
                     </div>
@@ -128,7 +131,7 @@ export default function RenterLayout({
     return (
         <div className="flex flex-col md:flex-row min-h-screen bg-[#F8FAFC] dark:bg-black">
             {/* Desktop Sidebar positioned below MainNav */}
-            <aside className="hidden md:flex w-64 flex-col fixed top-[116px] bottom-0 left-0 z-30 shadow-2xl shadow-black/15">
+            <aside className="hidden md:block w-64 fixed top-[116px] bottom-0 left-0 z-30 bg-[var(--role-rail-bg)] border-r border-black/15 overflow-y-auto shadow-2xl shadow-black/15 role-transition">
                 <Sidebar />
             </aside>
 
@@ -150,6 +153,11 @@ export default function RenterLayout({
             <main className="flex-1 md:ml-64 flex flex-col overflow-y-auto">
                 <div className="flex-1 p-4 md:p-6 pb-20 md:pb-6 max-w-6xl mx-auto w-full">
                     {children}
+                    {!isAdmin && (
+                        <div className="md:hidden pt-6 pb-8 max-w-md mx-auto w-full">
+                            <ProfileQrCard role="CUSTOMER" />
+                        </div>
+                    )}
                 </div>
             </main>
         </div>

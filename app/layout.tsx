@@ -4,7 +4,7 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 import { MainNav } from "@/components/layout/main-nav";
 import { FloatingHomeButton } from "@/components/ui/floating-home-button";
-import { BottomLeftProfileGenie } from "@/components/referral/bottom-left-profile-genie";
+import { AuthenticatedProfileShell } from "@/components/referral/authenticated-profile-shell";
 import { FloatingCookieButton } from "@/components/cookies/floating-cookie-button";
 import { HOME_ENTRY_GUARD_SCRIPT } from "@/lib/home-entry-guard";
 
@@ -54,10 +54,9 @@ export default function RootLayout({
             <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning>
                 <Providers>
                     <MainNav />
-                    {children}
+                    <AuthenticatedProfileShell>{children}</AuthenticatedProfileShell>
                     <FloatingCookieButton />
                     <FloatingHomeButton />
-                    <BottomLeftProfileGenie />
                 </Providers>
             </body>
         </html>
