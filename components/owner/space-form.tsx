@@ -114,6 +114,11 @@ const PRESET_SERVICE_CATEGORIES = [
     "Hostess & Protocol",
 ];
 
+const DEFAULT_REMINDER_24H_TEMPLATE =
+    "Bună ziua, {nume_client}! Vă reamintim că rezervarea dumneavoastră pentru {nume_spatiu} începe în 24 de ore ({ora_inceput}). Cod acces: {cod_acces}.";
+const DEFAULT_REMINDER_12H_TEMPLATE =
+    "Bună ziua, {nume_client}! În 12 ore începe check-in-ul pentru spațiul {nume_spatiu}. Vă rugăm să pregătiți codul de acces ({cod_acces}).";
+
 const formSchema = z.object({
     name: z.string().min(2, "Required"),
     description: z.string().min(3, "Required").max(3000, "Maximum characters exceeded"),
@@ -233,8 +238,12 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
             capacity: initialData?.capacity ?? 10,
             officeCount: initialData?.officeCount ?? 1,
             accessCode: initialData?.accessCode || "",
-            reminder24hTemplate: initialData?.reminder24hTemplate || "",
-            reminder12hTemplate: initialData?.reminder12hTemplate || "",
+            reminder24hTemplate: initialData?.reminder24hTemplate?.trim()
+                ? initialData.reminder24hTemplate
+                : DEFAULT_REMINDER_24H_TEMPLATE,
+            reminder12hTemplate: initialData?.reminder12hTemplate?.trim()
+                ? initialData.reminder12hTemplate
+                : DEFAULT_REMINDER_12H_TEMPLATE,
             hourlyRate: initialData?.hourlyRate ?? 100,
             dailyRate: initialData?.dailyRate ?? 600,
             weekendRate: initialData?.weekendRate ?? 1100,
@@ -728,12 +737,9 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                 <Textarea
                                     {...form.register("reminder24hTemplate")}
                                     rows={3}
-                                    placeholder="Bună ziua, {nume_client}! Vă reamintim că rezervarea dumneavoastră pentru {nume_spatiu} începe în 24 de ore ({ora_inceput}). Cod acces: {cod_acces}."
+                                    placeholder={DEFAULT_REMINDER_24H_TEMPLATE}
                                     className="text-xs bg-white dark:bg-gray-900"
                                 />
-                                <p className="text-[10px] text-gray-500 mt-1">
-                                    Variabile: <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{nume_client}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{nume_spatiu}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{ora_inceput}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{data_inceput}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{adresa_spatiu}"}</code>, <code className="bg-white border border-[#E2E8F0] px-1 py-0.5 rounded text-[var(--role-accent)] font-mono">{"{cod_acces}"}</code>
-                                </p>
                             </div>
 
                             <div>
@@ -743,7 +749,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                 <Textarea
                                     {...form.register("reminder12hTemplate")}
                                     rows={3}
-                                    placeholder="Bună ziua, {nume_client}! În 12 ore începe check-in-ul pentru spațiul {nume_spatiu}. Vă rugăm să pregătiți codul de acces ({cod_acces})."
+                                    placeholder={DEFAULT_REMINDER_12H_TEMPLATE}
                                     className="text-xs bg-white dark:bg-gray-900"
                                 />
                             </div>
