@@ -630,6 +630,26 @@ export function AnytimeCitiesShowcase({
                                         </span>
                                         <span className="text-xs text-gray-500">{t("anytime.perHour")}</span>
                                     </div>
+
+                                    {/* Average Review Score Displayed Directly Under Price */}
+                                    <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#111827]">
+                                        {[0, 1, 2, 3, 4].map((starIdx) => (
+                                            <Star
+                                                key={`under-${starIdx}`}
+                                                className={`w-3 h-3 ${
+                                                    starIdx < filledStars
+                                                        ? "fill-amber-400 text-amber-500"
+                                                        : "fill-gray-200 text-gray-200"
+                                                }`}
+                                            />
+                                        ))}
+                                        <span className="ml-0.5">{ratingValue.toFixed(1)}</span>
+                                        {space.reviewsCount > 0 && (
+                                            <span className="text-[10px] font-medium text-gray-500">
+                                                ({space.reviewsCount})
+                                            </span>
+                                        )}
+                                    </div>
                                 </Link>
                             );
                         })}

@@ -202,20 +202,25 @@ model Transaction {
 }
 
 model Review {
-  id        String   @id @default(cuid())
-  bookingId String?
-  spaceId   String?
-  authorId  String
-  subjectId String?
-  rating    Int
-  comment   String?
-  type      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  author    User     @relation("ReviewAuthor", fields: [authorId], references: [id])
-  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  space     Space?   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  subject   User?    @relation("ReviewSubject", fields: [subjectId], references: [id])
+  id                  String   @id @default(cuid())
+  bookingId           String?
+  spaceId             String?
+  authorId            String
+  subjectId           String?
+  rating              Int
+  accuracyRating      Int?
+  cleanlinessRating   Int?
+  communicationRating Int?
+  locationRating      Int?
+  valueRating         Int?
+  comment             String?
+  type                String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  author              User     @relation("ReviewAuthor", fields: [authorId], references: [id])
+  booking             Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  space               Space?   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  subject             User?    @relation("ReviewSubject", fields: [subjectId], references: [id])
 
   @@map("reviews")
 }

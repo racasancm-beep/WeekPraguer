@@ -34,6 +34,7 @@ import { useSession } from "next-auth/react";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { AnytimeCitiesShowcase } from "@/components/home/anytime-cities-showcase";
+import { TopReviewsByCategory } from "@/components/home/top-reviews-by-category";
 import type { TopCityItem } from "@/app/api/categories/top/route";
 
 const DEFAULT_TOP_CITIES: TopCityItem[] = [
@@ -426,6 +427,9 @@ export default function HomePage() {
                         </div>
                     </div>
                 </section>
+
+                {/* Top 10 Reviews by Category (Spaces & Services) */}
+                <TopReviewsByCategory />
 
                 {/* Host CTA */}
                 <section className="py-14 sm:py-24 bg-gradient-to-r from-[#111827] via-[#172540] to-[var(--role-rail-bg)] text-white relative overflow-hidden role-transition">

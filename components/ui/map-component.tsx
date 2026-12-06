@@ -45,7 +45,7 @@ export default function MapComponent({
     );
 
     return (
-        <div className="relative w-full h-full min-h-[220px] rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 shadow-sm">
+        <div className="relative isolate z-0 w-full h-full min-h-[220px] rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 shadow-sm">
             <Suspense
                 fallback={
                     <div className="w-full h-full min-h-[220px] bg-gray-100 dark:bg-gray-800 animate-pulse rounded-2xl flex items-center justify-center">

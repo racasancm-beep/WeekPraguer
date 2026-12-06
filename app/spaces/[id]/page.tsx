@@ -23,7 +23,8 @@ import {
     Trash2,
     Loader2,
     AlertTriangle,
-    CheckCircle2
+    CheckCircle2,
+    Star
 } from "lucide-react";
 import Link from "next/link";
 import { expandBookingDateKeys, formatPrice } from "@/lib/utils";
@@ -32,6 +33,8 @@ import MapComponent from "@/components/ui/map-component";
 import { SpaceForm } from "@/components/owner/space-form";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { parseSpaceAmenitiesForDisplay } from "@/lib/amenities-utils";
+import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
+import { SpaceReviewsSection } from "@/components/reviews/space-reviews-section";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import {
     Dialog,
@@ -79,6 +82,7 @@ interface SpaceDetailed {
     priceModerate?: number | null;
     hasNonRefundablePolicy?: boolean;
     priceNonRefundable?: number | null;
+    ratingSummary?: SpaceRatingSummary;
     hasWifi: boolean;
     hasAC: boolean;
     hasKitchen: boolean;
@@ -161,6 +165,7 @@ export default function SpaceDetailsPage() {
     const [selectedPolicy, setSelectedPolicy] = useState<PricingPolicyType>("FLEXIBLE");
     const [policyModalOpen, setPolicyModalOpen] = useState(false);
     const [inspectPolicyId, setInspectPolicyId] = useState<PricingPolicyType>("FLEXIBLE");
+    const [ratingSummary, setRatingSummary] = useState<SpaceRatingSummary | null>(null);
 
     useEffect(() => {
         if (id) {
@@ -228,6 +233,7 @@ export default function SpaceDetailsPage() {
             if (!res.ok) throw new Error("Space not found");
             const data = await res.json();
             setSpace(data);
+            setRatingSummary(data.ratingSummary || computeSpaceRatingSummary(data.id, data.reviews));
             const avail = getSpaceAvailablePolicies(data);
             if (avail.length > 0) {
                 setSelectedPolicy((prev) => (avail.some((p) => p.id === prev) ? prev : avail[0].id));
@@ -908,6 +914,14 @@ export default function SpaceDetailsPage() {
                                 />
                             </div>
                         </div>
+
+                        {/* Verified 5-Parameter Reviews Section */}
+                        <SpaceReviewsSection
+                            spaceId={space.id}
+                            isService={Boolean(space.isService)}
+                            initialSummary={ratingSummary || computeSpaceRatingSummary(space.id)}
+                            onSummaryChange={(next) => setRatingSummary(next)}
+                        />
                     </div>
 
                     {/* Right Column (4 cols): Owner Calendar Block Card OR Renter Booking Card */}
@@ -927,6 +941,36 @@ export default function SpaceDetailsPage() {
                                     </span>{" "}
                                     {t("space.perFullDay")}
                                 </p>
+                                {(() => {
+                                    const activeRating = ratingSummary || computeSpaceRatingSummary(space.id);
+                                    const filled = Math.max(1, Math.min(5, Math.round(activeRating.averageRating)));
+                                    return (
+                                        <a
+                                            href="#reviews-section"
+                                            data-price-rating-summary="true"
+                                            className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50/80 border border-amber-200 hover:bg-amber-100/70 transition-colors text-xs font-bold text-[#111827]"
+                                        >
+                                            <span className="inline-flex items-center gap-0.5">
+                                                {[0, 1, 2, 3, 4].map((idx) => (
+                                                    <Star
+                                                        key={idx}
+                                                        className={`w-3.5 h-3.5 ${
+                                                            idx < filled
+                                                                ? "fill-amber-400 text-amber-500"
+                                                                : "fill-gray-200 text-gray-200"
+                                                        }`}
+                                                    />
+                                                ))}
+                                            </span>
+                                            <span>{activeRating.averageRating.toFixed(1)}</span>
+                                            {activeRating.reviewCount > 0 && (
+                                                <span className="text-[11px] font-medium text-gray-600">
+                                                    ({activeRating.reviewCount})
+                                                </span>
+                                            )}
+                                        </a>
+                                    );
+                                })()}
                             </div>
 
                             {/* 3 Pricing Options & Cancellation Policies (Spaces only - Customer can choose one option) */}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
+import { computeSpaceRatingSummary } from "@/lib/review-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -171,7 +172,14 @@ export async function GET() {
                     select: { url: true },
                 },
                 reviews: {
-                    select: { rating: true },
+                    select: {
+                        rating: true,
+                        accuracyRating: true,
+                        cleanlinessRating: true,
+                        communicationRating: true,
+                        locationRating: true,
+                        valueRating: true,
+                    },
                 },
                 bookings: {
                     where: {
@@ -217,13 +225,9 @@ export async function GET() {
                 ).length;
                 const totalBookingsCount = validBookings.length;
 
-                const reviewsCount = item.reviews.length;
-                const avgRating =
-                    reviewsCount > 0
-                        ? Math.round(
-                              (item.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewsCount) * 10
-                          ) / 10
-                        : null;
+                const ratingSummary = computeSpaceRatingSummary(item.id, item.reviews);
+                const reviewsCount = ratingSummary.reviewCount;
+                const avgRating = ratingSummary.averageRating;
 
                 const spaceEntry = {
                     item: {

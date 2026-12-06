@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Sparkles, Building2, SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { AMENITIES_OPTIONS } from "@/lib/constants/amenities";
+import { AmenityCategoryGroup, buildCategorizedAmenities } from "@/lib/amenities-utils";
 
 const SPACE_CATEGORY_KEYS = [
     { id: "", key: "catOpt.all" },
@@ -63,6 +63,7 @@ interface SpaceFiltersProps {
     initialCity?: string;
     topSpaceCities?: string[];
     topServiceCities?: string[];
+    amenityCategories?: AmenityCategoryGroup[];
 }
 
 export function SpaceFilters({
@@ -71,7 +72,8 @@ export function SpaceFilters({
     initialQuery,
     initialCity,
     topSpaceCities = [],
-    topServiceCities = []
+    topServiceCities = [],
+    amenityCategories,
 }: SpaceFiltersProps = {}) {
     const { t, translateAmenity } = useLanguage();
     const searchParams = useSearchParams();
@@ -488,32 +490,64 @@ export function SpaceFilters({
                         </select>
                     </div>
 
-                    {/* Amenities (Only for Spaces - Completely removed for Services) */}
+                    {/* Categorized Amenities (Only for Spaces - dynamically synced with platform spaces) */}
                     {!isServiceMode && (
-                        <div className="space-y-2 relative z-30">
+                        <div className="space-y-2.5 relative z-30" data-categorized-amenities="true">
                             <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                                 {t("filters.amenities")}
                             </Label>
-                            <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
-                                {AMENITIES_OPTIONS.map((amenity) => (
-                                    <div key={amenity} className="flex items-center space-x-2">
-                                        <Checkbox
-                                            id={amenity}
-                                            checked={selectedAmenities.includes(amenity)}
-                                            onCheckedChange={(checked) => {
-                                                if (checked) {
-                                                    setSelectedAmenities([...selectedAmenities, amenity]);
-                                                } else {
-                                                    setSelectedAmenities(selectedAmenities.filter((a) => a !== amenity));
-                                                }
-                                            }}
-                                        />
-                                        <label
-                                            htmlFor={amenity}
-                                            className="text-xs text-[#4B5563] dark:text-gray-300 font-normal cursor-pointer select-none"
-                                        >
-                                            {translateAmenity(amenity)}
-                                        </label>
+                            <div className="space-y-3.5 max-h-72 overflow-y-auto pr-1.5">
+                                {(amenityCategories && amenityCategories.length > 0
+                                    ? amenityCategories
+                                    : buildCategorizedAmenities([])
+                                ).map((group) => (
+                                    <div
+                                        key={group.id}
+                                        data-amenity-category={group.id}
+                                        className="space-y-1.5 pb-2 border-b border-gray-100 dark:border-gray-700/60 last:border-b-0 last:pb-0"
+                                    >
+                                        <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-[var(--role-accent)]">
+                                            <span>{t(group.titleKey) || group.defaultTitle}</span>
+                                            <span className="text-[10px] font-semibold text-gray-400">
+                                                ({group.items.length})
+                                            </span>
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            {group.items.map((item) => {
+                                                const checkId = `filter-amenity-${group.id}-${item.value}`;
+                                                return (
+                                                    <div key={checkId} className="flex items-start space-x-2">
+                                                        <Checkbox
+                                                            id={checkId}
+                                                            checked={selectedAmenities.includes(item.value)}
+                                                            className="mt-0.5"
+                                                            onCheckedChange={(checked) => {
+                                                                if (checked) {
+                                                                    setSelectedAmenities(
+                                                                        Array.from(new Set([...selectedAmenities, item.value]))
+                                                                    );
+                                                                } else {
+                                                                    setSelectedAmenities(
+                                                                        selectedAmenities.filter((a) => a !== item.value)
+                                                                    );
+                                                                }
+                                                            }}
+                                                        />
+                                                        <label
+                                                            htmlFor={checkId}
+                                                            className="text-xs text-[#4B5563] dark:text-gray-300 font-normal cursor-pointer select-none leading-snug flex-1"
+                                                        >
+                                                            <span>{translateAmenity(item.label)}</span>
+                                                            {item.isExtraCharge && (
+                                                                <span className="ml-1.5 inline-flex items-center px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 text-[9px] font-bold uppercase tracking-wide">
+                                                                    {t("space.extraChargeBadge") || "Extra charge"}
+                                                                </span>
+                                                            )}
+                                                        </label>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
                                     </div>
                                 ))}
                             </div>

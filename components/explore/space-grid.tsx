@@ -3,9 +3,10 @@
 import { Space, SpacePhoto } from "@prisma/client";
 import { SpaceCard } from "./space-card";
 import { useLanguage } from "@/lib/i18n/language-context";
+import type { SpaceRatingSummary } from "@/lib/review-utils";
 
 interface SpaceGridProps {
-    spaces: (Space & { photos: SpacePhoto[] })[];
+    spaces: (Space & { photos: SpacePhoto[]; bookings?: any[]; reviews?: any[]; ratingSummary?: SpaceRatingSummary })[];
 }
 
 export function SpaceGrid({ spaces }: SpaceGridProps) {

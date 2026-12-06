@@ -3,14 +3,23 @@
 import { Space, SpacePhoto } from "@prisma/client";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Users, Ruler } from "lucide-react";
+import { MapPin, Users, Ruler, Star } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
+import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
 
 interface SpaceCardProps {
-    space: Space & { photos: SpacePhoto[]; bookings?: any[]; isService?: boolean; serviceCategory?: string | null; availableHours?: string | null };
+    space: Space & {
+        photos: SpacePhoto[];
+        bookings?: any[];
+        reviews?: any[];
+        ratingSummary?: SpaceRatingSummary;
+        isService?: boolean;
+        serviceCategory?: string | null;
+        availableHours?: string | null;
+    };
 }
 
 export function SpaceCard({ space }: SpaceCardProps) {
@@ -22,6 +31,8 @@ export function SpaceCard({ space }: SpaceCardProps) {
         ? occupancy.activeBlockedPeriods
         : occupancy.activeFullyBookedPeriods;
     const occupancyPercent = occupancy.occupancyPercentToday;
+    const ratingSummary = space.ratingSummary || computeSpaceRatingSummary(space.id, space.reviews);
+    const filledStars = Math.max(1, Math.min(5, Math.round(ratingSummary.averageRating)));
 
     return (
         <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 border border-[#E2E8F0] hover:border-[var(--role-accent)]/50 rounded-2xl group bg-white role-transition">
@@ -117,14 +128,39 @@ export function SpaceCard({ space }: SpaceCardProps) {
                 )}
             </CardContent>
 
-            <CardFooter className="p-4 pt-0 flex items-center justify-between border-t border-[#E2E8F0] mt-1">
-                <div>
-                    <span className="font-black text-lg text-[var(--role-accent)]">
-                        {calculateSpaceCustomerPrice(space.hourlyRate, space.isService)} RON
-                    </span>
-                    <span className="text-xs text-gray-500 ml-1">/ h</span>
+            <CardFooter className="p-4 pt-3 flex items-center justify-between gap-2 border-t border-[#E2E8F0] mt-1">
+                <div className="min-w-0">
+                    <div>
+                        <span className="font-black text-lg text-[var(--role-accent)]">
+                            {calculateSpaceCustomerPrice(space.hourlyRate, space.isService)} RON
+                        </span>
+                        <span className="text-xs text-gray-500 ml-1">/ h</span>
+                    </div>
+                    <div
+                        data-card-rating="true"
+                        className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#111827] whitespace-nowrap"
+                    >
+                        <div className="flex items-center gap-0.5 shrink-0">
+                            {[0, 1, 2, 3, 4].map((idx) => (
+                                <Star
+                                    key={idx}
+                                    className={`w-3 h-3 ${
+                                        idx < filledStars
+                                            ? "fill-amber-400 text-amber-500"
+                                            : "fill-gray-200 text-gray-200"
+                                    }`}
+                                />
+                            ))}
+                        </div>
+                        <span>{ratingSummary.averageRating.toFixed(1)}</span>
+                        {ratingSummary.reviewCount > 0 && (
+                            <span className="text-[10px] font-medium text-gray-500">
+                                ({ratingSummary.reviewCount})
+                            </span>
+                        )}
+                    </div>
                 </div>
-                <Link href={`/spaces/${space.id}`}>
+                <Link href={`/spaces/${space.id}`} className="shrink-0">
                     <Button size="sm" className="bg-[#111827] hover:bg-[var(--role-accent)] text-white rounded-xl text-xs font-semibold h-8 px-3.5 role-transition">
                         {space.isService ? (t("card.viewService") || "Vezi Serviciul") : t("card.viewSpace")}
                     </Button>

@@ -264,3 +264,163 @@ export function parseSpaceAmenitiesForDisplay(
 
     return { included, extraCharge };
 }
+
+export type AmenityCategoryId =
+    | "connectivity_tech"
+    | "workspace_comfort"
+    | "kitchen_hospitality"
+    | "access_parking_security"
+    | "custom_specs"
+    | "extra_charge";
+
+export interface AmenityFilterItem {
+    value: string;
+    label: string;
+    isExtraCharge?: boolean;
+}
+
+export interface AmenityCategoryGroup {
+    id: AmenityCategoryId;
+    titleKey: string;
+    defaultTitle: string;
+    items: AmenityFilterItem[];
+}
+
+export const AMENITY_CATEGORY_PRESETS: Array<{
+    id: Exclude<AmenityCategoryId, "custom_specs" | "extra_charge">;
+    titleKey: string;
+    defaultTitle: string;
+    items: string[];
+}> = [
+    {
+        id: "connectivity_tech",
+        titleKey: "filters.amenityCat.connectivityTech",
+        defaultTitle: "Connectivity & Tech",
+        items: ["High-Speed Wi-Fi", "Whiteboards/Projectors", "Print/Scan Facilities"],
+    },
+    {
+        id: "workspace_comfort",
+        titleKey: "filters.amenityCat.workspaceComfort",
+        defaultTitle: "Workspace & Comfort",
+        items: [
+            "Professional Meeting Rooms",
+            "Ergonomic Furniture",
+            "Natural Lighting",
+            "Air Conditioning",
+            "Quiet Zones",
+            "Breakout Areas",
+            "Soundproofing",
+            "Outdoor Terrace",
+        ],
+    },
+    {
+        id: "kitchen_hospitality",
+        titleKey: "filters.amenityCat.kitchenHospitality",
+        defaultTitle: "Kitchen & Hospitality",
+        items: ["Kitchen Access", "Free Coffee/Tea", "Reception Services", "On-site Showers"],
+    },
+    {
+        id: "access_parking_security",
+        titleKey: "filters.amenityCat.accessSecurity",
+        defaultTitle: "Access, Parking & Security",
+        items: [
+            "On-site Parking",
+            "Secure Bike Storage",
+            "24/7 Access",
+            "Advanced Security",
+            "ADA Accessibility",
+        ],
+    },
+];
+
+/**
+ * Builds the complete categorized list of amenities for Explore filters:
+ * starts with all standard preset categories and dynamically merges all custom
+ * specifications and extra-charge amenities found on active spaces on the platform.
+ */
+export function buildCategorizedAmenities(
+    spaces: Array<{
+        amenitiesList?: string | null;
+        hasWifi?: boolean;
+        hasProjector?: boolean;
+        hasKitchen?: boolean;
+        hasAC?: boolean;
+        hasParking?: boolean;
+    }>
+): AmenityCategoryGroup[] {
+    const customMap = new Map<string, string>();
+    const extraMap = new Map<string, string>();
+
+    for (const sp of spaces) {
+        const parsed = parseSpaceAmenitiesForDisplay(sp.amenitiesList, {
+            hasWifi: sp.hasWifi,
+            hasProjector: sp.hasProjector,
+            hasKitchen: sp.hasKitchen,
+            hasAC: sp.hasAC,
+            hasParking: sp.hasParking,
+        });
+
+        for (const inc of parsed.included) {
+            const lower = inc.trim().toLowerCase();
+            if (!lower || PRESET_LOOKUP.has(lower)) continue;
+            if (!customMap.has(lower)) {
+                customMap.set(lower, inc.trim());
+            }
+        }
+
+        for (const ext of parsed.extraCharge) {
+            const lower = ext.trim().toLowerCase();
+            if (!lower) continue;
+            if (!extraMap.has(lower)) {
+                extraMap.set(lower, ext.trim());
+            }
+        }
+    }
+
+    const groups: AmenityCategoryGroup[] = AMENITY_CATEGORY_PRESETS.map((cat) => ({
+        id: cat.id,
+        titleKey: cat.titleKey,
+        defaultTitle: cat.defaultTitle,
+        items: cat.items.map((preset) => ({
+            value: preset,
+            label: preset,
+            isExtraCharge: false,
+        })),
+    }));
+
+    const customItems = Array.from(customMap.values())
+        .sort((a, b) => a.localeCompare(b))
+        .map((label) => ({
+            value: label,
+            label,
+            isExtraCharge: false,
+        }));
+
+    if (customItems.length > 0) {
+        groups.push({
+            id: "custom_specs",
+            titleKey: "filters.amenityCat.customSpecs",
+            defaultTitle: "Custom Space Specifications",
+            items: customItems,
+        });
+    }
+
+    const extraItems = Array.from(extraMap.values())
+        .sort((a, b) => a.localeCompare(b))
+        .map((label) => ({
+            value: toExtraChargeAmenity(label),
+            label,
+            isExtraCharge: true,
+        }));
+
+    if (extraItems.length > 0) {
+        groups.push({
+            id: "extra_charge",
+            titleKey: "filters.amenityCat.extraCharge",
+            defaultTitle: "Extra-Charge Amenities",
+            items: extraItems,
+        });
+    }
+
+    return groups;
+}

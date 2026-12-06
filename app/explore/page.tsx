@@ -3,6 +3,8 @@ import { SpaceGrid } from "@/components/explore/space-grid";
 import { ExploreHeader } from "@/components/explore/explore-header";
 import MapComponent from "@/components/ui/map-component";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
+import { buildCategorizedAmenities, LEGACY_AMENITY_FLAG_MAP } from "@/lib/amenities-utils";
+import { computeSpaceRatingSummary } from "@/lib/review-utils";
 import React from "react";
 
 export const dynamic = 'force-dynamic';
@@ -142,10 +144,26 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
     }
 
     if (amenities) {
-        const amenityList = amenities.split(",");
-        where.AND = amenityList.map((amenity) => ({
-            amenitiesList: { contains: amenity }
-        }));
+        const amenityList = amenities.split(",").map((a) => a.trim()).filter(Boolean);
+        if (amenityList.length > 0) {
+            const legacyReverse = new Map(
+                LEGACY_AMENITY_FLAG_MAP.map(({ flag, preset }) => [preset.toLowerCase(), flag])
+            );
+            const amenityFilters = amenityList.map((amenity) => {
+                const legacyFlag = legacyReverse.get(amenity.toLowerCase());
+                if (legacyFlag) {
+                    return {
+                        OR: [
+                            { amenitiesList: { contains: amenity, mode: "insensitive" as const } },
+                            { [legacyFlag]: true },
+                        ],
+                    };
+                }
+                return { amenitiesList: { contains: amenity, mode: "insensitive" as const } };
+            });
+            const existingAnd = Array.isArray(where.AND) ? where.AND : [];
+            where.AND = [...existingAnd, ...amenityFilters];
+        }
     }
 
     const sort = searchParams.sort as string | undefined;
@@ -154,6 +172,16 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
         where,
         include: {
             photos: true,
+            reviews: {
+                select: {
+                    rating: true,
+                    accuracyRating: true,
+                    cleanlinessRating: true,
+                    communicationRating: true,
+                    locationRating: true,
+                    valueRating: true,
+                },
+            },
             bookings: {
                 where: {
                     status: { in: ["CONFIRMED", "PENDING", "COMPLETED"] }
@@ -186,7 +214,8 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
         }, 0);
         return {
             ...space,
-            totalBookedHours
+            totalBookedHours,
+            ratingSummary: computeSpaceRatingSummary(space.id, space.reviews),
         };
     });
 
@@ -252,16 +281,32 @@ async function getTopCities(isService: boolean): Promise<string[]> {
         .slice(0, 5);
 }
 
+async function getDynamicCategorizedAmenities() {
+    const activeSpaces = await prisma.space.findMany({
+        where: { active: true, isService: false },
+        select: {
+            amenitiesList: true,
+            hasWifi: true,
+            hasProjector: true,
+            hasKitchen: true,
+            hasAC: true,
+            hasParking: true,
+        },
+    });
+    return buildCategorizedAmenities(activeSpaces);
+}
+
 export default async function ExploreSpacesPage({
     searchParams,
 }: {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
     const params = await searchParams;
-    const [spaces, topSpaceCities, topServiceCities] = await Promise.all([
+    const [spaces, topSpaceCities, topServiceCities, amenityCategories] = await Promise.all([
         getSpaces(params),
         getTopCities(false),
-        getTopCities(true)
+        getTopCities(true),
+        getDynamicCategorizedAmenities(),
     ]);
     const selectedCity = params.city as string | undefined;
     const isServiceMode =
@@ -330,6 +375,7 @@ export default async function ExploreSpacesPage({
                                     initialCity={params.city as string}
                                     topSpaceCities={topSpaceCities}
                                     topServiceCities={topServiceCities}
+                                    amenityCategories={amenityCategories}
                                 />
                             </React.Suspense>
                         </div>

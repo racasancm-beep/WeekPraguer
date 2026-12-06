@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { computeSpaceRatingSummary } from "@/lib/review-utils";
 
 const DEFAULT_OFFICE_PHOTO =
     "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
@@ -19,6 +20,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                         id: true,
                         name: true,
                         email: true,
+                    },
+                },
+                reviews: {
+                    select: {
+                        rating: true,
+                        accuracyRating: true,
+                        cleanlinessRating: true,
+                        communicationRating: true,
+                        locationRating: true,
+                        valueRating: true,
                     },
                 },
                 bookings: {
@@ -50,8 +61,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             sessionUserRole === "ADMIN" ||
             (sessionUserId && (space.ownerId === sessionUserId || space.owner?.email === session?.user?.email));
 
+        const ratingSummary = computeSpaceRatingSummary(space.id, space.reviews);
+
         const sanitizedSpace = {
             ...space,
+            ratingSummary,
             owner: space.owner
                 ? {
                       id: space.owner.id,
