@@ -176,6 +176,10 @@ export const en: Record<string, string> = {
         "catOpt.yoga": "Yoga & Meditation",
         "catOpt.fotografia": "Photography & Production",
         "catOpt.taller": "Workshops & Classes",
+        "catOpt.hotel": "Hotel",
+        "catOpt.sports_ground": "Sports Ground / Activities",
+        "catOpt.house_swap": "House Swap / Apartment for a Limited Time",
+        "catOpt.others": "Others",
 
         // Top 10 Services Dropdown
         "srvOpt.all": "All services (Top 10)",

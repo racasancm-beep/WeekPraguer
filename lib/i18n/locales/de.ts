@@ -176,6 +176,10 @@ export const de: Record<string, string> = {
         "catOpt.yoga": "Yoga & Meditation",
         "catOpt.fotografia": "Fotografie & Produktion",
         "catOpt.taller": "Workshops & Kurse",
+        "catOpt.hotel": "Hotel",
+        "catOpt.sports_ground": "Sportplatz / Aktivitäten",
+        "catOpt.house_swap": "Haustausch / Wohnung auf Zeit",
+        "catOpt.others": "Sonstiges",
 
         // Top 10 Services Dropdown
         "srvOpt.all": "Alle Dienstleistungen (Top 10)",

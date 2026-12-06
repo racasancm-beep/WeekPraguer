@@ -88,7 +88,11 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
                 eventos: ["evenimente", "petrecere", "party"],
                 yoga: ["pilates", "relaxare", "meditatie"],
                 fotografia: ["foto", "sedinta", "shooting"],
-                taller: ["workshop", "creativ", "curs"]
+                taller: ["workshop", "creativ", "curs"],
+                hotel: ["hotel", "cazare", "camera", "suite", "resort"],
+                sports_ground: ["teren", "sport", "fotbal", "tenis", "baschet", "activitati", "ground"],
+                house_swap: ["apartament", "apartment", "casa", "house", "swap", "schimb", "locuinta", "termen limitat"],
+                others: ["altele", "other", "others", "altul"],
             };
 
             const keywords = spaceKeywords[category.toLowerCase()];

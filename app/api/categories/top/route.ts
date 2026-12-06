@@ -69,6 +69,18 @@ function normalizeSpaceCategory(raw: string): { id: string; rawCategory: string 
     const trimmed = raw.trim();
     const norm = stripDiacritics(trimmed.toLowerCase());
 
+    if (norm === "hotel" || norm.includes("hotel")) {
+        return { id: "hotel", rawCategory: trimmed };
+    }
+    if (norm === "sports_ground" || norm.includes("sports ground") || norm.includes("teren")) {
+        return { id: "sports_ground", rawCategory: trimmed };
+    }
+    if (norm === "house_swap" || norm.includes("house swap") || norm.includes("apartment") || norm.includes("apartament") || norm.includes("schimb")) {
+        return { id: "house_swap", rawCategory: trimmed };
+    }
+    if (norm === "others" || norm === "other" || norm === "altele") {
+        return { id: "others", rawCategory: trimmed };
+    }
     if (norm === "cocina" || norm.includes("kitchen") || norm.includes("bucatari")) {
         return { id: "cocina", rawCategory: trimmed };
     }

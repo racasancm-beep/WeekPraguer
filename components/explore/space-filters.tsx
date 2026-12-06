@@ -23,6 +23,10 @@ const SPACE_CATEGORY_KEYS = [
     { id: "yoga", key: "catOpt.yoga" },
     { id: "fotografía", key: "catOpt.fotografia" },
     { id: "taller", key: "catOpt.taller" },
+    { id: "hotel", key: "catOpt.hotel" },
+    { id: "sports_ground", key: "catOpt.sports_ground" },
+    { id: "house_swap", key: "catOpt.house_swap" },
+    { id: "others", key: "catOpt.others" },
 ];
 
 const TOP_SERVICES_KEYS = [

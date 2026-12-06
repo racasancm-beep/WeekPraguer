@@ -176,6 +176,10 @@ export const hu: Record<string, string> = {
         "catOpt.yoga": "Jóga és Meditáció",
         "catOpt.fotografia": "Fotózás és Produkció",
         "catOpt.taller": "Műhelyek és Kurzusok",
+        "catOpt.hotel": "Hotel / Szálloda",
+        "catOpt.sports_ground": "Sportpálya / Aktivitások",
+        "catOpt.house_swap": "Lakáscsere / Ideiglenes Apartman",
+        "catOpt.others": "Egyéb",
 
         // Top 10 Services Dropdown
         "srvOpt.all": "Minden szolgáltatás (Top 10)",

@@ -23,6 +23,10 @@ import {
     Shield,
     Palette,
     Users,
+    BedDouble,
+    Trophy,
+    Home,
+    LayoutGrid,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -106,6 +110,10 @@ export default function HomePage() {
         yoga: { labelKey: "catOpt.yoga", descKey: "cat.defaultDesc", icon: Heart },
         fotografia: { labelKey: "catOpt.fotografia", descKey: "cat.defaultDesc", icon: Camera },
         taller: { labelKey: "catOpt.taller", descKey: "cat.defaultDesc", icon: Palette },
+        hotel: { labelKey: "catOpt.hotel", descKey: "cat.defaultDesc", icon: BedDouble },
+        sports_ground: { labelKey: "catOpt.sports_ground", descKey: "cat.defaultDesc", icon: Trophy },
+        house_swap: { labelKey: "catOpt.house_swap", descKey: "cat.defaultDesc", icon: Home },
+        others: { labelKey: "catOpt.others", descKey: "cat.defaultDesc", icon: LayoutGrid },
     };
 
     const SERVICE_CAT_META: Record<string, { labelKey: string; descKey: string; icon: any }> = {

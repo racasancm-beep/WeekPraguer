@@ -662,6 +662,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                     <option value="yoga">{t("catOpt.yoga")}</option>
                                     <option value="fotografia">{t("catOpt.fotografia")}</option>
                                     <option value="taller">{t("catOpt.taller")}</option>
+                                    <option value="hotel">{t("catOpt.hotel")}</option>
+                                    <option value="sports_ground">{t("catOpt.sports_ground")}</option>
+                                    <option value="house_swap">{t("catOpt.house_swap")}</option>
+                                    <option value="others">{t("catOpt.others")}</option>
                                 </select>
                             </div>
 

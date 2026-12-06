@@ -176,6 +176,10 @@ export const ro: Record<string, string> = {
         "catOpt.yoga": "Yoga & Meditație",
         "catOpt.fotografia": "Fotografie & Producție",
         "catOpt.taller": "Ateliere & Cursuri",
+        "catOpt.hotel": "Hotel",
+        "catOpt.sports_ground": "Teren de Sport / Activități",
+        "catOpt.house_swap": "Schimb de Locuință / Apartament pe Termen Limitat",
+        "catOpt.others": "Altele",
 
         // Top 10 Services Dropdown
         "srvOpt.all": "Toate serviciile (Top 10)",
