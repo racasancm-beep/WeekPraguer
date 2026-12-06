@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useUnreadChat } from "@/lib/unread-chat-context";
+import { isChatMessageVisibleToUser } from "@/lib/chat-visibility";
 
 interface ConversationItem {
     id: string;
@@ -168,6 +169,9 @@ function MessagesContent() {
                 const data = await res.json();
                 setCurrentConversation(data.conversation);
                 setMessages(data.conversation.messages || []);
+                setConversations((prev) =>
+                    prev.map((c) => (c.id === selectedConvId ? { ...c, unreadCount: 0 } : c))
+                );
                 refreshUnreadCount();
             }
         } catch (e) {
@@ -500,16 +504,24 @@ function MessagesContent() {
 
                             {/* Messages Stream - Smoothly scrollable without clipping */}
                             <div ref={messagesContainerRef} className="flex-1 overflow-y-auto min-h-0 p-4 space-y-3.5 overscroll-contain">
-                                {messages.filter((msg) => !(currentConversation.space?.isService && msg.isAutomated)).length === 0 ? (
-                                    <div className="text-center py-12 text-gray-400 text-xs font-semibold">
-                                        {currentConversation.space?.isService
-                                            ? (t("chat.serviceChatEmpty") || "Canal direct de comunicare liberă pentru servicii. Scrie un mesaj mai jos!")
-                                            : "Niciun mesaj schimbat încă. Scrie primul mesaj mai jos!"}
-                                    </div>
-                                ) : (
-                                    messages
-                                        .filter((msg) => !(currentConversation.space?.isService && msg.isAutomated))
-                                        .map((msg) => {
+                                {(() => {
+                                    const visOpts = {
+                                        isOwner: Boolean(currentConversation.isUserOwner),
+                                        isCustomer: currentConversation.customerId === currentUserId,
+                                        isAdmin: role === "ADMIN",
+                                        isService: Boolean(currentConversation.space?.isService),
+                                    };
+                                    const visibleMessages = messages.filter((msg) => isChatMessageVisibleToUser(msg, visOpts));
+                                    if (visibleMessages.length === 0) {
+                                        return (
+                                            <div className="text-center py-12 text-gray-400 text-xs font-semibold">
+                                                {currentConversation.space?.isService
+                                                    ? (t("chat.serviceChatEmpty") || "Canal direct de comunicare liberă pentru servicii. Scrie un mesaj mai jos!")
+                                                    : "Niciun mesaj schimbat încă. Scrie primul mesaj mai jos!"}
+                                            </div>
+                                        );
+                                    }
+                                    return visibleMessages.map((msg) => {
                                         // Automated system reminder (24h or 12h)
                                         if (msg.isAutomated && (msg.automatedType === "REMINDER_24H" || msg.automatedType === "REMINDER_12H")) {
                                             return (
@@ -634,6 +646,20 @@ function MessagesContent() {
                                             );
                                         }
 
+                                        // Automated payment & cancellation-window notice (shown cleanly as AUTO)
+                                        if (msg.isAutomated && msg.automatedType === "PAYMENT_CONFIRMED") {
+                                            return (
+                                                <div key={msg.id} className="flex flex-col items-center my-3 w-full">
+                                                    <div className="max-w-md px-4 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold shadow-xs text-center">
+                                                        <span className="font-bold uppercase text-[10px] bg-amber-200 px-1.5 py-0.2 rounded mr-1.5">
+                                                            Auto
+                                                        </span>
+                                                        {msg.content}
+                                                    </div>
+                                                </div>
+                                            );
+                                        }
+
                                         // Fallback / Admin
                                         return (
                                             <div key={msg.id} className="flex flex-col items-center my-3 w-full">
@@ -645,8 +671,8 @@ function MessagesContent() {
                                                 </div>
                                             </div>
                                         );
-                                    })
-                                )}
+                                    });
+                                })()}
                             </div>
 
                             {/* Chat Input, Locked Gate, or Expired notice */}

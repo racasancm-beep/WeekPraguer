@@ -144,7 +144,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         automatedType: "REMINDER_24H",
                         content: messageText,
                         readByCustomer: false,
-                        readByOwner: false,
+                        readByOwner: true,
                     },
                 });
 
@@ -157,7 +157,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         automatedType: "OWNER_NOTIFICATION",
                         content: `🔔 [Notificare Proprietar]: Mesajul automat de 24h înainte de închiriere a fost trimis către clientul ${customerName}.`,
                         readByCustomer: true,
-                        readByOwner: false,
+                        readByOwner: true,
                     },
                 });
 
@@ -204,7 +204,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         automatedType: "REMINDER_12H",
                         content: messageText,
                         readByCustomer: false,
-                        readByOwner: false,
+                        readByOwner: true,
                     },
                 });
 
@@ -217,7 +217,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         automatedType: "OWNER_NOTIFICATION",
                         content: `🔔 [Notificare Proprietar]: Mesajul automat de 12h înainte de check-in a fost trimis către clientul ${customerName}.`,
                         readByCustomer: true,
-                        readByOwner: false,
+                        readByOwner: true,
                     },
                 });
 

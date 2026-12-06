@@ -103,8 +103,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                                 isAutomated: true,
                                 automatedType: "PAYMENT_CONFIRMED",
                                 content: `✅ Plată procesată (${paidAt}). Termenul de anulare pornește de la această dată și oră.`,
-                                readByCustomer: false,
-                                readByOwner: false,
+                                readByCustomer: true,
+                                readByOwner: true,
                             },
                         });
                     }

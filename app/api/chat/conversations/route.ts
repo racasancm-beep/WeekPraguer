@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { checkAndSendBookingReminders, isChatActive } from "@/lib/chat-reminders";
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
+import { isChatMessageVisibleToUser } from "@/lib/chat-visibility";
 
 export async function GET(req: Request) {
     try {
@@ -70,41 +71,70 @@ export async function GET(req: Request) {
                 },
                 messages: {
                     orderBy: { createdAt: "desc" },
-                    take: 1,
+                    take: 6,
                 },
             },
             orderBy: { lastMessageAt: "desc" },
         });
 
-        const mapped = conversations
-            .filter((conv) => {
-                if (userRole === "ADMIN") return true;
-                const eligibility = isBookingChatEligible({
-                    status: conv.booking?.status,
-                    paymentId: (conv.booking as any)?.paymentId,
-                    space: { isService: Boolean(conv.space?.isService) },
-                    transaction: (conv.booking as any)?.transaction,
-                });
-                return eligibility.eligible;
-            })
-            .map((conv) => {
+        const eligibleConvs = conversations.filter((conv) => {
+            if (userRole === "ADMIN") return true;
+            const eligibility = isBookingChatEligible({
+                status: conv.booking?.status,
+                paymentId: (conv.booking as any)?.paymentId,
+                space: { isService: Boolean(conv.space?.isService) },
+                transaction: (conv.booking as any)?.transaction,
+            });
+            return eligibility.eligible;
+        });
+
+        // Compute exact human-only unread counts across all eligible conversations in one query
+        const eligibleIds = eligibleConvs.map((c) => c.id);
+        const unreadMap = new Map<string, number>();
+        if (eligibleIds.length > 0 && activeUserId) {
+            const unreadRows = await prisma.chatMessage.findMany({
+                where: {
+                    conversationId: { in: eligibleIds },
+                    isAutomated: false,
+                    senderId: { not: null },
+                    NOT: { senderId: activeUserId },
+                    OR: [
+                        { conversation: { ownerId: activeUserId }, readByOwner: false },
+                        { conversation: { customerId: activeUserId }, readByCustomer: false },
+                    ],
+                },
+                select: { conversationId: true },
+            });
+            for (const row of unreadRows) {
+                unreadMap.set(row.conversationId, (unreadMap.get(row.conversationId) || 0) + 1);
+            }
+        }
+
+        const mapped = eligibleConvs.map((conv) => {
             const isService = Boolean(conv.space?.isService);
             const activeStatus = isChatActive(conv.booking.endTime, isService);
             const isUserOwner = conv.ownerId === activeUserId;
+            const isUserCustomer = conv.customerId === activeUserId;
+            const isAdmin = userRole === "ADMIN";
             const rawOtherParty = isUserOwner ? conv.customer : conv.owner;
-            const otherParty = userRole === "ADMIN"
+            const otherParty = isAdmin
                 ? rawOtherParty
                 : rawOtherParty
                 ? { id: rawOtherParty.id, name: rawOtherParty.name }
                 : null;
-            const validMessages = isService
-                ? conv.messages.filter((m) => !m.isAutomated)
-                : conv.messages;
 
-            const unreadCount = conv.messages.filter((m) => {
-                if (m.senderId === activeUserId) return false;
-                return isUserOwner ? !m.readByOwner : !m.readByCustomer;
-            }).length;
+            const visibleMessages = conv.messages.filter((m) =>
+                isChatMessageVisibleToUser(m, {
+                    isOwner: isUserOwner,
+                    isCustomer: isUserCustomer,
+                    isAdmin,
+                    isService,
+                })
+            );
+            const latestHumanMessage = visibleMessages.find((m) => !m.isAutomated) || null;
+            // Owners only see real customer/owner messages in sidebar preview (no automated notifications)
+            const lastMessage =
+                isUserOwner && !isAdmin ? latestHumanMessage : (latestHumanMessage || visibleMessages[0] || null);
 
             return {
                 id: conv.id,
@@ -113,10 +143,10 @@ export async function GET(req: Request) {
                 booking: conv.booking,
                 otherParty,
                 isUserOwner,
-                lastMessage: validMessages[0] || null,
+                lastMessage,
                 activeStatus,
                 status: activeStatus.isExpired ? "CLOSED" : conv.status,
-                unreadCount,
+                unreadCount: unreadMap.get(conv.id) || 0,
             };
         });
 

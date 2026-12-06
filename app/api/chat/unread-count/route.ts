@@ -18,27 +18,22 @@ export async function GET() {
             return NextResponse.json({ unreadCount: 0, conversationCounts: {} });
         }
 
-        // Count unread messages for this user:
-        // 1. User is owner of the conversation and message is not read by owner (and message is not sent by this user)
-        // 2. User is customer of the conversation and message is not read by customer (and message is not sent by this user)
+        // Count ONLY real human unread messages sent by the other party (automated notices never flag as pending):
+        // 1. User is owner of the conversation and customer message is not read by owner
+        // 2. User is customer of the conversation and owner message is not read by customer
         const unreadMessages = await prisma.chatMessage.findMany({
             where: {
+                isAutomated: false,
+                senderId: { not: null },
+                NOT: { senderId: activeUserId },
                 OR: [
                     {
                         conversation: { ownerId: activeUserId },
                         readByOwner: false,
-                        OR: [
-                            { senderId: null },
-                            { senderId: { not: activeUserId } },
-                        ],
                     },
                     {
                         conversation: { customerId: activeUserId },
                         readByCustomer: false,
-                        OR: [
-                            { senderId: null },
-                            { senderId: { not: activeUserId } },
-                        ],
                     },
                 ],
             },

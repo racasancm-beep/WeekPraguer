@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { checkAndSendBookingReminders, isChatActive } from "@/lib/chat-reminders";
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
+import { isChatMessageVisibleToUser } from "@/lib/chat-visibility";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -92,13 +93,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             checkAndSendBookingReminders(conversation.bookingId).catch((e) => console.error("Reminder check error:", e));
         }
 
-        // Mark messages as read
+        // Mark messages as read independently for both roles (handles self-booked tests too)
         if (isOwner) {
             await prisma.chatMessage.updateMany({
                 where: { conversationId: id, readByOwner: false },
                 data: { readByOwner: true },
             });
-        } else if (isCustomer) {
+        }
+        if (isCustomer) {
             await prisma.chatMessage.updateMany({
                 where: { conversationId: id, readByCustomer: false },
                 data: { readByCustomer: true },
@@ -114,17 +116,23 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             transaction: conversation.booking.transaction,
         });
 
-        // For services, ensure all automated messages are removed so communication is strictly free between profiles
-        const filteredMessages = (isService
-            ? conversation.messages.filter((m) => !m.isAutomated)
-            : conversation.messages
-        ).map((m) => {
-            if (isAdmin || m.senderId === activeUserId) return m;
-            return {
-                ...m,
-                sender: m.sender ? { id: m.sender.id, name: m.sender.name } : null,
-            };
-        });
+        // Filter automated/service messages by role visibility and redact peer email for non-admins
+        const filteredMessages = conversation.messages
+            .filter((m) =>
+                isChatMessageVisibleToUser(m, {
+                    isOwner,
+                    isCustomer,
+                    isAdmin,
+                    isService,
+                })
+            )
+            .map((m) => {
+                if (isAdmin || m.senderId === activeUserId) return m;
+                return {
+                    ...m,
+                    sender: m.sender ? { id: m.sender.id, name: m.sender.name } : null,
+                };
+            });
 
         const sanitizeParty = (party: { id: string; name: string | null; email: string } | null, keepEmail: boolean) =>
             !party ? null : keepEmail ? party : { id: party.id, name: party.name };
