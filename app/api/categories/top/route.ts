@@ -17,6 +17,8 @@ export interface TopCitySpaceItem {
     city: string;
     district: string | null;
     category: string | null;
+    isService: boolean;
+    serviceCategory: string | null;
     hourlyRate: number;
     customerHourlyRate: number;
     photoUrl: string | null;
@@ -217,8 +219,9 @@ export async function GET() {
             if (!item.isService) {
                 totalActiveSpaces += 1;
             }
-            if (!item.isService && item.city && item.city.trim()) {
+            if (item.city && item.city.trim()) {
                 const { key, name } = normalizeCityDisplay(item.city);
+                const isService = Boolean(item.isService);
                 const validBookings = item.bookings.filter((b) => b.accessCode !== "OWNER_BLOCK");
                 const confirmedBookingsCount = validBookings.filter(
                     (b) => b.status === "CONFIRMED" || b.status === "COMPLETED"
@@ -236,8 +239,10 @@ export async function GET() {
                         city: name,
                         district: item.district,
                         category: item.category,
+                        isService,
+                        serviceCategory: item.serviceCategory || null,
                         hourlyRate: item.hourlyRate,
-                        customerHourlyRate: calculateSpaceCustomerPrice(item.hourlyRate, false),
+                        customerHourlyRate: calculateSpaceCustomerPrice(item.hourlyRate, isService),
                         photoUrl: item.photos[0]?.url ?? null,
                         bookingsCount: confirmedBookingsCount > 0 ? confirmedBookingsCount : totalBookingsCount,
                         avgRating,
@@ -303,18 +308,26 @@ export async function GET() {
                 count: cityGroup.count,
                 spaces: cityGroup.items
                     .sort((a, b) => {
-                        if (b.confirmedBookingsCount !== a.confirmedBookingsCount) {
-                            return b.confirmedBookingsCount - a.confirmedBookingsCount;
-                        }
-                        if (b.totalBookingsCount !== a.totalBookingsCount) {
-                            return b.totalBookingsCount - a.totalBookingsCount;
+                        const scoreA =
+                            (a.item.avgRating ?? 3) * 1.5 +
+                            Math.min(a.confirmedBookingsCount, 10) * 0.6 +
+                            Math.min(a.totalBookingsCount, 10) * 0.2;
+                        const scoreB =
+                            (b.item.avgRating ?? 3) * 1.5 +
+                            Math.min(b.confirmedBookingsCount, 10) * 0.6 +
+                            Math.min(b.totalBookingsCount, 10) * 0.2;
+                        if (Math.abs(scoreB - scoreA) > 0.001) {
+                            return scoreB - scoreA;
                         }
                         const ratingA = a.item.avgRating ?? 0;
                         const ratingB = b.item.avgRating ?? 0;
                         if (ratingB !== ratingA) return ratingB - ratingA;
+                        if (b.confirmedBookingsCount !== a.confirmedBookingsCount) {
+                            return b.confirmedBookingsCount - a.confirmedBookingsCount;
+                        }
                         return b.createdAtMs - a.createdAtMs;
                     })
-                    .slice(0, 4)
+                    .slice(0, 5)
                     .map((entry) => entry.item),
             }));
 

@@ -521,10 +521,10 @@ export function AnytimeCitiesShowcase({
                     </div>
                 )}
 
-                {/* Top Rented Spaces Grid for the Selected City (up to 4 cards) */}
+                {/* Top Rated & Top Rented Spaces & Services Grid for the Selected City (max 5 cards) */}
                 {loading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-                        {[0, 1, 2, 3].map((idx) => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+                        {[0, 1, 2, 3, 4].map((idx) => (
                             <div key={idx} className="animate-pulse">
                                 <div className="aspect-[16/10] w-full rounded-2xl bg-[#E2E8F0] mb-3" />
                                 <div className="h-3 w-20 bg-gray-200 rounded mb-2" />
@@ -537,7 +537,8 @@ export function AnytimeCitiesShowcase({
                 ) : spaces.length > 0 ? (
                     <div
                         key={activeCity?.name || "spaces"}
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 animate-in fade-in duration-300"
+                        data-city-showcase-grid="true"
+                        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5 animate-in fade-in duration-300"
                     >
                         {spaces.map((space, idx) => {
                             const ratingValue = space.avgRating ?? 5;
@@ -582,30 +583,17 @@ export function AnytimeCitiesShowcase({
                                         )}
                                     </div>
 
-                                    {/* Rating Stars + Category Row */}
-                                    <div className="flex items-center justify-between gap-2 mb-1">
-                                        <div className="flex items-center gap-0.5 text-[#111827]">
-                                            {[0, 1, 2, 3, 4].map((starIdx) => (
-                                                <Star
-                                                    key={starIdx}
-                                                    className={`w-3 h-3 ${
-                                                        starIdx < filledStars
-                                                            ? "fill-[#111827] text-[#111827]"
-                                                            : "fill-gray-200 text-gray-200"
-                                                    }`}
-                                                />
-                                            ))}
-                                            {space.avgRating !== null && (
-                                                <span className="ml-1 text-[11px] font-bold text-gray-600">
-                                                    {space.avgRating.toFixed(1)}
-                                                </span>
-                                            )}
-                                        </div>
-                                        {space.category && (
+                                    {/* Listing Type / Category Row */}
+                                    <div className="flex items-center justify-between gap-2 mb-1 min-h-[18px]">
+                                        {space.isService ? (
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold uppercase tracking-wide truncate">
+                                                ★ {space.serviceCategory || t("filters.modeServices") || "Service"}
+                                            </span>
+                                        ) : space.category ? (
                                             <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--role-accent)] truncate role-transition">
                                                 {translateCategory(space.category)}
                                             </span>
-                                        )}
+                                        ) : null}
                                     </div>
 
                                     {/* Listing Name */}
