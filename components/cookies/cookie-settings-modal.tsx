@@ -190,13 +190,13 @@ export function CookieSettingsModal() {
                                                 {copy.policyVersionLabel}: v{consentVersion}
                                             </span>
                                             <div className="flex flex-wrap items-center gap-3">
-                                                <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#1a73e8] hover:underline">
+                                                <Link href="/privacy" target="_blank" rel="noopener" className="text-[#1a73e8] hover:underline">
                                                     {copy.footerPrivacy}
                                                 </Link>
-                                                <Link href="/cookies" target="_blank" rel="noopener noreferrer" className="text-[#1a73e8] hover:underline">
+                                                <Link href="/cookies" target="_blank" rel="noopener" className="text-[#1a73e8] hover:underline">
                                                     {copy.footerCookiePolicy}
                                                 </Link>
-                                                <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#1a73e8] hover:underline">
+                                                <Link href="/terms" target="_blank" rel="noopener" className="text-[#1a73e8] hover:underline">
                                                     {copy.footerTerms}
                                                 </Link>
                                                 <a href="mailto:dpo@MyGenie.com" className="text-[#1a73e8] hover:underline">
