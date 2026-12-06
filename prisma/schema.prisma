@@ -373,12 +373,15 @@ model PageView {
   userId     String?
   userRole   String?
   deviceType String?  // "desktop" | "mobile" | "tablet"
+  ipAddress  String?
+  location   String?
   userAgent  String?
   createdAt  DateTime @default(now())
 
   @@index([createdAt])
   @@index([path])
   @@index([visitorId])
+  @@index([deviceType])
   @@map("page_views")
 }
 

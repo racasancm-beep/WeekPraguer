@@ -7,6 +7,7 @@ import {
     isConsentCurrent,
     parseConsentCookieValue,
 } from "@/lib/cookie-consent";
+import { extractClientIp, resolveClientLocation } from "@/lib/ip-geo";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,8 @@ export async function POST(req: NextRequest) {
         const referrer = normalizeReferrer(body?.referrer, hostHeader);
         const userAgent = (req.headers.get("user-agent") || "unknown").slice(0, 512);
         const deviceType = detectDeviceType(userAgent);
+        const ipAddress = extractClientIp(req);
+        const location = await resolveClientLocation(req, ipAddress);
         const visitorId =
             (typeof body?.visitorId === "string" && body.visitorId.trim()
                 ? body.visitorId.trim()
@@ -96,6 +99,8 @@ export async function POST(req: NextRequest) {
                 userId,
                 userRole,
                 deviceType,
+                ipAddress,
+                location,
                 userAgent,
             },
         });

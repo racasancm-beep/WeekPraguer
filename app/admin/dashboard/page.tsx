@@ -34,6 +34,7 @@ import {
     Check,
     Sparkles,
     Globe,
+    MapPin,
     Monitor,
     Smartphone,
     Tablet
@@ -192,6 +193,11 @@ interface AdminData {
             mobile: number;
             tablet: number;
         };
+        deviceTrafficDetails?: {
+            desktop: { ip: string; location: string; views: number; uniqueVisitors: number; lastSeen: string }[];
+            mobile: { ip: string; location: string; views: number; uniqueVisitors: number; lastSeen: string }[];
+            tablet: { ip: string; location: string; views: number; uniqueVisitors: number; lastSeen: string }[];
+        };
         ga4Configured: boolean;
         ga4MeasurementId: string | null;
     };
@@ -212,6 +218,7 @@ export default function AdminDashboard() {
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null);
+    const [selectedTrafficDevice, setSelectedTrafficDevice] = useState<"all" | "desktop" | "mobile" | "tablet">("all");
     const { t } = useLanguage();
 
     // Public inquiries & reports state (Visible ONLY to Admin)
@@ -1367,31 +1374,132 @@ export default function AdminDashboard() {
                                 </div>
                             </div>
 
-                            <div className="space-y-2 pt-2 border-t border-gray-200">
+                            <div className="space-y-3 pt-2 border-t border-gray-200">
                                 <h3 className="text-xs font-black uppercase tracking-wider text-gray-700">
                                     {t("admin.traffic.devices") || "Device Breakdown"}
                                 </h3>
                                 <div className="grid grid-cols-3 gap-2.5 text-xs">
-                                    <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
-                                        <Monitor className="w-4 h-4 text-[#0F5C66]" />
-                                        <div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedTrafficDevice((prev) => (prev === "desktop" ? "all" : "desktop"))}
+                                        className={`p-2.5 rounded-xl bg-white border flex items-center gap-2 text-left transition-all cursor-pointer ${
+                                            selectedTrafficDevice === "desktop"
+                                                ? "border-[#0F5C66] ring-2 ring-[#0F5C66]/20 shadow-xs"
+                                                : "border-gray-200 hover:border-gray-300"
+                                        }`}
+                                    >
+                                        <Monitor className="w-4 h-4 text-[#0F5C66] shrink-0" />
+                                        <div className="min-w-0">
                                             <p className="text-[10px] text-gray-400 font-bold uppercase">Desktop</p>
                                             <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.desktop ?? 0}</p>
                                         </div>
-                                    </div>
-                                    <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
-                                        <Smartphone className="w-4 h-4 text-[#1E3A8A]" />
-                                        <div>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedTrafficDevice((prev) => (prev === "mobile" ? "all" : "mobile"))}
+                                        className={`p-2.5 rounded-xl bg-white border flex items-center gap-2 text-left transition-all cursor-pointer ${
+                                            selectedTrafficDevice === "mobile"
+                                                ? "border-[#1E3A8A] ring-2 ring-[#1E3A8A]/20 shadow-xs"
+                                                : "border-gray-200 hover:border-gray-300"
+                                        }`}
+                                    >
+                                        <Smartphone className="w-4 h-4 text-[#1E3A8A] shrink-0" />
+                                        <div className="min-w-0">
                                             <p className="text-[10px] text-gray-400 font-bold uppercase">Mobile</p>
                                             <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.mobile ?? 0}</p>
                                         </div>
-                                    </div>
-                                    <div className="p-2.5 rounded-xl bg-white border border-gray-200 flex items-center gap-2">
-                                        <Tablet className="w-4 h-4 text-[#1F6E58]" />
-                                        <div>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedTrafficDevice((prev) => (prev === "tablet" ? "all" : "tablet"))}
+                                        className={`p-2.5 rounded-xl bg-white border flex items-center gap-2 text-left transition-all cursor-pointer ${
+                                            selectedTrafficDevice === "tablet"
+                                                ? "border-[#1F6E58] ring-2 ring-[#1F6E58]/20 shadow-xs"
+                                                : "border-gray-200 hover:border-gray-300"
+                                        }`}
+                                    >
+                                        <Tablet className="w-4 h-4 text-[#1F6E58] shrink-0" />
+                                        <div className="min-w-0">
                                             <p className="text-[10px] text-gray-400 font-bold uppercase">Tablet</p>
                                             <p className="font-black text-gray-900">{data.siteTraffic?.deviceBreakdown?.tablet ?? 0}</p>
                                         </div>
+                                    </button>
+                                </div>
+
+                                {/* IP & Location Breakdown per Device */}
+                                <div data-device-ip-breakdown="true" className="pt-2 border-t border-gray-200/80 space-y-2.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <p className="text-[11px] font-black uppercase tracking-wider text-gray-600">
+                                            {t("admin.traffic.ipLocationByDevice") || "IP & Location by Device"}
+                                        </p>
+                                        {selectedTrafficDevice !== "all" && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedTrafficDevice("all")}
+                                                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-colors"
+                                            >
+                                                {t("admin.traffic.allDevices") || "All"}
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="max-h-[260px] overflow-y-auto space-y-2.5 pr-1">
+                                        {(
+                                            [
+                                                { key: "desktop" as const, label: "Desktop", Icon: Monitor, accent: "text-[#0F5C66]" },
+                                                { key: "mobile" as const, label: "Mobile", Icon: Smartphone, accent: "text-[#1E3A8A]" },
+                                                { key: "tablet" as const, label: "Tablet", Icon: Tablet, accent: "text-[#1F6E58]" },
+                                            ]
+                                        )
+                                            .filter((grp) => {
+                                                if (selectedTrafficDevice !== "all") return selectedTrafficDevice === grp.key;
+                                                const list = data.siteTraffic?.deviceTrafficDetails?.[grp.key] || [];
+                                                return list.length > 0;
+                                            })
+                                            .map((grp) => {
+                                                const rows = data.siteTraffic?.deviceTrafficDetails?.[grp.key] || [];
+                                                return (
+                                                    <div key={grp.key} className="rounded-xl bg-white border border-gray-200 p-2.5 space-y-1.5">
+                                                        <div className="flex items-center justify-between">
+                                                            <div className="flex items-center gap-1.5">
+                                                                <grp.Icon className={`w-3.5 h-3.5 ${grp.accent}`} />
+                                                                <span className="text-[11px] font-black uppercase tracking-wide text-gray-800">
+                                                                    {grp.label}
+                                                                </span>
+                                                            </div>
+                                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                                                {rows.length} {rows.length === 1 ? "IP" : "IPs"}
+                                                            </span>
+                                                        </div>
+                                                        {rows.length === 0 ? (
+                                                            <p className="text-[11px] text-gray-400 italic py-1">
+                                                                {t("admin.traffic.noDeviceTraffic") || "No traffic recorded for this device."}
+                                                            </p>
+                                                        ) : (
+                                                            <div className="space-y-1">
+                                                                {rows.map((entry) => (
+                                                                    <div
+                                                                        key={`${grp.key}-${entry.ip}-${entry.location}`}
+                                                                        className="flex flex-wrap items-center justify-between gap-2 text-xs py-1 border-t border-gray-100 first:border-t-0"
+                                                                    >
+                                                                        <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                                                            <span className="font-mono text-[11px] font-bold text-[#111827] bg-slate-100 px-2 py-0.5 rounded-md">
+                                                                                {entry.ip}
+                                                                            </span>
+                                                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-600 truncate max-w-[200px]">
+                                                                                <MapPin className="w-3 h-3 text-[#0F5C66] shrink-0" />
+                                                                                <span className="truncate">{entry.location}</span>
+                                                                            </span>
+                                                                        </div>
+                                                                        <span className="text-[11px] font-black text-[#0F5C66] shrink-0">
+                                                                            {entry.views} {t("admin.traffic.viewsShort") || "views"}
+                                                                        </span>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
                                     </div>
                                 </div>
                             </div>

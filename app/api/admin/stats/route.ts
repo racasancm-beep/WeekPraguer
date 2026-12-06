@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { startOfMonth, endOfMonth, startOfDay, subDays, format, addMonths } from "date-fns";
 import { getBookingBreakdown } from "@/lib/pricing";
 import { calculateGenieLevel } from "@/lib/referral-utils";
+import { isPrivateOrLocalIp, lookupIpLocation, normalizeIpAddress } from "@/lib/ip-geo";
 
 export async function GET() {
     const session = await getServerSession(authOptions);
@@ -17,8 +18,8 @@ export async function GET() {
         const now = new Date();
         const thirtyDaysAgo = subDays(startOfDay(now), 29);
 
-        // Fetch all users, spaces, bookings, referrals, and page view metrics in parallel
-        const [users, allSpaces, allBookings, allReferrals, totalPageViews, recentPageViews] = await Promise.all([
+        // Fetch all users, spaces, bookings, referrals, consent IP fallbacks, and page view metrics in parallel
+        const [users, allSpaces, allBookings, allReferrals, totalPageViews, recentPageViews, consentIpLogs] = await Promise.all([
             (prisma as any).user.findMany({
                 orderBy: { createdAt: "desc" }
             }),
@@ -34,6 +35,17 @@ export async function GET() {
             (prisma as any).pageView.count(),
             (prisma as any).pageView.findMany({
                 where: { createdAt: { gte: thirtyDaysAgo } },
+                orderBy: { createdAt: "desc" },
+            }),
+            (prisma as any).cookieConsentLog.findMany({
+                where: {
+                    visitorId: { not: null },
+                    ipAddress: { not: null },
+                },
+                select: {
+                    visitorId: true,
+                    ipAddress: true,
+                },
                 orderBy: { createdAt: "desc" },
             }),
         ]);
@@ -305,9 +317,51 @@ export async function GET() {
             };
         });
 
+        const visitorIpFallbackMap = new Map<string, string>();
+        for (const log of consentIpLogs) {
+            if (!log?.visitorId || visitorIpFallbackMap.has(log.visitorId)) continue;
+            const normIp = normalizeIpAddress(log.ipAddress);
+            if (normIp !== "unknown") {
+                visitorIpFallbackMap.set(log.visitorId, normIp);
+            }
+        }
+
+        const resolveEffectiveIp = (pv: any): string => {
+            const direct = normalizeIpAddress(pv.ipAddress);
+            if (direct !== "unknown") return direct;
+            if (pv.visitorId && visitorIpFallbackMap.has(pv.visitorId)) {
+                return visitorIpFallbackMap.get(pv.visitorId)!;
+            }
+            return "unknown";
+        };
+
+        // Resolve missing locations for up to 15 unique public IPs in parallel
+        const ipsNeedingLookup: string[] = [];
+        const seenLookupIps = new Set<string>();
+        for (const pv of recentPageViews) {
+            if (pv.location && String(pv.location).trim()) continue;
+            const effIp = resolveEffectiveIp(pv);
+            if (effIp !== "unknown" && !isPrivateOrLocalIp(effIp) && !seenLookupIps.has(effIp)) {
+                seenLookupIps.add(effIp);
+                ipsNeedingLookup.push(effIp);
+                if (ipsNeedingLookup.length >= 15) break;
+            }
+        }
+        const resolvedIpLocations = new Map<string, string>(
+            await Promise.all(
+                ipsNeedingLookup.map(async (ip): Promise<[string, string]> => [ip, await lookupIpLocation(ip)])
+            )
+        );
+
         const pageMap = new Map<string, { views: number; visitors: Set<string> }>();
         const referrerMap = new Map<string, number>();
         const deviceBreakdown = { desktop: 0, mobile: 0, tablet: 0 };
+        type DeviceAgg = { ip: string; location: string; views: number; visitors: Set<string>; lastSeen: number };
+        const deviceIpMap: Record<"desktop" | "mobile" | "tablet", Map<string, DeviceAgg>> = {
+            desktop: new Map(),
+            mobile: new Map(),
+            tablet: new Map(),
+        };
 
         for (const pv of recentPageViews) {
             const p = pv.path || "/";
@@ -316,15 +370,66 @@ export async function GET() {
             }
             const pEntry = pageMap.get(p)!;
             pEntry.views += 1;
-            pEntry.visitors.add(visitorKey(pv));
+            const vKey = visitorKey(pv);
+            pEntry.visitors.add(vKey);
 
             const src = pv.referrer || "Direct";
             referrerMap.set(src, (referrerMap.get(src) || 0) + 1);
 
-            if (pv.deviceType === "mobile") deviceBreakdown.mobile += 1;
-            else if (pv.deviceType === "tablet") deviceBreakdown.tablet += 1;
-            else deviceBreakdown.desktop += 1;
+            const devKey: "desktop" | "mobile" | "tablet" =
+                pv.deviceType === "mobile"
+                    ? "mobile"
+                    : pv.deviceType === "tablet"
+                    ? "tablet"
+                    : "desktop";
+            deviceBreakdown[devKey] += 1;
+
+            const effIp = resolveEffectiveIp(pv);
+            const directLoc = pv.location && String(pv.location).trim();
+            const effLoc =
+                directLoc ||
+                (effIp === "unknown"
+                    ? "Unknown"
+                    : isPrivateOrLocalIp(effIp)
+                    ? "Local / Dev"
+                    : resolvedIpLocations.get(effIp) || "Unknown");
+
+            const groupKey = `${effIp}::${effLoc}`;
+            const mapForDev = deviceIpMap[devKey];
+            const createdMs = new Date(pv.createdAt).getTime();
+            const existing = mapForDev.get(groupKey);
+            if (!existing) {
+                mapForDev.set(groupKey, {
+                    ip: effIp,
+                    location: effLoc,
+                    views: 1,
+                    visitors: new Set([vKey]),
+                    lastSeen: createdMs,
+                });
+            } else {
+                existing.views += 1;
+                existing.visitors.add(vKey);
+                if (createdMs > existing.lastSeen) existing.lastSeen = createdMs;
+            }
         }
+
+        const buildDeviceList = (devMap: Map<string, DeviceAgg>) =>
+            Array.from(devMap.values())
+                .map((entry) => ({
+                    ip: entry.ip,
+                    location: entry.location,
+                    views: entry.views,
+                    uniqueVisitors: entry.visitors.size,
+                    lastSeen: new Date(entry.lastSeen).toISOString(),
+                }))
+                .sort((a, b) => b.views - a.views || (a.lastSeen < b.lastSeen ? 1 : -1))
+                .slice(0, 20);
+
+        const deviceTrafficDetails = {
+            desktop: buildDeviceList(deviceIpMap.desktop),
+            mobile: buildDeviceList(deviceIpMap.mobile),
+            tablet: buildDeviceList(deviceIpMap.tablet),
+        };
 
         const topPages = Array.from(pageMap.entries())
             .map(([p, info]) => ({
@@ -376,6 +481,7 @@ export async function GET() {
                 topPages,
                 topReferrers,
                 deviceBreakdown,
+                deviceTrafficDetails,
                 ga4Configured: Boolean(ga4MeasurementId),
                 ga4MeasurementId,
             },
