@@ -813,6 +813,8 @@ export const de: Record<string, string> = {
         "owner.form.spaceName": "Name des Raums",
         "owner.form.description": "Beschreibung",
         "owner.form.location": "Standort",
+        "owner.form.locationMapHint": "Wählen Sie den genauen Standort Ihres Raums direkt auf der Karte (klicken oder Pin ziehen), und alle Felder — Stadt, Adresse, Bezirk / Viertel, Breiten- und Längengrad — werden automatisch ausgefüllt.",
+        "owner.form.cityAutocompletePlaceholder": "Erste Buchstaben der Stadt eingeben (z. B. Bukarest, Berlin, Wien)...",
         "owner.form.address": "Adresse",
         "owner.form.city": "Stadt",
         "owner.form.district": "Bezirk / Stadtteil",

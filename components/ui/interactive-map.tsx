@@ -109,7 +109,7 @@ export interface InteractiveMapProps {
     address?: string;
     showDirectionsLink?: boolean;
     spaces?: any[];
-    onLocationChange?: (lat: number, lng: number) => void;
+    onLocationChange?: (lat: number, lng: number, currentZoom?: number) => void;
 }
 
 function MapViewUpdater({
@@ -142,8 +142,9 @@ function MapClickHandler({
     onLocationChange,
 }: {
     enabled: boolean;
-    onLocationChange?: (lat: number, lng: number) => void;
+    onLocationChange?: (lat: number, lng: number, currentZoom?: number) => void;
 }) {
+    const map = useMap();
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -151,7 +152,11 @@ function MapClickHandler({
     useMapEvents({
         click(e) {
             if (onLocationChange) {
-                onLocationChange(Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6)));
+                onLocationChange(
+                    Number(e.latlng.lat.toFixed(6)),
+                    Number(e.latlng.lng.toFixed(6)),
+                    map.getZoom()
+                );
                 return;
             }
             if (!enabled) return;
@@ -483,9 +488,13 @@ export default function InteractiveMap({
                                 ? {
                                       dragend: (e) => {
                                           const pos = e.target.getLatLng();
+                                          const zoomNow = typeof e.target?._map?.getZoom === "function"
+                                              ? e.target._map.getZoom()
+                                              : undefined;
                                           onLocationChange(
                                               Number(pos.lat.toFixed(6)),
-                                              Number(pos.lng.toFixed(6))
+                                              Number(pos.lng.toFixed(6)),
+                                              zoomNow
                                           );
                                       },
                                   }

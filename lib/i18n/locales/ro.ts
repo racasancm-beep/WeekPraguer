@@ -813,6 +813,8 @@ export const ro: Record<string, string> = {
         "owner.form.spaceName": "Numele Spațiului",
         "owner.form.description": "Descriere",
         "owner.form.location": "Locație",
+        "owner.form.locationMapHint": "Alege locația exactă a spațiului direct pe hartă (click sau trage pin-ul) și toate câmpurile — Oraș, Adresă, Sector / Cartier, Latitudine și Longitudine — se vor completa automat.",
+        "owner.form.cityAutocompletePlaceholder": "Scrie primele litere ale localității (ex. București, Cluj, Brașov)...",
         "owner.form.address": "Adresă",
         "owner.form.city": "Oraș",
         "owner.form.district": "Sector / Cartier",

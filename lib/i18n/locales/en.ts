@@ -813,6 +813,8 @@ export const en: Record<string, string> = {
         "owner.form.spaceName": "Space Name",
         "owner.form.description": "Description",
         "owner.form.location": "Location",
+        "owner.form.locationMapHint": "Pick your space's exact location directly on the map (click or drag the pin) and all fields — City, Address, Sector / District, Latitude and Longitude — will be populated automatically.",
+        "owner.form.cityAutocompletePlaceholder": "Type the first letters of a city (e.g. Bucharest, Cluj, Budapest)...",
         "owner.form.address": "Address",
         "owner.form.city": "City",
         "owner.form.district": "District / Neighborhood",

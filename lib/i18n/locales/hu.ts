@@ -813,6 +813,8 @@ export const hu: Record<string, string> = {
         "owner.form.spaceName": "Helyszín Neve",
         "owner.form.description": "Leírás",
         "owner.form.location": "Elhelyezkedés",
+        "owner.form.locationMapHint": "Válaszd ki a helyszín pontos helyét közvetlenül a térképen (kattints vagy húzd a jelölőt), és minden mező — Város, Cím, Kerület / Negyed, Szélesség és Hosszúság — automatikusan kitöltődik.",
+        "owner.form.cityAutocompletePlaceholder": "Írd be a település első betűit (pl. Budapest, Kolozsvár, Bukarest)...",
         "owner.form.address": "Cím",
         "owner.form.city": "Város",
         "owner.form.district": "Kerület / Városrész",

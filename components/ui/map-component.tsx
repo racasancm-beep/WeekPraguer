@@ -24,7 +24,7 @@ interface MapComponentProps {
     address?: string;
     showDirectionsLink?: boolean;
     spaces?: any[];
-    onLocationChange?: (lat: number, lng: number) => void;
+    onLocationChange?: (lat: number, lng: number, currentZoom?: number) => void;
 }
 
 export default function MapComponent({
