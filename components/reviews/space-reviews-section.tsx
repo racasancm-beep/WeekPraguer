@@ -14,13 +14,13 @@ import {
     computeSpaceRatingSummary,
 } from "@/lib/review-utils";
 
-interface ReviewAuthor {
+export interface ReviewAuthor {
     id?: string;
     name?: string | null;
     image?: string | null;
 }
 
-interface ReviewEntry {
+export interface ReviewEntry {
     id: string;
     rating: number;
     accuracyRating?: number | null;
@@ -33,17 +33,24 @@ interface ReviewEntry {
     author?: ReviewAuthor | null;
 }
 
-interface ReviewEligibility {
+export interface ReviewEligibility {
     isLoggedIn: boolean;
     canReview: boolean;
     reason: "not_logged_in" | "is_owner" | "no_reservation" | "already_reviewed" | "eligible";
     eligibleBookingId: string | null;
 }
 
+export interface InitialSpaceReviewData {
+    summary: SpaceRatingSummary;
+    reviews: ReviewEntry[];
+    eligibility: ReviewEligibility;
+}
+
 interface SpaceReviewsSectionProps {
     spaceId: string;
     isService: boolean;
     initialSummary?: SpaceRatingSummary;
+    initialReviewData?: InitialSpaceReviewData;
     onSummaryChange?: (summary: SpaceRatingSummary) => void;
 }
 
@@ -69,20 +76,23 @@ export function SpaceReviewsSection({
     spaceId,
     isService,
     initialSummary,
+    initialReviewData,
     onSummaryChange,
 }: SpaceReviewsSectionProps) {
     const { t } = useLanguage();
     const [summary, setSummary] = useState<SpaceRatingSummary>(
-        initialSummary || computeSpaceRatingSummary(spaceId, [])
+        initialReviewData?.summary || initialSummary || computeSpaceRatingSummary(spaceId, [])
     );
-    const [reviews, setReviews] = useState<ReviewEntry[]>([]);
-    const [eligibility, setEligibility] = useState<ReviewEligibility>({
-        isLoggedIn: false,
-        canReview: false,
-        reason: "not_logged_in",
-        eligibleBookingId: null,
-    });
-    const [loading, setLoading] = useState(true);
+    const [reviews, setReviews] = useState<ReviewEntry[]>(initialReviewData?.reviews || []);
+    const [eligibility, setEligibility] = useState<ReviewEligibility>(
+        initialReviewData?.eligibility || {
+            isLoggedIn: false,
+            canReview: false,
+            reason: "not_logged_in",
+            eligibleBookingId: null,
+        }
+    );
+    const [loading, setLoading] = useState(!initialReviewData);
     const [submitting, setSubmitting] = useState(false);
 
     const [paramScores, setParamScores] = useState<Record<ReviewParameterKey, number>>({
@@ -96,6 +106,7 @@ export function SpaceReviewsSection({
 
     const onSummaryChangeRef = useRef(onSummaryChange);
     onSummaryChangeRef.current = onSummaryChange;
+    const hasInitialReviewDataRef = useRef(Boolean(initialReviewData));
 
     const fetchReviews = useCallback(async () => {
         try {
@@ -124,6 +135,10 @@ export function SpaceReviewsSection({
     }, [spaceId]);
 
     useEffect(() => {
+        if (hasInitialReviewDataRef.current) {
+            hasInitialReviewDataRef.current = false;
+            return;
+        }
         fetchReviews();
     }, [fetchReviews]);
 
