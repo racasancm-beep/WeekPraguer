@@ -10,6 +10,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { useSession } from "next-auth/react";
 import { ChevronDown, ChevronUp, Calendar, Sparkles, MapPin, Clock, Pencil, ExternalLink, Building2 } from "lucide-react";
 import { useRoleTheme } from "@/components/theme/role-theme-sync";
+import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 
 interface StatItem {
     name: string;
@@ -297,7 +298,12 @@ function EarningsPageContent() {
                             <Card key={space.id} className="rounded-2xl border border-[#E2E8F0] dark:border-gray-800 shadow-sm overflow-hidden hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
                                 <div className="h-36 bg-gray-100 dark:bg-gray-900 relative overflow-hidden">
                                     {space.photos?.[0]?.url ? (
-                                        <img src={space.photos[0].url} alt={space.name} className="w-full h-full object-cover" />
+                                        <OptimizedListingImage
+                                            src={space.photos[0].url}
+                                            alt={space.name}
+                                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                            className="object-cover"
+                                        />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center bg-[var(--role-accent-tint)] dark:bg-gray-800 text-[var(--role-accent)]">
                                             <Sparkles className="w-8 h-8 opacity-40" />

@@ -9,6 +9,7 @@ import { useSession } from "next-auth/react";
 import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import { formatReservationPeriod } from "@/lib/date-utils";
 import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakdown";
+import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 import { toast } from "sonner";
 import {
     Dialog,
@@ -202,12 +203,13 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
 
                         return (
                             <div key={space.id} className="group relative bg-white dark:bg-gray-800 border rounded-2xl overflow-hidden hover:shadow-lg transition-all flex flex-col">
-                                <div className="aspect-video w-full bg-gray-200 relative">
+                                <div className="aspect-video w-full bg-gray-200 relative overflow-hidden">
                                     {space.photos?.[0] ? (
-                                        <img
+                                        <OptimizedListingImage
                                             src={space.photos[0].url}
                                             alt={space.name}
-                                            className="w-full h-full object-cover"
+                                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                            className="object-cover"
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-gray-400">

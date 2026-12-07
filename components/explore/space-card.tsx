@@ -9,6 +9,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
+import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 
 interface SpaceCardProps {
     space: Space & {
@@ -38,12 +39,11 @@ export function SpaceCard({ space }: SpaceCardProps) {
         <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 border border-[#E2E8F0] hover:border-[var(--role-accent)]/50 rounded-2xl group bg-white role-transition">
             <Link href={`/spaces/${space.id}`} className="aspect-video w-full bg-gray-100 relative group overflow-hidden block">
                 {space.photos[0] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <OptimizedListingImage
                         src={space.photos[0].url}
                         alt={space.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        loading="lazy"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-400">

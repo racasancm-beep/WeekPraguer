@@ -4,6 +4,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from
 import Link from "next/link";
 import { Building2, Star, Sparkles, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 import type { TopCityItem } from "@/app/api/categories/top/route";
 
 interface AnytimeCitiesShowcaseProps {
@@ -557,11 +558,11 @@ export function AnytimeCitiesShowcase({
                                     {/* Card Image */}
                                     <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#F1F5F9] mb-3 shadow-sm border border-[#CBD5E1]/70 group-hover:shadow-lg transition-all duration-300">
                                         {space.photoUrl ? (
-                                            <img
+                                            <OptimizedListingImage
                                                 src={space.photoUrl}
                                                 alt={space.name}
-                                                loading="lazy"
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
+                                                className="object-cover group-hover:scale-105 transition-transform duration-500"
                                             />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#F1F5F9] to-[#E2E8F0] text-[var(--role-accent)]">

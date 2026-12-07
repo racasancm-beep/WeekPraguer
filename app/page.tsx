@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
     Sparkles,
@@ -174,10 +175,13 @@ export default function HomePage() {
             <main>
                 <section className="relative pt-36 sm:pt-44 lg:pt-48 pb-16 sm:pb-24 min-h-[520px] sm:min-h-[580px] lg:min-h-[640px] flex items-center overflow-hidden bg-[#111827]">
                     {/* Keep existing top main page space picture */}
-                    <img
+                    <Image
                         src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=85"
                         alt="MyGenie Exclusive Space"
-                        className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02]"
+                        fill
+                        priority
+                        sizes="100vw"
+                        className="object-cover object-center scale-[1.02]"
                     />
                     {/* Option 10 Obsidian scrim overlay */}
                     <div

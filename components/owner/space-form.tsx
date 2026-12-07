@@ -13,7 +13,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { Loader2, MapPin, Plus, X, KeyRound, ShieldCheck, MessageSquare, Sparkles, Clock, CheckCircle2 } from "lucide-react";
 import MapComponent from "@/components/ui/map-component";
+import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 import { AMENITIES_OPTIONS } from "@/lib/constants/amenities";
+import { compressImageFile } from "@/lib/image-compress";
 import {
     hydrateSpaceAmenitiesForForm,
     buildAmenitiesPayload,
@@ -280,6 +282,8 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
         initialData?.photos?.map((p: any) => (typeof p === "string" ? p : p.url)).filter(Boolean) || []
     );
     const [photoUrl, setPhotoUrl] = useState("");
+    const [uploadingPhotosCount, setUploadingPhotosCount] = useState(0);
+    const r2FallbackNotifiedRef = useRef(false);
     const geocodeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const stepTwoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const citySuggestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1684,19 +1688,67 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                         className="hidden"
                         accept="image/*"
                         multiple
-                        onChange={(e) => {
+                        onChange={async (e) => {
                             const files = Array.from(e.target.files || []);
-                            files.forEach(file => {
-                                const reader = new FileReader();
-                                reader.onloadend = () => {
-                                    setPhotos(prev => [...prev, reader.result as string]);
-                                };
-                                reader.readAsDataURL(file);
-                            });
+                            e.target.value = "";
+                            if (files.length === 0) return;
+
+                            setUploadingPhotosCount((c) => c + files.length);
+                            try {
+                                await Promise.all(
+                                    files.map(async (file) => {
+                                        try {
+                                            const compressed = await compressImageFile(file);
+                                            const formData = new FormData();
+                                            formData.append(
+                                                "file",
+                                                compressed.blob,
+                                                compressed.fileName
+                                            );
+                                            const res = await fetch("/api/uploads/space-photo", {
+                                                method: "POST",
+                                                body: formData,
+                                            });
+                                            const data = await res.json().catch(() => ({}));
+
+                                            if (res.ok && data?.url) {
+                                                setPhotos((prev) => [...prev, data.url]);
+                                                return;
+                                            }
+
+                                            if (
+                                                res.status === 503 &&
+                                                data?.code === "R2_NOT_CONFIGURED"
+                                            ) {
+                                                setPhotos((prev) => [...prev, compressed.dataUrl]);
+                                                if (!r2FallbackNotifiedRef.current) {
+                                                    r2FallbackNotifiedRef.current = true;
+                                                    toast.info(
+                                                        "Imaginea a fost comprimată automat. Conectează cheile Cloudflare R2 în .env pentru încărcare directă în CDN."
+                                                    );
+                                                }
+                                                return;
+                                            }
+
+                                            toast.error(
+                                                data?.message ||
+                                                    "Nu s-a putut încărca fotografia."
+                                            );
+                                        } catch {
+                                            toast.error("Eroare la procesarea fotografiei.");
+                                        } finally {
+                                            setUploadingPhotosCount((c) => Math.max(0, c - 1));
+                                        }
+                                    })
+                                );
+                            } catch {
+                                setUploadingPhotosCount(0);
+                            }
                         }}
                     />
                     <Button
                         type="button"
+                        disabled={uploadingPhotosCount > 0}
                         onClick={() => {
                             if (photoUrl) {
                                 addPhoto();
@@ -1707,17 +1759,35 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                         variant="secondary"
                         className="bg-[var(--role-accent-tint)] text-[var(--role-accent)] hover:bg-[var(--role-accent)] hover:text-white role-transition"
                     >
-                        <Plus className="w-4 h-4 mr-1" />
+                        {uploadingPhotosCount > 0 ? (
+                            <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                        ) : (
+                            <Plus className="w-4 h-4 mr-1" />
+                        )}
                         {photoUrl ? t("owner.form.add") : t("owner.form.browse")}
                     </Button>
                 </div>
+
+                {uploadingPhotosCount > 0 && (
+                    <div
+                        data-photo-uploading="true"
+                        className="mt-3 flex items-center gap-2 text-xs font-semibold text-[var(--role-accent)] bg-[var(--role-accent-tint)]/50 border border-[var(--role-accent-border)] rounded-xl px-3 py-2"
+                    >
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Se comprimă și se încarcă {uploadingPhotosCount} foto...</span>
+                    </div>
+                )}
 
                 {photos.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4">
                         {photos.map((url, i) => (
                             <div key={i} className="relative group aspect-video border border-[#CBD5E1] dark:border-gray-700 rounded-xl overflow-hidden shadow-sm">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={url} alt={`Preview ${i}`} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
+                                <OptimizedListingImage
+                                    src={url}
+                                    alt={`Preview ${i}`}
+                                    sizes="(max-width: 640px) 50vw, 33vw"
+                                    className="object-cover transition-transform duration-300 group-hover:scale-110"
+                                />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                     <button
                                         type="button"
@@ -1759,7 +1829,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                         {t("common.cancel")}
                     </Button>
                 )}
-                <Button type="submit" className="flex-1 h-12 text-lg bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading}>
+                <Button type="submit" className="flex-1 h-12 text-lg bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading || uploadingPhotosCount > 0}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {loading
                         ? isEditMode

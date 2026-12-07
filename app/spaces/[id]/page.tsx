@@ -31,6 +31,7 @@ import { expandBookingDateKeys, formatPrice } from "@/lib/utils";
 import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import MapComponent from "@/components/ui/map-component";
 import { SpaceForm } from "@/components/owner/space-form";
+import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { parseSpaceAmenitiesForDisplay } from "@/lib/amenities-utils";
 import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
@@ -677,8 +678,13 @@ export default function SpaceDetailsPage() {
                 {/* Photo Gallery */}
                 <div className="space-y-3 mb-10">
                     <div className="relative aspect-[16/9] md:aspect-[21/9] max-h-[500px] w-full bg-gray-900 rounded-3xl overflow-hidden shadow-xl">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={activePhoto} alt={space.name} className="w-full h-full object-cover" />
+                        <OptimizedListingImage
+                            src={activePhoto}
+                            alt={space.name}
+                            priority
+                            sizes="(max-width: 1280px) 100vw, 1200px"
+                            className="object-cover"
+                        />
 
                         {photos.length > 1 && (
                             <>
@@ -718,8 +724,12 @@ export default function SpaceDetailsPage() {
                                             : "border-transparent opacity-70 hover:opacity-100"
                                     }`}
                                 >
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={p.url} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
+                                    <OptimizedListingImage
+                                        src={p.url}
+                                        alt={`Photo ${idx + 1}`}
+                                        sizes="80px"
+                                        className="object-cover"
+                                    />
                                 </button>
                             ))}
                         </div>
