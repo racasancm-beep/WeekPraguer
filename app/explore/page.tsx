@@ -9,6 +9,8 @@ import React from "react";
 
 export const dynamic = 'force-dynamic';
 
+import { unstable_cache } from "next/cache";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 import { prisma } from "@/lib/prisma";
 
 async function getSpaces(searchParams: { [key: string]: string | string[] | undefined }) {
@@ -171,7 +173,6 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
     let spaces = await prisma.space.findMany({
         where,
         include: {
-            photos: true,
             reviews: {
                 select: {
                     rating: true,
@@ -205,6 +206,8 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
         }
     });
 
+    const photoMap = await fetchSafePhotosBySpaceIds(spaces.map((s) => s.id));
+
     const spacesWithHours = spaces.map(space => {
         const totalBookedHours = space.bookings.reduce((total, booking) => {
             const start = new Date(booking.startTime).getTime();
@@ -214,6 +217,7 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
         }, 0);
         return {
             ...space,
+            photos: photoMap.get(space.id) || [],
             totalBookedHours,
             ratingSummary: computeSpaceRatingSummary(space.id, space.reviews),
         };
@@ -230,71 +234,79 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
     return spacesWithHours;
 }
 
-async function getTopCities(isService: boolean): Promise<string[]> {
-    const spaces = await prisma.space.findMany({
-        where: { active: true, isService },
-        select: { city: true }
-    });
+const getTopCities = unstable_cache(
+    async (isService: boolean): Promise<string[]> => {
+        const spaces = await prisma.space.findMany({
+            where: { active: true, isService },
+            select: { city: true },
+        });
 
-    const displayMap: Record<string, string> = {
-        "bucuresti": "București",
-        "bucurești": "București",
-        "cluj": "Cluj-Napoca",
-        "cluj-napoca": "Cluj-Napoca",
-        "timisoara": "Timișoara",
-        "timișoara": "Timișoara",
-        "iasi": "Iași",
-        "iași": "Iași",
-        "brasov": "Brașov",
-        "brașov": "Brașov",
-        "constanta": "Constanța",
-        "constanța": "Constanța",
-        "craiova": "Craiova",
-        "sibiu": "Sibiu",
-        "oradea": "Oradea",
-        "galati": "Galați",
-        "galați": "Galați",
-        "prague": "Prague",
-        "praha": "Prague",
-        "berlin": "Berlin",
-        "corbeanca": "Corbeanca"
-    };
+        const displayMap: Record<string, string> = {
+            "bucuresti": "București",
+            "bucurești": "București",
+            "cluj": "Cluj-Napoca",
+            "cluj-napoca": "Cluj-Napoca",
+            "timisoara": "Timișoara",
+            "timișoara": "Timișoara",
+            "iasi": "Iași",
+            "iași": "Iași",
+            "brasov": "Brașov",
+            "brașov": "Brașov",
+            "constanta": "Constanța",
+            "constanța": "Constanța",
+            "craiova": "Craiova",
+            "sibiu": "Sibiu",
+            "oradea": "Oradea",
+            "galati": "Galați",
+            "galați": "Galați",
+            "prague": "Prague",
+            "praha": "Prague",
+            "berlin": "Berlin",
+            "corbeanca": "Corbeanca",
+        };
 
-    const counts: Record<string, { displayName: string; count: number }> = {};
-    for (const item of spaces) {
-        if (!item.city) continue;
-        const raw = item.city.trim();
-        if (!raw) continue;
-        const normKey = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        if (!counts[normKey]) {
-            const pretty = displayMap[raw.toLowerCase()] || displayMap[normKey] || (
-                raw.split(/[\s-]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ")
-            );
-            counts[normKey] = { displayName: pretty, count: 0 };
+        const counts: Record<string, { displayName: string; count: number }> = {};
+        for (const item of spaces) {
+            if (!item.city) continue;
+            const raw = item.city.trim();
+            if (!raw) continue;
+            const normKey = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (!counts[normKey]) {
+                const pretty = displayMap[raw.toLowerCase()] || displayMap[normKey] || (
+                    raw.split(/[\s-]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ")
+                );
+                counts[normKey] = { displayName: pretty, count: 0 };
+            }
+            counts[normKey].count++;
         }
-        counts[normKey].count++;
-    }
 
-    return Object.values(counts)
-        .sort((a, b) => b.count - a.count)
-        .map(c => c.displayName)
-        .slice(0, 5);
-}
+        return Object.values(counts)
+            .sort((a, b) => b.count - a.count)
+            .map(c => c.displayName)
+            .slice(0, 5);
+    },
+    ["explore-top-cities-v1"],
+    { revalidate: 60 }
+);
 
-async function getDynamicCategorizedAmenities() {
-    const activeSpaces = await prisma.space.findMany({
-        where: { active: true, isService: false },
-        select: {
-            amenitiesList: true,
-            hasWifi: true,
-            hasProjector: true,
-            hasKitchen: true,
-            hasAC: true,
-            hasParking: true,
-        },
-    });
-    return buildCategorizedAmenities(activeSpaces);
-}
+const getDynamicCategorizedAmenities = unstable_cache(
+    async () => {
+        const activeSpaces = await prisma.space.findMany({
+            where: { active: true, isService: false },
+            select: {
+                amenitiesList: true,
+                hasWifi: true,
+                hasProjector: true,
+                hasKitchen: true,
+                hasAC: true,
+                hasParking: true,
+            },
+        });
+        return buildCategorizedAmenities(activeSpaces);
+    },
+    ["explore-dynamic-amenities-v1"],
+    { revalidate: 60 }
+);
 
 export default async function ExploreSpacesPage({
     searchParams,

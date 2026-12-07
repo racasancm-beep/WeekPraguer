@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import { computeSpaceRatingSummary } from "@/lib/review-utils";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export interface TopCategoryItem {
     id: string;
@@ -178,11 +179,6 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
             district: true,
             hourlyRate: true,
             createdAt: true,
-            photos: {
-                take: 1,
-                orderBy: { createdAt: "asc" },
-                select: { url: true },
-            },
             reviews: {
                 select: {
                     rating: true,
@@ -205,6 +201,11 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
             },
         },
     });
+
+    const photoMap = await fetchSafePhotosBySpaceIds(
+        listings.map((l) => l.id),
+        { firstOnly: true }
+    );
 
     const spaceMap = new Map<string, TopCategoryItem>();
     const serviceMap = new Map<string, TopCategoryItem>();
@@ -253,7 +254,7 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
                     serviceCategory: item.serviceCategory || null,
                     hourlyRate: Number(item.hourlyRate),
                     customerHourlyRate: calculateSpaceCustomerPrice(Number(item.hourlyRate), isService),
-                    photoUrl: item.photos[0]?.url ?? null,
+                    photoUrl: photoMap.get(item.id)?.[0]?.url ?? null,
                     bookingsCount: confirmedBookingsCount > 0 ? confirmedBookingsCount : totalBookingsCount,
                     avgRating,
                     reviewsCount,
@@ -351,7 +352,7 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
 
 const getCachedTopCategoriesAndCities = unstable_cache(
     computeTopCategoriesAndCities,
-    ["top-categories-and-cities-v1"],
+    ["top-categories-and-cities-v3"],
     { revalidate: 30 }
 );
 

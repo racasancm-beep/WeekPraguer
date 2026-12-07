@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { computeSpaceRatingSummary } from "@/lib/review-utils";
+import { extractProxyPhotoId, fetchSafePhotosBySpaceIds, getSafePhotoUrl } from "@/lib/photo-url";
 
 const DEFAULT_OFFICE_PHOTO =
     "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
@@ -11,46 +12,48 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const { id } = await params;
 
     try {
-        const space = await prisma.space.findUnique({
-            where: { id },
-            include: {
-                photos: true,
-                owner: {
-                    select: {
-                        id: true,
-                        name: true,
-                        email: true,
+        const [space, photoMap] = await Promise.all([
+            prisma.space.findUnique({
+                where: { id },
+                include: {
+                    owner: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                        },
+                    },
+                    reviews: {
+                        select: {
+                            rating: true,
+                            accuracyRating: true,
+                            cleanlinessRating: true,
+                            communicationRating: true,
+                            locationRating: true,
+                            valueRating: true,
+                        },
+                    },
+                    bookings: {
+                        where: {
+                            status: { in: ["CONFIRMED", "PENDING", "COMPLETED"] },
+                        },
+                        orderBy: {
+                            startTime: "asc",
+                        },
+                        select: {
+                            id: true,
+                            startTime: true,
+                            endTime: true,
+                            isHourly: true,
+                            accessCode: true,
+                            status: true,
+                            totalPrice: true,
+                        },
                     },
                 },
-                reviews: {
-                    select: {
-                        rating: true,
-                        accuracyRating: true,
-                        cleanlinessRating: true,
-                        communicationRating: true,
-                        locationRating: true,
-                        valueRating: true,
-                    },
-                },
-                bookings: {
-                    where: {
-                        status: { in: ["CONFIRMED", "PENDING", "COMPLETED"] },
-                    },
-                    orderBy: {
-                        startTime: "asc",
-                    },
-                    select: {
-                        id: true,
-                        startTime: true,
-                        endTime: true,
-                        isHourly: true,
-                        accessCode: true,
-                        status: true,
-                        totalPrice: true,
-                    },
-                },
-            },
-        });
+            }),
+            fetchSafePhotosBySpaceIds([id]),
+        ]);
 
         if (!space) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -65,6 +68,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
         const sanitizedSpace = {
             ...space,
+            photos: (photoMap.get(space.id) || []).map((p) => ({
+                id: p.id,
+                spaceId: p.spaceId,
+                url: p.url,
+                createdAt: p.createdAt,
+            })),
             ratingSummary,
             owner: space.owner
                 ? {
@@ -103,6 +112,7 @@ async function handleUpdateSpace(req: Request, { params }: { params: Promise<{ i
             where: { id },
             include: {
                 owner: { select: { id: true, email: true } },
+                photos: { select: { id: true, url: true } },
             },
         });
 
@@ -164,10 +174,17 @@ async function handleUpdateSpace(req: Request, { params }: { params: Promise<{ i
             amenitiesListValue = body.amenitiesList;
         }
 
+        const existingPhotoById = new Map(existingSpace.photos.map((p) => [p.id, p.url]));
         const photoUrls: string[] | undefined = Array.isArray(body.photos)
             ? body.photos
                   .map((p: any) => (typeof p === "string" ? p.trim() : p?.url?.trim()))
                   .filter(Boolean)
+                  .map((url: string) => {
+                      const proxyId = extractProxyPhotoId(url);
+                      return proxyId && existingPhotoById.has(proxyId)
+                          ? existingPhotoById.get(proxyId)!
+                          : url;
+                  })
             : undefined;
 
         const updatedSpace = await prisma.space.update({
@@ -253,7 +270,16 @@ async function handleUpdateSpace(req: Request, { params }: { params: Promise<{ i
             },
         });
 
-        return NextResponse.json({ message: "Space updated", space: updatedSpace });
+        return NextResponse.json({
+            message: "Space updated",
+            space: {
+                ...updatedSpace,
+                photos: updatedSpace.photos.map((p) => ({
+                    ...p,
+                    url: getSafePhotoUrl(p.id, p.url),
+                })),
+            },
+        });
     } catch (error) {
         console.error("Update space error:", error);
         return NextResponse.json({ message: "Failed to update space" }, { status: 500 });
@@ -281,6 +307,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
             where: { id },
             include: {
                 owner: { select: { id: true, email: true } },
+                photos: { select: { id: true, url: true } },
             },
         });
 

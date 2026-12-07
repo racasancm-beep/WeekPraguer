@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { z } from "zod";
 import { resolveOwnerId } from "@/lib/auth-helpers";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 const DEFAULT_OFFICE_PHOTO = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
 
@@ -177,7 +178,6 @@ export async function GET(req: Request) {
         const spaces = await prisma.space.findMany({
             where: spaceWhere,
             include: {
-                photos: true,
                 owner: { select: { id: true, name: true, email: true } },
                 bookings: {
                     where: {
@@ -220,8 +220,14 @@ export async function GET(req: Request) {
             },
         });
 
+        const photoMap = await fetchSafePhotosBySpaceIds(spaces.map((s) => s.id));
+        const spacesWithSafePhotos = spaces.map((s) => ({
+            ...s,
+            photos: photoMap.get(s.id) || [],
+        }));
+
         return NextResponse.json({
-            spaces,
+            spaces: spacesWithSafePhotos,
             isAdminAllView: role === "ADMIN" && !targetUserId,
         });
     } catch (error) {

@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { POST as ownerSpacesPOST } from "@/app/api/owner/spaces/route";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export async function POST(req: Request) {
     // Delegated to unified owner spaces creation logic
@@ -55,7 +56,6 @@ export async function GET(req: Request) {
             where: where as any,
             orderBy: { createdAt: "desc" },
             include: {
-                photos: true,
                 bookings: {
                     where: {
                         status: { in: ["CONFIRMED", "PENDING", "COMPLETED"] },
@@ -75,8 +75,10 @@ export async function GET(req: Request) {
                 },
             }
         });
+        const photoMap = await fetchSafePhotosBySpaceIds(spaces.map((s) => s.id));
         const sanitizedSpaces = spaces.map((s) => ({
             ...s,
+            photos: photoMap.get(s.id) || [],
             accessCode: null,
             bookings: s.bookings.map((b) => ({
                 ...b,

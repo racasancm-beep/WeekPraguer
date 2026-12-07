@@ -22,7 +22,10 @@ export function OptimizedListingImage({
     className = "object-cover",
 }: OptimizedListingImageProps) {
     const isInlineOrLocal =
-        !src || src.startsWith("data:") || src.startsWith("blob:");
+        !src ||
+        src.startsWith("data:") ||
+        src.startsWith("blob:") ||
+        src.startsWith("/api/photos/");
 
     return (
         <Image

@@ -1,5 +1,7 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export interface SpaceReviewAuthor {
     id?: string;
@@ -99,80 +101,82 @@ export interface SpaceDetailPageData {
     reviewData: InitialSpaceReviewData;
 }
 
-export async function getSpaceMetadataInfo(id: string) {
-    return prisma.space.findUnique({
-        where: { id },
-        select: {
-            id: true,
-            name: true,
-            description: true,
-            city: true,
-            district: true,
-            hourlyRate: true,
-            isService: true,
-            photos: {
-                select: { url: true },
-                orderBy: { createdAt: "asc" },
-                take: 1,
+const getBaseSpaceWithSafePhotos = cache(async (id: string) => {
+    const [space, photoMap] = await Promise.all([
+        prisma.space.findUnique({
+            where: { id },
+            include: {
+                owner: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                    },
+                },
+                reviews: {
+                    include: {
+                        author: {
+                            select: {
+                                id: true,
+                                name: true,
+                                image: true,
+                            },
+                        },
+                    },
+                    orderBy: { createdAt: "desc" },
+                },
+                bookings: {
+                    where: {
+                        status: { in: ["CONFIRMED", "PENDING", "COMPLETED"] },
+                    },
+                    orderBy: {
+                        startTime: "asc",
+                    },
+                    select: {
+                        id: true,
+                        startTime: true,
+                        endTime: true,
+                        isHourly: true,
+                        accessCode: true,
+                        status: true,
+                        totalPrice: true,
+                    },
+                },
             },
-        },
-    });
+        }),
+        fetchSafePhotosBySpaceIds([id]),
+    ]);
+
+    if (!space) return null;
+    return {
+        space,
+        photos: photoMap.get(id) || [],
+    };
+});
+
+export async function getSpaceMetadataInfo(id: string) {
+    const data = await getBaseSpaceWithSafePhotos(id);
+    if (!data) return null;
+    const { space, photos } = data;
+    return {
+        id: space.id,
+        name: space.name,
+        description: space.description,
+        city: space.city,
+        district: space.district,
+        hourlyRate: space.hourlyRate,
+        isService: space.isService,
+        photos: photos.slice(0, 1).map((p) => ({ url: p.url })),
+    };
 }
 
 export async function getSpaceDetailForPage(
     id: string,
     session: any
 ): Promise<SpaceDetailPageData | null> {
-    const space = await prisma.space.findUnique({
-        where: { id },
-        include: {
-            photos: {
-                orderBy: { createdAt: "asc" },
-                select: {
-                    id: true,
-                    url: true,
-                },
-            },
-            owner: {
-                select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                },
-            },
-            reviews: {
-                include: {
-                    author: {
-                        select: {
-                            id: true,
-                            name: true,
-                            image: true,
-                        },
-                    },
-                },
-                orderBy: { createdAt: "desc" },
-            },
-            bookings: {
-                where: {
-                    status: { in: ["CONFIRMED", "PENDING", "COMPLETED"] },
-                },
-                orderBy: {
-                    startTime: "asc",
-                },
-                select: {
-                    id: true,
-                    startTime: true,
-                    endTime: true,
-                    isHourly: true,
-                    accessCode: true,
-                    status: true,
-                    totalPrice: true,
-                },
-            },
-        },
-    });
-
-    if (!space) return null;
+    const base = await getBaseSpaceWithSafePhotos(id);
+    if (!base) return null;
+    const { space, photos } = base;
 
     const sessionUserId = (session?.user as any)?.id as string | undefined;
     const sessionUserRole = (session?.user as any)?.role;
@@ -316,7 +320,7 @@ export async function getSpaceDetailForPage(
         amenitiesList: space.amenitiesList ?? "[]",
         createdAt: space.createdAt.toISOString(),
         updatedAt: space.updatedAt.toISOString(),
-        photos: space.photos.map((p) => ({
+        photos: photos.map((p) => ({
             id: p.id,
             url: p.url,
         })),
