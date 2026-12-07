@@ -10,13 +10,12 @@ import {
     X,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { COOKIE_TRANSLATIONS } from "@/lib/i18n/cookie-translations";
+import { useCookieTranslations } from "@/lib/i18n/cookie-translations";
 import { useCookieConsent } from "@/components/cookies/cookie-consent-context";
 import type { CookieCategoryKey } from "@/lib/cookie-consent";
 
 export function CookieSettingsModal() {
     const { language } = useLanguage();
-    const copy = COOKIE_TRANSLATIONS[language] || COOKIE_TRANSLATIONS.en;
 
     const {
         isModalOpen,
@@ -33,6 +32,7 @@ export function CookieSettingsModal() {
         rejectNonEssentialCookies,
         dismissConfirmation,
     } = useCookieConsent();
+    const copy = useCookieTranslations(language, isModalOpen);
 
     const [introExpanded, setIntroExpanded] = useState(false);
     const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});

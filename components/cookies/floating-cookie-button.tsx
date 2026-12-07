@@ -1,13 +1,19 @@
 "use client";
 
 import React from "react";
-import { useLanguage } from "@/lib/i18n/language-context";
-import { COOKIE_TRANSLATIONS } from "@/lib/i18n/cookie-translations";
+import { useLanguage, type Language } from "@/lib/i18n/language-context";
 import { useCookieConsent } from "@/components/cookies/cookie-consent-context";
+
+const COOKIE_BUTTON_LABELS: Record<Language, string> = {
+    ro: "Preferințe Cookie & Confidențialitate",
+    en: "Privacy & Cookie Settings",
+    hu: "Adatvédelmi és Cookie-beállítások",
+    de: "Datenschutz- & Cookie-Einstellungen",
+};
 
 export function FloatingCookieButton() {
     const { language } = useLanguage();
-    const copy = COOKIE_TRANSLATIONS[language] || COOKIE_TRANSLATIONS.en;
+    const label = COOKIE_BUTTON_LABELS[language] || COOKIE_BUTTON_LABELS.en;
     const { isModalOpen, openModal } = useCookieConsent();
 
     if (isModalOpen) {
@@ -19,8 +25,8 @@ export function FloatingCookieButton() {
             type="button"
             onClick={openModal}
             data-cookie-settings-trigger="true"
-            aria-label={copy.permanentFooterLink}
-            title={copy.permanentFooterLink}
+            aria-label={label}
+            title={label}
             className="fixed bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 z-50 w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.18)] hover:scale-105 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
         >
             {/* Bitten cookie outline icon matching reference screenshot */}

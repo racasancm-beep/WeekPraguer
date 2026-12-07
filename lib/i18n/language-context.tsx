@@ -21,16 +21,41 @@ export const LANGUAGES: { code: Language; label: string; flag: string; nativeNam
 ];
 
 import { ro } from "./locales/ro";
-import { en } from "./locales/en";
-import { hu } from "./locales/hu";
-import { de } from "./locales/de";
 
-export const TRANSLATIONS: Record<Language, Record<string, string>> = {
+const localeCache: Partial<Record<Language, Record<string, string>>> = {
     ro,
-    en,
-    hu,
-    de,
 };
+
+const pendingLocaleLoads: Partial<Record<Language, Promise<Record<string, string>>>> = {};
+
+async function loadLocaleDictionary(lang: Language): Promise<Record<string, string>> {
+    if (localeCache[lang]) {
+        return localeCache[lang]!;
+    }
+    if (!pendingLocaleLoads[lang]) {
+        pendingLocaleLoads[lang] = (async () => {
+            let loaded: Record<string, string>;
+            switch (lang) {
+                case "en":
+                    loaded = (await import("./locales/en")).en;
+                    break;
+                case "hu":
+                    loaded = (await import("./locales/hu")).hu;
+                    break;
+                case "de":
+                    loaded = (await import("./locales/de")).de;
+                    break;
+                case "ro":
+                default:
+                    loaded = ro;
+                    break;
+            }
+            localeCache[lang] = loaded;
+            return loaded;
+        })();
+    }
+    return pendingLocaleLoads[lang]!;
+}
 
 const AMENITY_TRANSLATIONS: Record<string, Record<Language, string>> = {
     // Exact 20 strings from lib/constants/amenities.ts
@@ -323,18 +348,35 @@ const LanguageContext = createContext<LanguageContextType>({
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const [language, setLanguageState] = useState<Language>("ro");
+    const [dicts, setDicts] = useState<Partial<Record<Language, Record<string, string>>>>(() => ({
+        ...localeCache,
+    }));
 
     useEffect(() => {
+        let active = true;
         try {
             if (hasCookieConsent("functional")) {
                 const saved = localStorage.getItem("tido_language") as Language;
                 if (saved && ["ro", "en", "hu", "de"].includes(saved)) {
-                    setLanguageState(saved);
+                    if (localeCache[saved]) {
+                        setLanguageState(saved);
+                    } else {
+                        loadLocaleDictionary(saved)
+                            .then((loaded) => {
+                                if (!active) return;
+                                setDicts((prev) => ({ ...prev, [saved]: loaded }));
+                                setLanguageState(saved);
+                            })
+                            .catch(() => {});
+                    }
                 }
             }
         } catch {
             // Ignore localStorage errors
         }
+        return () => {
+            active = false;
+        };
     }, []);
 
     useEffect(() => {
@@ -354,7 +396,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }, [language]);
 
     const setLanguage = (lang: Language) => {
-        setLanguageState(lang);
         try {
             if (hasCookieConsent("functional")) {
                 localStorage.setItem("tido_language", lang);
@@ -362,10 +403,28 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         } catch {
             // Ignore localStorage errors
         }
+
+        if (dicts[lang] || localeCache[lang]) {
+            const cached = dicts[lang] || localeCache[lang]!;
+            if (!dicts[lang]) {
+                setDicts((prev) => ({ ...prev, [lang]: cached }));
+            }
+            setLanguageState(lang);
+            return;
+        }
+
+        loadLocaleDictionary(lang)
+            .then((loaded) => {
+                setDicts((prev) => ({ ...prev, [lang]: loaded }));
+                setLanguageState(lang);
+            })
+            .catch(() => {
+                setLanguageState(lang);
+            });
     };
 
     const t = (key: string): string => {
-        return TRANSLATIONS[language]?.[key] || TRANSLATIONS.en[key] || TRANSLATIONS.ro[key] || key;
+        return dicts[language]?.[key] || ro[key] || key;
     };
 
     const translateAmenity = (amenity: string): string => {

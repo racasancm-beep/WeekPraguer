@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Cookie, ShieldCheck, Scale, Clock, FileText, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { COOKIE_TRANSLATIONS } from "@/lib/i18n/cookie-translations";
+import { useCookieTranslations } from "@/lib/i18n/cookie-translations";
 import { useCookieConsent } from "@/components/cookies/cookie-consent-context";
 import { COOKIE_POLICY_VERSION } from "@/lib/cookie-consent";
 
@@ -23,7 +23,7 @@ interface ConsentRecordSummary {
 
 export default function CookiePolicyPage() {
     const { language, t } = useLanguage();
-    const copy = COOKIE_TRANSLATIONS[language] || COOKIE_TRANSLATIONS.en;
+    const copy = useCookieTranslations(language);
     const { openModal, lastSavedAt, categories } = useCookieConsent();
     const [latestRecord, setLatestRecord] = useState<ConsentRecordSummary | null>(null);
 
