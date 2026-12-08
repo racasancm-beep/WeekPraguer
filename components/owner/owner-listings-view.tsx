@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus, MapPin, Users, Ruler, Pencil, Mail, Phone, User, ChevronDown, ChevronUp, KeyRound, Trash2, Loader2, AlertTriangle, Sparkles, Clock, CheckCircle2, Building2 } from "lucide-react";
@@ -33,10 +33,20 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
     const [filterType, setFilterType] = useState<"ALL" | "SPACES" | "SERVICES">("ALL");
     const [spaceToDelete, setSpaceToDelete] = useState<any | null>(null);
     const [deleting, setDeleting] = useState(false);
+    const [feeDrafts, setFeeDrafts] = useState<Record<string, number>>({});
+    const [savingFeeId, setSavingFeeId] = useState<string | null>(null);
+    const feeSaveTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
     useEffect(() => {
         setSpaceList(spaces);
+        setFeeDrafts({});
     }, [spaces]);
+
+    useEffect(() => {
+        return () => {
+            Object.values(feeSaveTimersRef.current).forEach((timer) => clearTimeout(timer));
+        };
+    }, []);
 
     const sessionUserId = (session?.user as any)?.id;
     const sessionEmail = session?.user?.email?.trim().toLowerCase();
@@ -51,6 +61,63 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
         if (filterType === "SERVICES") return Boolean(s.isService);
         return true;
     });
+
+    const savePlatformFee = async (spaceId: string, nextFee: number) => {
+        const clampedFee = Math.min(15, Math.max(0, Math.round(nextFee)));
+        const currentSaved =
+            typeof spaceList.find((s) => s.id === spaceId)?.platformFeePercent === "number"
+                ? Math.round(spaceList.find((s) => s.id === spaceId).platformFeePercent)
+                : 15;
+
+        if (feeSaveTimersRef.current[spaceId]) {
+            clearTimeout(feeSaveTimersRef.current[spaceId]);
+            delete feeSaveTimersRef.current[spaceId];
+        }
+
+        if (clampedFee === currentSaved) return;
+
+        setSavingFeeId(spaceId);
+        try {
+            const res = await fetch(`/api/admin/spaces/${encodeURIComponent(spaceId)}/platform-fee`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ platformFeePercent: clampedFee }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setSpaceList((prev) =>
+                    prev.map((s) =>
+                        s.id === spaceId ? { ...s, platformFeePercent: data.platformFeePercent } : s
+                    )
+                );
+                setFeeDrafts((prev) => {
+                    const next = { ...prev };
+                    delete next[spaceId];
+                    return next;
+                });
+                toast.success(`Platform fee updated to ${data.platformFeePercent}%`);
+            } else {
+                setFeeDrafts((prev) => ({ ...prev, [spaceId]: currentSaved }));
+                toast.error(data.message || "Failed to update platform fee");
+            }
+        } catch {
+            setFeeDrafts((prev) => ({ ...prev, [spaceId]: currentSaved }));
+            toast.error("Connection error while updating platform fee");
+        } finally {
+            setSavingFeeId((prev) => (prev === spaceId ? null : prev));
+        }
+    };
+
+    const handleFeeSliderChange = (spaceId: string, nextFee: number) => {
+        const clampedFee = Math.min(15, Math.max(0, Math.round(nextFee)));
+        setFeeDrafts((prev) => ({ ...prev, [spaceId]: clampedFee }));
+        if (feeSaveTimersRef.current[spaceId]) {
+            clearTimeout(feeSaveTimersRef.current[spaceId]);
+        }
+        feeSaveTimersRef.current[spaceId] = setTimeout(() => {
+            savePlatformFee(spaceId, clampedFee);
+        }, 350);
+    };
 
     const handleDeleteSpace = async () => {
         if (!spaceToDelete) return;
@@ -325,12 +392,66 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                         </div>
                                     )}
 
-                                    <div className="flex items-center justify-between pt-4 border-t gap-2 mt-auto">
-                                        <span className="font-bold text-lg text-gray-900 dark:text-gray-100">
+                                    <div className="flex items-center justify-between flex-wrap pt-4 border-t gap-1.5 mt-auto">
+                                        <span className="font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 whitespace-nowrap shrink-0">
                                             {space.hourlyRate} RON
-                                            <span className="text-sm font-normal text-gray-500">/{t("explore.perHour")}</span>
+                                            <span className="text-[11px] sm:text-xs font-normal text-gray-500">/{t("explore.perHour")}</span>
                                         </span>
-                                        <div className="flex items-center gap-1.5 flex-wrap justify-end">
+
+                                        {isAdmin && isAdminAllView && !space.isService && (() => {
+                                            const currentFee =
+                                                feeDrafts[space.id] !== undefined
+                                                    ? feeDrafts[space.id]
+                                                    : typeof space.platformFeePercent === "number"
+                                                    ? Math.round(space.platformFeePercent)
+                                                    : 15;
+                                            return (
+                                                <div
+                                                    data-admin-fee-scale={space.id}
+                                                    className="flex-1 min-w-[76px] max-w-[116px] px-1.5 py-1 rounded-lg bg-amber-50/75 border border-amber-200/80 flex flex-col gap-0.5"
+                                                >
+                                                    <div className="flex items-center justify-between text-[9px] font-bold leading-none">
+                                                        <span className="text-gray-600 uppercase tracking-tight">Fee</span>
+                                                        <span className="inline-flex items-center gap-0.5 text-amber-800 font-black">
+                                                            {savingFeeId === space.id && (
+                                                                <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                                                            )}
+                                                            {currentFee}%
+                                                        </span>
+                                                    </div>
+                                                    <input
+                                                        type="range"
+                                                        min={0}
+                                                        max={15}
+                                                        step={1}
+                                                        value={currentFee}
+                                                        aria-label={`Platform fee percentage for ${space.name}`}
+                                                        onChange={(e) =>
+                                                            handleFeeSliderChange(space.id, Number(e.target.value))
+                                                        }
+                                                        onPointerUp={(e) =>
+                                                            savePlatformFee(
+                                                                space.id,
+                                                                Number((e.target as HTMLInputElement).value)
+                                                            )
+                                                        }
+                                                        onKeyUp={(e) =>
+                                                            savePlatformFee(
+                                                                space.id,
+                                                                Number((e.target as HTMLInputElement).value)
+                                                            )
+                                                        }
+                                                        className="w-full h-1.5 accent-amber-600 cursor-pointer"
+                                                    />
+                                                    <div className="flex items-center justify-between text-[8px] font-semibold text-gray-400 leading-none">
+                                                        <span>0%</span>
+                                                        <span>15%</span>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })()}
+
+                                        <div className="flex items-center gap-1 shrink-0 justify-end">
                                             {canMakeChangesToThisSpace && (
                                                 <Link href={`/owner/dashboard/listings/${space.id}/edit`}>
                                                     <Button size="sm" className="bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold h-8 text-xs role-transition">
@@ -340,7 +461,11 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                                 </Link>
                                             )}
                                             <Link href={space.isService ? `/services/${space.id}` : `/spaces/${space.id}`}>
-                                                <Button variant="outline" size="sm" className="h-8 text-xs">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className={isAdmin && isAdminAllView && !space.isService ? "h-7 px-2 text-[11px]" : "h-8 text-xs"}
+                                                >
                                                     {space.isService ? (t("card.viewService") || "Vezi Serviciul") : t("owner.listings.viewSpace")}
                                                 </Button>
                                             </Link>
@@ -349,11 +474,18 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                                     variant="outline"
                                                     size="sm"
                                                     onClick={() => setSpaceToDelete(space)}
-                                                    className="h-8 text-xs text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 font-bold"
+                                                    className={
+                                                        isAdmin && isAdminAllView && !space.isService
+                                                            ? "h-7 w-7 p-0 text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 font-bold"
+                                                            : "h-8 text-xs text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 font-bold"
+                                                    }
                                                     title={space.isService ? (t("service.deleteService") || "Șterge Serviciul") : (t("owner.listings.deleteSpace") || "Șterge Spațiul")}
+                                                    aria-label={space.isService ? (t("service.deleteService") || "Șterge Serviciul") : (t("owner.listings.deleteSpace") || "Șterge Spațiul")}
                                                 >
-                                                    <Trash2 className="w-3.5 h-3.5 mr-1" />
-                                                    <span>{space.isService ? (t("service.deleteService") || "Șterge") : (t("owner.listings.deleteSpace") || "Șterge")}</span>
+                                                    <Trash2 className={isAdmin && isAdminAllView && !space.isService ? "w-3.5 h-3.5" : "w-3.5 h-3.5 mr-1"} />
+                                                    {!(isAdmin && isAdminAllView && !space.isService) && (
+                                                        <span>{space.isService ? (t("service.deleteService") || "Șterge") : (t("owner.listings.deleteSpace") || "Șterge")}</span>
+                                                    )}
                                                 </Button>
                                             )}
                                         </div>

@@ -46,9 +46,11 @@ export function BookingPriceBreakdown({
             >
                 {t("owner.bookings.ownerPrice")}: {ownerPrice} RON
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">
-                {t("owner.bookings.platformFee")}: {platformFee} RON
-            </span>
+            {platformFee > 0 && (
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">
+                    {t("owner.bookings.platformFee")}: {platformFee} RON
+                </span>
+            )}
         </div>
     );
 }

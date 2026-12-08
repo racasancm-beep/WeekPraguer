@@ -132,7 +132,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
                 <div className="min-w-0">
                     <div>
                         <span className="font-black text-lg text-[var(--role-accent)]">
-                            {calculateSpaceCustomerPrice(space.hourlyRate, space.isService)} RON
+                            {calculateSpaceCustomerPrice(space.hourlyRate, space.isService, (space as any).platformFeePercent)} RON
                         </span>
                         <span className="text-xs text-gray-500 ml-1">/ h</span>
                     </div>

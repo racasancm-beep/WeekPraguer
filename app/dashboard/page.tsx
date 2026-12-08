@@ -823,7 +823,7 @@ function BookingClientCard({
                                 {isReserved ? t("renter.totalPaid") : t("space.estimatedTotal")}
                             </p>
                             <p className="font-black text-base text-gray-900 mt-0.5">{booking.totalPrice} RON</p>
-                            {!isService && (
+                            {!isService && Number(booking.platformFee ?? 0) > 0 && (
                                 <p className="text-[11px] font-semibold text-amber-700">
                                     {t("space.platformFeeIncluded")} ({booking.platformFee ?? 0} RON)
                                 </p>

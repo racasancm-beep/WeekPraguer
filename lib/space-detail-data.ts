@@ -71,6 +71,7 @@ export interface SerializedSpaceDetailed {
     hourlyRate: number;
     dailyRate: number;
     weekendRate: number;
+    platformFeePercent?: number;
     hasFlexiblePolicy?: boolean;
     priceFlexible?: number | null;
     hasModeratePolicy?: boolean;
@@ -166,6 +167,7 @@ export async function getSpaceMetadataInfo(id: string) {
         district: space.district,
         hourlyRate: space.hourlyRate,
         isService: space.isService,
+        platformFeePercent: space.platformFeePercent,
         photos: photos.slice(0, 1).map((p) => ({ url: p.url })),
     };
 }
@@ -299,6 +301,7 @@ export async function getSpaceDetailForPage(
         hourlyRate: space.hourlyRate,
         dailyRate: space.dailyRate,
         weekendRate: space.weekendRate,
+        platformFeePercent: space.platformFeePercent,
         hasFlexiblePolicy: space.hasFlexiblePolicy,
         priceFlexible: space.priceFlexible,
         hasModeratePolicy: space.hasModeratePolicy,

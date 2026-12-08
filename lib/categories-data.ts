@@ -178,6 +178,7 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
             city: true,
             district: true,
             hourlyRate: true,
+            platformFeePercent: true,
             createdAt: true,
             reviews: {
                 select: {
@@ -253,7 +254,7 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
                     isService,
                     serviceCategory: item.serviceCategory || null,
                     hourlyRate: Number(item.hourlyRate),
-                    customerHourlyRate: calculateSpaceCustomerPrice(Number(item.hourlyRate), isService),
+                    customerHourlyRate: calculateSpaceCustomerPrice(Number(item.hourlyRate), isService, item.platformFeePercent),
                     photoUrl: photoMap.get(item.id)?.[0]?.url ?? null,
                     bookingsCount: confirmedBookingsCount > 0 ? confirmedBookingsCount : totalBookingsCount,
                     avgRating,
@@ -352,8 +353,8 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
 
 const getCachedTopCategoriesAndCities = unstable_cache(
     computeTopCategoriesAndCities,
-    ["top-categories-and-cities-v3"],
-    { revalidate: 30 }
+    ["top-categories-and-cities-v4"],
+    { revalidate: 30, tags: ["top-categories-and-cities"] }
 );
 
 export async function getTopCategoriesAndCities(): Promise<TopCategoriesPayload> {

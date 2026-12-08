@@ -27,7 +27,8 @@ export async function generateMetadata({
 
     const displayPrice = calculateSpaceCustomerPrice(
         Number(meta.hourlyRate),
-        Boolean(meta.isService)
+        Boolean(meta.isService),
+        meta.platformFeePercent
     );
     const title = `${meta.name} — ${meta.city} | MyGenie`;
     const cleanDesc = (meta.description || "").replace(/\s+/g, " ").trim();

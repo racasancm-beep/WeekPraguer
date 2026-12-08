@@ -111,6 +111,7 @@ model Space {
   hourlyRate    Float
   dailyRate     Float
   weekendRate   Float
+  platformFeePercent Float @default(15)
   // 3 Pricing & Cancellation Policies (Spaces only)
   hasFlexiblePolicy      Boolean      @default(true)
   priceFlexible          Float?

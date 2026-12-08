@@ -78,6 +78,7 @@ export async function GET() {
                 serviceCategory: true,
                 isService: true,
                 hourlyRate: true,
+                platformFeePercent: true,
                 photos: {
                     take: 1,
                     orderBy: { createdAt: "asc" },
@@ -123,7 +124,7 @@ export async function GET() {
                 rawCategory: rawCat,
                 isService,
                 photoUrl: item.photos[0]?.url ?? null,
-                customerHourlyRate: calculateSpaceCustomerPrice(item.hourlyRate, isService),
+                customerHourlyRate: calculateSpaceCustomerPrice(item.hourlyRate, isService, item.platformFeePercent),
                 ratingSummary,
                 latestComment: reviewWithComment?.comment?.trim() || null,
                 latestAuthorName: reviewWithComment?.author?.name || null,

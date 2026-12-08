@@ -234,7 +234,8 @@ export async function POST(req: Request) {
                         ? effectiveDailyRate
                         : ((end.getTime() - start.getTime()) / (1000 * 60 * 60)) * effectiveHourlyRate,
                     Boolean((space as any).selfCleaning),
-                    isService
+                    isService,
+                    (space as any).platformFeePercent
                 );
 
                 const booking = await tx.booking.create({

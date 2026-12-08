@@ -286,7 +286,7 @@ export function SpaceDetailClient({
     const calculateTotalPrice = () => {
         const ownerBase = calculateOwnerBasePrice();
         if (space?.isService) return ownerBase;
-        return Math.round(ownerBase * 1.15 * 100) / 100;
+        return calculateSpaceCustomerPrice(ownerBase, false, space?.platformFeePercent);
     };
 
     const sessionUserId = (session?.user as any)?.id;
@@ -509,8 +509,8 @@ export function SpaceDetailClient({
     const extraChargeAmenities = parsedAmenities.extraCharge;
 
     const ownerBasePrice = calculateOwnerBasePrice();
-    const platformFee = space?.isService ? 0 : Math.round(ownerBasePrice * 15) / 100;
     const totalPrice = calculateTotalPrice();
+    const platformFee = space?.isService ? 0 : Math.round((totalPrice - ownerBasePrice) * 100) / 100;
     const photos = space.photos || [];
     const activePhoto =
         photos[selectedPhotoIndex]?.url ||
@@ -715,7 +715,7 @@ export function SpaceDetailClient({
                     <div className="min-w-0">
                         <div className="flex items-baseline gap-1.5 flex-wrap">
                             <span className="text-xl font-black text-[#111827]">
-                                {formatPrice(calculateSpaceCustomerPrice(activeHourlyRate, Boolean(space.isService)))}
+                                {formatPrice(calculateSpaceCustomerPrice(activeHourlyRate, Boolean(space.isService), space.platformFeePercent))}
                             </span>
                             <span className="text-xs text-gray-500 font-semibold">{t("space.perHour")}</span>
                         </div>
@@ -915,14 +915,14 @@ export function SpaceDetailClient({
                             <div>
                                 <div className="flex justify-between items-baseline mb-1">
                                     <span className="text-3xl font-black text-gray-900">
-                                        {formatPrice(calculateSpaceCustomerPrice(activeHourlyRate, Boolean(space.isService)))}
+                                        {formatPrice(calculateSpaceCustomerPrice(activeHourlyRate, Boolean(space.isService), space.platformFeePercent))}
                                     </span>
                                     <span className="text-sm text-gray-500 font-medium">{t("space.perHour")}</span>
                                 </div>
                                 <p className="text-xs text-gray-500">
                                     {t("space.or")}{" "}
                                     <span className="font-bold text-gray-700">
-                                        {formatPrice(calculateSpaceCustomerPrice(Math.round(activeHourlyRate * 8), Boolean(space.isService)))}
+                                        {formatPrice(calculateSpaceCustomerPrice(Math.round(activeHourlyRate * 8), Boolean(space.isService), space.platformFeePercent))}
                                     </span>{" "}
                                     {t("space.perFullDay")}
                                 </p>
@@ -973,7 +973,7 @@ export function SpaceDetailClient({
                                     <div className="space-y-2">
                                         {availablePolicies.map((pol) => {
                                             const isSelected = selectedPolicy === pol.id;
-                                            const custRate = calculateSpaceCustomerPrice(pol.hourlyRate);
+                                            const custRate = calculateSpaceCustomerPrice(pol.hourlyRate, false, space.platformFeePercent);
                                             return (
                                                 <div
                                                     key={pol.id}
@@ -1348,7 +1348,7 @@ export function SpaceDetailClient({
                                                 <span>{t("space.estimatedTotal")}</span>
                                                 <span className="text-[var(--role-accent)]">{formatPrice(totalPrice)}</span>
                                             </div>
-                                            {!space.isService && (
+                                            {!space.isService && platformFee > 0 && (
                                                 <>
                                                     <div className="flex justify-between items-center text-xs font-semibold text-gray-600">
                                                         <span>{t("owner.bookings.ownerPrice")}</span>
