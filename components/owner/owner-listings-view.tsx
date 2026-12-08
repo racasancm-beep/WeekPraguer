@@ -378,18 +378,30 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                         </div>
                                     )}
 
-                                    {/* Confirmed / Reserved Bookings for this Space: Period + Amount (Owner Price) + Customer Contact Details */}
+                                    {/* Confirmed / Reserved Bookings */}
                                     {confirmedRenterBookings.length > 0 && (
-                                        <div className="mb-3 p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-2">
-                                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
-                                                {t("owner.listings.confirmedReservationsTitle")} ({confirmedRenterBookings.length})
+                                        isAdmin && isAdminAllView ? (
+                                            <div
+                                                data-admin-confirmed-count={space.id}
+                                                className="mb-3 text-xs font-semibold text-gray-600 dark:text-gray-300"
+                                            >
+                                                {t("owner.listings.confirmedReservationsTitle")}:{" "}
+                                                <span className="font-bold text-gray-900 dark:text-gray-100">
+                                                    {confirmedRenterBookings.length}
+                                                </span>
                                             </div>
-                                            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                                                {confirmedRenterBookings.map((bk: any) => (
-                                                    <OwnerConfirmedReservationItem key={bk.id} bk={bk} space={space} isAdmin={isAdmin} />
-                                                ))}
+                                        ) : (
+                                            <div className="mb-3 p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-2">
+                                                <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
+                                                    {t("owner.listings.confirmedReservationsTitle")} ({confirmedRenterBookings.length})
+                                                </div>
+                                                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                                    {confirmedRenterBookings.map((bk: any) => (
+                                                        <OwnerConfirmedReservationItem key={bk.id} bk={bk} space={space} isAdmin={isAdmin} />
+                                                    ))}
+                                                </div>
                                             </div>
-                                        </div>
+                                        )
                                     )}
 
                                     <div className="flex items-center justify-between flex-wrap pt-4 border-t gap-1.5 mt-auto">
@@ -408,11 +420,11 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                             return (
                                                 <div
                                                     data-admin-fee-scale={space.id}
-                                                    className="flex-1 min-w-[76px] max-w-[116px] px-1.5 py-1 rounded-lg bg-amber-50/75 border border-amber-200/80 flex flex-col gap-0.5"
+                                                    className="flex-1 min-w-[76px] max-w-[116px] px-1.5 py-0.5 bg-transparent opacity-35 hover:opacity-95 focus-within:opacity-95 transition-opacity flex flex-col gap-0.5"
                                                 >
                                                     <div className="flex items-center justify-between text-[9px] font-bold leading-none">
-                                                        <span className="text-gray-600 uppercase tracking-tight">Fee</span>
-                                                        <span className="inline-flex items-center gap-0.5 text-amber-800 font-black">
+                                                        <span className="text-black/60 dark:text-white/60 uppercase tracking-tight">Fee</span>
+                                                        <span className="inline-flex items-center gap-0.5 text-black/75 dark:text-white/80 font-black">
                                                             {savingFeeId === space.id && (
                                                                 <Loader2 className="w-2.5 h-2.5 animate-spin" />
                                                             )}
@@ -441,9 +453,9 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                                                 Number((e.target as HTMLInputElement).value)
                                                             )
                                                         }
-                                                        className="w-full h-1.5 accent-amber-600 cursor-pointer"
+                                                        className="w-full h-4 appearance-none bg-transparent cursor-pointer [&::-webkit-slider-runnable-track]:h-[3px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-black/25 dark:[&::-webkit-slider-runnable-track]:bg-white/25 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:-mt-[4.5px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-black/80 dark:[&::-webkit-slider-thumb]:bg-white/80 [&::-webkit-slider-thumb]:shadow-sm hover:[&::-webkit-slider-thumb]:scale-110 [&::-webkit-slider-thumb]:transition-transform [&::-moz-range-track]:h-[3px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-black/25 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-black/80"
                                                     />
-                                                    <div className="flex items-center justify-between text-[8px] font-semibold text-gray-400 leading-none">
+                                                    <div className="flex items-center justify-between text-[8px] font-semibold text-black/40 dark:text-white/40 leading-none">
                                                         <span>0%</span>
                                                         <span>15%</span>
                                                     </div>
