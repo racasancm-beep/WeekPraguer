@@ -52,6 +52,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
     const sessionEmail = session?.user?.email?.trim().toLowerCase();
     const sessionRole = (session?.user as any)?.role;
     const isAdmin = status === "authenticated" && sessionRole === "ADMIN";
+    const isCompactAdminGrid = isAdmin && isAdminAllView;
     const isOwnerProfile = status === "authenticated" && (sessionRole === "OWNER" || sessionRole === "SERVICE_OWNER");
 
     const spacesCount = spaceList.filter((s) => !s.isService).length;
@@ -244,7 +245,13 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                     )}
                 </div>
             ) : (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div
+                    className={
+                        isCompactAdminGrid
+                            ? "grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(212px,1fr))]"
+                            : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                    }
+                >
                     {filteredSpaces.map((space) => {
                         const occupancy = getActiveSpaceOccupancy(space.bookings || []);
                         const blockedPeriods = occupancy.isCurrentlyBlockedByOwner
@@ -269,110 +276,176 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                         const canDeleteThisSpace = isAdmin || canMakeChangesToThisSpace;
 
                         return (
-                            <div key={space.id} className="group relative bg-white dark:bg-gray-800 border rounded-2xl overflow-hidden hover:shadow-lg transition-all flex flex-col">
-                                <div className="aspect-video w-full bg-gray-200 relative overflow-hidden">
+                            <div
+                                key={space.id}
+                                data-admin-compact-card={isCompactAdminGrid ? space.id : undefined}
+                                className={`group relative bg-white dark:bg-gray-800 border overflow-hidden hover:shadow-lg transition-all flex flex-col min-w-0 ${
+                                    isCompactAdminGrid ? "rounded-xl" : "rounded-2xl"
+                                }`}
+                            >
+                                <div
+                                    className={`w-full bg-gray-200 relative overflow-hidden ${
+                                        isCompactAdminGrid ? "h-[72px]" : "aspect-video"
+                                    }`}
+                                >
                                     {space.photos?.[0] ? (
                                         <OptimizedListingImage
                                             src={space.photos[0].url}
                                             alt={space.name}
-                                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                            sizes={
+                                                isCompactAdminGrid
+                                                    ? "(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 220px"
+                                                    : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                            }
                                             className="object-cover"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                        <div className={`w-full h-full flex items-center justify-center text-gray-400 ${isCompactAdminGrid ? "text-[10px]" : ""}`}>
                                             {t("owner.listings.noImage")}
                                         </div>
                                     )}
                                     {space.isService ? (
-                                        <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[var(--role-accent)] text-white shadow-md flex items-center gap-1">
-                                            <Sparkles className="w-3 h-3" />
-                                            <span>★ {space.serviceCategory || "Serviciu"}</span>
+                                        <div
+                                            className={`absolute rounded-full font-black uppercase tracking-wider bg-[var(--role-accent)] text-white shadow-md flex items-center gap-1 ${
+                                                isCompactAdminGrid
+                                                    ? "top-1 left-1 px-1.5 py-0.5 text-[8px] max-w-[66%] truncate"
+                                                    : "top-2 left-2 px-2.5 py-1 text-[10px]"
+                                            }`}
+                                        >
+                                            <Sparkles className={isCompactAdminGrid ? "w-2.5 h-2.5 shrink-0" : "w-3 h-3"} />
+                                            <span className="truncate">★ {space.serviceCategory || "Serviciu"}</span>
                                         </div>
                                     ) : (
-                                        <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#111827] text-white shadow-md flex items-center gap-1">
-                                            <Building2 className="w-3 h-3" />
-                                            <span>🏢 {space.category || "Spațiu"}</span>
+                                        <div
+                                            className={`absolute rounded-full font-black uppercase tracking-wider bg-[#111827] text-white shadow-md flex items-center gap-1 ${
+                                                isCompactAdminGrid
+                                                    ? "top-1 left-1 px-1.5 py-0.5 text-[8px] max-w-[66%] truncate"
+                                                    : "top-2 left-2 px-2.5 py-1 text-[10px]"
+                                            }`}
+                                        >
+                                            <Building2 className={isCompactAdminGrid ? "w-2.5 h-2.5 shrink-0" : "w-3 h-3"} />
+                                            <span className="truncate">🏢 {space.category || "Spațiu"}</span>
                                         </div>
                                     )}
-                                    <div className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${space.isClean
-                                        ? "bg-green-100/90 text-green-700 dark:bg-green-900/90 dark:text-green-300"
-                                        : "bg-red-100/90 text-red-700 dark:bg-red-900/90 dark:text-red-300"
-                                        }`}>
+                                    <div
+                                        className={`absolute rounded-full font-bold uppercase tracking-wider ${
+                                            isCompactAdminGrid
+                                                ? "top-1 right-1 px-1.5 py-0.5 text-[8px]"
+                                                : "top-2 right-2 px-2 py-1 text-[10px]"
+                                        } ${
+                                            space.isClean
+                                                ? "bg-green-100/90 text-green-700 dark:bg-green-900/90 dark:text-green-300"
+                                                : "bg-red-100/90 text-red-700 dark:bg-red-900/90 dark:text-red-300"
+                                        }`}
+                                    >
                                         {space.active ? (space.isClean ? t("owner.listings.active") : t("owner.listings.cleaningNeeded")) : t("owner.listings.inactive")}
                                     </div>
                                 </div>
 
-                                <div className="p-4 flex-1 flex flex-col">
-                                    <h3 className="font-bold text-lg truncate mb-1 text-gray-900 dark:text-gray-100">{space.name}</h3>
-                                    <div className="flex items-center justify-between text-sm text-gray-500 mb-3">
-                                        <span className="flex items-center">
-                                            <MapPin className="w-4 h-4 mr-1 text-[var(--role-accent)]" />
-                                            {space.city}
+                                <div className={`${isCompactAdminGrid ? "p-2 gap-1" : "p-4"} flex-1 flex flex-col min-w-0`}>
+                                    <h3
+                                        title={space.name}
+                                        className={`font-bold truncate text-gray-900 dark:text-gray-100 ${
+                                            isCompactAdminGrid ? "text-xs leading-tight mb-0" : "text-lg mb-1"
+                                        }`}
+                                    >
+                                        {space.name}
+                                    </h3>
+                                    <div
+                                        className={`flex items-center justify-between gap-1 text-gray-500 min-w-0 ${
+                                            isCompactAdminGrid ? "text-[10px] mb-0.5" : "text-sm mb-3"
+                                        }`}
+                                    >
+                                        <span className="flex items-center min-w-0 truncate">
+                                            <MapPin className={`${isCompactAdminGrid ? "w-2.5 h-2.5 mr-0.5" : "w-4 h-4 mr-1"} text-[var(--role-accent)] shrink-0`} />
+                                            <span className="truncate">{space.city}</span>
                                         </span>
                                         {isAdmin && space.owner?.email && (
-                                            <span className="text-[11px] font-mono text-[var(--role-accent)] truncate max-w-[140px]">
+                                            <span
+                                                title={space.owner.email}
+                                                className={`font-mono text-[var(--role-accent)] truncate ${
+                                                    isCompactAdminGrid ? "text-[9px] max-w-[58%]" : "text-[11px] max-w-[140px]"
+                                                }`}
+                                            >
                                                 {space.owner.email}
                                             </span>
                                         )}
                                     </div>
 
                                     {space.isService ? (
-                                        <div className="grid grid-cols-2 gap-4 text-sm mb-3">
-                                            <div className="flex items-center text-gray-700 dark:text-gray-300 font-medium">
-                                                <Clock className="w-4 h-4 mr-2 text-[var(--role-accent)] shrink-0" />
+                                        <div className={`grid grid-cols-2 min-w-0 ${isCompactAdminGrid ? "gap-1.5 text-[10px] mb-0.5 tabular-nums" : "gap-4 text-sm mb-3"}`}>
+                                            <div className="flex items-center text-gray-700 dark:text-gray-300 font-medium min-w-0">
+                                                <Clock className={`${isCompactAdminGrid ? "w-2.5 h-2.5 mr-1" : "w-4 h-4 mr-2"} text-[var(--role-accent)] shrink-0`} />
                                                 <span className="truncate">{space.availableHours || "09:00 - 18:00"}</span>
                                             </div>
-                                            <div className="flex items-center text-gray-700 dark:text-gray-300">
-                                                <CheckCircle2 className="w-4 h-4 mr-2 text-emerald-600 shrink-0" />
-                                                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                                            <div className="flex items-center text-gray-700 dark:text-gray-300 min-w-0">
+                                                <CheckCircle2 className={`${isCompactAdminGrid ? "w-2.5 h-2.5 mr-1" : "w-4 h-4 mr-2"} text-emerald-600 shrink-0`} />
+                                                <span className={`${isCompactAdminGrid ? "text-[9.5px]" : "text-xs"} font-semibold text-emerald-700 dark:text-emerald-400 truncate`}>
                                                     {space.active ? (t("service.availabilityNow") || "Disponibil Acum") : (t("service.availabilityUnavailable") || "Indisponibil")}
                                                 </span>
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="grid grid-cols-2 gap-4 text-sm mb-3">
-                                            <div className="flex items-center text-gray-600 dark:text-gray-300">
-                                                <Users className="w-4 h-4 mr-2 text-gray-400" />
-                                                {space.capacity} {t("explore.ppl")}
+                                        <div className={`grid grid-cols-2 min-w-0 ${isCompactAdminGrid ? "gap-1.5 text-[10px] mb-0.5 tabular-nums" : "gap-4 text-sm mb-3"}`}>
+                                            <div className="flex items-center text-gray-600 dark:text-gray-300 min-w-0">
+                                                <Users className={`${isCompactAdminGrid ? "w-2.5 h-2.5 mr-1" : "w-4 h-4 mr-2"} text-gray-400 shrink-0`} />
+                                                <span className="truncate">{space.capacity} {t("explore.ppl")}</span>
                                             </div>
-                                            <div className="flex items-center text-gray-600 dark:text-gray-300">
-                                                <Ruler className="w-4 h-4 mr-2 text-gray-400" />
-                                                {space.size} m²
+                                            <div className="flex items-center text-gray-600 dark:text-gray-300 min-w-0">
+                                                <Ruler className={`${isCompactAdminGrid ? "w-2.5 h-2.5 mr-1" : "w-4 h-4 mr-2"} text-gray-400 shrink-0`} />
+                                                <span className="truncate">{space.size} m²</span>
                                             </div>
                                         </div>
                                     )}
 
                                     {/* Space Access Code (Visible and editable for actual spaces, NOT services) */}
                                     {!space.isService && (
-                                        <div className="mb-3 px-2.5 py-1.5 rounded-lg bg-[var(--role-accent-tint)]/55 border border-[var(--role-accent-border)] flex items-center justify-between text-xs">
-                                            <span className="flex items-center text-[var(--role-accent)] font-bold">
-                                                <KeyRound className="w-3.5 h-3.5 mr-1.5 text-[var(--role-accent)] shrink-0" />
-                                                {t("owner.listings.accessCodeLabel") || "Cod Acces:"}
+                                        <div
+                                            className={`bg-[var(--role-accent-tint)]/55 border border-[var(--role-accent-border)] flex items-center justify-between gap-1 min-w-0 ${
+                                                isCompactAdminGrid
+                                                    ? "mb-0.5 px-1.5 py-0.5 rounded text-[9px]"
+                                                    : "mb-3 px-2.5 py-1.5 rounded-lg text-xs"
+                                            }`}
+                                        >
+                                            <span className="flex items-center text-[var(--role-accent)] font-bold min-w-0 truncate">
+                                                <KeyRound className={`${isCompactAdminGrid ? "w-2.5 h-2.5 mr-1" : "w-3.5 h-3.5 mr-1.5"} text-[var(--role-accent)] shrink-0`} />
+                                                <span className="truncate">{t("owner.listings.accessCodeLabel") || "Cod Acces:"}</span>
                                             </span>
-                                            <span className={`font-mono font-bold px-2 py-0.5 rounded border text-[11px] ${
-                                                space.accessCode
-                                                    ? "bg-white text-[#111827] border-[var(--role-accent-border)]"
-                                                    : "bg-gray-100 text-gray-500 border-gray-200 font-sans"
-                                            }`}>
+                                            <span
+                                                title={space.accessCode || t("owner.listings.noAccessCode") || "Nespecificat"}
+                                                className={`font-mono font-bold rounded border truncate ${
+                                                    isCompactAdminGrid
+                                                        ? "px-1 py-0 text-[9px] max-w-[52%]"
+                                                        : "px-2 py-0.5 text-[11px]"
+                                                } ${
+                                                    space.accessCode
+                                                        ? "bg-white text-[#111827] border-[var(--role-accent-border)]"
+                                                        : "bg-gray-100 text-gray-500 border-gray-200 font-sans"
+                                                }`}
+                                            >
                                                 {space.accessCode || t("owner.listings.noAccessCode") || "Nespecificat"}
                                             </span>
                                         </div>
                                     )}
 
                                     {occupancy.isOccupiedNow && (
-                                        <div className="mb-3 px-2.5 py-2 rounded-lg bg-red-50 border border-red-200 space-y-1">
-                                            <div className="flex items-center justify-between text-[10px]">
-                                                <span className="font-extrabold text-red-700 flex items-center gap-1.5">
-                                                    <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                                        <div
+                                            className={`bg-red-50 border border-red-200 ${
+                                                isCompactAdminGrid ? "mb-0.5 px-1.5 py-1 rounded space-y-0.5" : "mb-3 px-2.5 py-2 rounded-lg space-y-1"
+                                            }`}
+                                        >
+                                            <div className={`flex items-center justify-between ${isCompactAdminGrid ? "text-[8.5px]" : "text-[10px]"}`}>
+                                                <span className="font-extrabold text-red-700 flex items-center gap-1">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse shrink-0" />
                                                     {t("card.occupied100")}
                                                 </span>
-                                                <span className="font-extrabold text-red-700 uppercase">
+                                                <span className="font-extrabold text-red-700 uppercase truncate">
                                                     {occupancy.isCurrentlyBlockedByOwner
                                                         ? t("card.otherSources")
                                                         : (t("card.fullyBookedNow") || "COMPLET REZERVAT")}
                                                 </span>
                                             </div>
-                                            <div className="text-[10px] font-bold text-red-700 leading-snug break-words">
+                                            <div className={`${isCompactAdminGrid ? "text-[8.5px]" : "text-[10px]"} font-bold text-red-700 leading-snug break-words`}>
                                                 {t("card.blockedDatesLabel")} {blockedPeriods.join(", ")}
                                             </div>
                                         </div>
@@ -380,10 +453,10 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
 
                                     {/* Confirmed / Reserved Bookings */}
                                     {confirmedRenterBookings.length > 0 && (
-                                        isAdmin && isAdminAllView ? (
+                                        isCompactAdminGrid ? (
                                             <div
                                                 data-admin-confirmed-count={space.id}
-                                                className="mb-3 text-xs font-semibold text-gray-600 dark:text-gray-300"
+                                                className="mb-0.5 text-[10px] font-semibold text-gray-600 dark:text-gray-300 tabular-nums truncate"
                                             >
                                                 {t("owner.listings.confirmedReservationsTitle")}:{" "}
                                                 <span className="font-bold text-gray-900 dark:text-gray-100">
@@ -404,13 +477,32 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                         )
                                     )}
 
-                                    <div className="flex items-center justify-between flex-wrap pt-4 border-t gap-1.5 mt-auto">
-                                        <span className="font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 whitespace-nowrap shrink-0">
-                                            {space.hourlyRate} RON
-                                            <span className="text-[11px] sm:text-xs font-normal text-gray-500">/{t("explore.perHour")}</span>
+                                    <div
+                                        className={`flex items-center justify-between border-t mt-auto min-w-0 ${
+                                            isCompactAdminGrid ? "pt-1.5 gap-1" : "flex-wrap pt-4 gap-1.5"
+                                        }`}
+                                    >
+                                        <span
+                                            className={`font-bold text-gray-900 dark:text-gray-100 whitespace-nowrap shrink-0 tabular-nums ${
+                                                isCompactAdminGrid ? "text-[11px] leading-tight" : "text-sm sm:text-base"
+                                            }`}
+                                        >
+                                            {isCompactAdminGrid ? (
+                                                <>
+                                                    <span className="block font-black">{space.hourlyRate} RON</span>
+                                                    <span className="block text-[8.5px] font-normal text-gray-500 leading-none">
+                                                        /{t("explore.perHour")}
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    {space.hourlyRate} RON
+                                                    <span className="text-[11px] sm:text-xs font-normal text-gray-500">/{t("explore.perHour")}</span>
+                                                </>
+                                            )}
                                         </span>
 
-                                        {isAdmin && isAdminAllView && !space.isService && (() => {
+                                        {isCompactAdminGrid && !space.isService && (() => {
                                             const currentFee =
                                                 feeDrafts[space.id] !== undefined
                                                     ? feeDrafts[space.id]
@@ -420,13 +512,13 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                             return (
                                                 <div
                                                     data-admin-fee-scale={space.id}
-                                                    className="flex-1 min-w-[76px] max-w-[116px] px-1.5 py-0.5 bg-transparent opacity-35 hover:opacity-95 focus-within:opacity-95 transition-opacity flex flex-col gap-0.5"
+                                                    className="flex-1 min-w-[54px] max-w-[80px] px-0.5 py-0 bg-transparent opacity-35 hover:opacity-95 focus-within:opacity-95 transition-opacity flex flex-col gap-0"
                                                 >
-                                                    <div className="flex items-center justify-between text-[9px] font-bold leading-none">
+                                                    <div className="flex items-center justify-between text-[8px] font-bold leading-none">
                                                         <span className="text-black/60 dark:text-white/60 uppercase tracking-tight">Fee</span>
-                                                        <span className="inline-flex items-center gap-0.5 text-black/75 dark:text-white/80 font-black">
+                                                        <span className="inline-flex items-center gap-0.5 text-black/75 dark:text-white/80 font-black tabular-nums">
                                                             {savingFeeId === space.id && (
-                                                                <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                                                                <Loader2 className="w-2 h-2 animate-spin" />
                                                             )}
                                                             {currentFee}%
                                                         </span>
@@ -453,9 +545,9 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                                                 Number((e.target as HTMLInputElement).value)
                                                             )
                                                         }
-                                                        className="w-full h-4 appearance-none bg-transparent cursor-pointer [&::-webkit-slider-runnable-track]:h-[3px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-black/25 dark:[&::-webkit-slider-runnable-track]:bg-white/25 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:-mt-[4.5px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-black/80 dark:[&::-webkit-slider-thumb]:bg-white/80 [&::-webkit-slider-thumb]:shadow-sm hover:[&::-webkit-slider-thumb]:scale-110 [&::-webkit-slider-thumb]:transition-transform [&::-moz-range-track]:h-[3px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-black/25 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-black/80"
+                                                        className="w-full h-3.5 appearance-none bg-transparent cursor-pointer [&::-webkit-slider-runnable-track]:h-[2.5px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-black/25 dark:[&::-webkit-slider-runnable-track]:bg-white/25 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:-mt-[3.75px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-black/80 dark:[&::-webkit-slider-thumb]:bg-white/80 [&::-webkit-slider-thumb]:shadow-sm hover:[&::-webkit-slider-thumb]:scale-110 [&::-webkit-slider-thumb]:transition-transform [&::-moz-range-track]:h-[2.5px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-black/25 [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-black/80"
                                                     />
-                                                    <div className="flex items-center justify-between text-[8px] font-semibold text-black/40 dark:text-white/40 leading-none">
+                                                    <div className="flex items-center justify-between text-[7px] font-semibold text-black/40 dark:text-white/40 leading-none">
                                                         <span>0%</span>
                                                         <span>15%</span>
                                                     </div>
@@ -476,7 +568,7 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
-                                                    className={isAdmin && isAdminAllView && !space.isService ? "h-7 px-2 text-[11px]" : "h-8 text-xs"}
+                                                    className={isCompactAdminGrid ? "h-6 px-1.5 text-[9.5px] font-semibold whitespace-nowrap" : "h-8 text-xs"}
                                                 >
                                                     {space.isService ? (t("card.viewService") || "Vezi Serviciul") : t("owner.listings.viewSpace")}
                                                 </Button>
@@ -487,15 +579,15 @@ export function OwnerListingsView({ spaces, isAdminAllView }: OwnerListingsViewP
                                                     size="sm"
                                                     onClick={() => setSpaceToDelete(space)}
                                                     className={
-                                                        isAdmin && isAdminAllView && !space.isService
-                                                            ? "h-7 w-7 p-0 text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 font-bold"
+                                                        isCompactAdminGrid
+                                                            ? "h-6 w-6 p-0 text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 font-bold shrink-0"
                                                             : "h-8 text-xs text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 font-bold"
                                                     }
                                                     title={space.isService ? (t("service.deleteService") || "Șterge Serviciul") : (t("owner.listings.deleteSpace") || "Șterge Spațiul")}
                                                     aria-label={space.isService ? (t("service.deleteService") || "Șterge Serviciul") : (t("owner.listings.deleteSpace") || "Șterge Spațiul")}
                                                 >
-                                                    <Trash2 className={isAdmin && isAdminAllView && !space.isService ? "w-3.5 h-3.5" : "w-3.5 h-3.5 mr-1"} />
-                                                    {!(isAdmin && isAdminAllView && !space.isService) && (
+                                                    <Trash2 className={isCompactAdminGrid ? "w-3 h-3" : "w-3.5 h-3.5 mr-1"} />
+                                                    {!isCompactAdminGrid && (
                                                         <span>{space.isService ? (t("service.deleteService") || "Șterge") : (t("owner.listings.deleteSpace") || "Șterge")}</span>
                                                     )}
                                                 </Button>
