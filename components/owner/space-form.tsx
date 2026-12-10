@@ -234,6 +234,9 @@ const formSchema = z.object({
     amenitiesList: z.array(z.string()).default([]),
 });
 
+type SpaceFormInput = z.input<typeof formSchema>;
+type SpaceFormOutput = z.output<typeof formSchema>;
+
 interface SpaceFormProps {
     initialData?: any;
     spaceId?: string;
@@ -319,7 +322,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
     const [customSpecsText, setCustomSpecsText] = useState<string>(initialAmenitiesState.customSpecsText);
     const [extraChargeText, setExtraChargeText] = useState<string>(initialAmenitiesState.extraChargeText);
 
-    const form = useForm<z.infer<typeof formSchema>>({
+    const form = useForm<SpaceFormInput, unknown, SpaceFormOutput>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             name: initialData?.name || "",
@@ -698,7 +701,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
         setPhotos(photos.filter((_, i) => i !== index));
     };
 
-    const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    const onSubmit = async (values: SpaceFormOutput) => {
         setLoading(true);
         try {
             let finalLat = Number(values.latitude);
@@ -1178,7 +1181,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                             name="latitude"
                             type="number"
                             step="any"
-                            value={watchedLat ?? ""}
+                            value={(watchedLat as number | string | undefined) ?? ""}
                             onChange={(e) =>
                                 form.setValue("latitude", parseFloat(e.target.value) || 0, {
                                     shouldValidate: true,
@@ -1193,7 +1196,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                             name="longitude"
                             type="number"
                             step="any"
-                            value={watchedLng ?? ""}
+                            value={(watchedLng as number | string | undefined) ?? ""}
                             onChange={(e) =>
                                 form.setValue("longitude", parseFloat(e.target.value) || 0, {
                                     shouldValidate: true,
@@ -1489,7 +1492,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                     <Input
                                         type="number"
                                         disabled={!form.watch("hasFlexiblePolicy")}
-                                        value={form.watch("priceFlexible") ?? ""}
+                                        value={(form.watch("priceFlexible") as number | string | null | undefined) ?? ""}
                                         onChange={(e) => {
                                             const val = e.target.value ? parseFloat(e.target.value) : null;
                                             form.setValue("priceFlexible", val);
@@ -1546,7 +1549,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                     <Input
                                         type="number"
                                         disabled={!form.watch("hasModeratePolicy")}
-                                        value={form.watch("priceModerate") ?? ""}
+                                        value={(form.watch("priceModerate") as number | string | null | undefined) ?? ""}
                                         onChange={(e) => {
                                             const val = e.target.value ? parseFloat(e.target.value) : null;
                                             form.setValue("priceModerate", val);
@@ -1606,7 +1609,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                                     <Input
                                         type="number"
                                         disabled={!form.watch("hasNonRefundablePolicy")}
-                                        value={form.watch("priceNonRefundable") ?? ""}
+                                        value={(form.watch("priceNonRefundable") as number | string | null | undefined) ?? ""}
                                         onChange={(e) => {
                                             const val = e.target.value ? parseFloat(e.target.value) : null;
                                             form.setValue("priceNonRefundable", val);

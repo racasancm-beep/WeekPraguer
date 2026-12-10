@@ -15,4 +15,5 @@ export const spaceSchema = z.object({
     imageUrls: z.array(z.string()).optional(), // URLs from upload
 });
 
-export type SpaceFormValues = z.infer<typeof spaceSchema>;
+export type SpaceFormInput = z.input<typeof spaceSchema>;
+export type SpaceFormValues = z.output<typeof spaceSchema>;

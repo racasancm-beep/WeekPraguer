@@ -7,10 +7,10 @@ import { extractReferralCode } from "@/lib/referral";
 // Validation schema
 const registerSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
-    email: z.string().email("Invalid email address"),
+    email: z.email("Invalid email address"),
     password: z.string().min(8, "Password must be at least 8 characters"),
     role: z.enum(["OWNER", "RENTER", "SERVICE_OWNER"], {
-        errorMap: () => ({ message: "Invalid user role" }),
+        error: "Invalid user role",
     }),
     phone: z.string().optional(),
     referralCode: z.string().optional(),
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
         const result = registerSchema.safeParse(body);
         if (!result.success) {
             return NextResponse.json(
-                { message: result.error.errors[0].message },
+                { message: result.error.issues[0]?.message || "Invalid input" },
                 { status: 400 }
             );
         }

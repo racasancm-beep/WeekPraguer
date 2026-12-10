@@ -14,7 +14,7 @@
   "dependencies": {
     "@auth/prisma-adapter": "^2.7.4",
     "@aws-sdk/client-s3": "^3.1185.0",
-    "@hookform/resolvers": "^3.9.1",
+    "@hookform/resolvers": "^5.9.2",
     "@prisma/client": "^6.2.0",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-checkbox": "^1.3.3",
@@ -52,7 +52,7 @@
     "react-day-picker": "^9.4.3",
     "react-dom": "^19.0.0",
     "react-dropzone": "^14.3.5",
-    "react-hook-form": "^7.54.2",
+    "react-hook-form": "^7.93.0",
     "react-leaflet": "^5.0.0",
     "recharts": "^2.15.0",
     "sonner": "^1.7.1",
@@ -60,7 +60,7 @@
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^1.1.1",
-    "zod": "^3.24.1",
+    "zod": "^4.6.7",
     "zustand": "^5.0.2"
   },
   "devDependencies": {

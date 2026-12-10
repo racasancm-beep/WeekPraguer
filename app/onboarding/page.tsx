@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,13 @@ const ownerSchema = baseSchema.extend({
     billingAddress: z.string().min(5, "Address is required"),
 });
 
+type OnboardingFormValues = {
+    phone: string;
+    companyName?: string;
+    vatId?: string;
+    billingAddress?: string;
+};
+
 export default function OnboardingPage() {
     const { data: session } = useSession();
     const router = useRouter();
@@ -29,15 +36,16 @@ export default function OnboardingPage() {
     const [loading, setLoading] = useState(false);
 
     const role = session?.user?.role;
+    const isOwnerRole = role === "OWNER" || role === "SERVICE_OWNER";
 
     const {
         register,
         handleSubmit,
         formState: { errors },
-    } = useForm({
-        resolver: zodResolver(
-            (role === "OWNER" || role === "SERVICE_OWNER") ? ownerSchema : baseSchema
-        ),
+    } = useForm<OnboardingFormValues>({
+        resolver: (isOwnerRole
+            ? zodResolver(ownerSchema)
+            : zodResolver(baseSchema)) as Resolver<OnboardingFormValues>,
     });
 
     const onSubmit = async (data: any) => {

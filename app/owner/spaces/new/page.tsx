@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { useRouter } from "next/navigation";
-import { spaceSchema, SpaceFormValues } from "@/lib/schemas/space";
+import { spaceSchema, SpaceFormInput, SpaceFormValues } from "@/lib/schemas/space";
 import { AMENITIES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +23,7 @@ export default function NewSpacePage() {
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
 
-    const form = useForm<SpaceFormValues>({
+    const form = useForm<SpaceFormInput, unknown, SpaceFormValues>({
         resolver: zodResolver(spaceSchema),
         defaultValues: {
             city: "Prague",

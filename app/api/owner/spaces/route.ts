@@ -63,7 +63,7 @@ export async function POST(req: Request) {
 
         if (!result.success) {
             return NextResponse.json(
-                { message: result.error.errors[0]?.message || "Invalid input", errors: result.error.errors },
+                { message: result.error.issues[0]?.message || "Invalid input", errors: result.error.issues },
                 { status: 400 }
             );
         }

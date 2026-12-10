@@ -7,7 +7,7 @@ import { z } from "zod";
 const inquirySchema = z.object({
     category: z.enum(["HOW_IT_WORKS", "PAYMENT_ISSUES", "FRAUD_REPORT"]),
     message: z.string().min(3).max(400),
-    email: z.string().email(),
+    email: z.email(),
     userName: z.string().optional(),
     pageUrl: z.string().optional(),
 });
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
         if (!parsed.success) {
             return NextResponse.json(
-                { message: "Date invalide. Asigură-te că emailul este valid și mesajul are maximum 400 caractere.", errors: parsed.error.errors },
+                { message: "Date invalide. Asigură-te că emailul este valid și mesajul are maximum 400 caractere.", errors: parsed.error.issues },
                 { status: 400 }
             );
         }
