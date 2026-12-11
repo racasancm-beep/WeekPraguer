@@ -508,9 +508,7 @@ export function SpaceDetailClient({
     const includedAmenities = parsedAmenities.included;
     const extraChargeAmenities = parsedAmenities.extraCharge;
 
-    const ownerBasePrice = calculateOwnerBasePrice();
     const totalPrice = calculateTotalPrice();
-    const platformFee = space?.isService ? 0 : Math.round((totalPrice - ownerBasePrice) * 100) / 100;
     const photos = space.photos || [];
     const activePhoto =
         photos[selectedPhotoIndex]?.url ||
@@ -1385,24 +1383,11 @@ export function SpaceDetailClient({
                                     )}
 
                                     {Object.keys(slots).length > 0 && (
-                                        <div className="pt-2 border-t border-gray-100 space-y-2">
+                                        <div className="pt-2 border-t border-gray-100">
                                             <div className="flex justify-between items-center text-lg font-black text-[#111827]">
                                                 <span>{t("space.estimatedTotal")}</span>
                                                 <span className="text-[var(--role-accent)]">{formatPrice(totalPrice)}</span>
                                             </div>
-                                            {!space.isService && platformFee > 0 && (
-                                                <>
-                                                    <div className="flex justify-between items-center text-xs font-semibold text-gray-600">
-                                                        <span>{t("owner.bookings.ownerPrice")}</span>
-                                                        <span>{formatPrice(ownerBasePrice)}</span>
-                                                    </div>
-                                                    <div className="flex justify-between items-center text-xs font-semibold text-amber-700">
-                                                        <span>{t("owner.bookings.platformFee")}</span>
-                                                        <span>{formatPrice(platformFee)}</span>
-                                                    </div>
-                                                    <p className="text-[11px] text-gray-500">{t("space.platformFeeIncluded")}</p>
-                                                </>
-                                            )}
                                         </div>
                                     )}
 

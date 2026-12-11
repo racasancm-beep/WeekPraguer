@@ -377,7 +377,7 @@ export function SpaceReviewsSection({
                         </div>
                         <Link href={`/login?callbackUrl=${encodeURIComponent(`/spaces/${spaceId}`)}`} className="shrink-0">
                             <Button size="sm" variant="outline" className="rounded-xl font-bold text-xs">
-                                {t("nav.signIn") || "Autentificare"}
+                                {t("nav.login")}
                             </Button>
                         </Link>
                     </div>

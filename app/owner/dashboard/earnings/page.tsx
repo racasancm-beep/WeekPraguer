@@ -477,12 +477,16 @@ function RecentConfirmedBookingItem({ booking, isAdmin = false }: { booking: any
 
                 {/* Price Breakdown */}
                 <div className="text-right shrink-0 space-y-0.5 bg-gray-50 p-2 rounded-xl border border-gray-100">
-                    <div className="text-[10px] font-semibold text-gray-500">
-                        {t("owner.bookings.totalAmount")}: {Number(booking.totalPrice || 0).toFixed(2)} RON
-                    </div>
-                    <div className="text-[10px] font-semibold text-amber-700">
-                        {t("owner.bookings.platformFee")}: {Number(booking.platformFee ?? booking.commission ?? 0).toFixed(2)} RON
-                    </div>
+                    {isAdmin && (
+                        <>
+                            <div className="text-[10px] font-semibold text-gray-500">
+                                {t("owner.bookings.totalAmount")}: {Number(booking.totalPrice || 0).toFixed(2)} RON
+                            </div>
+                            <div className="text-[10px] font-semibold text-amber-700">
+                                {t("owner.bookings.platformFee")}: {Number(booking.platformFee ?? booking.commission ?? 0).toFixed(2)} RON
+                            </div>
+                        </>
+                    )}
                     <div className="font-bold text-xs text-emerald-700">
                         {t("owner.bookings.ownerPrice")}: RON{Number(booking.ownerEarnings || 0).toFixed(2)}
                     </div>

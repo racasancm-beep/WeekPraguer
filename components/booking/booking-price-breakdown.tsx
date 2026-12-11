@@ -1,6 +1,7 @@
 "use client";
 
 import { Wallet } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { getBookingBreakdown } from "@/lib/pricing";
 
@@ -25,11 +26,35 @@ export function BookingPriceBreakdown({
     compact = false,
 }: BookingPriceBreakdownProps) {
     const { t } = useLanguage();
+    const { data: session } = useSession();
+    const isAdmin = (session?.user as any)?.role === "ADMIN";
     if (!booking || booking.accessCode === "OWNER_BLOCK") return null;
     if (booking?.space?.isService || space?.isService) return null;
 
     const { total, platformFee, ownerPrice } = getBookingBreakdown(booking, space);
     const textSize = compact ? "text-[10px]" : "text-xs";
+
+    if (!isAdmin) {
+        if (highlightOwnerNet) {
+            return (
+                <div className={`inline-flex flex-wrap items-center gap-1.5 ${textSize}`}>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white border border-emerald-600 font-bold">
+                        <Wallet className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} />
+                        {t("owner.bookings.ownerPrice")}: {ownerPrice} RON
+                    </span>
+                </div>
+            );
+        }
+
+        return (
+            <div className={`inline-flex flex-wrap items-center gap-1.5 ${textSize}`}>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gray-900 text-white font-extrabold">
+                    <Wallet className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} />
+                    {t("owner.bookings.totalAmount")}: {total} RON
+                </span>
+            </div>
+        );
+    }
 
     return (
         <div className={`inline-flex flex-wrap items-center gap-1.5 ${textSize}`}>

@@ -252,7 +252,7 @@ function MessagesContent() {
                         onClick={() => router.push("/login?callbackUrl=/messages")}
                         className="w-full h-11 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition"
                     >
-                        {t("nav.signIn") || "Conectează-te în Cont"}
+                        {t("nav.login")}
                     </Button>
                 </div>
             </div>
