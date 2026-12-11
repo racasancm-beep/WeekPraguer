@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import sharp from "sharp";
 import { authOptions } from "@/lib/auth";
 import {
     ALLOWED_IMAGE_MIME_TYPES,
@@ -8,6 +9,7 @@ import {
     uploadImageBufferToR2,
 } from "@/lib/media-storage";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
@@ -71,11 +73,29 @@ export async function POST(req: Request) {
         }
 
         const arrayBuffer = await file.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
+        const rawBuffer = Buffer.from(arrayBuffer);
+        let optimizedBuffer: Buffer = rawBuffer;
+        let outputContentType = mime;
+
+        try {
+            optimizedBuffer = await sharp(rawBuffer)
+                .rotate()
+                .resize({
+                    width: 1600,
+                    height: 1600,
+                    fit: "inside",
+                    withoutEnlargement: true,
+                })
+                .webp({ quality: 80, effort: 4 })
+                .toBuffer();
+            outputContentType = "image/webp";
+        } catch (optimizeError) {
+            console.warn("POST /api/uploads/space-photo sharp fallback:", optimizeError);
+        }
 
         const uploaded = await uploadImageBufferToR2({
-            buffer,
-            contentType: mime,
+            buffer: optimizedBuffer,
+            contentType: outputContentType,
             ownerId: sessionUserId,
             folder: "spaces",
         });
@@ -83,7 +103,9 @@ export async function POST(req: Request) {
         return NextResponse.json({
             url: uploaded.url,
             key: uploaded.key,
-            size: buffer.length,
+            size: optimizedBuffer.length,
+            originalSize: rawBuffer.length,
+            contentType: outputContentType,
         });
     } catch (error) {
         console.error("POST /api/uploads/space-photo error:", error);
