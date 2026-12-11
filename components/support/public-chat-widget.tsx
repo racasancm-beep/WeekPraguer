@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import {
@@ -36,6 +36,12 @@ export function PublicChatWidget() {
     const [loading, setLoading] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
 
+    useEffect(() => {
+        if (session?.user?.email && !email) {
+            setEmail(session.user.email);
+        }
+    }, [session?.user?.email, email]);
+
     const categories = [
         {
             key: "HOW_IT_WORKS" as InquiryCategory,
@@ -63,19 +69,19 @@ export function PublicChatWidget() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedCategory) {
-            toast.error("Te rugăm să alegi una dintre cele 3 opțiuni.");
+            toast.error(t("inquiry.errChooseCategory"));
             return;
         }
 
         const trimmedMsg = message.trim();
         if (trimmedMsg.length < 5) {
-            toast.error("Mesajul trebuie să conțină cel puțin 5 caractere.");
+            toast.error(t("inquiry.errMinMessage"));
             return;
         }
 
         const trimmedEmail = email.trim();
         if (!trimmedEmail || !trimmedEmail.includes("@")) {
-            toast.error("Este necesară o adresă de email validă pentru a primi răspuns.");
+            toast.error(t("inquiry.errInvalidEmail"));
             return;
         }
 
@@ -98,10 +104,10 @@ export function PublicChatWidget() {
                 setIsSubmitted(true);
                 toast.success(t("inquiry.successToast") || "Mesajul a fost transmis administratorilor!");
             } else {
-                toast.error(data.message || "Eroare la transmiterea mesajului.");
+                toast.error(data.message || t("inquiry.errSubmitFailed"));
             }
         } catch (err) {
-            toast.error("Eroare de conexiune la server.");
+            toast.error(t("inquiry.errConnection"));
         } finally {
             setLoading(false);
         }
@@ -116,7 +122,7 @@ export function PublicChatWidget() {
     // When the Back to Home floating button is visible (on any page except "/"),
     // the Support/Report widget sits cleanly ABOVE it, ensuring they never overlap each other.
     const hasHomeButton = pathname !== "/";
-    const bottomPositionClass = hasHomeButton ? "bottom-14 sm:bottom-24" : "bottom-2.5 sm:bottom-6";
+    const bottomPositionClass = hasHomeButton ? "bottom-3 sm:bottom-24" : "bottom-3 sm:bottom-6";
 
     return (
         <aside aria-label="Support & Inquiries Widget">
@@ -156,6 +162,8 @@ export function PublicChatWidget() {
                             </div>
                         </div>
                         <button
+                            type="button"
+                            aria-label="Close support widget"
                             onClick={() => setIsOpen(false)}
                             className="p-1.5 rounded-full hover:bg-white/20 text-white/80 hover:text-white transition-colors shrink-0"
                         >
@@ -254,8 +262,8 @@ export function PublicChatWidget() {
                                         rows={4}
                                         placeholder={
                                             selectedCategory === "FRAUD_REPORT"
-                                                ? "Descrie comportamentul fraudulos, utilizatorul implicat sau linkul spațiului..."
-                                                : "Detaliază întrebarea sau problema întâmpinată..."
+                                                ? t("inquiry.placeholderFraud")
+                                                : t("inquiry.placeholderGeneral")
                                         }
                                         required
                                         className="text-xs bg-gray-50 dark:bg-gray-900 resize-none"

@@ -401,7 +401,7 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
                             <div className="flex gap-4 pt-2">
                                 <Button
                                     size="lg"
-                                    onClick={() => setListSpaceModalOpen(true)}
+                                    onClick={handleListSpaceClick}
                                     className="bg-white text-[#111827] hover:bg-[#F8FAFC] font-bold rounded-2xl px-6 sm:px-8 h-12 sm:h-14 shadow-lg shadow-black/20"
                                 >
                                     {t("host.button")}
@@ -456,6 +456,7 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
                         <h4 className="text-xs font-bold uppercase tracking-wider text-[#93C5FD] mb-4">{t("footer.legal")}</h4>
                         <ul className="space-y-2 text-xs text-gray-400">
                             <li><Link href="/privacy" className="hover:text-white">{t("footer.privacy")}</Link></li>
+                            <li><Link href="/cookies" className="hover:text-white">{t("nav.cookiesPolicy")}</Link></li>
                             <li><Link href="/terms" className="hover:text-white">{t("footer.terms")}</Link></li>
                             <li><Link href="/gdpr" className="hover:text-white">{t("footer.gdpr")}</Link></li>
                         </ul>

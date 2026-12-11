@@ -171,7 +171,7 @@ export default function OwnerLayout({
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900">
             {/* Sidebar positioned cleanly below MainNav */}
-            <div className="fixed top-[116px] bottom-0 left-0 w-64 bg-[var(--role-rail-bg)] border-r border-black/15 z-30 hidden md:block overflow-y-auto shadow-2xl shadow-black/15 role-transition">
+            <div className="fixed top-[var(--main-nav-height,100px)] bottom-0 left-0 w-64 bg-[var(--role-rail-bg)] border-r border-black/15 z-30 hidden md:block overflow-y-auto shadow-2xl shadow-black/15 role-transition">
                 <SidebarContent />
             </div>
 

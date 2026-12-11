@@ -395,6 +395,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         return () => window.removeEventListener("mygenie:cookie-consent-updated", handleConsentChange);
     }, [language]);
 
+    useEffect(() => {
+        if (typeof document !== "undefined") {
+            document.documentElement.lang = language;
+        }
+    }, [language]);
+
     const setLanguage = (lang: Language) => {
         try {
             if (hasCookieConsent("functional")) {

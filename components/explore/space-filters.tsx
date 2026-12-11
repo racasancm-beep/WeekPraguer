@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Sparkles, Building2, SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { AmenityCategoryGroup, buildCategorizedAmenities } from "@/lib/amenities-utils";
@@ -66,6 +66,8 @@ interface SpaceFiltersProps {
     amenityCategories?: AmenityCategoryGroup[];
 }
 
+const MAX_PRICE_LIMIT = 1000;
+
 export function SpaceFilters({
     initialType,
     initialCategory,
@@ -80,45 +82,6 @@ export function SpaceFilters({
     const router = useRouter();
     const pathname = usePathname();
 
-    // Genie interactive hover & solidification state (no music on Explore page)
-    const [isGenieHovered, setIsGenieHovered] = useState(false);
-    const [solidProgress, setSolidProgress] = useState(0);
-    const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-    const stopGenieTimer = useCallback(() => {
-        if (progressIntervalRef.current) {
-            clearInterval(progressIntervalRef.current);
-            progressIntervalRef.current = null;
-        }
-    }, []);
-
-    const handleGenieMouseEnter = useCallback(() => {
-        stopGenieTimer();
-        setIsGenieHovered(true);
-        const startTime = Date.now();
-        const totalDurationMs = 2500;
-
-        progressIntervalRef.current = setInterval(() => {
-            const elapsed = Date.now() - startTime;
-            const nextProgress = Math.min(1, elapsed / totalDurationMs);
-            setSolidProgress(nextProgress);
-            if (nextProgress >= 1 && progressIntervalRef.current) {
-                clearInterval(progressIntervalRef.current);
-                progressIntervalRef.current = null;
-            }
-        }, 40);
-    }, [stopGenieTimer]);
-
-    const handleGenieMouseLeave = useCallback(() => {
-        stopGenieTimer();
-        setIsGenieHovered(false);
-        setSolidProgress(0);
-    }, [stopGenieTimer]);
-
-    useEffect(() => {
-        return () => stopGenieTimer();
-    }, [stopGenieTimer]);
-
     const currentType = searchParams.get("type") || initialType;
     const currentQ = searchParams.get("q") || initialQuery;
     const isServiceMode =
@@ -128,10 +91,16 @@ export function SpaceFilters({
         searchParams.get("category") === "servicii" ||
         (currentQ && currentQ.toLowerCase() === "servicii");
 
+    const parseMaxPrice = (raw: string | null) => {
+        const n = raw ? parseInt(raw, 10) : NaN;
+        if (!Number.isFinite(n) || n <= 0) return MAX_PRICE_LIMIT;
+        return Math.min(MAX_PRICE_LIMIT, n);
+    };
+
     const [city, setCity] = useState(searchParams.get("city") || initialCity || "");
     const [category, setCategory] = useState(searchParams.get("category") || initialCategory || "");
     const [query, setQuery] = useState(currentQ && currentQ.toLowerCase() !== "servicii" ? currentQ : "");
-    const [priceRange, setPriceRange] = useState([0, parseInt(searchParams.get("maxPrice") || "200")]);
+    const [priceRange, setPriceRange] = useState([0, parseMaxPrice(searchParams.get("maxPrice"))]);
     const [sort, setSort] = useState(searchParams.get("sort") || "");
     const [capacity, setCapacity] = useState(searchParams.get("capacity") || "");
     const [selectedAmenities, setSelectedAmenities] = useState<string[]>(
@@ -142,15 +111,27 @@ export function SpaceFilters({
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     useEffect(() => setMounted(true), []);
 
-    // Sync state if searchParams change
+    // Keep all local filter controls synchronized with URL searchParams (back/forward or Reset button)
     useEffect(() => {
+        setCity(searchParams.get("city") || "");
         setCategory(searchParams.get("category") || "");
-        if (searchParams.get("q") && searchParams.get("q")?.toLowerCase() !== "servicii") {
-            setQuery(searchParams.get("q")!);
-        } else if (!searchParams.get("q")) {
-            setQuery("");
-        }
+        const paramQ = searchParams.get("q");
+        setQuery(paramQ && paramQ.toLowerCase() !== "servicii" ? paramQ : "");
+        setPriceRange([0, parseMaxPrice(searchParams.get("maxPrice"))]);
+        setSort(searchParams.get("sort") || "");
+        setCapacity(searchParams.get("capacity") || "");
+        setSelectedAmenities(searchParams.get("amenities")?.split(",").filter(Boolean) || []);
     }, [searchParams]);
+
+    const pushUpdatedParams = (updates: Record<string, string | null>) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("type", isServiceMode ? "servicii" : "spaces");
+        Object.entries(updates).forEach(([key, val]) => {
+            if (val === null || val === "") params.delete(key);
+            else params.set(key, val);
+        });
+        router.push(`${pathname}?${params.toString()}`);
+    };
 
     const setMode = (mode: "spaces" | "services") => {
         const params = new URLSearchParams(searchParams.toString());
@@ -187,11 +168,12 @@ export function SpaceFilters({
         } else {
             params.set("type", "spaces");
         }
-        if (priceRange[1] < 200) params.set("maxPrice", priceRange[1].toString());
+        if (priceRange[1] < MAX_PRICE_LIMIT) params.set("maxPrice", priceRange[1].toString());
         if (!isServiceMode && capacity) params.set("capacity", capacity);
         if (sort) params.set("sort", sort);
         if (!isServiceMode && selectedAmenities.length > 0) params.set("amenities", selectedAmenities.join(","));
 
+        setMobileFiltersOpen(false);
         router.push(`${pathname}?${params.toString()}`);
     };
 
@@ -199,10 +181,11 @@ export function SpaceFilters({
         setQuery("");
         setCity("");
         setCategory("");
-        setPriceRange([0, 200]);
+        setPriceRange([0, MAX_PRICE_LIMIT]);
         setSort("");
         setCapacity("");
         setSelectedAmenities([]);
+        setMobileFiltersOpen(false);
         if (isServiceMode) {
             router.push(`${pathname}?type=servicii`);
         } else {
@@ -214,6 +197,13 @@ export function SpaceFilters({
         ? (topServiceCities && topServiceCities.length > 0 ? topServiceCities : ["Berlin", "Iași"])
         : (topSpaceCities && topSpaceCities.length > 0 ? topSpaceCities : ["București", "Constanța", "Brașov", "Prague", "Corbeanca"]);
 
+    const urlQueryValue = searchParams.get("q") && searchParams.get("q")?.toLowerCase() !== "servicii" ? searchParams.get("q")! : "";
+    const hasPendingTextChanges =
+        mounted &&
+        (query.trim() !== urlQueryValue.trim() ||
+            city.trim() !== (searchParams.get("city") || "").trim() ||
+            (!isServiceMode && capacity.trim() !== (searchParams.get("capacity") || "").trim()));
+
     const activeFilterCount = mounted
         ? [
               city,
@@ -221,7 +211,7 @@ export function SpaceFilters({
               query,
               !isServiceMode ? capacity : "",
               sort,
-              priceRange[1] < 200 ? "p" : "",
+              priceRange[1] < MAX_PRICE_LIMIT ? "p" : "",
               !isServiceMode && selectedAmenities.length > 0 ? "a" : "",
           ].filter(Boolean).length
         : 0;
@@ -452,15 +442,20 @@ export function SpaceFilters({
                                 {t("filters.price")}
                             </Label>
                             <span className="font-bold text-[var(--role-accent)]">
-                                {!mounted || priceRange[1] >= 200 ? t("filters.noLimit") : `${priceRange[1]} RON/h`}
+                                {!mounted || priceRange[1] >= MAX_PRICE_LIMIT ? t("filters.noLimit") : `${priceRange[1]} RON/h`}
                             </span>
                         </div>
                         <Slider
                             defaultValue={[priceRange[1]]}
                             value={[priceRange[1]]}
-                            max={200}
+                            max={MAX_PRICE_LIMIT}
                             step={10}
                             onValueChange={(val) => setPriceRange([0, val[0]])}
+                            onValueCommit={(val) =>
+                                pushUpdatedParams({
+                                    maxPrice: val[0] < MAX_PRICE_LIMIT ? String(val[0]) : null,
+                                })
+                            }
                             className="py-2"
                         />
                     </div>
@@ -522,15 +517,16 @@ export function SpaceFilters({
                                                             checked={selectedAmenities.includes(item.value)}
                                                             className="mt-0.5"
                                                             onCheckedChange={(checked) => {
-                                                                if (checked) {
-                                                                    setSelectedAmenities(
-                                                                        Array.from(new Set([...selectedAmenities, item.value]))
-                                                                    );
-                                                                } else {
-                                                                    setSelectedAmenities(
-                                                                        selectedAmenities.filter((a) => a !== item.value)
-                                                                    );
-                                                                }
+                                                                const nextAmenities = checked
+                                                                    ? Array.from(new Set([...selectedAmenities, item.value]))
+                                                                    : selectedAmenities.filter((a) => a !== item.value);
+                                                                setSelectedAmenities(nextAmenities);
+                                                                pushUpdatedParams({
+                                                                    amenities:
+                                                                        nextAmenities.length > 0
+                                                                            ? nextAmenities.join(",")
+                                                                            : null,
+                                                                });
                                                             }}
                                                         />
                                                         <label
@@ -555,8 +551,14 @@ export function SpaceFilters({
                     )}
 
                     <div className="pt-2 flex flex-col gap-2">
-                        <Button onClick={applyFilters} className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl shadow-sm role-transition">
-                            {t("filters.apply")}
+                        <Button onClick={applyFilters} className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl shadow-sm role-transition flex items-center justify-center gap-2">
+                            <span>{t("filters.apply")}</span>
+                            {hasPendingTextChanges && (
+                                <span
+                                    aria-hidden="true"
+                                    className="w-2 h-2 rounded-full bg-amber-300 animate-pulse"
+                                />
+                            )}
                         </Button>
                         <Button onClick={clearFilters} variant="outline" className="w-full text-xs border-[#CBD5E1] text-[#334155] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/30 rounded-xl font-semibold">
                             {t("filters.reset")}

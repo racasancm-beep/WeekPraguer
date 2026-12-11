@@ -112,7 +112,7 @@ export function SpaceDetailClient({
     initialSpace: SpaceDetailed | null;
     initialReviewData: InitialSpaceReviewData | null;
 }) {
-    const { t, translateAmenity, translateCategory } = useLanguage();
+    const { t, language, translateAmenity, translateCategory } = useLanguage();
     const params = useParams();
     const rawId = params?.id;
     const id = initialSpace?.id || (typeof rawId === "string" ? rawId : Array.isArray(rawId) ? rawId[0] : "");
@@ -332,7 +332,7 @@ export function SpaceDetailClient({
 
     const handleOwnerBlockDates = async () => {
         if (!session) {
-            toast.error(t("space.errSignIn"));
+            toast.info(t("space.errSignIn"));
             router.push(`/login?callbackUrl=/spaces/${id}`);
             return;
         }
@@ -413,7 +413,7 @@ export function SpaceDetailClient({
             } catch {
                 // ignore storage errors
             }
-            toast.error(t("space.errSignIn"));
+            toast.info(t("space.errSignIn"));
             router.push(`/login?callbackUrl=${encodeURIComponent(returnPath)}`);
             return;
         }
@@ -663,6 +663,8 @@ export function SpaceDetailClient({
                         {photos.length > 1 && (
                             <>
                                 <button
+                                    type="button"
+                                    aria-label="Previous photo"
                                     onClick={() =>
                                         setSelectedPhotoIndex((prev) => (prev > 0 ? prev - 1 : photos.length - 1))
                                     }
@@ -671,6 +673,8 @@ export function SpaceDetailClient({
                                     <ChevronLeft className="w-5 h-5" />
                                 </button>
                                 <button
+                                    type="button"
+                                    aria-label="Next photo"
                                     onClick={() =>
                                         setSelectedPhotoIndex((prev) => (prev < photos.length - 1 ? prev + 1 : 0))
                                     }
@@ -691,6 +695,8 @@ export function SpaceDetailClient({
                             {photos.map((p, idx) => (
                                 <button
                                     key={idx}
+                                    type="button"
+                                    aria-label={`View photo ${idx + 1}`}
                                     onClick={() => setSelectedPhotoIndex(idx)}
                                     className={`relative w-20 h-14 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
                                         selectedPhotoIndex === idx
@@ -764,7 +770,7 @@ export function SpaceDetailClient({
                                         <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">Disponibilitate</div>
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">{t("service.availabilityLabel")}</div>
                                         <div className="text-[12px] sm:text-sm font-bold text-emerald-700 break-words leading-snug pr-1">
                                             {space.active !== false ? (t("service.availabilityNow") || "Disponibil Acum") : (t("service.availabilityUnavailable") || "Indisponibil")}
                                         </div>
@@ -776,7 +782,7 @@ export function SpaceDetailClient({
                                         <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">Locație Serviciu</div>
+                                        <div className="text-[10px] sm:text-xs text-gray-400 font-medium truncate">{t("service.locationLabel")}</div>
                                         <div className="text-[12px] sm:text-sm font-bold text-gray-900 truncate pr-1">
                                             {space.city}
                                         </div>
@@ -963,22 +969,35 @@ export function SpaceDetailClient({
                                 <div className="space-y-2.5 p-3.5 rounded-2xl bg-gray-50/80 border border-gray-200">
                                     <div className="flex items-center justify-between">
                                         <label className="text-[11px] font-black uppercase tracking-wider text-gray-700">
-                                            {t("policy.customer.choosePolicy") || "Alege opțiunea de preț & politică"}
+                                            {t("policy.customer.choosePolicy")}
                                         </label>
                                         <span className="text-[10px] font-bold text-gray-400">
-                                            {availablePolicies.length} {availablePolicies.length === 1 ? "opțiune" : "opțiuni"}
+                                            {availablePolicies.length} {availablePolicies.length === 1 ? t("policy.optionSingular") : t("policy.optionPlural")}
                                         </span>
                                     </div>
 
-                                    <div className="space-y-2">
+                                    <div
+                                        role="radiogroup"
+                                        aria-label={t("policy.customer.choosePolicy")}
+                                        className="space-y-2"
+                                    >
                                         {availablePolicies.map((pol) => {
                                             const isSelected = selectedPolicy === pol.id;
                                             const custRate = calculateSpaceCustomerPrice(pol.hourlyRate, false, space.platformFeePercent);
                                             return (
                                                 <div
                                                     key={pol.id}
+                                                    role="radio"
+                                                    aria-checked={isSelected}
+                                                    tabIndex={0}
                                                     onClick={() => setSelectedPolicy(pol.id)}
-                                                    className={`p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter" || e.key === " ") {
+                                                            e.preventDefault();
+                                                            setSelectedPolicy(pol.id);
+                                                        }
+                                                    }}
+                                                    className={`p-3 rounded-xl border-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--role-accent)] ${
                                                         isSelected
                                                             ? `${pol.definition.borderClass} ${pol.definition.bgClass} shadow-md scale-[1.01]`
                                                             : "border-gray-200 hover:border-gray-300 bg-white"
@@ -1015,10 +1034,10 @@ export function SpaceDetailClient({
                                                     <div className="mt-2 pt-1.5 border-t border-gray-100 flex items-center justify-between">
                                                         <span className="text-[10px] font-semibold text-gray-600 truncate max-w-[190px]">
                                                             {pol.id === "FLEXIBLE"
-                                                                ? "Rambursare 100% > 24h"
+                                                                ? t("policy.flexible.shortSummary")
                                                                 : pol.id === "MODERATE"
-                                                                ? "100% cu 7+ zile, 50% 2-6 zile"
-                                                                : "Preț redus • Nerambursabil"}
+                                                                ? t("policy.moderate.shortSummary")
+                                                                : t("policy.nonRefundable.shortSummary")}
                                                         </span>
                                                         <button
                                                             type="button"
@@ -1222,7 +1241,18 @@ export function SpaceDetailClient({
                                                         className="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 space-y-2"
                                                     >
                                                         <div className="flex justify-between items-center text-xs font-bold text-gray-800">
-                                                            <span>{format(slot.date, "EEEE, MMMM d")}</span>
+                                                            <span className="capitalize">
+                                                                {new Intl.DateTimeFormat(
+                                                                    language === "ro"
+                                                                        ? "ro-RO"
+                                                                        : language === "hu"
+                                                                        ? "hu-HU"
+                                                                        : language === "de"
+                                                                        ? "de-DE"
+                                                                        : "en-US",
+                                                                    { weekday: "long", month: "long", day: "numeric" }
+                                                                ).format(slot.date)}
+                                                            </span>
                                                             <label className="flex items-center gap-1.5 cursor-pointer font-normal text-gray-600">
                                                                 <input
                                                                     type="checkbox"
@@ -1244,11 +1274,18 @@ export function SpaceDetailClient({
                                                                     </span>
                                                                     <select
                                                                         value={slot.startTime}
-                                                                        onChange={(e) =>
-                                                                            updateSlot(key, {
-                                                                                startTime: e.target.value,
-                                                                            })
-                                                                        }
+                                                                        onChange={(e) => {
+                                                                            const nextStart = e.target.value;
+                                                                            const nextStartHour = parseInt(nextStart.split(":")[0], 10);
+                                                                            const currEndHour = parseInt(slot.endTime.split(":")[0], 10);
+                                                                            const updates: Partial<BookingSlot> = {
+                                                                                startTime: nextStart,
+                                                                            };
+                                                                            if (currEndHour <= nextStartHour) {
+                                                                                updates.endTime = `${String(Math.min(22, nextStartHour + 1)).padStart(2, "0")}:00`;
+                                                                            }
+                                                                            updateSlot(key, updates);
+                                                                        }}
                                                                         className="w-full text-xs font-semibold bg-white p-1 rounded border border-gray-200"
                                                                     >
                                                                         {Array.from({ length: 14 }).map((_, i) => {
@@ -1303,6 +1340,11 @@ export function SpaceDetailClient({
                                                                             const h =
                                                                                 hourNum.toString().padStart(2, "0") +
                                                                                 ":00";
+                                                                            const slotStartHour = parseInt(
+                                                                                slot.startTime.split(":")[0],
+                                                                                10
+                                                                            );
+                                                                            const isBeforeStart = hourNum <= slotStartHour;
                                                                             const isBooked = existingBookings.some(
                                                                                 (b) => {
                                                                                     if (expandBookingDateKeys(b).includes(key)) {
@@ -1326,7 +1368,7 @@ export function SpaceDetailClient({
                                                                                 <option
                                                                                     key={h}
                                                                                     value={h}
-                                                                                    disabled={isBooked}
+                                                                                    disabled={isBeforeStart || isBooked}
                                                                                 >
                                                                                     {h} {isBooked ? t("space.booked") : ""}
                                                                                 </option>
@@ -1364,12 +1406,32 @@ export function SpaceDetailClient({
                                         </div>
                                     )}
 
+                                    {session && (() => {
+                                        const missingGuests =
+                                            !space.isService && (!guestCount.trim() || Number(guestCount) < 1);
+                                        const missingDate = selectedDates.length === 0;
+                                        if (!missingGuests && !missingDate) return null;
+                                        const steps: string[] = [];
+                                        if (missingGuests) steps.push(t("space.stepGuests"));
+                                        if (missingDate) steps.push(t("space.stepDate"));
+                                        return (
+                                            <div className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                                                <span>{t("space.bookingChecklistPrefix")} </span>
+                                                <span className="font-bold">{steps.join(" • ")}</span>
+                                            </div>
+                                        );
+                                    })()}
+
                                     <Button
                                         onClick={handleBook}
                                         disabled={bookingLoading}
                                         className="w-full h-12 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white rounded-2xl font-bold shadow-lg role-transition"
                                     >
-                                        {bookingLoading ? t("space.processing") : t("space.requestBooking")}
+                                        {bookingLoading
+                                            ? t("space.processing")
+                                            : !session
+                                            ? t("space.signInToBook")
+                                            : t("space.requestBooking")}
                                     </Button>
                                     <p className="text-[11px] text-center text-gray-500 font-medium leading-snug">
                                         {t("privacy.finalizeToChat") || "Finalizează rezervarea pentru a debloca Chat-ul securizat cu gazda."}

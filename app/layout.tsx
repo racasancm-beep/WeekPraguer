@@ -6,7 +6,6 @@ import { MainNav } from "@/components/layout/main-nav";
 import { FloatingHomeButton } from "@/components/ui/floating-home-button";
 import { AuthenticatedProfileShell } from "@/components/referral/authenticated-profile-shell";
 import { FloatingCookieButton } from "@/components/cookies/floating-cookie-button";
-import { HOME_ENTRY_GUARD_SCRIPT } from "@/lib/home-entry-guard";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -48,9 +47,6 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <head>
-                <script dangerouslySetInnerHTML={{ __html: HOME_ENTRY_GUARD_SCRIPT }} />
-            </head>
             <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning>
                 <Providers>
                     <MainNav />

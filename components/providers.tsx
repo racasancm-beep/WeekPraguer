@@ -11,7 +11,6 @@ import { CookieSettingsModal } from "@/components/cookies/cookie-settings-modal"
 import { SiteAnalyticsTracker } from "@/components/analytics/site-analytics-tracker";
 import { RoleThemeSync } from "@/components/theme/role-theme-sync";
 import { ReferralTracker } from "@/components/referral/referral-tracker";
-import { HomeEntryGuard } from "@/components/layout/home-entry-guard";
 
 export function Providers({ children }: { children: React.ReactNode }) {
     const [queryClient] = useState(() => new QueryClient({
@@ -33,7 +32,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
                             {children}
                             <SiteAnalyticsTracker />
                             <ReferralTracker />
-                            <HomeEntryGuard />
                             <CookieSettingsModal />
                             <Toaster position="top-right" richColors />
                         </UnreadChatProvider>

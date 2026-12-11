@@ -131,7 +131,7 @@ export default function RenterLayout({
     return (
         <div className="flex flex-col md:flex-row min-h-screen bg-[#F8FAFC] dark:bg-black">
             {/* Desktop Sidebar positioned below MainNav */}
-            <aside className="hidden md:block w-64 fixed top-[116px] bottom-0 left-0 z-30 bg-[var(--role-rail-bg)] border-r border-black/15 overflow-y-auto shadow-2xl shadow-black/15 role-transition">
+            <aside className="hidden md:block w-64 fixed top-[var(--main-nav-height,100px)] bottom-0 left-0 z-30 bg-[var(--role-rail-bg)] border-r border-black/15 overflow-y-auto shadow-2xl shadow-black/15 role-transition">
                 <Sidebar />
             </aside>
 
@@ -140,7 +140,7 @@ export default function RenterLayout({
                 <span className="font-bold text-white tracking-tight">MyGenie</span>
                 <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
                     <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/15">
+                        <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/15" aria-label="Open navigation menu">
                             <Menu className="h-6 w-6 text-white" />
                         </Button>
                     </SheetTrigger>

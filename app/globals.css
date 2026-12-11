@@ -44,6 +44,7 @@
     --role-border: #CBD5E1;
     --role-ink: #111827;
     --role-muted: #4B5563;
+    --main-nav-height: 100px;
   }
 
   html[data-role-theme="renter"] {
@@ -184,6 +185,19 @@
       border-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
       color 350ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left {
+    animation: none;
+  }
+  .animate-gradient,
+  .animate-pulse {
+    animation: none;
+  }
+  .role-transition {
+    transition-duration: 0.01ms;
   }
 }
 

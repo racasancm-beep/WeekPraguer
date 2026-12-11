@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -39,6 +39,7 @@ export function MainNav() {
     const [listSpaceModalOpen, setListSpaceModalOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
+    const navContainerRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         const updateScroll = () => {
@@ -49,13 +50,34 @@ export function MainNav() {
         return () => window.removeEventListener("scroll", updateScroll);
     }, [pathname]);
 
+    useEffect(() => {
+        const el = navContainerRef.current;
+        if (!el) return;
+        const setNavHeight = () => {
+            const h = Math.ceil(el.getBoundingClientRect().height);
+            if (h > 0) {
+                document.documentElement.style.setProperty("--main-nav-height", `${h}px`);
+            }
+        };
+        setNavHeight();
+        if (typeof ResizeObserver === "undefined") {
+            window.addEventListener("resize", setNavHeight);
+            return () => window.removeEventListener("resize", setNavHeight);
+        }
+        const observer = new ResizeObserver(setNavHeight);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [pathname, status]);
+
     const role = (session?.user as any)?.role;
     const isAdmin = role === "ADMIN";
     const isServiceOwner = role === "SERVICE_OWNER";
     const isOwner = role === "OWNER" || isServiceOwner;
     const isOwnerOrAdmin = isOwner || isAdmin;
-    const hasAuthenticatedProfileRail = status === "authenticated" && Boolean(session?.user) && !isAdmin;
-    const isTransparentHeroNav = isHomePage && !isScrolled && !hasAuthenticatedProfileRail;
+    const hasDashboardSidebar = Boolean(
+        pathname && (pathname.startsWith("/owner") || pathname.startsWith("/dashboard"))
+    );
+    const isTransparentHeroNav = isHomePage && !isScrolled;
     const listSpaceHref = session ? "/owner/dashboard/listings/create" : "/register?role=OWNER&mode=owner";
     const loginNavHref =
         pathname && pathname.startsWith("/spaces/")
@@ -76,12 +98,13 @@ export function MainNav() {
 
     return (
         <div
-            className={`${isHomePage && !hasAuthenticatedProfileRail ? "fixed top-0 left-0 right-0" : "sticky top-0 w-full"} z-50 transition-all duration-300`}
+            ref={navContainerRef}
+            className={`${isHomePage ? "fixed top-0 left-0 right-0" : "sticky top-0 w-full"} z-50 transition-all duration-300`}
             suppressHydrationWarning
         >
             {/* Top Scrolling Ticker Bar */}
             <div
-                className={`text-white text-xs py-2.5 overflow-hidden border-b role-transition ${
+                className={`text-white text-xs py-1.5 overflow-hidden border-b role-transition ${
                     isTransparentHeroNav
                         ? "bg-[#111827]/75 backdrop-blur-sm border-white/10 shadow-none"
                         : "bg-[var(--role-rail-bg)] border-black/10 shadow-sm"
@@ -101,7 +124,7 @@ export function MainNav() {
                         : "bg-white/95 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm"
                 }`}
             >
-                <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 min-h-[64px] sm:min-h-[80px] py-2 flex justify-between items-center gap-2 sm:gap-3">
+                <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 min-h-[58px] sm:min-h-[68px] py-1.5 flex justify-between items-center gap-2 sm:gap-3">
                     {/* Top-Left Corner: Logged-in User Profile + Brand Logo */}
                     <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
                         {status === "authenticated" && session?.user && (
@@ -124,9 +147,9 @@ export function MainNav() {
                                     )}
                                 </Link>
 
-                                {/* Desktop / Tablet full user box */}
+                                {/* Desktop / Tablet full user box (hidden when dashboard sidebar renders its own profile box) */}
                                 <div
-                                    className={`hidden sm:flex items-center gap-2.5 sm:gap-3 rounded-2xl px-2.5 sm:px-3.5 py-1.5 shadow-sm border role-transition ${
+                                    className={`${hasDashboardSidebar ? "hidden" : "hidden sm:flex"} items-center gap-2.5 sm:gap-3 rounded-2xl px-2.5 sm:px-3.5 py-1.5 shadow-sm border role-transition ${
                                         isTransparentHeroNav
                                             ? "bg-white/15 backdrop-blur-md border-white/25"
                                             : "bg-[#F8FAFC] border-[#CBD5E1]"
@@ -312,7 +335,7 @@ export function MainNav() {
                             </Link>
                         ) : isOwner ? (
                             <Link
-                                href="/owner/dashboard/earnings"
+                                href="/owner/dashboard/bookings"
                                 className="flex items-center gap-1.5 text-sm font-black text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] px-4 py-2 rounded-xl shadow-md border border-white/15 hover:scale-105 role-transition"
                             >
                                 <LayoutDashboard className="w-4 h-4 text-white" />
@@ -469,14 +492,16 @@ export function MainNav() {
                                         <span>{t("nav.howItWorks")}</span>
                                     </Link>
 
-                                    <Link
-                                        href="/explore?type=spaces"
-                                        onClick={() => setMobileMenuOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)] role-transition"
-                                    >
-                                        <Building2 className="w-4 h-4 text-[var(--role-accent)]" />
-                                        <span>{t("nav.explore")}</span>
-                                    </Link>
+                                    {!isServiceOwner && (
+                                        <Link
+                                            href="/explore?type=spaces"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-800 hover:bg-[var(--role-accent-tint)]/60 hover:text-[var(--role-accent)] role-transition"
+                                        >
+                                            <Building2 className="w-4 h-4 text-[var(--role-accent)]" />
+                                            <span>{t("nav.explore")}</span>
+                                        </Link>
+                                    )}
 
                                     <Link
                                         href="/explore?type=servicii"
@@ -576,16 +601,18 @@ export function MainNav() {
                                     </>
                                 ) : (
                                     <>
-                                        <Link
-                                            href="/owner/dashboard/listings/create"
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className="block w-full"
-                                        >
-                                            <Button className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold h-11 rounded-xl shadow-sm text-xs role-transition">
-                                                <PlusCircle className="w-4 h-4 mr-1.5" />
-                                                {t("service.addNewServiceBtn") || "+ Adaugă Spațiu / Serviciu"}
-                                            </Button>
-                                        </Link>
+                                        {isOwnerOrAdmin && (
+                                            <Link
+                                                href="/owner/dashboard/listings/create"
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="block w-full"
+                                            >
+                                                <Button className="w-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold h-11 rounded-xl shadow-sm text-xs role-transition">
+                                                    <PlusCircle className="w-4 h-4 mr-1.5" />
+                                                    {t("service.addNewServiceBtn") || "+ Adaugă Spațiu / Serviciu"}
+                                                </Button>
+                                            </Link>
+                                        )}
 
                                         <Button
                                             variant="outline"

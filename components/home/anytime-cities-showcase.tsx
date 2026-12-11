@@ -419,7 +419,7 @@ export function AnytimeCitiesShowcase({
                 </div>
 
                 {/* DESKTOP HEADER: Fluid Integrated 3-Column Stage (Option 10 Business Executive Surface) */}
-                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/60 border border-[#CBD5E1] h-[335px] xl:h-[380px] px-8 xl:px-12 py-5 lg:mt-[105px] xl:mt-[140px] lg:mb-[120px] xl:mb-[162px] shadow-[0_10px_35px_rgba(17,24,39,0.05)] role-transition">
+                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/60 border border-[#CBD5E1] h-[280px] xl:h-[310px] px-8 xl:px-12 py-5 lg:mt-14 xl:mt-16 lg:mb-14 xl:mb-16 shadow-[0_10px_35px_rgba(17,24,39,0.05)] role-transition">
                     {/* Ambient Glow Backdrop */}
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]">
                         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(15,92,102,0.08)_0%,transparent_70%)]" />
@@ -444,9 +444,9 @@ export function AnytimeCitiesShowcase({
                             </div>
                         </div>
 
-                        {/* Center Column: Double-Size Interactive Genie Floating Over the Compact Text Window */}
-                        <div className="relative z-30 flex justify-center items-center w-[300px] xl:w-[370px] h-0 shrink-0 overflow-visible">
-                            {renderGenie("w-[440px] xl:w-[540px] shrink-0", { "data-genie-mascot-desktop": "true" })}
+                        {/* Center Column: Interactive Genie Floating Over the Compact Text Window */}
+                        <div className="relative z-30 flex justify-center items-center w-[280px] xl:w-[330px] h-0 shrink-0 overflow-visible">
+                            {renderGenie("w-[360px] xl:w-[420px] shrink-0", { "data-genie-mascot-desktop": "true" })}
                         </div>
 
                         {/* Right Column: Integrated Value Statement + Downward City Selector Cue */}

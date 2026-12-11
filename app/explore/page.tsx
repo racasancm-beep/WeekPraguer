@@ -5,6 +5,7 @@ import MapComponent from "@/components/ui/map-component";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { buildCategorizedAmenities, LEGACY_AMENITY_FLAG_MAP } from "@/lib/amenities-utils";
 import { computeSpaceRatingSummary } from "@/lib/review-utils";
+import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import React from "react";
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,7 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
         active: true,
         isService: isServiceMode ? true : false,
     };
+    const andFilters: any[] = [];
 
     if (lat && lng) {
         const latOffset = 0.45;
@@ -45,16 +47,12 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
     } else if (city) {
         const trimmedCity = city.trim();
         const normalizedCity = trimmedCity.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        const cityFilter = [
-            { city: { contains: trimmedCity, mode: 'insensitive' } },
-            { city: { contains: normalizedCity, mode: 'insensitive' } }
-        ];
-        if (where.OR) {
-            where.AND = [{ OR: where.OR }, { OR: cityFilter }];
-            delete where.OR;
-        } else {
-            where.OR = cityFilter;
-        }
+        andFilters.push({
+            OR: [
+                { city: { contains: trimmedCity, mode: 'insensitive' } },
+                { city: { contains: normalizedCity, mode: 'insensitive' } },
+            ],
+        });
     }
 
     if (category && category.toLowerCase() !== "servicii") {
@@ -75,12 +73,14 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
 
             const normalizedCat = category.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
             const keywords = serviceKeywords[category.toLowerCase()] || serviceKeywords[normalizedCat.toLowerCase()] || [category, normalizedCat];
-            where.OR = [
-                { serviceCategory: { contains: category, mode: 'insensitive' } },
-                ...keywords.map(kw => ({ serviceCategory: { contains: kw, mode: 'insensitive' } })),
-                ...keywords.map(kw => ({ name: { contains: kw, mode: 'insensitive' } })),
-                ...keywords.map(kw => ({ description: { contains: kw, mode: 'insensitive' } }))
-            ];
+            andFilters.push({
+                OR: [
+                    { serviceCategory: { contains: category, mode: 'insensitive' } },
+                    ...keywords.map(kw => ({ serviceCategory: { contains: kw, mode: 'insensitive' } })),
+                    ...keywords.map(kw => ({ name: { contains: kw, mode: 'insensitive' } })),
+                    ...keywords.map(kw => ({ description: { contains: kw, mode: 'insensitive' } })),
+                ],
+            });
         } else {
             const spaceKeywords: Record<string, string[]> = {
                 cocina: ["bucatarie", "kitchen", "gatit", "culinar"],
@@ -101,18 +101,22 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
 
             const keywords = spaceKeywords[category.toLowerCase()];
             if (keywords && keywords.length > 0) {
-                where.OR = [
-                    { category: { contains: category, mode: 'insensitive' } },
-                    ...keywords.map(kw => ({ description: { contains: kw, mode: 'insensitive' } })),
-                    ...keywords.map(kw => ({ name: { contains: kw, mode: 'insensitive' } })),
-                    ...keywords.map(kw => ({ amenitiesList: { contains: kw, mode: 'insensitive' } }))
-                ];
+                andFilters.push({
+                    OR: [
+                        { category: { contains: category, mode: 'insensitive' } },
+                        ...keywords.map(kw => ({ description: { contains: kw, mode: 'insensitive' } })),
+                        ...keywords.map(kw => ({ name: { contains: kw, mode: 'insensitive' } })),
+                        ...keywords.map(kw => ({ amenitiesList: { contains: kw, mode: 'insensitive' } })),
+                    ],
+                });
             } else {
-                where.OR = [
-                    { category: { contains: category, mode: 'insensitive' } },
-                    { description: { contains: category, mode: 'insensitive' } },
-                    { name: { contains: category, mode: 'insensitive' } }
-                ];
+                andFilters.push({
+                    OR: [
+                        { category: { contains: category, mode: 'insensitive' } },
+                        { description: { contains: category, mode: 'insensitive' } },
+                        { name: { contains: category, mode: 'insensitive' } },
+                    ],
+                });
             }
         }
     }
@@ -127,18 +131,7 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
         if (isServiceMode) {
             textFilter.push({ serviceCategory: { contains: q, mode: 'insensitive' } });
         }
-        if (where.OR) {
-            where.AND = [{ OR: where.OR }, { OR: textFilter }];
-            delete where.OR;
-        } else {
-            where.OR = textFilter;
-        }
-    }
-
-    if (minPrice || maxPrice) {
-        where.hourlyRate = {};
-        if (minPrice) where.hourlyRate.gte = parseFloat(minPrice);
-        if (maxPrice) where.hourlyRate.lte = parseFloat(maxPrice);
+        andFilters.push({ OR: textFilter });
     }
 
     if (capacity) {
@@ -163,9 +156,12 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
                 }
                 return { amenitiesList: { contains: amenity, mode: "insensitive" as const } };
             });
-            const existingAnd = Array.isArray(where.AND) ? where.AND : [];
-            where.AND = [...existingAnd, ...amenityFilters];
+            andFilters.push(...amenityFilters);
         }
+    }
+
+    if (andFilters.length > 0) {
+        where.AND = andFilters;
     }
 
     const sort = searchParams.sort as string | undefined;
@@ -219,19 +215,36 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
             ...space,
             photos: photoMap.get(space.id) || [],
             totalBookedHours,
+            customerHourlyRate: calculateSpaceCustomerPrice(
+                space.hourlyRate,
+                Boolean(space.isService),
+                (space as any).platformFeePercent
+            ),
             ratingSummary: computeSpaceRatingSummary(space.id, space.reviews),
         };
     });
 
+    const parsedMinPrice = minPrice ? parseFloat(minPrice) : null;
+    const parsedMaxPrice = maxPrice ? parseFloat(maxPrice) : null;
+    const priceFilteredSpaces = spacesWithHours.filter((space) => {
+        if (parsedMinPrice !== null && !Number.isNaN(parsedMinPrice) && space.customerHourlyRate < parsedMinPrice) {
+            return false;
+        }
+        if (parsedMaxPrice !== null && !Number.isNaN(parsedMaxPrice) && space.customerHourlyRate > parsedMaxPrice) {
+            return false;
+        }
+        return true;
+    });
+
     if (sort === "price_asc") {
-        spacesWithHours.sort((a, b) => a.hourlyRate - b.hourlyRate);
+        priceFilteredSpaces.sort((a, b) => a.customerHourlyRate - b.customerHourlyRate);
     } else if (sort === "price_desc") {
-        spacesWithHours.sort((a, b) => b.hourlyRate - a.hourlyRate);
+        priceFilteredSpaces.sort((a, b) => b.customerHourlyRate - a.customerHourlyRate);
     } else {
-        spacesWithHours.sort((a, b) => b.totalBookedHours - a.totalBookedHours);
+        priceFilteredSpaces.sort((a, b) => b.totalBookedHours - a.totalBookedHours);
     }
 
-    return spacesWithHours;
+    return priceFilteredSpaces;
 }
 
 const getTopCities = unstable_cache(
@@ -398,7 +411,7 @@ export default async function ExploreSpacesPage({
                         <div className="w-full h-[200px] sm:h-[300px] md:h-[400px]">
                             <MapComponent lat={centerLat} lng={centerLng} zoom={13} showDirectionsLink={false} spaces={spaces} />
                         </div>
-                        <SpaceGrid spaces={spaces} />
+                        <SpaceGrid spaces={spaces} isServiceMode={isServiceMode} />
                     </div>
                 </div>
             </div>
