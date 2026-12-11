@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export const dynamic = "force-dynamic";
 
@@ -79,11 +80,6 @@ export async function GET() {
                 isService: true,
                 hourlyRate: true,
                 platformFeePercent: true,
-                photos: {
-                    take: 1,
-                    orderBy: { createdAt: "asc" },
-                    select: { url: true },
-                },
                 reviews: {
                     orderBy: { createdAt: "desc" },
                     select: {
@@ -99,6 +95,11 @@ export async function GET() {
                 },
             },
         });
+
+        const photoMap = await fetchSafePhotosBySpaceIds(
+            listings.map((l) => l.id),
+            { firstOnly: true }
+        );
 
         const spaceGroups = new Map<string, CategoryTopReviewsGroup>();
         const serviceGroups = new Map<string, CategoryTopReviewsGroup>();
@@ -123,7 +124,7 @@ export async function GET() {
                 category: categoryId,
                 rawCategory: rawCat,
                 isService,
-                photoUrl: item.photos[0]?.url ?? null,
+                photoUrl: photoMap.get(item.id)?.[0]?.url ?? null,
                 customerHourlyRate: calculateSpaceCustomerPrice(item.hourlyRate, isService, item.platformFeePercent),
                 ratingSummary,
                 latestComment: reviewWithComment?.comment?.trim() || null,
@@ -169,7 +170,7 @@ export async function GET() {
                 serviceCategories: finalizeGroups(serviceGroups),
             },
             {
-                headers: { "Cache-Control": "no-store, max-age=0" },
+                headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
             }
         );
     } catch (error) {

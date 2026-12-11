@@ -31,7 +31,9 @@ function setCachedPhoto(id: string, entry: CachedPhotoEntry): void {
 }
 
 const IMMUTABLE_HEADERS = {
-    "Cache-Control": "public, max-age=31536000, immutable",
+    "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+    "CDN-Cache-Control": "public, s-maxage=31536000, immutable",
+    "Vercel-CDN-Cache-Control": "public, s-maxage=31536000, immutable",
     "X-Content-Type-Options": "nosniff",
 };
 

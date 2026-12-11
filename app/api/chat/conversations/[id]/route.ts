@@ -6,9 +6,11 @@ import { checkAndSendBookingReminders, isChatActive } from "@/lib/chat-reminders
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
 import { isChatMessageVisibleToUser } from "@/lib/chat-visibility";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
+    const isPoll = new URL(req.url).searchParams.get("poll") === "1";
 
     try {
         const session = await getServerSession(authOptions);
@@ -34,7 +36,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                         serviceCategory: true,
                         reminder24hTemplate: true,
                         reminder12hTemplate: true,
-                        photos: { take: 1, select: { url: true } },
                     },
                 },
                 booking: {
@@ -88,9 +89,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             return NextResponse.json({ message: "Nu aveți permisiunea de a vizualiza această conversație" }, { status: 403 });
         }
 
-        // Trigger reminder check for this booking only for spaces, NEVER for services
-        if (!conversation.space?.isService) {
+        // Trigger reminder check for this booking only on initial open/non-poll for spaces, NEVER for services
+        if (!isPoll && !conversation.space?.isService) {
             checkAndSendBookingReminders(conversation.bookingId).catch((e) => console.error("Reminder check error:", e));
+        }
+
+        let safeSpacePhotos: { url: string }[] | undefined = undefined;
+        if (!isPoll && conversation.space?.id) {
+            const safePhotoMap = await fetchSafePhotosBySpaceIds([conversation.space.id], { firstOnly: true });
+            safeSpacePhotos = (safePhotoMap.get(conversation.space.id) || []).map((p) => ({ url: p.url }));
         }
 
         // Mark messages as read independently for both roles (handles self-booked tests too)
@@ -144,6 +151,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         return NextResponse.json({
             conversation: {
                 ...conversation,
+                space: conversation.space
+                    ? {
+                          ...conversation.space,
+                          ...(safeSpacePhotos !== undefined ? { photos: safeSpacePhotos } : {}),
+                      }
+                    : conversation.space,
                 owner: sanitizedOwner,
                 customer: sanitizedCustomer,
                 messages: filteredMessages,
@@ -162,6 +175,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
+    const isPoll = new URL(req.url).searchParams.get("poll") === "1";
 
     try {
         const session = await getServerSession(authOptions);

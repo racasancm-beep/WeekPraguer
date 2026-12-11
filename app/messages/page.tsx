@@ -164,15 +164,44 @@ function MessagesContent() {
         if (!selectedConvId) return;
         if (!silent) setLoadingChat(true);
         try {
-            const res = await fetch(`/api/chat/conversations/${selectedConvId}`);
+            const res = await fetch(
+                `/api/chat/conversations/${selectedConvId}${silent ? "?poll=1" : ""}`
+            );
             if (res.ok) {
                 const data = await res.json();
-                setCurrentConversation(data.conversation);
-                setMessages(data.conversation.messages || []);
+                const incomingConv = data.conversation;
+                const incomingMessages: MessageItem[] = incomingConv.messages || [];
+
+                setCurrentConversation((prev: any) => {
+                    if (
+                        incomingConv?.space &&
+                        !incomingConv.space.photos &&
+                        prev?.id === incomingConv.id &&
+                        prev?.space?.photos
+                    ) {
+                        return {
+                            ...incomingConv,
+                            space: {
+                                ...incomingConv.space,
+                                photos: prev.space.photos,
+                            },
+                        };
+                    }
+                    return incomingConv;
+                });
+
+                let messageCountChanged = false;
+                setMessages((prev) => {
+                    messageCountChanged = prev.length !== incomingMessages.length;
+                    return incomingMessages;
+                });
+
                 setConversations((prev) =>
                     prev.map((c) => (c.id === selectedConvId ? { ...c, unreadCount: 0 } : c))
                 );
-                refreshUnreadCount();
+                if (!silent || messageCountChanged) {
+                    refreshUnreadCount();
+                }
             }
         } catch (e) {
             console.error("Error loading chat messages:", e);
@@ -185,11 +214,25 @@ function MessagesContent() {
         if (selectedConvId) {
             fetchSelectedChat(false);
 
-            // Set up polling every 4 seconds for fresh live chat
+            // Set up visibility-aware polling every 8 seconds for live chat
             if (pollTimerRef.current) clearInterval(pollTimerRef.current);
             pollTimerRef.current = setInterval(() => {
-                fetchSelectedChat(true);
-            }, 4000);
+                if (typeof document !== "undefined" && document.visibilityState === "visible") {
+                    fetchSelectedChat(true);
+                }
+            }, 8000);
+
+            const handleVisibilityChange = () => {
+                if (document.visibilityState === "visible") {
+                    fetchSelectedChat(true);
+                }
+            };
+            document.addEventListener("visibilitychange", handleVisibilityChange);
+
+            return () => {
+                if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+                document.removeEventListener("visibilitychange", handleVisibilityChange);
+            };
         }
 
         return () => {

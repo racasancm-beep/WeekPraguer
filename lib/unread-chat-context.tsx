@@ -43,8 +43,19 @@ export function UnreadChatProvider({ children }: { children: React.ReactNode }) 
         if (status === "authenticated") {
             refreshUnreadCount();
 
-            // Poll every 10 seconds for new incoming chat messages
-            const interval = setInterval(refreshUnreadCount, 10000);
+            // Visibility-aware poll every 25 seconds for new incoming chat messages
+            const interval = setInterval(() => {
+                if (typeof document !== "undefined" && document.visibilityState === "visible") {
+                    refreshUnreadCount();
+                }
+            }, 25000);
+
+            const handleVisibilityChange = () => {
+                if (document.visibilityState === "visible") {
+                    refreshUnreadCount();
+                }
+            };
+            document.addEventListener("visibilitychange", handleVisibilityChange);
 
             // Listen for immediate refresh events triggered across pages/components
             const handleCustomRefresh = () => {
@@ -54,6 +65,7 @@ export function UnreadChatProvider({ children }: { children: React.ReactNode }) 
 
             return () => {
                 clearInterval(interval);
+                document.removeEventListener("visibilitychange", handleVisibilityChange);
                 window.removeEventListener("chat:refresh", handleCustomRefresh);
             };
         } else {

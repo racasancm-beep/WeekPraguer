@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { startOfMonth, endOfMonth, format, addMonths, subDays } from "date-fns";
 import { getBookingBreakdown } from "@/lib/pricing";
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export async function GET(req: Request) {
     const session = await getServerSession(authOptions);
@@ -40,7 +41,6 @@ export async function GET(req: Request) {
 
         const spaces = await (prisma as any).space.findMany({
             where: spaceFilter,
-            include: { photos: true },
             orderBy: { createdAt: "desc" },
         });
         const spaceIds = spaces.map((s: any) => s.id);
@@ -203,7 +203,6 @@ export async function GET(req: Request) {
                                 ...(role === "ADMIN" ? { email: true, phone: true } : {}),
                             },
                         },
-                        photos: true,
                     },
                 },
                 transaction: true,
@@ -212,7 +211,32 @@ export async function GET(req: Request) {
             orderBy: { createdAt: "desc" },
         }) : [];
 
-        const normalizedCustomerBookings = rawCustomerBookings.map(normalizeBookingWithPlatformFee);
+        const allPhotoSpaceIds = Array.from(
+            new Set([
+                ...spaceIds,
+                ...rawCustomerBookings
+                    .map((b: any) => b.space?.id)
+                    .filter((sid: any): sid is string => Boolean(sid)),
+            ])
+        );
+        const safePhotoMap = await fetchSafePhotosBySpaceIds(allPhotoSpaceIds, { firstOnly: true });
+
+        const spacesWithSafePhotos = spaces.map((s: any) => ({
+            ...s,
+            photos: safePhotoMap.get(s.id) || [],
+        }));
+
+        const normalizedCustomerBookings = rawCustomerBookings
+            .map(normalizeBookingWithPlatformFee)
+            .map((b: any) => ({
+                ...b,
+                space: b.space
+                    ? {
+                          ...b.space,
+                          photos: safePhotoMap.get(b.space.id) || [],
+                      }
+                    : b.space,
+            }));
 
         return NextResponse.json({
             revenue: totalRevenue,
@@ -228,7 +252,7 @@ export async function GET(req: Request) {
             ),
             myCustomerBookings: normalizedCustomerBookings,
             chartData,
-            spaces
+            spaces: spacesWithSafePhotos
         });
     } catch (error) {
         console.error("Owner stats error:", error);

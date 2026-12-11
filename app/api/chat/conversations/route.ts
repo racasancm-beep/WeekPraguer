@@ -6,6 +6,7 @@ import { checkAndSendBookingReminders, isChatActive } from "@/lib/chat-reminders
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
 import { isChatMessageVisibleToUser } from "@/lib/chat-visibility";
+import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export async function GET(req: Request) {
     try {
@@ -36,7 +37,6 @@ export async function GET(req: Request) {
                         accessCode: true,
                         isService: true,
                         serviceCategory: true,
-                        photos: { take: 1, select: { url: true } },
                     },
                 },
                 booking: {
@@ -110,6 +110,11 @@ export async function GET(req: Request) {
             }
         }
 
+        const eligibleSpaceIds = Array.from(
+            new Set(eligibleConvs.map((c) => c.space?.id).filter((sid): sid is string => Boolean(sid)))
+        );
+        const safePhotoMap = await fetchSafePhotosBySpaceIds(eligibleSpaceIds, { firstOnly: true });
+
         const mapped = eligibleConvs.map((conv) => {
             const isService = Boolean(conv.space?.isService);
             const activeStatus = isChatActive(conv.booking.endTime, isService);
@@ -139,7 +144,12 @@ export async function GET(req: Request) {
             return {
                 id: conv.id,
                 bookingId: conv.bookingId,
-                space: conv.space,
+                space: conv.space
+                    ? {
+                          ...conv.space,
+                          photos: safePhotoMap.get(conv.space.id) || [],
+                      }
+                    : conv.space,
                 booking: conv.booking,
                 otherParty,
                 isUserOwner,
