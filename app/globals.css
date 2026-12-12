@@ -155,7 +155,7 @@
   .animate-marquee-left {
     display: flex;
     width: max-content;
-    animation: marqueeLeft 55s linear infinite;
+    animation: marqueeLeft 65s linear infinite;
   }
 
   .animate-marquee-left:hover {

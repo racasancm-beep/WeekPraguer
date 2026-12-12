@@ -104,13 +104,13 @@ export function MainNav() {
         >
             {/* Top Scrolling Ticker Bar */}
             <div
-                className={`text-white text-xs py-1.5 overflow-hidden border-b role-transition ${
+                className={`text-white text-sm sm:text-base py-2.5 sm:py-3 overflow-hidden border-b role-transition ${
                     isTransparentHeroNav
                         ? "bg-[#111827]/75 backdrop-blur-sm border-white/10 shadow-none"
                         : "bg-[var(--role-rail-bg)] border-black/10 shadow-sm"
                 }`}
             >
-                <div className="animate-marquee-left whitespace-nowrap font-semibold tracking-wide">
+                <div className="animate-marquee-left whitespace-nowrap font-bold tracking-wide leading-snug">
                     <span className="mx-8">{tickerText}</span>
                     <span className="mx-8" aria-hidden="true">• {tickerText}</span>
                 </div>
