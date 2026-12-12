@@ -1195,4 +1195,9 @@ export const hu: Record<string, string> = {
         "auth.resetSubmitting": "Jelszó frissítése...",
         "auth.resetInvalidLink": "Ez a jelszó-visszaállító hivatkozás hiányos vagy lejárt. Kérj új hivatkozást.",
         "auth.resetSuccessToast": "A jelszó sikeresen frissült! Most már bejelentkezhetsz.",
+        "auth.magicSigningIn": "Biztonságos bejelentkezés folyamatban...",
+        "auth.magicPleaseWait": "Közvetlenül a profilod megfelelő részére irányítunk.",
+        "auth.magicExpiredTitle": "Ez a közvetlen hivatkozás lejárt vagy már felhasználták",
+        "auth.magicExpiredDesc": "A biztonságod érdekében az e-mailes közvetlen műveleti hivatkozások egyszer használatosak vagy 72 óra után lejárnak. Jelentkezz be a folytatáshoz.",
+        "auth.magicSignInManually": "Bejelentkezés a folytatáshoz",
 };

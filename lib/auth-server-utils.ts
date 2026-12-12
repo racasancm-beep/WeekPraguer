@@ -4,6 +4,8 @@ import { normalizeEmail } from "./auth-validation";
 
 export const EMAIL_VERIFY_PREFIX = "email-verify:";
 export const PASSWORD_RESET_PREFIX = "password-reset:";
+export const MAGIC_LOGIN_PREFIX = "magic-login:";
+export const MAGIC_LOGIN_TTL_MS = 72 * 60 * 60 * 1000; // 72 hours
 
 export function emailVerifyIdentifier(email: string): string {
     return `${EMAIL_VERIFY_PREFIX}${normalizeEmail(email)}`;
@@ -11,6 +13,47 @@ export function emailVerifyIdentifier(email: string): string {
 
 export function passwordResetIdentifier(email: string): string {
     return `${PASSWORD_RESET_PREFIX}${normalizeEmail(email)}`;
+}
+
+export function sanitizeInternalRedirectPath(path: string, fallback: string = "/portal"): string {
+    const trimmed = String(path || "").trim();
+    if (
+        !trimmed.startsWith("/") ||
+        trimmed.startsWith("//") ||
+        trimmed.includes("\r") ||
+        trimmed.includes("\n") ||
+        trimmed.includes("|") ||
+        trimmed.startsWith("/admin")
+    ) {
+        return fallback;
+    }
+    return trimmed;
+}
+
+export function magicLoginIdentifier(userId: string, targetPath: string): string {
+    return `${MAGIC_LOGIN_PREFIX}${userId}|${sanitizeInternalRedirectPath(targetPath)}`;
+}
+
+export function parseMagicLoginIdentifier(
+    identifier: string
+): { userId: string; targetPath: string } | null {
+    if (!identifier.startsWith(MAGIC_LOGIN_PREFIX)) {
+        return null;
+    }
+    const rest = identifier.slice(MAGIC_LOGIN_PREFIX.length);
+    const sepIndex = rest.indexOf("|");
+    if (sepIndex <= 0) {
+        return null;
+    }
+    const userId = rest.slice(0, sepIndex).trim();
+    const rawTarget = rest.slice(sepIndex + 1);
+    if (!userId) {
+        return null;
+    }
+    return {
+        userId,
+        targetPath: sanitizeInternalRedirectPath(rawTarget),
+    };
 }
 
 export function hashToken(rawToken: string): string {

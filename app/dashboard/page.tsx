@@ -87,6 +87,9 @@ function RenterDashboardContent() {
     const searchParams = useSearchParams();
     const { data: session, status } = useSession();
     const userId = searchParams?.get("userId");
+    const targetTabParam = searchParams?.get("tab") as WorkspaceTab | null;
+    const targetBookingId = searchParams?.get("bookingId");
+    const scrolledRef = useRef<string | null>(null);
     const { t } = useLanguage();
     const { unreadCount } = useUnreadChat();
 
@@ -112,6 +115,18 @@ function RenterDashboardContent() {
         }
     }, [userId, status, isOwnerOrService, router]);
 
+    useEffect(() => {
+        if (loading || !targetBookingId || scrolledRef.current === targetBookingId) return;
+        const timer = setTimeout(() => {
+            const el = document.getElementById(`booking-${targetBookingId}`);
+            if (el) {
+                scrolledRef.current = targetBookingId;
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }, 120);
+        return () => clearTimeout(timer);
+    }, [loading, targetBookingId, activeTab]);
+
     if (isOwnerOrService) {
         return null;
     }
@@ -130,14 +145,27 @@ function RenterDashboardContent() {
 
                 if (!tabInitializedRef.current) {
                     tabInitializedRef.current = true;
-                    const hasAttention = list.some((b) => {
-                        const bucket = getBookingMeta(b).statusBucket;
-                        return bucket === "ACTION" || bucket === "PENDING";
-                    });
-                    const hasConfirmed = list.some((b) => getBookingMeta(b).statusBucket === "CONFIRMED");
-                    if (hasAttention) setActiveTab("ATTENTION");
-                    else if (hasConfirmed) setActiveTab("CONFIRMED");
-                    else setActiveTab("HISTORY");
+                    const targetBooking = targetBookingId
+                        ? list.find((b) => b.id === targetBookingId)
+                        : null;
+                    if (targetBooking) {
+                        const bucket = getBookingMeta(targetBooking).statusBucket;
+                        if (bucket === "CONFIRMED") setActiveTab("CONFIRMED");
+                        else if (bucket === "REJECTED") setActiveTab("HISTORY");
+                        else setActiveTab("ATTENTION");
+                        setExpandedIds((prev) => new Set([...prev, targetBooking.id]));
+                    } else if (targetTabParam && ["ATTENTION", "CONFIRMED", "HISTORY"].includes(targetTabParam)) {
+                        setActiveTab(targetTabParam);
+                    } else {
+                        const hasAttention = list.some((b) => {
+                            const bucket = getBookingMeta(b).statusBucket;
+                            return bucket === "ACTION" || bucket === "PENDING";
+                        });
+                        const hasConfirmed = list.some((b) => getBookingMeta(b).statusBucket === "CONFIRMED");
+                        if (hasAttention) setActiveTab("ATTENTION");
+                        else if (hasConfirmed) setActiveTab("CONFIRMED");
+                        else setActiveTab("HISTORY");
+                    }
                 }
 
                 list.forEach((b) => {
@@ -450,6 +478,7 @@ function RenterDashboardContent() {
                             key={booking.id}
                             booking={booking}
                             isExpanded={expandedIds.has(booking.id)}
+                            isHighlighted={targetBookingId === booking.id}
                             onToggleExpand={() => toggleExpand(booking.id)}
                             onUpdate={fetchBookings}
                             isAdmin={userRole === "ADMIN"}
@@ -464,12 +493,14 @@ function RenterDashboardContent() {
 function BookingClientCard({
     booking,
     isExpanded,
+    isHighlighted = false,
     onToggleExpand,
     onUpdate,
     isAdmin = false,
 }: {
     booking: any;
     isExpanded: boolean;
+    isHighlighted?: boolean;
     onToggleExpand: () => void;
     onUpdate: () => void;
     isAdmin?: boolean;
@@ -577,8 +608,10 @@ function BookingClientCard({
 
     return (
         <Card
-            id={`booking-card-${booking.id}`}
-            className={`bg-white rounded-xl border border-gray-200 overflow-hidden transition-all hover:border-gray-300 shadow-xs ${stripeClass}`}
+            id={`booking-${booking.id}`}
+            className={`bg-white rounded-xl border border-gray-200 overflow-hidden transition-all hover:border-gray-300 shadow-xs ${stripeClass} ${
+                isHighlighted ? "ring-2 ring-[var(--role-accent)] ring-offset-2" : ""
+            }`}
         >
             {/* Unified Clickable Compact Header Row */}
             <div

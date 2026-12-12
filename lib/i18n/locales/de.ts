@@ -1195,4 +1195,9 @@ export const de: Record<string, string> = {
         "auth.resetSubmitting": "Passwort wird aktualisiert...",
         "auth.resetInvalidLink": "Dieser Link zum Zurücksetzen ist unvollständig oder abgelaufen. Bitte fordere einen neuen Link an.",
         "auth.resetSuccessToast": "Passwort erfolgreich aktualisiert! Du kannst dich jetzt anmelden.",
+        "auth.magicSigningIn": "Sichere Anmeldung läuft...",
+        "auth.magicPleaseWait": "Du wirst direkt zum passenden Bereich deines Profils weitergeleitet.",
+        "auth.magicExpiredTitle": "Dieser Direktlink ist abgelaufen oder wurde bereits verwendet",
+        "auth.magicExpiredDesc": "Zu deiner Sicherheit sind Direktlinks aus E-Mails nur einmalig nutzbar oder laufen nach 72 Stunden ab. Bitte melde dich an, um fortzufahren.",
+        "auth.magicSignInManually": "Zum Anmelden fortfahren",
 };

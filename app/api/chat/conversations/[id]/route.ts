@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -7,6 +7,7 @@ import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
 import { isChatMessageVisibleToUser } from "@/lib/chat-visibility";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
+import { notifyChatMessageReceived } from "@/lib/notifications";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -192,13 +193,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
             include: {
                 booking: {
                     select: {
+                        id: true,
                         endTime: true,
                         status: true,
                         paymentId: true,
                         transaction: { select: { paymentStatus: true } },
                     },
                 },
-                space: { select: { isService: true } },
+                space: { select: { id: true, name: true, isService: true } },
+                owner: { select: { id: true, name: true, email: true, role: true } },
+                customer: { select: { id: true, name: true, email: true, role: true } },
             },
         });
 
@@ -283,6 +287,45 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
             where: { id },
             data: { lastMessageAt: new Date() },
         });
+
+        // Email notification strictly to recipient(s) receiving a message (never the sender)
+        const recipients = isOwner && !isCustomer
+            ? (conversation.customer && conversation.customer.id !== activeUserId
+                  ? [conversation.customer]
+                  : [])
+            : isCustomer && !isOwner
+            ? (conversation.owner && conversation.owner.id !== activeUserId
+                  ? [conversation.owner]
+                  : [])
+            : isAdmin
+            ? [conversation.owner, conversation.customer].filter(
+                  (u): u is NonNullable<typeof u> => Boolean(u && u.id !== activeUserId)
+              )
+            : [];
+
+        if (recipients.length > 0) {
+            const senderName =
+                message.sender?.name ||
+                (isOwner
+                    ? conversation.owner?.name || "Gazdă MyGenie"
+                    : isCustomer
+                    ? conversation.customer?.name || "Client MyGenie"
+                    : "Suport MyGenie");
+            const spaceName = conversation.space?.name || "Rezervare MyGenie";
+
+            after(async () => {
+                for (const recipient of recipients) {
+                    await notifyChatMessageReceived({
+                        conversationId: id,
+                        bookingId: conversation.bookingId,
+                        spaceName,
+                        senderName,
+                        recipient,
+                        contentPreview: content,
+                    });
+                }
+            });
+        }
 
         return NextResponse.json({ message });
     } catch (err: any) {

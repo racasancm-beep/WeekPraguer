@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { calculatePricing } from "@/lib/pricing";
+import { notifyReservationPending } from "@/lib/notifications";
 
 async function resolveSessionUserId(session: any): Promise<string | null> {
     const rawId = (session?.user as any)?.id;
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
 
         const space = await prisma.space.findUnique({
             where: { id: spaceId },
-            include: { owner: { select: { id: true, email: true } } },
+            include: { owner: { select: { id: true, email: true, name: true, role: true } } },
         });
         if (!space) {
             return NextResponse.json({ error: "Space not found", message: "Space not found" }, { status: 404 });
@@ -279,6 +280,21 @@ export async function POST(req: Request) {
 
             return bookings;
         });
+
+        if (result.length > 0) {
+            const renterUser = await prisma.user.findUnique({
+                where: { id: userId },
+                select: { id: true, email: true, name: true, role: true },
+            });
+            after(async () => {
+                await notifyReservationPending({
+                    bookings: result,
+                    space: { id: space.id, name: space.name, isService: space.isService },
+                    owner: space.owner,
+                    renter: renterUser,
+                });
+            });
+        }
 
         return NextResponse.json({ success: true, count: result.length });
     } catch (error: any) {

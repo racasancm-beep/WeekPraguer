@@ -1195,4 +1195,9 @@ export const en: Record<string, string> = {
         "auth.resetSubmitting": "Updating password...",
         "auth.resetInvalidLink": "This password reset link is missing required details or has expired. Please request a new reset link.",
         "auth.resetSuccessToast": "Password updated successfully! You can now sign in.",
+        "auth.magicSigningIn": "Signing you in securely...",
+        "auth.magicPleaseWait": "Taking you directly to your profile section.",
+        "auth.magicExpiredTitle": "This direct link has expired or was already used",
+        "auth.magicExpiredDesc": "For your security, direct profile action links are single-use or expire after 72 hours. Please sign in to continue.",
+        "auth.magicSignInManually": "Sign in to continue",
 };

@@ -1195,4 +1195,9 @@ export const ro: Record<string, string> = {
         "auth.resetSubmitting": "Se actualizează parola...",
         "auth.resetInvalidLink": "Acest link de resetare a parolei este incomplet sau a expirat. Te rugăm să soliciți un link nou.",
         "auth.resetSuccessToast": "Parola a fost actualizată cu succes! Acum te poți autentifica.",
+        "auth.magicSigningIn": "Te autentificăm în siguranță...",
+        "auth.magicPleaseWait": "Te redirecționăm direct către secțiunea din profilul tău.",
+        "auth.magicExpiredTitle": "Acest link direct a expirat sau a fost deja folosit",
+        "auth.magicExpiredDesc": "Pentru securitatea contului tău, linkurile directe din email sunt de unică folosință sau expiră după 72 de ore. Autentifică-te pentru a continua.",
+        "auth.magicSignInManually": "Autentifică-te pentru a continua",
 };

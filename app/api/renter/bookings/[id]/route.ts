@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { checkAndQualifyReferralsForBooking } from "@/lib/referral";
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
+import { notifyPaymentConfirmed, notifyProposalResponded } from "@/lib/notifications";
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
     const session = await getServerSession(authOptions);
@@ -19,7 +20,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
         const booking = await prisma.booking.findUnique({
             where: { id },
-            include: { transaction: true },
+            include: {
+                transaction: true,
+                renter: { select: { id: true, email: true, name: true, role: true } },
+                space: {
+                    include: {
+                        owner: { select: { id: true, email: true, name: true, role: true } },
+                    },
+                },
+            },
         });
 
         if (!booking) {
@@ -124,6 +133,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                 console.error("Referral qualification check error:", err);
             }
 
+            after(async () => {
+                await notifyPaymentConfirmed({
+                    booking: updatedBooking,
+                    space: updatedBooking.space,
+                    owner: booking.space.owner,
+                    renter: booking.renter,
+                });
+            });
+
             return NextResponse.json({
                 success: true,
                 effectiveStatus: "RESERVED",
@@ -161,6 +179,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                 console.error("Referral qualification check error:", err);
             }
 
+            after(async () => {
+                await notifyProposalResponded({
+                    booking: updatedBooking,
+                    space: updatedBooking.space,
+                    owner: booking.space.owner,
+                    renter: booking.renter,
+                    accepted: true,
+                });
+            });
+
             return NextResponse.json({ success: true, booking: updatedBooking });
         } else if (action === "reject") {
             const updatedBooking = await prisma.booking.update({
@@ -171,6 +199,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                     proposedEndTime: null,
                 },
             });
+
+            after(async () => {
+                await notifyProposalResponded({
+                    booking: updatedBooking,
+                    space: booking.space,
+                    owner: booking.space.owner,
+                    renter: booking.renter,
+                    accepted: false,
+                });
+            });
+
             return NextResponse.json({ success: true, booking: updatedBooking });
         }
 

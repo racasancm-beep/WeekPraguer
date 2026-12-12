@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import Stripe from "stripe";
+import { notifyPaymentConfirmed } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -45,14 +46,24 @@ export async function POST(req: NextRequest) {
                 // Ready for booking payment gateway connection: automatically sets Proof of Payment -> RESERVED
                 if (bookingId) {
                     const paymentRef = `STRIPE:${session.payment_intent || session.id}`;
-                    const existing = await prisma.booking.findUnique({ where: { id: bookingId } });
+                    const existing = await prisma.booking.findUnique({
+                        where: { id: bookingId },
+                        include: {
+                            renter: { select: { id: true, email: true, name: true, role: true } },
+                            space: {
+                                include: {
+                                    owner: { select: { id: true, email: true, name: true, role: true } },
+                                },
+                            },
+                        },
+                    });
                     if (existing) {
                         const pin =
                             existing.accessCode && existing.accessCode !== "OWNER_BLOCK"
                                 ? existing.accessCode
                                 : String(Math.floor(100000 + Math.random() * 900000));
 
-                        await prisma.$transaction([
+                        const [, updatedBooking] = await prisma.$transaction([
                             prisma.transaction.upsert({
                                 where: { bookingId },
                                 create: {
@@ -76,6 +87,15 @@ export async function POST(req: NextRequest) {
                                 },
                             }),
                         ]);
+
+                        after(async () => {
+                            await notifyPaymentConfirmed({
+                                booking: updatedBooking,
+                                space: existing.space,
+                                owner: existing.space.owner,
+                                renter: existing.renter,
+                            });
+                        });
                     }
                 }
                 break;
@@ -85,14 +105,24 @@ export async function POST(req: NextRequest) {
                 const bookingId = intent.metadata?.bookingId;
                 if (bookingId) {
                     const paymentRef = `STRIPE:${intent.id}`;
-                    const existing = await prisma.booking.findUnique({ where: { id: bookingId } });
+                    const existing = await prisma.booking.findUnique({
+                        where: { id: bookingId },
+                        include: {
+                            renter: { select: { id: true, email: true, name: true, role: true } },
+                            space: {
+                                include: {
+                                    owner: { select: { id: true, email: true, name: true, role: true } },
+                                },
+                            },
+                        },
+                    });
                     if (existing) {
                         const pin =
                             existing.accessCode && existing.accessCode !== "OWNER_BLOCK"
                                 ? existing.accessCode
                                 : String(Math.floor(100000 + Math.random() * 900000));
 
-                        await prisma.$transaction([
+                        const [, updatedBooking] = await prisma.$transaction([
                             prisma.transaction.upsert({
                                 where: { bookingId },
                                 create: {
@@ -116,6 +146,15 @@ export async function POST(req: NextRequest) {
                                 },
                             }),
                         ]);
+
+                        after(async () => {
+                            await notifyPaymentConfirmed({
+                                booking: updatedBooking,
+                                space: existing.space,
+                                owner: existing.space.owner,
+                                renter: existing.renter,
+                            });
+                        });
                     }
                 }
                 break;

@@ -5,6 +5,7 @@ import GoogleProvider from "next-auth/providers/google";
 import AppleProvider from "next-auth/providers/apple";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { hashToken, parseMagicLoginIdentifier } from "@/lib/auth-server-utils";
 
 const baseAdapter = PrismaAdapter(prisma);
 const customAdapter = {
@@ -67,6 +68,78 @@ const providers: any[] = [
                 image: user.image,
             };
         }
+    }),
+    CredentialsProvider({
+        id: "magic-link",
+        name: "Magic Link",
+        credentials: {
+            token: { label: "Token", type: "text" },
+        },
+        async authorize(credentials) {
+            const rawToken = credentials?.token?.trim() || "";
+            if (rawToken.length < 32 || rawToken.length > 256) {
+                throw new Error("MAGIC_LINK_INVALID");
+            }
+
+            const hashed = hashToken(rawToken);
+            const record = await prisma.verificationToken.findUnique({
+                where: { token: hashed },
+            });
+
+            if (!record) {
+                throw new Error("MAGIC_LINK_INVALID");
+            }
+
+            if (record.expires.getTime() < Date.now()) {
+                await prisma.verificationToken.deleteMany({
+                    where: { token: hashed },
+                });
+                throw new Error("MAGIC_LINK_INVALID");
+            }
+
+            const parsed = parseMagicLoginIdentifier(record.identifier);
+            if (!parsed) {
+                throw new Error("MAGIC_LINK_INVALID");
+            }
+
+            const user = await prisma.user.findUnique({
+                where: { id: parsed.userId },
+                select: {
+                    id: true,
+                    email: true,
+                    name: true,
+                    role: true,
+                    image: true,
+                    emailVerified: true,
+                },
+            });
+
+            if (!user || user.role === "ADMIN") {
+                await prisma.verificationToken.deleteMany({
+                    where: { token: hashed },
+                });
+                throw new Error("MAGIC_LINK_FORBIDDEN");
+            }
+
+            await prisma.verificationToken.deleteMany({
+                where: { token: hashed },
+            });
+
+            if (!user.emailVerified) {
+                await prisma.user.update({
+                    where: { id: user.id },
+                    data: { emailVerified: new Date() },
+                });
+            }
+
+            return {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+                role: user.role,
+                image: user.image,
+            };
+        },
     })
 ];
 

@@ -90,6 +90,7 @@ function MessagesContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const initialBookingId = searchParams.get("bookingId");
+    const initialConversationId = searchParams.get("conversationId");
     const { t } = useLanguage();
     const { refreshUnreadCount } = useUnreadChat();
 
@@ -115,6 +116,13 @@ function MessagesContent() {
                 setConversations(list);
 
                 if (list.length > 0 && autoSelectFirst && !selectedConvId) {
+                    if (initialConversationId) {
+                        const byConvId = list.find((c) => c.id === initialConversationId);
+                        if (byConvId) {
+                            setSelectedConvId(byConvId.id);
+                            return;
+                        }
+                    }
                     if (initialBookingId) {
                         const target = list.find((c) => c.bookingId === initialBookingId);
                         if (target) {

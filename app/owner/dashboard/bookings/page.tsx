@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useSession } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
     Calendar,
@@ -43,6 +44,20 @@ function hasBookingProofOfPayment(booking: any): boolean {
 }
 
 export default function BookingsPage() {
+    const { t } = useLanguage();
+    return (
+        <Suspense fallback={<div className="p-8 text-center text-gray-500">{t("owner.bookings.loading")}</div>}>
+            <BookingsPageContent />
+        </Suspense>
+    );
+}
+
+function BookingsPageContent() {
+    const searchParams = useSearchParams();
+    const targetTabParam = searchParams.get("tab") as OwnerWorkspaceTab | null;
+    const targetBookingId = searchParams.get("bookingId");
+    const scrolledRef = useRef<string | null>(null);
+
     const [pendingBookings, setPendingBookings] = useState<any[]>([]);
     const [recentBookings, setRecentBookings] = useState<any[]>([]);
     const [myCustomerBookings, setMyCustomerBookings] = useState<any[]>([]);
@@ -63,6 +78,18 @@ export default function BookingsPage() {
         fetchData();
     }, []);
 
+    useEffect(() => {
+        if (loading || !targetBookingId || scrolledRef.current === targetBookingId) return;
+        const timer = setTimeout(() => {
+            const el = document.getElementById(`booking-${targetBookingId}`);
+            if (el) {
+                scrolledRef.current = targetBookingId;
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }, 120);
+        return () => clearTimeout(timer);
+    }, [loading, targetBookingId, activeTab]);
+
     const fetchData = async () => {
         try {
             const res = await fetch("/api/owner/dashboard-stats");
@@ -78,21 +105,35 @@ export default function BookingsPage() {
 
                 if (!tabInitializedRef.current) {
                     tabInitializedRef.current = true;
-                    const awaitingPayCount = recent.filter((b) => {
+                    const awaitingPayItems = recent.filter((b) => {
                         const isBlock = b.accessCode === "OWNER_BLOCK";
                         const isRej = b.status === "REJECTED" || b.status === "CANCELLED";
                         const isSrv = Boolean(b.space?.isService);
                         return !isBlock && !isRej && !isSrv && b.status === "CONFIRMED" && !hasBookingProofOfPayment(b);
-                    }).length;
-                    const confCount = recent.filter((b) => {
+                    });
+                    const confItems = recent.filter((b) => {
                         const isBlock = b.accessCode === "OWNER_BLOCK";
                         const isRej = b.status === "REJECTED" || b.status === "CANCELLED";
                         const isSrv = Boolean(b.space?.isService);
                         return !isBlock && (isRej || hasBookingProofOfPayment(b) || (isSrv && (b.status === "CONFIRMED" || b.status === "COMPLETED")));
-                    }).length;
+                    });
+                    const awaitingPayCount = awaitingPayItems.length;
+                    const confCount = confItems.length;
                     const blockCount = recent.filter((b) => b.accessCode === "OWNER_BLOCK").length;
 
-                    if (pending.length + awaitingPayCount > 0) setActiveTab("REQUESTS");
+                    if (targetBookingId) {
+                        if (pending.some((b) => b.id === targetBookingId) || awaitingPayItems.some((b) => b.id === targetBookingId)) {
+                            setActiveTab("REQUESTS");
+                        } else if (confItems.some((b) => b.id === targetBookingId)) {
+                            setActiveTab("CONFIRMED");
+                        } else if (myCust.some((b) => b.id === targetBookingId)) {
+                            setActiveTab("MY_BOOKINGS");
+                        } else if (targetTabParam && ["REQUESTS", "CONFIRMED", "BLOCKS", "MY_BOOKINGS"].includes(targetTabParam)) {
+                            setActiveTab(targetTabParam);
+                        }
+                    } else if (targetTabParam && ["REQUESTS", "CONFIRMED", "BLOCKS", "MY_BOOKINGS"].includes(targetTabParam)) {
+                        setActiveTab(targetTabParam);
+                    } else if (pending.length + awaitingPayCount > 0) setActiveTab("REQUESTS");
                     else if (confCount > 0) setActiveTab("CONFIRMED");
                     else if (blockCount > 0) setActiveTab("BLOCKS");
                     else if (myCust.length > 0) setActiveTab("MY_BOOKINGS");
@@ -296,8 +337,16 @@ export default function BookingsPage() {
 
                                 const isSuggestOpen = suggestingBookingId === booking.id;
 
+                                const isHighlighted = targetBookingId === booking.id;
+
                                 return (
-                                    <Card key={booking.id} className="border-amber-200 bg-amber-50/35 border-l-4 border-l-[var(--role-accent)]">
+                                    <Card
+                                        key={booking.id}
+                                        id={`booking-${booking.id}`}
+                                        className={`border-amber-200 bg-amber-50/35 border-l-4 border-l-[var(--role-accent)] ${
+                                            isHighlighted ? "ring-2 ring-[var(--role-accent)] ring-offset-2" : ""
+                                        }`}
+                                    >
                                         <CardContent className="p-3.5 sm:p-4 space-y-3">
                                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
                                                 <div className="space-y-2 min-w-0 flex-1">
@@ -513,11 +562,20 @@ export default function BookingsPage() {
                             })}
 
                             {awaitingPaymentBookings.map((booking) => (
-                                <OwnerBookingHistoryItem
+                                <div
                                     key={booking.id}
-                                    booking={booking}
-                                    isAdmin={sessionRole === "ADMIN"}
-                                />
+                                    id={`booking-${booking.id}`}
+                                    className={
+                                        targetBookingId === booking.id
+                                            ? "rounded-xl ring-2 ring-[var(--role-accent)] ring-offset-2"
+                                            : undefined
+                                    }
+                                >
+                                    <OwnerBookingHistoryItem
+                                        booking={booking}
+                                        isAdmin={sessionRole === "ADMIN"}
+                                    />
+                                </div>
                             ))}
                         </>
                     )}
@@ -534,18 +592,36 @@ export default function BookingsPage() {
                     ) : (
                         <>
                             {confirmedHistoryBookings.map((booking) => (
-                                <OwnerBookingHistoryItem
+                                <div
                                     key={booking.id}
-                                    booking={booking}
-                                    isAdmin={sessionRole === "ADMIN"}
-                                />
+                                    id={`booking-${booking.id}`}
+                                    className={
+                                        targetBookingId === booking.id
+                                            ? "rounded-xl ring-2 ring-[var(--role-accent)] ring-offset-2"
+                                            : undefined
+                                    }
+                                >
+                                    <OwnerBookingHistoryItem
+                                        booking={booking}
+                                        isAdmin={sessionRole === "ADMIN"}
+                                    />
+                                </div>
                             ))}
                             {rejectedHistoryBookings.map((booking) => (
-                                <OwnerBookingHistoryItem
+                                <div
                                     key={booking.id}
-                                    booking={booking}
-                                    isAdmin={sessionRole === "ADMIN"}
-                                />
+                                    id={`booking-${booking.id}`}
+                                    className={
+                                        targetBookingId === booking.id
+                                            ? "rounded-xl ring-2 ring-[var(--role-accent)] ring-offset-2"
+                                            : undefined
+                                    }
+                                >
+                                    <OwnerBookingHistoryItem
+                                        booking={booking}
+                                        isAdmin={sessionRole === "ADMIN"}
+                                    />
+                                </div>
                             ))}
                         </>
                     )}
@@ -571,12 +647,21 @@ export default function BookingsPage() {
             {activeTab === "MY_BOOKINGS" && (
                 <div className="space-y-3.5">
                     {myCustomerBookings.map((booking) => (
-                        <OwnerCustomerBookingCard
+                        <div
                             key={booking.id}
-                            booking={booking}
-                            onUpdate={fetchData}
-                            isAdmin={sessionRole === "ADMIN"}
-                        />
+                            id={`booking-${booking.id}`}
+                            className={
+                                targetBookingId === booking.id
+                                    ? "rounded-xl ring-2 ring-[var(--role-accent)] ring-offset-2"
+                                    : undefined
+                            }
+                        >
+                            <OwnerCustomerBookingCard
+                                booking={booking}
+                                onUpdate={fetchData}
+                                isAdmin={sessionRole === "ADMIN"}
+                            />
+                        </div>
                     ))}
                 </div>
             )}
