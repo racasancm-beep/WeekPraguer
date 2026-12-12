@@ -334,25 +334,31 @@ export function MainNav() {
                                 {t("nav.adminHub")}
                             </Link>
                         ) : isOwner ? (
-                            <Link
-                                href="/owner/dashboard/bookings"
-                                className="flex items-center gap-1.5 text-sm font-black text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] px-4 py-2 rounded-xl shadow-md border border-white/15 hover:scale-105 role-transition"
-                            >
-                                <LayoutDashboard className="w-4 h-4 text-white" />
-                                <span>{t("nav.dashboard")}</span>
-                            </Link>
+                            !hasDashboardSidebar && (
+                                <Link
+                                    href="/owner/dashboard/bookings"
+                                    data-nav-dashboard-btn="true"
+                                    className="flex items-center gap-1.5 text-sm font-black text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] px-4 py-2 rounded-xl shadow-md border border-white/15 hover:scale-105 role-transition"
+                                >
+                                    <LayoutDashboard className="w-4 h-4 text-white" />
+                                    <span>{t("nav.dashboard")}</span>
+                                </Link>
+                            )
                         ) : session ? (
-                            <Link
-                                href="/dashboard"
-                                className={`flex items-center gap-1.5 text-sm font-bold px-3.5 py-2 rounded-xl role-transition ${
-                                    isTransparentHeroNav
-                                        ? "text-white bg-white/15 hover:bg-white/25 border border-white/25"
-                                        : "text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)]"
-                                }`}
-                            >
-                                <LayoutDashboard className="w-4 h-4" />
-                                <span>{t("nav.dashboard")}</span>
-                            </Link>
+                            !hasDashboardSidebar && (
+                                <Link
+                                    href="/dashboard"
+                                    data-nav-dashboard-btn="true"
+                                    className={`flex items-center gap-1.5 text-sm font-bold px-3.5 py-2 rounded-xl role-transition ${
+                                        isTransparentHeroNav
+                                            ? "text-white bg-white/15 hover:bg-white/25 border border-white/25"
+                                            : "text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)]"
+                                    }`}
+                                >
+                                    <LayoutDashboard className="w-4 h-4" />
+                                    <span>{t("nav.dashboard")}</span>
+                                </Link>
+                            )
                         ) : (
                             <Link
                                 href={loginNavHref}
@@ -540,23 +546,27 @@ export function MainNav() {
                                             <span>{t("nav.adminHub")}</span>
                                         </Link>
                                     ) : isOwner ? (
-                                        <Link
-                                            href="/owner/dashboard/bookings"
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] role-transition shadow-xs"
-                                        >
-                                            <LayoutDashboard className="w-4 h-4 text-white" />
-                                            <span>{t("nav.dashboard")}</span>
-                                        </Link>
+                                        !hasDashboardSidebar && (
+                                            <Link
+                                                href="/owner/dashboard/bookings"
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] role-transition shadow-xs"
+                                            >
+                                                <LayoutDashboard className="w-4 h-4 text-white" />
+                                                <span>{t("nav.dashboard")}</span>
+                                            </Link>
+                                        )
                                     ) : session ? (
-                                        <Link
-                                            href="/dashboard"
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] role-transition"
-                                        >
-                                            <LayoutDashboard className="w-4 h-4 text-white" />
-                                            <span>{t("nav.dashboard")}</span>
-                                        </Link>
+                                        !hasDashboardSidebar && (
+                                            <Link
+                                                href="/dashboard"
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] role-transition"
+                                            >
+                                                <LayoutDashboard className="w-4 h-4 text-white" />
+                                                <span>{t("nav.dashboard")}</span>
+                                            </Link>
+                                        )
                                     ) : null}
                                 </div>
 
