@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Calendar, Mail, Lock, Eye, EyeOff, CheckCircle2 } from "lucide-react";
+import { Calendar, Mail, Lock, Eye, EyeOff, CheckCircle2, AlertTriangle } from "lucide-react";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,7 @@ function LoginFormContent() {
 
     const paramCallbackUrl = searchParams.get("callbackUrl");
     const resetSuccess = searchParams.get("reset") === "success";
+    const authError = searchParams.get("error");
 
     useEffect(() => {
         if (paramCallbackUrl && paramCallbackUrl.startsWith("/")) {
@@ -109,6 +111,22 @@ function LoginFormContent() {
                 </div>
             )}
 
+            {authError && (
+                <div
+                    data-oauth-error-banner="true"
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800 flex items-center gap-2"
+                >
+                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>
+                        {authError === "AccessDenied"
+                            ? t("auth.oauthAccessDenied") ||
+                              "Autentificarea externă a fost refuzată pentru acest cont."
+                            : t("auth.oauthGenericError") ||
+                              "Nu s-a putut finaliza autentificarea. Te rugăm să încerci din nou."}
+                    </span>
+                </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
                     <label htmlFor="email" className="block text-sm font-medium mb-2">
@@ -167,6 +185,8 @@ function LoginFormContent() {
                 <Button type="submit" className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading}>
                     {loading ? t("login.signingIn") : t("login.signInBtn")}
                 </Button>
+
+                <OAuthButtons mode="login" callbackUrl={activeCallback} disabled={loading} />
 
                 <p className="text-center text-sm text-[#4B5563] dark:text-gray-400">
                     {t("login.noAccount")}{" "}

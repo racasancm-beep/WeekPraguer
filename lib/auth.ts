@@ -4,18 +4,88 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import AppleProvider from "next-auth/providers/apple";
 import bcrypt from "bcryptjs";
+import { cookies } from "next/headers";
+import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashToken, parseMagicLoginIdentifier } from "@/lib/auth-server-utils";
+import { extractReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/referral-utils";
+import {
+    ALLOWED_OAUTH_ROLES,
+    OAUTH_INTENT_COOKIE_NAME,
+    generateAppleClientSecret,
+    verifyOAuthIntentPayload,
+} from "@/lib/oauth-helpers";
 
 const baseAdapter = PrismaAdapter(prisma);
 const customAdapter = {
     ...baseAdapter,
     async createUser(data: any) {
-        return prisma.user.create({
-            data: {
-                ...data,
-                role: "RENTER",
-            },
+        let targetRole: UserRole = "RENTER";
+        let rawReferralCode: string | undefined;
+
+        try {
+            const cookieStore = await cookies();
+            const rawIntent = cookieStore.get(OAUTH_INTENT_COOKIE_NAME)?.value;
+            const parsedIntent = verifyOAuthIntentPayload(rawIntent);
+            if (parsedIntent && ALLOWED_OAUTH_ROLES.includes(parsedIntent.role)) {
+                targetRole = parsedIntent.role as UserRole;
+            }
+            if (parsedIntent?.referralCode) {
+                rawReferralCode = parsedIntent.referralCode;
+            } else {
+                const refCookie = cookieStore.get(REFERRAL_COOKIE_NAME)?.value;
+                if (refCookie) {
+                    rawReferralCode = extractReferralCode(decodeURIComponent(refCookie));
+                }
+            }
+            try {
+                cookieStore.delete(OAUTH_INTENT_COOKIE_NAME);
+            } catch {
+                // Ignore read-only cookie store in non-mutable contexts
+            }
+        } catch {
+            // Fallback safely to RENTER when cookies() is unavailable
+        }
+
+        const normalizedEmail = String(data.email || "").trim().toLowerCase();
+        const displayName =
+            typeof data.name === "string" && data.name.trim()
+                ? data.name.trim()
+                : normalizedEmail.split("@")[0] || "User";
+
+        let validReferralCodeRecord: any = null;
+        if (rawReferralCode) {
+            const cleanRef = extractReferralCode(rawReferralCode);
+            if (cleanRef) {
+                validReferralCodeRecord = await prisma.referralCode.findUnique({
+                    where: { code: cleanRef },
+                });
+            }
+        }
+
+        return prisma.$transaction(async (tx) => {
+            const newUser = await tx.user.create({
+                data: {
+                    ...data,
+                    email: normalizedEmail,
+                    name: displayName,
+                    role: targetRole,
+                    emailVerified: data.emailVerified ?? new Date(),
+                },
+            });
+
+            if (validReferralCodeRecord && validReferralCodeRecord.referrerId !== newUser.id) {
+                await tx.referral.create({
+                    data: {
+                        referrerId: validReferralCodeRecord.referrerId,
+                        refereeId: newUser.id,
+                        referralCodeId: validReferralCodeRecord.id,
+                        status: "PENDING",
+                    },
+                });
+            }
+
+            return newUser;
         });
     },
 };
@@ -143,20 +213,28 @@ const providers: any[] = [
     })
 ];
 
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+if (process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()) {
     providers.push(
         GoogleProvider({
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            clientId: process.env.GOOGLE_CLIENT_ID.trim(),
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET.trim(),
+            allowDangerousEmailAccountLinking: true,
+            authorization: {
+                params: {
+                    prompt: "select_account",
+                },
+            },
         })
     );
 }
 
-if (process.env.APPLE_ID && process.env.APPLE_SECRET) {
+const appleClientSecret = generateAppleClientSecret();
+if (process.env.APPLE_ID?.trim() && appleClientSecret) {
     providers.push(
         AppleProvider({
-            clientId: process.env.APPLE_ID,
-            clientSecret: process.env.APPLE_SECRET,
+            clientId: process.env.APPLE_ID.trim(),
+            clientSecret: appleClientSecret,
+            allowDangerousEmailAccountLinking: true,
         })
     );
 }
@@ -169,6 +247,31 @@ export const authOptions: NextAuthOptions = {
         strategy: "jwt"
     },
 
+    ...(process.env.NODE_ENV === "production"
+        ? {
+              cookies: {
+                  pkceCodeVerifier: {
+                      name: "__Secure-next-auth.pkce.code_verifier",
+                      options: {
+                          httpOnly: true,
+                          sameSite: "none" as const,
+                          path: "/",
+                          secure: true,
+                      },
+                  },
+                  state: {
+                      name: "__Secure-next-auth.state",
+                      options: {
+                          httpOnly: true,
+                          sameSite: "none" as const,
+                          path: "/",
+                          secure: true,
+                      },
+                  },
+              },
+          }
+        : {}),
+
     pages: {
         signIn: "/login",
         signOut: "/",
@@ -176,6 +279,40 @@ export const authOptions: NextAuthOptions = {
     },
 
     callbacks: {
+        async signIn({ user, account, profile }) {
+            if (account?.provider === "google" || account?.provider === "apple") {
+                const email = user?.email?.trim().toLowerCase();
+                if (!email) {
+                    return false;
+                }
+                if (account.provider === "google" && (profile as any)?.email_verified === false) {
+                    return false;
+                }
+
+                const existingUser = await prisma.user.findFirst({
+                    where: {
+                        email: {
+                            equals: email,
+                            mode: "insensitive",
+                        },
+                    },
+                    select: { id: true, role: true, emailVerified: true },
+                });
+
+                // Never allow ADMIN access or account linking via external OAuth
+                if (existingUser?.role === "ADMIN") {
+                    return false;
+                }
+
+                if (existingUser && !existingUser.emailVerified) {
+                    await prisma.user.update({
+                        where: { id: existingUser.id },
+                        data: { emailVerified: new Date() },
+                    });
+                }
+            }
+            return true;
+        },
         async jwt({ token, user }) {
             if (user) {
                 token.id = user.id;

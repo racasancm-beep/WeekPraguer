@@ -1222,4 +1222,8 @@ export const en: Record<string, string> = {
         "profile.reasonLowActivity": "Too few bookings or relevant offers",
         "profile.reasonTechnical": "Usability difficulties or technical issues",
         "profile.reasonCostPrivacy": "Cost or data privacy concerns",
+        "auth.oauthNotConfigured": "OAuth credentials for this provider are not configured on the server yet.",
+        "auth.oauthAccessDenied": "Sign-in was denied or is not permitted for this account.",
+        "auth.oauthGenericError": "Authentication could not be completed. Please try again.",
+        "auth.oauthGdprRequired": "Please accept the Terms & Conditions and GDPR notice before continuing.",
 };

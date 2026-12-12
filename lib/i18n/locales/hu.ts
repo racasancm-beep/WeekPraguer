@@ -1222,4 +1222,8 @@ export const hu: Record<string, string> = {
         "profile.reasonLowActivity": "Túl kevés foglalás vagy releváns ajánlat",
         "profile.reasonTechnical": "Használati nehézségek vagy technikai problémák",
         "profile.reasonCostPrivacy": "Költségekkel vagy adatvédelemmel kapcsolatos aggályok",
+        "auth.oauthNotConfigured": "Ennek a szolgáltatónak a külső bejelentkezése még nincs beállítva a szerveren.",
+        "auth.oauthAccessDenied": "A külső bejelentkezés elutasítva vagy nem engedélyezett ehhez a fiókhoz.",
+        "auth.oauthGenericError": "A bejelentkezést nem sikerült befejezni. Próbáld újra.",
+        "auth.oauthGdprRequired": "Kérjük, fogadd el a Feltételeket és a GDPR tájékoztatót a folytatáshoz.",
 };

@@ -1222,4 +1222,8 @@ export const ro: Record<string, string> = {
         "profile.reasonLowActivity": "Prea puține rezervări sau oferte potrivite",
         "profile.reasonTechnical": "Dificultăți de utilizare sau probleme tehnice",
         "profile.reasonCostPrivacy": "Preocupări legate de costuri sau confidențialitatea datelor",
+        "auth.oauthNotConfigured": "Autentificarea externă pentru acest furnizor nu este configurată încă pe server.",
+        "auth.oauthAccessDenied": "Autentificarea externă a fost refuzată sau nu este permisă pentru acest cont.",
+        "auth.oauthGenericError": "Autentificarea nu a putut fi finalizată. Te rugăm să încerci din nou.",
+        "auth.oauthGdprRequired": "Te rugăm să bifezi acordul Termeni și GDPR înainte de a continua.",
 };

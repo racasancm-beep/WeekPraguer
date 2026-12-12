@@ -1222,4 +1222,8 @@ export const de: Record<string, string> = {
         "profile.reasonLowActivity": "Zu wenige Buchungen oder passende Angebote",
         "profile.reasonTechnical": "Bedienungsschwierigkeiten oder technische Probleme",
         "profile.reasonCostPrivacy": "Kosten- oder Datenschutzbedenken",
+        "auth.oauthNotConfigured": "Dieser OAuth-Anbieter ist auf dem Server noch nicht konfiguriert.",
+        "auth.oauthAccessDenied": "Die Anmeldung wurde abgelehnt oder ist für dieses Konto nicht erlaubt.",
+        "auth.oauthGenericError": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+        "auth.oauthGdprRequired": "Bitte akzeptiere die Nutzungsbedingungen und die DSGVO, um fortzufahren.",
 };

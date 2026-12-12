@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 import { Calendar, Lock, User, Briefcase, Eye, EyeOff, Link2, CheckCircle2, XCircle, Sparkles, Circle, AlertTriangle, Mail, Loader2 } from "lucide-react";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,6 +69,7 @@ function RegisterForm() {
     const [sendingCode, setSendingCode] = useState(false);
     const [resendCooldown, setResendCooldown] = useState(0);
     const [emailServiceUnavailable, setEmailServiceUnavailable] = useState(false);
+    const [gdprAccepted, setGdprAccepted] = useState(false);
 
     useEffect(() => {
         if (resendCooldown <= 0) return;
@@ -594,11 +596,14 @@ function RegisterForm() {
             {/* GDPR Consent */}
             <div className="flex items-start gap-3">
                 <input
+                    id="gdprConsent"
                     type="checkbox"
+                    checked={gdprAccepted}
+                    onChange={(e) => setGdprAccepted(e.target.checked)}
                     required
                     className="mt-1 w-4 h-4 text-[var(--role-accent)] accent-[var(--role-accent)] border-[#CBD5E1] rounded focus:ring-[var(--role-accent)]"
                 />
-                <label className="text-sm text-[#4B5563] dark:text-gray-400">
+                <label htmlFor="gdprConsent" className="text-sm text-[#4B5563] dark:text-gray-400">
                     {t("register.gdprPrefix")}{" "}
                     <Link href="/terms" className="text-[var(--role-accent)] hover:underline">
                         {t("footer.terms")}
@@ -694,6 +699,24 @@ function RegisterForm() {
                     t("auth.sendVerificationCode")
                 )}
             </Button>
+
+            <OAuthButtons
+                mode="register"
+                role={role}
+                referralCode={hasReferral ? referralCode : ""}
+                callbackUrl={activeCallback}
+                disabled={loading || sendingCode}
+                beforeStart={() => {
+                    if (!gdprAccepted) {
+                        toast.error(
+                            t("auth.oauthGdprRequired") ||
+                                "Bifează acordul pentru Termeni și GDPR înainte de a continua."
+                        );
+                        return false;
+                    }
+                    return true;
+                }}
+            />
 
             <p className="text-center text-sm text-[#4B5563] dark:text-gray-400">
                 {t("register.alreadyHaveAccount")}{" "}
