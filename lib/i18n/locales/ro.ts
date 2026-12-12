@@ -1200,4 +1200,9 @@ export const ro: Record<string, string> = {
         "auth.magicExpiredTitle": "Acest link direct a expirat sau a fost deja folosit",
         "auth.magicExpiredDesc": "Pentru securitatea contului tău, linkurile directe din email sunt de unică folosință sau expiră după 72 de ore. Autentifică-te pentru a continua.",
         "auth.magicSignInManually": "Autentifică-te pentru a continua",
+        "admin.nav.emailUsage": "Emailuri & Cotă (3.000)",
+        "register.hasReferralQuestion": "Ai un link sau cod de recomandare de la un utilizator existent?",
+        "register.yesHaveReferral": "Da",
+        "register.enterReferralLinkOrCode": "Lipește linkul de recomandare sau introdu codul:",
+        "register.referralLinkPlaceholder": "https://www.mygenieurope.com/register?ref=MG-... sau MG-...",
 };

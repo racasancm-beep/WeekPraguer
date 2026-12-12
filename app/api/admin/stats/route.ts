@@ -6,6 +6,7 @@ import { startOfMonth, endOfMonth, startOfDay, subDays, format, addMonths } from
 import { getBookingBreakdown } from "@/lib/pricing";
 import { calculateGenieLevel } from "@/lib/referral-utils";
 import { isPrivateOrLocalIp, lookupIpLocation, normalizeIpAddress } from "@/lib/ip-geo";
+import { getEmailProvider } from "@/lib/email-service";
 
 export async function GET() {
     const session = await getServerSession(authOptions);
@@ -17,9 +18,10 @@ export async function GET() {
     try {
         const now = new Date();
         const thirtyDaysAgo = subDays(startOfDay(now), 29);
+        const sixMonthsAgoStart = startOfMonth(addMonths(now, -5));
 
-        // Fetch all users, spaces, bookings, referrals, consent IP fallbacks, and page view metrics in parallel
-        const [users, allSpaces, allBookings, allReferrals, totalPageViews, recentPageViews, consentIpLogs] = await Promise.all([
+        // Fetch all users, spaces, bookings, referrals, consent IP fallbacks, page views, and email logs in parallel
+        const [users, allSpaces, allBookings, allReferrals, totalPageViews, recentPageViews, consentIpLogs, recentEmailLogs] = await Promise.all([
             (prisma as any).user.findMany({
                 orderBy: { createdAt: "desc" }
             }),
@@ -45,6 +47,15 @@ export async function GET() {
                 select: {
                     visitorId: true,
                     ipAddress: true,
+                },
+                orderBy: { createdAt: "desc" },
+            }),
+            (prisma as any).emailLog.findMany({
+                where: { createdAt: { gte: sixMonthsAgoStart } },
+                select: {
+                    status: true,
+                    category: true,
+                    createdAt: true,
                 },
                 orderBy: { createdAt: "desc" },
             }),
@@ -447,6 +458,62 @@ export async function GET() {
 
         const ga4MeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || null;
 
+        // Monthly Email Quota Telemetry (3,000 free monthly Resend threshold)
+        const MONTHLY_EMAIL_LIMIT = 3000;
+        const currentMonthStart = startOfMonth(now);
+        const currentMonthEnd = endOfMonth(now);
+        let sentThisMonth = 0;
+        let failedThisMonth = 0;
+        const emailByCategory: Record<string, number> = {};
+
+        for (const log of recentEmailLogs) {
+            const created = new Date(log.createdAt);
+            if (created >= currentMonthStart && created <= currentMonthEnd) {
+                if (log.status === "SENT") {
+                    sentThisMonth += 1;
+                    const cat = String(log.category || "GENERAL");
+                    emailByCategory[cat] = (emailByCategory[cat] || 0) + 1;
+                } else if (log.status === "FAILED") {
+                    failedThisMonth += 1;
+                }
+            }
+        }
+
+        const emailMonthlySeries = Array.from({ length: 6 }, (_, idx) => {
+            const monthDate = addMonths(now, idx - 5);
+            const mStart = startOfMonth(monthDate);
+            const mEnd = endOfMonth(monthDate);
+            let sent = 0;
+            let failed = 0;
+            for (const log of recentEmailLogs) {
+                const created = new Date(log.createdAt);
+                if (created >= mStart && created <= mEnd) {
+                    if (log.status === "SENT") sent += 1;
+                    else if (log.status === "FAILED") failed += 1;
+                }
+            }
+            return {
+                month: format(monthDate, "MMM yy"),
+                sent,
+                failed,
+                limit: MONTHLY_EMAIL_LIMIT,
+                usedPercent: Number(((sent / MONTHLY_EMAIL_LIMIT) * 100).toFixed(1)),
+            };
+        });
+
+        const emailUsage = {
+            monthlyLimit: MONTHLY_EMAIL_LIMIT,
+            provider: getEmailProvider(),
+            fromAddress: process.env.EMAIL_FROM?.trim() || "MyGenie <noreply@mygenieurope.com>",
+            currentMonthLabel: format(now, "MMM yyyy"),
+            sentThisMonth,
+            failedThisMonth,
+            remaining: Math.max(0, MONTHLY_EMAIL_LIMIT - sentThisMonth),
+            usedPercent: Number(((sentThisMonth / MONTHLY_EMAIL_LIMIT) * 100).toFixed(1)),
+            monthlySeries: emailMonthlySeries,
+            byCategory: emailByCategory,
+        };
+
         return NextResponse.json({
             users: {
                 renters,
@@ -472,6 +539,7 @@ export async function GET() {
                 highestGenieLevel,
                 totalConfirmedReferrals,
             },
+            emailUsage,
             siteTraffic: {
                 totalPageViews,
                 viewsLast30Days,

@@ -4,13 +4,12 @@ import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
-import { Calendar, Lock, User, Briefcase, Eye, EyeOff, QrCode, Upload, CheckCircle2, XCircle, Image as ImageIcon, Sparkles, Circle, AlertTriangle, Mail, Loader2 } from "lucide-react";
+import { Calendar, Lock, User, Briefcase, Eye, EyeOff, Link2, CheckCircle2, XCircle, Sparkles, Circle, AlertTriangle, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { scanQRCodeFromImageFile } from "@/lib/qr-scanner";
 import {
     PASSWORD_RULES,
     evaluatePasswordStrength,
@@ -56,12 +55,10 @@ function RegisterForm() {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
-    // Referral QR code states
+    // Referral link/code attribution states
     const urlRef = searchParams.get("ref");
-    const [hasQrCode, setHasQrCode] = useState<boolean>(Boolean(urlRef));
+    const [hasReferral, setHasReferral] = useState<boolean>(Boolean(urlRef));
     const [referralCode, setReferralCode] = useState<string>(urlRef ? extractReferralCode(urlRef) : "");
-    const [scanningQr, setScanningQr] = useState(false);
-    const [qrImagePreview, setQrImagePreview] = useState<string | null>(null);
     const [verifiedReferrer, setVerifiedReferrer] = useState<{ name: string; role: string } | null>(null);
     const [referralError, setReferralError] = useState<string | null>(null);
 
@@ -108,15 +105,15 @@ function RegisterForm() {
                 if (fromStoredAttribution) {
                     clearStoredReferralCode();
                     setReferralCode("");
-                    setHasQrCode(false);
+                    setHasReferral(false);
                     setReferralError(null);
                 } else {
-                    setReferralError(json.error || "Cod QR invalid.");
+                    setReferralError(json.error || "Link sau cod de recomandare invalid.");
                 }
             }
         } catch {
             setVerifiedReferrer(null);
-            setReferralError("Eroare la verificarea codului QR.");
+            setReferralError("Eroare la verificarea codului de recomandare.");
         }
     };
 
@@ -125,7 +122,7 @@ function RegisterForm() {
             const cleanUrlRef = saveReferralAttribution(urlRef);
             if (cleanUrlRef) {
                 setReferralCode(cleanUrlRef);
-                setHasQrCode(true);
+                setHasReferral(true);
                 verifyCode(cleanUrlRef, true);
                 return;
             }
@@ -133,38 +130,10 @@ function RegisterForm() {
         const storedCode = getStoredReferralCode();
         if (storedCode) {
             setReferralCode(storedCode);
-            setHasQrCode(true);
+            setHasReferral(true);
             verifyCode(storedCode, true);
         }
     }, [urlRef]);
-
-    const handleQrImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        setScanningQr(true);
-        setReferralError(null);
-
-        // Preview image
-        const objectUrl = URL.createObjectURL(file);
-        setQrImagePreview(objectUrl);
-
-        try {
-            const scannedCode = await scanQRCodeFromImageFile(file);
-            if (scannedCode) {
-                setReferralCode(scannedCode);
-                toast.success(t("referral.scannedSuccess") || "Cod QR scanat cu succes din imagine!");
-                await verifyCode(scannedCode);
-            } else {
-                setReferralError(t("referral.scanFailed") || "Nu s-a putut citi niciun cod QR valid din această imagine. Te rugăm să introduci codul manual.");
-            }
-        } catch (err) {
-            console.error("QR Scan error:", err);
-            setReferralError("Eroare la procesarea imaginii codului QR.");
-        } finally {
-            setScanningQr(false);
-        }
-    };
 
     useEffect(() => {
         if (paramCallbackUrl && paramCallbackUrl.startsWith("/")) {
@@ -295,8 +264,8 @@ function RegisterForm() {
                 role,
                 verificationCode: trimmedCode,
             };
-            if (hasQrCode && referralCode.trim()) {
-                payload.referralCode = referralCode.trim();
+            if (hasReferral && referralCode.trim()) {
+                payload.referralCode = extractReferralCode(referralCode);
             }
 
             const response = await fetch("/api/auth/register", {
@@ -533,104 +502,71 @@ function RegisterForm() {
                 </div>
             </div>
 
-            {/* Referral QR Code Option */}
+            {/* Referral Link / Code Option */}
             <div className="p-4 rounded-2xl bg-[var(--role-accent-tint)]/35 border border-[var(--role-accent-border)] space-y-3 role-transition">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <label className="text-sm font-bold text-[#111827] flex items-center gap-2">
-                        <QrCode className="w-4 h-4 text-[var(--role-accent)]" />
-                        {t("register.hasQrQuestion") || "Ai un cod QR de la un utilizator existent?"}
+                        <Link2 className="w-4 h-4 text-[var(--role-accent)] shrink-0" />
+                        <span>{t("register.hasReferralQuestion") || "Ai un link sau cod de recomandare de la un utilizator existent?"}</span>
                     </label>
-                    <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#CBD5E1] text-xs font-semibold self-start sm:self-auto">
+                    <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#CBD5E1] text-xs font-semibold self-start sm:self-auto shrink-0">
                         <button
                             type="button"
+                            data-referral-toggle="no"
+                            aria-pressed={!hasReferral}
                             onClick={() => {
-                                setHasQrCode(false);
+                                setHasReferral(false);
                                 setReferralCode("");
                                 setVerifiedReferrer(null);
                                 setReferralError(null);
-                                setQrImagePreview(null);
+                                clearStoredReferralCode();
                             }}
                             className={`px-3 py-1 rounded-lg transition-all ${
-                                !hasQrCode ? "bg-gray-200 text-gray-800 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
+                                !hasReferral ? "bg-gray-200 text-gray-800 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                             }`}
                         >
                             {t("common.no") || "Nu"}
                         </button>
                         <button
                             type="button"
-                            onClick={() => setHasQrCode(true)}
+                            data-referral-toggle="yes"
+                            aria-pressed={hasReferral}
+                            onClick={() => setHasReferral(true)}
                             className={`px-3 py-1 rounded-lg role-transition ${
-                                hasQrCode ? "bg-[var(--role-accent)] text-white font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
+                                hasReferral ? "bg-[var(--role-accent)] text-white font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                             }`}
                         >
-                            {t("common.yes") || "Da, am cod QR"}
+                            {t("register.yesHaveReferral") || "Da"}
                         </button>
                     </div>
                 </div>
 
-                {hasQrCode && (
+                {hasReferral && (
                     <div className="space-y-3 pt-2 border-t border-[var(--role-accent-border)]/50">
-                        {/* Upload QR Image Box */}
-                        <div>
-                            <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                                {t("register.uploadQrLabel") || "Încarcă imaginea codului QR (poză / captură de ecran):"}
-                            </label>
-                            <div className="relative border-2 border-dashed border-[var(--role-accent-border)] hover:border-[var(--role-accent)] bg-white rounded-xl p-3 text-center role-transition">
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handleQrImageUpload}
-                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                />
-                                {scanningQr ? (
-                                    <div className="flex items-center justify-center gap-2 text-xs text-[var(--role-accent)] font-bold py-2">
-                                        <QrCode className="w-4 h-4 animate-spin text-[var(--role-accent)]" />
-                                        {t("register.scanningQr") || "Se scanează imaginea codului QR..."}
-                                    </div>
-                                ) : qrImagePreview ? (
-                                    <div className="flex items-center justify-center gap-3">
-                                        <img
-                                            src={qrImagePreview}
-                                            alt="QR Preview"
-                                            className="w-12 h-12 object-contain rounded-lg border border-[var(--role-accent-border)]"
-                                        />
-                                        <div className="text-left">
-                                            <p className="text-xs font-bold text-[#111827]">
-                                                {t("register.qrImageLoaded") || "Imagine QR încărcată"}
-                                            </p>
-                                            <p className="text-[10px] text-gray-500">
-                                                {t("register.clickToChange") || "Apasă pentru a alege altă imagine"}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="flex flex-col items-center justify-center py-1">
-                                        <Upload className="w-6 h-6 text-[var(--role-accent)] mb-1" />
-                                        <p className="text-xs font-bold text-gray-800">
-                                            {t("register.uploadQrAction") || "Apasă sau trage poza codului QR aici"}
-                                        </p>
-                                        <p className="text-[10px] text-gray-400">PNG, JPG, WEBP, Captură ecran</p>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Manual Code Input */}
                         <div>
                             <label htmlFor="referralCode" className="block text-xs font-bold text-gray-700 mb-1">
-                                {t("register.orEnterCode") || "Sau introdu codul de recomandare manual:"}
+                                {t("register.enterReferralLinkOrCode") || "Lipește linkul de recomandare sau introdu codul:"}
                             </label>
                             <Input
                                 id="referralCode"
                                 type="text"
-                                placeholder="MG-OWN-1234 sau MG-CUST-1234"
+                                placeholder={
+                                    t("register.referralLinkPlaceholder") ||
+                                    "https://www.mygenieurope.com/register?ref=MG-... sau MG-..."
+                                }
                                 value={referralCode}
                                 onChange={(e) => {
-                                    const val = e.target.value.toUpperCase();
-                                    setReferralCode(val);
-                                    verifyCode(val);
+                                    const rawVal = e.target.value;
+                                    const extracted = rawVal.includes("ref=")
+                                        ? extractReferralCode(rawVal)
+                                        : rawVal.toUpperCase();
+                                    setReferralCode(extracted);
+                                    if (extracted) {
+                                        saveReferralAttribution(extracted);
+                                    }
+                                    verifyCode(extracted);
                                 }}
-                                className="h-10 text-xs font-mono font-bold uppercase tracking-wider bg-white"
+                                className="h-10 text-xs font-mono font-bold tracking-wider bg-white"
                             />
                         </div>
 

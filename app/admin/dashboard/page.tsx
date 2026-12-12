@@ -51,7 +51,8 @@ import {
     Line,
     AreaChart,
     Area,
-    CartesianGrid
+    CartesianGrid,
+    ReferenceLine
 } from "recharts";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
@@ -168,6 +169,24 @@ interface AdminData {
         avgOwnerLevel: number;
         highestGenieLevel: number;
         totalConfirmedReferrals: number;
+    };
+    emailUsage?: {
+        monthlyLimit: number;
+        provider: "resend" | "cloudflare" | "none" | string;
+        fromAddress: string;
+        currentMonthLabel: string;
+        sentThisMonth: number;
+        failedThisMonth: number;
+        remaining: number;
+        usedPercent: number;
+        monthlySeries: {
+            month: string;
+            sent: number;
+            failed: number;
+            limit: number;
+            usedPercent: number;
+        }[];
+        byCategory: Record<string, number>;
     };
     siteTraffic?: {
         totalPageViews: number;
@@ -1232,6 +1251,216 @@ export default function AdminDashboard() {
                     </ResponsiveContainer>
                 </div>
             </Card>
+
+            {/* MONTHLY EMAIL QUOTA & RESEND CAPACITY (3,000 THRESHOLD) */}
+            {(() => {
+                const eu = data.emailUsage || {
+                    monthlyLimit: 3000,
+                    provider: "none",
+                    fromAddress: "MyGenie <noreply@mygenieurope.com>",
+                    currentMonthLabel: "",
+                    sentThisMonth: 0,
+                    failedThisMonth: 0,
+                    remaining: 3000,
+                    usedPercent: 0,
+                    monthlySeries: [],
+                    byCategory: {},
+                };
+                const clampedPct = Math.min(100, Math.max(0, eu.usedPercent || 0));
+                const barColorClass =
+                    clampedPct >= 90
+                        ? "bg-rose-600"
+                        : clampedPct >= 70
+                        ? "bg-amber-500"
+                        : "bg-emerald-600";
+                const categoryLabels: Record<string, string> = {
+                    AUTH_OTP: "OTP Verificare",
+                    PASSWORD_RESET: "Resetare Parolă",
+                    BOOKING_PENDING: "Rezervări Pending",
+                    BOOKING_APPROVED: "Rezervări Aprobate",
+                    BOOKING_PROPOSED: "Propuneri Interval",
+                    BOOKING_REJECTED: "Rezervări Respinse",
+                    BOOKING_PAYMENT: "Confirmări Plată",
+                    CHAT_MESSAGE: "Mesaje Chat",
+                    GENERAL: "Generale",
+                };
+                const categoryEntries = Object.entries(eu.byCategory || {}).filter(([, count]) => count > 0);
+
+                return (
+                    <Card id="email-usage" className="scroll-mt-32 border border-[#CBD5E1] shadow-xl p-6 bg-white dark:bg-gray-950">
+                        <div className="mb-5 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+                            <div>
+                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[11px] font-black uppercase tracking-wider mb-2 border border-[#BAE6FD]">
+                                    <Mail className="w-3.5 h-3.5 text-[#0284C7]" />
+                                    Cotă Lunară Emailuri
+                                </div>
+                                <CardTitle className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
+                                    Emailuri Trimise Lunar &amp; Prag 3,000
+                                </CardTitle>
+                                <CardDescription className="mt-1">
+                                    Monitorizare lunară a emailurilor tranzacționale raportată la pragul gratuit de 3,000 emailuri/lună ({eu.currentMonthLabel || "luna curentă"}).
+                                </CardDescription>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                                        eu.provider === "resend"
+                                            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                            : eu.provider === "cloudflare"
+                                            ? "bg-amber-50 text-amber-800 border-amber-200"
+                                            : "bg-slate-100 text-slate-700 border-slate-200"
+                                    }`}
+                                >
+                                    <Send className="w-3.5 h-3.5" />
+                                    {eu.provider === "resend"
+                                        ? "Resend Activ (3,000/lună)"
+                                        : eu.provider === "cloudflare"
+                                        ? "Cloudflare Email Activ"
+                                        : "Provider Email Neconfigurat"}
+                                </span>
+                                <span className="text-[11px] font-mono bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl text-slate-600">
+                                    {eu.fromAddress}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Top KPI Summary Cards */}
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                            <div className="p-4 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC]">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Trimise luna aceasta
+                                </p>
+                                <p className="text-2xl font-black text-slate-900 mt-1">
+                                    {eu.sentThisMonth.toLocaleString()}{" "}
+                                    <span className="text-sm font-bold text-slate-400">/ {eu.monthlyLimit.toLocaleString()}</span>
+                                </p>
+                            </div>
+                            <div className="p-4 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC]">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Capacitate utilizată
+                                </p>
+                                <p
+                                    className={`text-2xl font-black mt-1 ${
+                                        clampedPct >= 90
+                                            ? "text-rose-600"
+                                            : clampedPct >= 70
+                                            ? "text-amber-600"
+                                            : "text-emerald-700"
+                                    }`}
+                                >
+                                    {eu.usedPercent}%
+                                </p>
+                            </div>
+                            <div className="p-4 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC]">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Disponibile până la prag
+                                </p>
+                                <p className="text-2xl font-black text-slate-900 mt-1">
+                                    {eu.remaining.toLocaleString()}
+                                </p>
+                            </div>
+                            <div className="p-4 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC]">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Eșuate luna aceasta
+                                </p>
+                                <p className={`text-2xl font-black mt-1 ${eu.failedThisMonth > 0 ? "text-rose-600" : "text-slate-900"}`}>
+                                    {eu.failedThisMonth.toLocaleString()}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Threshold Capacity Bar (3,000 Monthly Limit) */}
+                        <div className="p-4 rounded-2xl border border-[#CBD5E1] bg-slate-50/70 mb-6 space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                                <span className="font-extrabold text-slate-900">
+                                    Utilizare prag lunar: {eu.sentThisMonth.toLocaleString()} / {eu.monthlyLimit.toLocaleString()} emailuri ({eu.usedPercent}%)
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full text-xs">
+                                    Prag limită: {eu.monthlyLimit.toLocaleString()} / lună
+                                </span>
+                            </div>
+
+                            <div
+                                role="progressbar"
+                                aria-valuenow={eu.sentThisMonth}
+                                aria-valuemin={0}
+                                aria-valuemax={eu.monthlyLimit}
+                                className="w-full h-5 rounded-full bg-white border border-slate-200 overflow-hidden relative shadow-inner"
+                            >
+                                <div
+                                    className={`h-full ${barColorClass} transition-all duration-500 rounded-full`}
+                                    style={{
+                                        width: eu.sentThisMonth > 0 ? `${Math.max(1.5, clampedPct)}%` : "0%",
+                                    }}
+                                />
+                                <div
+                                    title="Prag maxim: 3,000 emailuri/lună"
+                                    className="absolute right-0 top-0 bottom-0 w-1 bg-rose-600"
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                                <span>0</span>
+                                <span>750 (25%)</span>
+                                <span>1,500 (50%)</span>
+                                <span>2,250 (75%)</span>
+                                <span className="font-bold text-rose-600">3,000 (100% Prag)</span>
+                            </div>
+                        </div>
+
+                        {/* Monthly Emails Sent vs 3,000 Limit Bar Chart */}
+                        <div className="h-[260px] w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={eu.monthlySeries} margin={{ top: 16, right: 20, left: 0, bottom: 5 }}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                                    <XAxis dataKey="month" tick={{ fontSize: 12, fontWeight: 700, fill: "#475569" }} />
+                                    <YAxis
+                                        domain={[0, (dataMax: number) => Math.max(3200, dataMax)]}
+                                        tick={{ fontSize: 11, fontWeight: 600, fill: "#64748B" }}
+                                    />
+                                    <Tooltip
+                                        formatter={(value: any, name: any) => [
+                                            `${Number(value || 0).toLocaleString()} emailuri`,
+                                            name === "sent" ? "Trimise" : "Eșuate",
+                                        ]}
+                                    />
+                                    <ReferenceLine
+                                        y={3000}
+                                        stroke="#DC2626"
+                                        strokeWidth={2}
+                                        strokeDasharray="6 4"
+                                        label={{
+                                            value: "Prag 3,000 / lună",
+                                            position: "insideTopRight",
+                                            fill: "#DC2626",
+                                            fontSize: 11,
+                                            fontWeight: 800,
+                                        }}
+                                    />
+                                    <Bar dataKey="sent" name="Trimise" fill="#0F4C5C" radius={[6, 6, 0, 0]} barSize={32} />
+                                    <Bar dataKey="failed" name="Eșuate" fill="#EF4444" radius={[6, 6, 0, 0]} barSize={16} />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+
+                        {categoryEntries.length > 0 && (
+                            <div className="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-slate-500 mr-1">Distribuție luna curentă:</span>
+                                {categoryEntries.map(([cat, count]) => (
+                                    <span
+                                        key={cat}
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700"
+                                    >
+                                        <span>{categoryLabels[cat] || cat}:</span>
+                                        <strong className="text-slate-900">{count}</strong>
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+                    </Card>
+                );
+            })()}
 
             {/* WEBSITE TRAFFIC ANALYTICS: Built-in GDPR PageView Stats + GA4 Status */}
             <Card id="site-traffic" className="scroll-mt-32 border border-[#CBD5E1] shadow-xl p-6 bg-white dark:bg-gray-950">

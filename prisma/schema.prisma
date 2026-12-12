@@ -408,5 +408,21 @@ model PageView {
   @@map("page_views")
 }
 
+model EmailLog {
+  id         String   @id @default(cuid())
+  provider   String
+  category   String   @default("GENERAL")
+  recipient  String
+  subject    String
+  status     String   // "SENT" | "FAILED" | "NOT_CONFIGURED"
+  messageId  String?
+  error      String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@map("email_logs")
+}
+
 
 

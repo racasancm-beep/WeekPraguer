@@ -1200,4 +1200,9 @@ export const en: Record<string, string> = {
         "auth.magicExpiredTitle": "This direct link has expired or was already used",
         "auth.magicExpiredDesc": "For your security, direct profile action links are single-use or expire after 72 hours. Please sign in to continue.",
         "auth.magicSignInManually": "Sign in to continue",
+        "admin.nav.emailUsage": "Emails & Quota (3,000)",
+        "register.hasReferralQuestion": "Do you have a referral link or code from an existing user?",
+        "register.yesHaveReferral": "Yes",
+        "register.enterReferralLinkOrCode": "Paste referral link or enter referral code:",
+        "register.referralLinkPlaceholder": "https://www.mygenieurope.com/register?ref=MG-... or MG-...",
 };

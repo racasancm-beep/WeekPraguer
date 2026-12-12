@@ -1200,4 +1200,9 @@ export const hu: Record<string, string> = {
         "auth.magicExpiredTitle": "Ez a közvetlen hivatkozás lejárt vagy már felhasználták",
         "auth.magicExpiredDesc": "A biztonságod érdekében az e-mailes közvetlen műveleti hivatkozások egyszer használatosak vagy 72 óra után lejárnak. Jelentkezz be a folytatáshoz.",
         "auth.magicSignInManually": "Bejelentkezés a folytatáshoz",
+        "admin.nav.emailUsage": "E-mailek és kvóta (3000)",
+        "register.hasReferralQuestion": "Van ajánlói linked vagy kódod egy meglévő felhasználótól?",
+        "register.yesHaveReferral": "Igen",
+        "register.enterReferralLinkOrCode": "Illeszd be az ajánlói linket vagy add meg a kódot:",
+        "register.referralLinkPlaceholder": "https://www.mygenieurope.com/register?ref=MG-... vagy MG-...",
 };

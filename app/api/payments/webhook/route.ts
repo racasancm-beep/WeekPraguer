@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import Stripe from "stripe";
 import { notifyPaymentConfirmed } from "@/lib/notifications";
+import { checkAndQualifyReferralsForBooking } from "@/lib/referral";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +97,16 @@ export async function POST(req: NextRequest) {
                                 renter: existing.renter,
                             });
                         });
+
+                        try {
+                            await checkAndQualifyReferralsForBooking({
+                                renterId: existing.renterId,
+                                ownerId: existing.space.ownerId,
+                                bookingId,
+                            });
+                        } catch (refErr) {
+                            console.error("Webhook referral qualification error:", refErr);
+                        }
                     }
                 }
                 break;
@@ -155,6 +166,16 @@ export async function POST(req: NextRequest) {
                                 renter: existing.renter,
                             });
                         });
+
+                        try {
+                            await checkAndQualifyReferralsForBooking({
+                                renterId: existing.renterId,
+                                ownerId: existing.space.ownerId,
+                                bookingId,
+                            });
+                        } catch (refErr) {
+                            console.error("Webhook referral qualification error:", refErr);
+                        }
                     }
                 }
                 break;

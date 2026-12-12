@@ -332,6 +332,7 @@ export async function notifyReservationPending({
             await sendEmail({
                 to: owner.email,
                 subject: `Acțiune necesară: Cerere de rezervare pentru ${space.name}`,
+                category: "BOOKING_PENDING",
                 html,
                 text,
             });
@@ -371,6 +372,7 @@ export async function notifyReservationPending({
             await sendEmail({
                 to: renter.email,
                 subject: `Rezervare în așteptare: ${space.name}`,
+                category: "BOOKING_PENDING",
                 html,
                 text,
             });
@@ -432,6 +434,7 @@ export async function notifyReservationApproved({
             await sendEmail({
                 to: renter.email,
                 subject: `Cerere aprobată: ${space.name}`,
+                category: "BOOKING_APPROVED",
                 html,
                 text,
             });
@@ -471,6 +474,7 @@ export async function notifyReservationApproved({
             await sendEmail({
                 to: owner.email,
                 subject: `Rezervare aprobată: ${space.name}`,
+                category: "BOOKING_APPROVED",
                 html,
                 text,
             });
@@ -536,6 +540,7 @@ export async function notifyAlternativeIntervalProposed({
             await sendEmail({
                 to: renter.email,
                 subject: `Propunere nouă de interval pentru ${space.name}`,
+                category: "BOOKING_PROPOSED",
                 html,
                 text,
             });
@@ -574,6 +579,7 @@ export async function notifyAlternativeIntervalProposed({
             await sendEmail({
                 to: owner.email,
                 subject: `Propunere interval trimisă: ${space.name}`,
+                category: "BOOKING_PROPOSED",
                 html,
                 text,
             });
@@ -627,6 +633,7 @@ export async function notifyReservationRejected({
         await sendEmail({
             to: renter.email,
             subject: `Actualizare rezervare: ${space.name}`,
+            category: "BOOKING_REJECTED",
             html,
             text,
         });
@@ -686,6 +693,7 @@ export async function notifyProposalResponded({
                 await sendEmail({
                     to: owner.email,
                     subject: `Propunere acceptată: ${space.name}`,
+                    category: "BOOKING_PROPOSED",
                     html,
                     text,
                 });
@@ -724,6 +732,7 @@ export async function notifyProposalResponded({
                 await sendEmail({
                     to: renter.email,
                     subject: `Interval confirmat: ${space.name}`,
+                    category: "BOOKING_PROPOSED",
                     html,
                     text,
                 });
@@ -762,6 +771,7 @@ export async function notifyProposalResponded({
             await sendEmail({
                 to: owner.email,
                 subject: `Propunere refuzată: ${space.name}`,
+                category: "BOOKING_PROPOSED",
                 html,
                 text,
             });
@@ -821,6 +831,7 @@ export async function notifyPaymentConfirmed({
             await sendEmail({
                 to: owner.email,
                 subject: `Rezervare confirmată cu plată: ${space.name}`,
+                category: "BOOKING_PAYMENT",
                 html,
                 text,
             });
@@ -861,6 +872,7 @@ export async function notifyPaymentConfirmed({
             await sendEmail({
                 to: renter.email,
                 subject: `Plată confirmată: ${space.name}`,
+                category: "BOOKING_PAYMENT",
                 html,
                 text,
             });
@@ -913,6 +925,7 @@ export async function notifyChatMessageReceived({
         await sendEmail({
             to: recipient.email,
             subject: `Mesaj nou de la ${senderName} (${spaceName})`,
+            category: "CHAT_MESSAGE",
             html,
             text,
         });

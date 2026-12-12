@@ -105,6 +105,7 @@ export async function POST(req: NextRequest) {
         const sendResult = await sendEmail({
             to: normalizedEmail,
             subject: "MyGenie — Reset your password",
+            category: "PASSWORD_RESET",
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; color: #0f172a;">
                     <h2 style="margin: 0 0 12px; color: #0F4C5C;">Reset your MyGenie password</h2>

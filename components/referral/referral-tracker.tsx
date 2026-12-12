@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Sparkles, X } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -16,6 +16,7 @@ const BANNER_DISMISSED_KEY = "mygenie_ref_banner_dismissed";
 
 function ReferralTrackerInner() {
     const pathname = usePathname();
+    const router = useRouter();
     const searchParams = useSearchParams();
     const { status } = useSession();
     const { t } = useLanguage();
@@ -46,6 +47,9 @@ function ReferralTrackerInner() {
                 } catch {
                     // ignore
                 }
+                if (status !== "authenticated" && !pathname?.startsWith("/register")) {
+                    router.replace(`/register?ref=${encodeURIComponent(saved)}`);
+                }
                 return;
             }
         }
@@ -54,7 +58,7 @@ function ReferralTrackerInner() {
         if (stored) {
             setActiveCode(stored);
         }
-    }, [searchParams]);
+    }, [searchParams, status, pathname, router]);
 
     useEffect(() => {
         if (!activeCode || status !== "unauthenticated") return;

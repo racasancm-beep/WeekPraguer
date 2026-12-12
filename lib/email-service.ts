@@ -1,7 +1,10 @@
 /**
  * Email Notification Service for Weekend Space Booker (MyGenie)
- * Supports Resend REST API and Cloudflare Email Sending REST API.
+ * Supports Resend REST API and Cloudflare Email Sending REST API,
+ * and persists dispatch telemetry into email_logs for monthly quota tracking.
  */
+
+import { prisma } from "@/lib/prisma";
 
 export type EmailProvider = "resend" | "cloudflare" | "none";
 
@@ -10,6 +13,7 @@ interface SendEmailParams {
     subject: string;
     html: string;
     text?: string;
+    category?: string;
 }
 
 const EMAIL_FETCH_TIMEOUT_MS = 8000;
@@ -67,27 +71,73 @@ async function fetchWithTimeout(
     }
 }
 
+async function recordEmailLog(params: {
+    provider: EmailProvider;
+    category: string;
+    recipient: string;
+    subject: string;
+    status: "SENT" | "FAILED" | "NOT_CONFIGURED";
+    messageId?: string;
+    error?: string;
+}): Promise<void> {
+    try {
+        await (prisma as any).emailLog.create({
+            data: {
+                provider: params.provider,
+                category: params.category || "GENERAL",
+                recipient: params.recipient.slice(0, 255),
+                subject: params.subject.slice(0, 255),
+                status: params.status,
+                messageId: params.messageId ? params.messageId.slice(0, 255) : null,
+                error: params.error ? params.error.slice(0, 500) : null,
+            },
+        });
+    } catch (logErr) {
+        console.error("[EMAIL LOG ERROR] Failed to record email log:", logErr);
+    }
+}
+
 export async function sendEmail({
     to,
     subject,
     html,
     text,
+    category = "GENERAL",
 }: SendEmailParams): Promise<{
     success: boolean;
     messageId?: string;
     error?: string;
     notConfigured?: boolean;
 }> {
+    const recipient = to.trim();
+    const provider = getEmailProvider();
+
     try {
-        const recipient = to.trim();
         if (!recipient) {
+            await recordEmailLog({
+                provider,
+                category,
+                recipient: "",
+                subject,
+                status: "FAILED",
+                error: "Recipient email is empty",
+            });
             return { success: false, error: "Recipient email is empty" };
         }
 
-        const provider = getEmailProvider();
-        console.log(`[EMAIL DISPATCH] Provider: ${provider} | To: ${recipient} | Subject: "${subject}"`);
+        console.log(
+            `[EMAIL DISPATCH] Provider: ${provider} | Category: ${category} | To: ${recipient} | Subject: "${subject}"`
+        );
 
         if (provider === "none") {
+            await recordEmailLog({
+                provider,
+                category,
+                recipient,
+                subject,
+                status: "NOT_CONFIGURED",
+                error: "Email delivery service is not configured",
+            });
             return {
                 success: false,
                 notConfigured: true,
@@ -117,11 +167,28 @@ export async function sendEmail({
 
             if (res.ok) {
                 const data = await res.json();
-                return { success: true, messageId: data?.id };
+                const messageId = data?.id;
+                await recordEmailLog({
+                    provider,
+                    category,
+                    recipient,
+                    subject,
+                    status: "SENT",
+                    messageId,
+                });
+                return { success: true, messageId };
             }
 
             const errText = await res.text().catch(() => "");
             console.error(`[EMAIL ERROR] Resend responded ${res.status}: ${errText}`);
+            await recordEmailLog({
+                provider,
+                category,
+                recipient,
+                subject,
+                status: "FAILED",
+                error: `Resend ${res.status}: ${errText}`.slice(0, 500),
+            });
             return {
                 success: false,
                 error: `Email provider error (${res.status})`,
@@ -154,17 +221,42 @@ export async function sendEmail({
         if (res.ok) {
             const data = await res.json().catch(() => ({}));
             const msgId = data?.result?.id || data?.id || `cf_${Date.now()}`;
+            await recordEmailLog({
+                provider,
+                category,
+                recipient,
+                subject,
+                status: "SENT",
+                messageId: msgId,
+            });
             return { success: true, messageId: msgId };
         }
 
         const errText = await res.text().catch(() => "");
         console.error(`[EMAIL ERROR] Cloudflare Email Sending responded ${res.status}: ${errText}`);
+        await recordEmailLog({
+            provider,
+            category,
+            recipient,
+            subject,
+            status: "FAILED",
+            error: `Cloudflare ${res.status}: ${errText}`.slice(0, 500),
+        });
         return {
             success: false,
             error: `Cloudflare email provider error (${res.status})`,
         };
     } catch (err: any) {
+        const errMsg = err?.message || "Unknown error";
         console.error("[EMAIL ERROR] Failed to send email:", err);
-        return { success: false, error: err?.message || "Unknown error" };
+        await recordEmailLog({
+            provider,
+            category,
+            recipient,
+            subject,
+            status: "FAILED",
+            error: errMsg,
+        });
+        return { success: false, error: errMsg };
     }
 }
