@@ -37,7 +37,7 @@ export const en: Record<string, string> = {
         "nav.listSpace": "List a Space",
         "nav.dashboard": "Dashboard",
         "nav.adminHub": "ADMIN Hub",
-        "nav.tickerText": "Find Professional Office Space • Premium Locations • Flexible Terms • Instant Booking • Book fully equipped offices and meeting rooms • ⭐ 4.8/5 Customer Rating • 🏢 100+ Verified Spaces • 87 Offices Available Today • 📍 Prime Business Districts",
+        "nav.tickerText": "✨ Your next great space is just a scroll away. • 🪄 Need a space? Genie has a few tricks up its sleeve. • 🔥 Don't just search. Discover. • 👀 Go on... something awesome is waiting. • 🚀 Ready for your next adventure? • 💡 Great ideas need great spaces. • 🏆 Hidden gems waiting to be discovered. • 🎁 Unexpected finds. Unforgettable experiences. • 🎯 Your perfect match might be one click away. • 🌟 Spaces worth talking about.",
 
         // Hero
         "hero.badge": "Rent and share spaces by the hour",

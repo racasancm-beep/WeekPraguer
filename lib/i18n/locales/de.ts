@@ -37,7 +37,7 @@ export const de: Record<string, string> = {
         "nav.listSpace": "Raum inserieren",
         "nav.dashboard": "Dashboard",
         "nav.adminHub": "ADMIN-Zentrum",
-        "nav.tickerText": "Professionelle Büroflächen finden • Premium-Standorte • Flexible Konditionen • Sofortbuchung • Voll ausgestattete Büros und Konferenzräume buchen • ⭐ 4.8/5 Kundenbewertung • 🏢 100+ Geprüfte Flächen • 87 Büros heute verfügbar • 📍 Erstklassige Geschäftsviertel",
+        "nav.tickerText": "✨ Dein nächster großartiger Raum ist nur einen Scroll entfernt. • 🪄 Du brauchst einen Raum? Genie hat ein paar Tricks auf Lager. • 🔥 Nicht nur suchen. Entdecken. • 👀 Weiter geht's... etwas Großartiges wartet auf dich. • 🚀 Bereit für dein nächstes Abenteuer? • 💡 Große Ideen brauchen großartige Räume. • 🏆 Versteckte Schätze warten darauf, entdeckt zu werden. • 🎁 Unerwartete Entdeckungen. Unvergessliche Erlebnisse. • 🎯 Dein perfektes Match ist vielleicht nur einen Klick entfernt. • 🌟 Räume, über die man spricht.",
 
         // Hero
         "hero.badge": "Räume stundenweise mieten & teilen",

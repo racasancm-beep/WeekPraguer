@@ -37,7 +37,7 @@ export const hu: Record<string, string> = {
         "nav.listSpace": "Helyszín közzététele",
         "nav.dashboard": "Vezérlőpult",
         "nav.adminHub": "ADMIN Központ",
-        "nav.tickerText": "Találjon Professzionális Irodahelyiséget • Prémium Helyszínek • Rugalmas Feltételek • Azonnali Foglalás • Foglaljon teljesen felszerelt irodákat és tárgyalókat • ⭐ 4.8/5 Ügyfélértékelés • 🏢 100+ Ellenőrzött Helyszín • 87 Elérhető Iroda Ma • 📍 Kiemelt Üzleti Negyedek",
+        "nav.tickerText": "✨ A következő nagyszerű helyed csak egy görgetésre van. • 🪄 Helyre van szükséged? Genie-nek van néhány trükkje a tarsolyában. • 🔥 Ne csak keress. Fedezz fel. • 👀 Rajta... valami lenyűgöző vár rád. • 🚀 Készen állsz a következő kalandodra? • 💡 A nagy ötletekhez nagyszerű terek kellenek. • 🏆 Rejtett kincsek várnak felfedezésre. • 🎁 Váratlan felfedezések. Felejthetetlen élmények. • 🎯 A tökéletes választásod talán csak egy kattintásra van. • 🌟 Terek, amelyekről érdemes beszélni.",
 
         // Hero
         "hero.badge": "Bérelj és ossz meg helyiségeket óránként",

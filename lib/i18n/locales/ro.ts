@@ -37,7 +37,7 @@ export const ro: Record<string, string> = {
         "nav.listSpace": "Publică un Spațiu",
         "nav.dashboard": "Panou Control",
         "nav.adminHub": "Panou ADMIN",
-        "nav.tickerText": "Găsește Spații de Birouri Profesionale • Locații Premium • Termeni Flexibili • Rezervare Instantanee • Rezervă birouri și săli de ședințe complet utilate • ⭐ Evaluare Clienți 4.8/5 • 🏢 100+ Spații Verificate • 87 Birouri Disponibile Astăzi • 📍 Zone de Afaceri de Top",
+        "nav.tickerText": "✨ Următorul tău spațiu grozav e la un scroll distanță. • 🪄 Ai nevoie de un spațiu? Genie are câteva trucuri în mânecă. • 🔥 Nu doar căuta. Descoperă. • 👀 Continuă... te așteaptă ceva extraordinar. • 🚀 Pregătit pentru următoarea ta aventură? • 💡 Ideile mari au nevoie de spații grozave. • 🏆 Comori ascunse care așteaptă să fie descoperite. • 🎁 Descoperiri neașteptate. Experiențe de neuitat. • 🎯 Potrivirea ta perfectă ar putea fi la un click distanță. • 🌟 Spații despre care merită să vorbești.",
 
         // Hero
         "hero.badge": "Închiriază și împarte spații cu ora",
