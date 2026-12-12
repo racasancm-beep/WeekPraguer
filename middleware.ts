@@ -1,45 +1,88 @@
-import { withAuth } from "next-auth/middleware";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import {
+    classifyRouteProtection,
+    inspectAndNormalizePath,
+    matchesRoutePrefix,
+} from "@/lib/security-paths";
 
-export default withAuth(
-    function middleware(req) {
-        const token = req.nextauth.token;
-        const path = req.nextUrl.pathname;
+export async function middleware(req: NextRequest) {
+    const rawUrlPath = req.nextUrl.pathname;
+    const inspection = inspectAndNormalizePath(rawUrlPath);
 
-        // 1. Protection for Owner Routes (accessible to OWNER, SERVICE_OWNER and ADMIN)
-        if (path.startsWith("/owner")) {
-            if (!token || (token.role !== "OWNER" && token.role !== "ADMIN" && token.role !== "SERVICE_OWNER")) {
-                return NextResponse.redirect(new URL("/dashboard", req.url));
-            }
-        }
-
-        // 2. Protection for Admin Routes (accessible to ADMIN)
-        if (path.startsWith("/admin")) {
-            if (!token || token.role !== "ADMIN") {
-                return NextResponse.redirect(new URL("/dashboard", req.url));
-            }
-        }
-
-        // 3. Renter dashboard: redirect OWNER and SERVICE_OWNER immediately to their unified owner dashboard
-        if (path === "/dashboard" || path.startsWith("/dashboard")) {
-            if (token?.role === "OWNER" || token?.role === "SERVICE_OWNER") {
-                return NextResponse.redirect(new URL("/owner/dashboard/bookings", req.url));
-            }
-        }
-    },
-    {
-        callbacks: {
-            authorized: ({ token }) => Boolean(token && (token as any).id && !(token as any).deleted),
-        },
+    if (!inspection.valid) {
+        return NextResponse.json(
+            { error: "Invalid request path" },
+            { status: 400 }
+        );
     }
-);
+
+    // Also inspect raw URL pathname before Next.js normalized it, if available
+    try {
+        const rawHrefPath = new URL(req.url).pathname;
+        if (rawHrefPath !== rawUrlPath) {
+            const rawInspection = inspectAndNormalizePath(rawHrefPath);
+            if (!rawInspection.valid) {
+                return NextResponse.json(
+                    { error: "Invalid request path" },
+                    { status: 400 }
+                );
+            }
+        }
+    } catch {
+        // Ignore malformed URL edge cases
+    }
+
+    const rule = classifyRouteProtection(inspection.lowerPath, req.method);
+    if (rule.kind === "public") {
+        return NextResponse.next();
+    }
+
+    const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+    const isAuthenticated = Boolean(token && (token as any).id && !(token as any).deleted);
+
+    if (rule.kind === "api") {
+        if (!isAuthenticated) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        if (rule.roles && !rule.roles.includes(String((token as any).role || ""))) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+        return NextResponse.next();
+    }
+
+    // rule.kind === "page"
+    if (!isAuthenticated) {
+        const loginUrl = new URL("/login", req.url);
+        loginUrl.searchParams.set("callbackUrl", inspection.normalizedPath + req.nextUrl.search);
+        return NextResponse.redirect(loginUrl);
+    }
+
+    const role = String((token as any).role || "");
+    if (rule.roles && !rule.roles.includes(role)) {
+        return NextResponse.redirect(new URL("/dashboard", req.url));
+    }
+
+    // Renter dashboard: redirect OWNER and SERVICE_OWNER immediately to their unified owner dashboard
+    if (
+        matchesRoutePrefix(inspection.lowerPath, "/dashboard") &&
+        (role === "OWNER" || role === "SERVICE_OWNER")
+    ) {
+        return NextResponse.redirect(new URL("/owner/dashboard/bookings", req.url));
+    }
+
+    return NextResponse.next();
+}
 
 export const config = {
     matcher: [
-        "/owner/:path*",
-        "/admin/:path*",
-        "/portal",
-        "/dashboard",
-        "/dashboard/:path*"
+        /*
+         * Match all request paths except Next.js internals and static assets:
+         * - _next/static (static files)
+         * - _next/image (image optimization files)
+         * - favicon.ico (favicon file)
+         * - common static asset extensions
+         */
+        "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map)$).*)",
     ],
 };
