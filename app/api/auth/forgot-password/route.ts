@@ -8,6 +8,7 @@ import {
     passwordResetIdentifier,
 } from "@/lib/auth-server-utils";
 import { isEmailServiceConfigured, sendEmail } from "@/lib/email-service";
+import { escapeHtml } from "@/lib/email-sanitize";
 
 const RESET_TTL_MS = 60 * 60 * 1000; // 1 hour
 const RESEND_COOLDOWN_MS = 60 * 1000;
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest) {
                         Click the button below to choose a new password. This link expires in 1 hour.
                     </p>
                     <p style="margin: 20px 0;">
-                        <a href="${resetUrl}" style="display: inline-block; background: #0F4C5C; color: #ffffff; text-decoration: none; font-weight: bold; padding: 12px 24px; border-radius: 10px;">
+                        <a href="${escapeHtml(resetUrl)}" style="display: inline-block; background: #0F4C5C; color: #ffffff; text-decoration: none; font-weight: bold; padding: 12px 24px; border-radius: 10px;">
                             Reset Password
                         </a>
                     </p>

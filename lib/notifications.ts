@@ -7,6 +7,9 @@ import {
     sanitizeInternalRedirectPath,
 } from "@/lib/auth-server-utils";
 import { sendEmail } from "@/lib/email-service";
+import { escapeHtml, sanitizeEmailUrl } from "@/lib/email-sanitize";
+
+export { escapeHtml };
 
 export interface NotificationRecipient {
     id: string;
@@ -40,15 +43,6 @@ export function getPublicBaseUrl(): string {
     )
         .trim()
         .replace(/\/$/, "");
-}
-
-export function escapeHtml(value: string): string {
-    return String(value || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
 }
 
 export function formatBookingInterval(
@@ -181,7 +175,7 @@ export async function buildProfileActionUrl(
     return `${baseUrl}/auth/magic?token=${encodeURIComponent(rawToken)}&next=${encodeURIComponent(safePath)}`;
 }
 
-function renderNotificationEmail({
+export function renderNotificationEmail({
     preheader,
     badge,
     badgeColor,
@@ -213,7 +207,7 @@ function renderNotificationEmail({
         )
         .join("");
 
-    const safeCtaUrl = escapeHtml(ctaUrl);
+    const safeCtaUrl = escapeHtml(sanitizeEmailUrl(ctaUrl, getPublicBaseUrl()));
     const noteText =
         footerNote ||
         "Acest link securizat te duce direct în secțiunea relevantă a profilului tău MyGenie.";

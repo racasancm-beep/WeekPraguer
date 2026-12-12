@@ -5,6 +5,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { sanitizeEmailSubject } from "@/lib/email-sanitize";
 
 export type EmailProvider = "resend" | "cloudflare" | "none";
 
@@ -109,24 +110,25 @@ export async function sendEmail({
     error?: string;
     notConfigured?: boolean;
 }> {
-    const recipient = to.trim();
+    const recipient = String(to || "").replace(/[\r\n\0]+/g, "").trim();
+    const safeSubject = sanitizeEmailSubject(subject);
     const provider = getEmailProvider();
 
     try {
-        if (!recipient) {
+        if (!recipient || /[\r\n]/.test(to)) {
             await recordEmailLog({
                 provider,
                 category,
                 recipient: "",
-                subject,
+                subject: safeSubject,
                 status: "FAILED",
-                error: "Recipient email is empty",
+                error: "Recipient email is empty or invalid",
             });
             return { success: false, error: "Recipient email is empty" };
         }
 
         console.log(
-            `[EMAIL DISPATCH] Provider: ${provider} | Category: ${category} | To: ${recipient} | Subject: "${subject}"`
+            `[EMAIL DISPATCH] Provider: ${provider} | Category: ${category} | To: ${recipient} | Subject: "${safeSubject}"`
         );
 
         if (provider === "none") {
@@ -134,7 +136,7 @@ export async function sendEmail({
                 provider,
                 category,
                 recipient,
-                subject,
+                subject: safeSubject,
                 status: "NOT_CONFIGURED",
                 error: "Email delivery service is not configured",
             });
@@ -159,7 +161,7 @@ export async function sendEmail({
                 body: JSON.stringify({
                     from: defaultFrom,
                     to: [recipient],
-                    subject,
+                    subject: safeSubject,
                     html,
                     text: plainText,
                 }),
@@ -172,7 +174,7 @@ export async function sendEmail({
                     provider,
                     category,
                     recipient,
-                    subject,
+                    subject: safeSubject,
                     status: "SENT",
                     messageId,
                 });
@@ -185,7 +187,7 @@ export async function sendEmail({
                 provider,
                 category,
                 recipient,
-                subject,
+                subject: safeSubject,
                 status: "FAILED",
                 error: `Resend ${res.status}: ${errText}`.slice(0, 500),
             });
@@ -211,7 +213,7 @@ export async function sendEmail({
                         ? { address: parsedFrom.address, name: parsedFrom.name }
                         : parsedFrom.address,
                     to: recipient,
-                    subject,
+                    subject: safeSubject,
                     html,
                     text: plainText,
                 }),
@@ -225,7 +227,7 @@ export async function sendEmail({
                 provider,
                 category,
                 recipient,
-                subject,
+                subject: safeSubject,
                 status: "SENT",
                 messageId: msgId,
             });
@@ -238,7 +240,7 @@ export async function sendEmail({
             provider,
             category,
             recipient,
-            subject,
+            subject: safeSubject,
             status: "FAILED",
             error: `Cloudflare ${res.status}: ${errText}`.slice(0, 500),
         });
@@ -253,7 +255,7 @@ export async function sendEmail({
             provider,
             category,
             recipient,
-            subject,
+            subject: safeSubject,
             status: "FAILED",
             error: errMsg,
         });

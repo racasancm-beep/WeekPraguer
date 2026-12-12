@@ -14,6 +14,7 @@ import {
     verifyEmailDomainHasMx,
 } from "@/lib/auth-server-utils";
 import { isEmailServiceConfigured, sendEmail } from "@/lib/email-service";
+import { escapeHtml } from "@/lib/email-sanitize";
 
 const OTP_TTL_MS = 15 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
@@ -154,7 +155,7 @@ export async function POST(req: NextRequest) {
                         This code expires in 15 minutes.
                     </p>
                     <div style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #0F4C5C; margin-bottom: 16px;">
-                        ${code}
+                        ${escapeHtml(code)}
                     </div>
                     <p style="margin: 0; font-size: 13px; color: #64748b;">
                         If you did not request this code, you can safely ignore this email.

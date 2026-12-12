@@ -1,6 +1,50 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email-service";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
+import {
+    escapeHtml,
+    escapeHtmlWithBreaks,
+    sanitizeEmailSubject,
+} from "@/lib/email-sanitize";
+
+export function renderReminder24hHtml(params: {
+    messageText: string;
+    accessCode: string;
+    address: string;
+    city: string;
+}): string {
+    return `
+                        <div style="font-family: sans-serif; padding: 20px; color: #1e293b;">
+                            <h2 style="color: #008080;">Reamintire Închiriere Spațiu (24h)</h2>
+                            <p style="font-size: 15px; line-height: 1.6;">${escapeHtmlWithBreaks(params.messageText)}</p>
+                            <div style="margin-top: 20px; padding: 15px; background: #f0fdfa; border-radius: 8px; border: 1px solid #ccfbf1;">
+                                <strong style="color: #0f766e;">Cod de Acces Spațiu:</strong> <span style="font-family: monospace; font-size: 16px; font-weight: bold;">${escapeHtml(params.accessCode)}</span><br/>
+                                <strong style="color: #0f766e;">Locație:</strong> ${escapeHtml(params.address)}, ${escapeHtml(params.city)}
+                            </div>
+                            <p style="margin-top: 20px; font-size: 12px; color: #64748b;">Echipa MyGenie • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>
+                        </div>
+                    `;
+}
+
+export function renderReminder12hHtml(params: {
+    messageText: string;
+    endDateStr: string;
+    endTimeStr: string;
+    address: string;
+    city: string;
+}): string {
+    return `
+                        <div style="font-family: sans-serif; padding: 20px; color: #1e293b;">
+                            <h2 style="color: #008080;">Reamintire Check-out (12h)</h2>
+                            <p style="font-size: 15px; line-height: 1.6;">${escapeHtmlWithBreaks(params.messageText)}</p>
+                            <div style="margin-top: 20px; padding: 15px; background: #f0fdfa; border-radius: 8px; border: 1px solid #ccfbf1;">
+                                <strong style="color: #0f766e;">Check-out:</strong> ${escapeHtml(params.endDateStr)}, ${escapeHtml(params.endTimeStr)}<br/>
+                                <strong style="color: #0f766e;">Locație:</strong> ${escapeHtml(params.address)}, ${escapeHtml(params.city)}
+                            </div>
+                            <p style="margin-top: 20px; font-size: 12px; color: #64748b;">Echipa MyGenie • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>
+                        </div>
+                    `;
+}
 
 interface ReminderCheckResult {
     processedBookings: number;
@@ -170,18 +214,13 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                 // Send email to customer
                 await sendEmail({
                     to: booking.renter.email,
-                    subject: `Reamintire 24h: Rezervarea ta pentru ${spaceName} începe mâine!`,
-                    html: `
-                        <div style="font-family: sans-serif; padding: 20px; color: #1e293b;">
-                            <h2 style="color: #008080;">Reamintire Închiriere Spațiu (24h)</h2>
-                            <p style="font-size: 15px; line-height: 1.6;">${messageText.replace(/\n/g, "<br/>")}</p>
-                            <div style="margin-top: 20px; padding: 15px; background: #f0fdfa; border-radius: 8px; border: 1px solid #ccfbf1;">
-                                <strong style="color: #0f766e;">Cod de Acces Spațiu:</strong> <span style="font-family: monospace; font-size: 16px; font-weight: bold;">${effectiveCode}</span><br/>
-                                <strong style="color: #0f766e;">Locație:</strong> ${booking.space.address}, ${booking.space.city}
-                            </div>
-                            <p style="margin-top: 20px; font-size: 12px; color: #64748b;">Echipa MyGenie • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>
-                        </div>
-                    `,
+                    subject: sanitizeEmailSubject(`Reamintire 24h: Rezervarea ta pentru ${spaceName} începe mâine!`),
+                    html: renderReminder24hHtml({
+                        messageText,
+                        accessCode: effectiveCode,
+                        address: booking.space.address,
+                        city: booking.space.city,
+                    }),
                     text: messageText,
                 });
 
@@ -230,18 +269,14 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                 // Send email to customer
                 await sendEmail({
                     to: booking.renter.email,
-                    subject: `Reamintire 12h: Check-out în curând pentru ${spaceName}`,
-                    html: `
-                        <div style="font-family: sans-serif; padding: 20px; color: #1e293b;">
-                            <h2 style="color: #008080;">Reamintire Check-out (12h)</h2>
-                            <p style="font-size: 15px; line-height: 1.6;">${messageText.replace(/\n/g, "<br/>")}</p>
-                            <div style="margin-top: 20px; padding: 15px; background: #f0fdfa; border-radius: 8px; border: 1px solid #ccfbf1;">
-                                <strong style="color: #0f766e;">Check-out:</strong> ${endDateStr}, ${endTimeStr}<br/>
-                                <strong style="color: #0f766e;">Locație:</strong> ${booking.space.address}, ${booking.space.city}
-                            </div>
-                            <p style="margin-top: 20px; font-size: 12px; color: #64748b;">Echipa MyGenie • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>
-                        </div>
-                    `,
+                    subject: sanitizeEmailSubject(`Reamintire 12h: Check-out în curând pentru ${spaceName}`),
+                    html: renderReminder12hHtml({
+                        messageText,
+                        endDateStr,
+                        endTimeStr,
+                        address: booking.space.address,
+                        city: booking.space.city,
+                    }),
                     text: messageText,
                 });
 
