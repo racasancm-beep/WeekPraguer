@@ -4,14 +4,19 @@ import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
-import { Calendar, Lock, User, Briefcase, Eye, EyeOff, QrCode, Upload, CheckCircle2, XCircle, Image as ImageIcon, Sparkles } from "lucide-react";
+import { Calendar, Lock, User, Briefcase, Eye, EyeOff, QrCode, Upload, CheckCircle2, XCircle, Image as ImageIcon, Sparkles, Circle, AlertTriangle, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { scanQRCodeFromImageFile } from "@/lib/qr-scanner";
+import {
+    PASSWORD_RULES,
+    evaluatePasswordStrength,
+    normalizeEmail,
+    validateEmailSyntaxAndDomain,
+} from "@/lib/auth-validation";
 import {
     extractReferralCode,
     getStoredReferralCode,
@@ -60,80 +65,20 @@ function RegisterForm() {
     const [verifiedReferrer, setVerifiedReferrer] = useState<{ name: string; role: string } | null>(null);
     const [referralError, setReferralError] = useState<string | null>(null);
 
-    // Social Auth modal states (Google & Apple)
-    const [socialModalOpen, setSocialModalOpen] = useState(false);
-    const [socialProvider, setSocialProvider] = useState<"google" | "apple">("google");
-    const [socialEmail, setSocialEmail] = useState("");
-    const [socialName, setSocialName] = useState("");
-    const [socialLoading, setSocialLoading] = useState(false);
+    // 2-step email verification states
+    const [verificationStep, setVerificationStep] = useState<"form" | "code">("form");
+    const [verificationCode, setVerificationCode] = useState("");
+    const [sendingCode, setSendingCode] = useState(false);
+    const [resendCooldown, setResendCooldown] = useState(0);
+    const [emailServiceUnavailable, setEmailServiceUnavailable] = useState(false);
 
-    const handleSocialClick = (provider: "google" | "apple") => {
-        setSocialProvider(provider);
-        const defaultEmail = formData.email || (provider === "google" ? "user@gmail.com" : "user@icloud.com");
-        const defaultName = formData.name || (formData.email ? formData.email.split("@")[0] : (provider === "google" ? "Google User" : "Apple User"));
-        setSocialEmail(defaultEmail);
-        setSocialName(defaultName);
-        setSocialModalOpen(true);
-    };
+    useEffect(() => {
+        if (resendCooldown <= 0) return;
+        const timer = setTimeout(() => setResendCooldown((prev) => Math.max(0, prev - 1)), 1000);
+        return () => clearTimeout(timer);
+    }, [resendCooldown]);
 
-    const handleSocialSubmit = async (e?: React.FormEvent) => {
-        if (e) e.preventDefault();
-        if (!socialEmail.trim()) {
-            toast.error(t("register.socialAccountEmail") || "Te rugăm să introduci o adresă de email.");
-            return;
-        }
-
-        setSocialLoading(true);
-        try {
-            const result = await signIn("social-auth", {
-                provider: socialProvider,
-                email: socialEmail.trim(),
-                name: socialName.trim() || socialEmail.split("@")[0],
-                role,
-                referralCode: referralCode || "",
-                redirect: false,
-            });
-
-            if (result?.error) {
-                toast.error(result.error || "Eroare la autentificarea socială");
-                return;
-            }
-
-            if (result?.ok) {
-                const roleName =
-                    role === "SERVICE_OWNER"
-                        ? (t("service.serviceOwner") || "Service Owner")
-                        : role === "OWNER"
-                        ? (t("owner.roleBadge") || "Space Owner")
-                        : (t("renter.roleBadge") || "Customer");
-                toast.success(
-                    `${socialProvider === "google" ? "Google" : "Apple"}: ${roleName} ${t("register.createBtn") || "Cont creat cu succes"}!`
-                );
-
-                clearStoredReferralCode();
-                setSocialModalOpen(false);
-
-                if (role === "SERVICE_OWNER") {
-                    router.push("/owner/dashboard/listings/create?type=SERVICE");
-                    return;
-                }
-                if (role === "OWNER") {
-                    router.push("/owner/dashboard/listings/create");
-                    return;
-                }
-                if (activeCallback && activeCallback.startsWith("/") && activeCallback !== "/dashboard") {
-                    router.push(activeCallback);
-                    return;
-                }
-                router.push("/portal");
-            }
-        } catch (err: any) {
-            console.error("Social auth error:", err);
-            toast.error("Eroare la conectare");
-        } finally {
-            setSocialLoading(false);
-        }
-    };
+    const passwordStrength = evaluatePasswordStrength(formData.password);
 
     const verifyCode = async (codeToVerify: string, fromStoredAttribution: boolean = false) => {
         const clean = extractReferralCode(codeToVerify);
@@ -273,12 +218,83 @@ function RegisterForm() {
         }
     }, [status, session, router, activeCallback]);
 
+    const requestVerificationCode = async () => {
+        const normalized = normalizeEmail(formData.email);
+        const syntaxCheck = validateEmailSyntaxAndDomain(normalized);
+        if (!syntaxCheck.valid) {
+            toast.error(
+                syntaxCheck.reason === "disposable_domain"
+                    ? t("auth.disposableEmail")
+                    : t("auth.invalidEmail")
+            );
+            return false;
+        }
+
+        if (!passwordStrength.valid) {
+            toast.error(t("auth.passwordRuleMinLength"));
+            return false;
+        }
+
+        setSendingCode(true);
+        setEmailServiceUnavailable(false);
+        try {
+            const res = await fetch("/api/auth/send-verification-code", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: normalized }),
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (res.status === 503 || data?.code === "EMAIL_SERVICE_NOT_CONFIGURED") {
+                setEmailServiceUnavailable(true);
+                return false;
+            }
+
+            if (res.status === 429 && data?.retryAfterSeconds) {
+                setResendCooldown(Number(data.retryAfterSeconds));
+                toast.error(data.error || "Please wait before requesting another code");
+                return false;
+            }
+
+            if (!res.ok) {
+                toast.error(data?.error || t("auth.invalidEmail"));
+                return false;
+            }
+
+            setVerificationStep("code");
+            setResendCooldown(60);
+            toast.success(`${t("auth.verificationCodeSent")} ${normalized}`);
+            return true;
+        } catch {
+            toast.error("Network error. Please try again.");
+            return false;
+        } finally {
+            setSendingCode(false);
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setLoading(true);
 
+        if (verificationStep === "form") {
+            await requestVerificationCode();
+            return;
+        }
+
+        const trimmedCode = verificationCode.trim();
+        if (!/^\d{6}$/.test(trimmedCode)) {
+            toast.error(t("auth.verificationCodeRequired"));
+            return;
+        }
+
+        setLoading(true);
         try {
-            const payload: any = { ...formData, role };
+            const payload: any = {
+                ...formData,
+                email: normalizeEmail(formData.email),
+                role,
+                verificationCode: trimmedCode,
+            };
             if (hasQrCode && referralCode.trim()) {
                 payload.referralCode = referralCode.trim();
             }
@@ -289,13 +305,13 @@ function RegisterForm() {
                 body: JSON.stringify(payload),
             });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (response.ok) {
                 clearStoredReferralCode();
                 toast.success(t("register.createBtn"));
                 const signInResult = await signIn("credentials", {
-                    email: formData.email.trim(),
+                    email: normalizeEmail(formData.email),
                     password: formData.password,
                     redirect: false,
                 });
@@ -323,7 +339,7 @@ function RegisterForm() {
                     router.push(loginUrl);
                 }
             } else {
-                toast.error(data.message || "Registration failed");
+                toast.error(data.error || data.message || "Registration failed");
             }
         } catch (error) {
             toast.error("Something went wrong");
@@ -436,9 +452,16 @@ function RegisterForm() {
                     <Input
                         id="email"
                         type="email"
-                        placeholder="user@mygenieurope.com"
+                        placeholder="you@domain.com"
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        onChange={(e) => {
+                            setFormData({ ...formData, email: e.target.value });
+                            if (verificationStep === "code") {
+                                setVerificationStep("form");
+                                setVerificationCode("");
+                            }
+                        }}
+                        disabled={verificationStep === "code"}
                         required
                     />
                 </div>
@@ -458,6 +481,7 @@ function RegisterForm() {
                             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                             required
                             minLength={8}
+                            maxLength={128}
                         />
                         <button
                             type="button"
@@ -473,6 +497,26 @@ function RegisterForm() {
                             )}
                         </button>
                     </div>
+                    <ul className="mt-2 space-y-1 text-xs">
+                        {PASSWORD_RULES.map((rule) => {
+                            const passed = passwordStrength.checks[rule.id];
+                            return (
+                                <li
+                                    key={rule.id}
+                                    className={`flex items-center gap-1.5 ${
+                                        passed ? "text-emerald-700 font-medium" : "text-slate-500"
+                                    }`}
+                                >
+                                    {passed ? (
+                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                    ) : (
+                                        <Circle className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                                    )}
+                                    <span>{t(rule.labelKey)}</span>
+                                </li>
+                            );
+                        })}
+                    </ul>
                 </div>
 
                 <div>
@@ -631,60 +675,89 @@ function RegisterForm() {
                 </label>
             </div>
 
-            <Button type="submit" className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading}>
-                {loading ? t("register.creating") : t("register.createBtn")}
+            {emailServiceUnavailable && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 space-y-1.5">
+                    <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <div>
+                            <p className="font-bold">{t("auth.emailServiceUnavailableTitle")}</p>
+                            <p className="text-amber-800 leading-relaxed mt-0.5">
+                                {t("auth.emailServiceUnavailableDesc")}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {verificationStep === "code" && (
+                <div className="rounded-2xl border border-[#0F4C5C]/25 bg-[#F0F9FA] p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                        <div className="text-xs text-[#0F4C5C]">
+                            <p className="font-bold flex items-center gap-1.5">
+                                <Mail className="w-4 h-4 shrink-0" />
+                                <span>{t("auth.verificationCodeLabel")}</span>
+                            </p>
+                            <p className="mt-1 text-slate-600">
+                                {t("auth.verificationCodeSent")} <strong>{normalizeEmail(formData.email)}</strong>
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setVerificationStep("form");
+                                setVerificationCode("");
+                            }}
+                            className="text-xs font-semibold text-[#0F4C5C] hover:underline shrink-0"
+                        >
+                            {t("auth.changeEmail")}
+                        </button>
+                    </div>
+
+                    <Input
+                        id="verificationCode"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder={t("auth.verificationCodePlaceholder")}
+                        value={verificationCode}
+                        onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        className="text-center text-lg font-mono tracking-[0.35em] bg-white"
+                        required
+                    />
+
+                    <div className="flex justify-end">
+                        <button
+                            type="button"
+                            disabled={sendingCode || resendCooldown > 0}
+                            onClick={() => requestVerificationCode()}
+                            className="text-xs font-semibold text-[#0F4C5C] hover:underline disabled:opacity-50"
+                        >
+                            {resendCooldown > 0
+                                ? `${t("auth.resendCodeIn")} ${resendCooldown}s`
+                                : t("auth.resendCode")}
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            <Button
+                type="submit"
+                className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition"
+                disabled={loading || sendingCode}
+            >
+                {sendingCode ? (
+                    <span className="inline-flex items-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        {t("auth.sendingCode")}
+                    </span>
+                ) : loading ? (
+                    t("register.creating")
+                ) : verificationStep === "code" ? (
+                    t("auth.verifyAndCreateAccount")
+                ) : (
+                    t("auth.sendVerificationCode")
+                )}
             </Button>
-
-            {/* Divider */}
-            <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200"></div>
-                </div>
-                <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-white dark:bg-gray-900 text-gray-500">{t("register.orContinueWith")}</span>
-                </div>
-            </div>
-
-            {/* Social Login */}
-            <div className="grid grid-cols-2 gap-4">
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => handleSocialClick("google")}
-                    className="h-12 border-[#CBD5E1] hover:border-[var(--role-accent)] hover:bg-[var(--role-accent-tint)]/30 role-transition font-semibold rounded-xl"
-                >
-                    <svg className="w-5 h-5 mr-2 shrink-0" viewBox="0 0 24 24">
-                        <path
-                            fill="#4285F4"
-                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                        />
-                        <path
-                            fill="#34A853"
-                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                        />
-                        <path
-                            fill="#FBBC05"
-                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                        />
-                        <path
-                            fill="#EA4335"
-                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                        />
-                    </svg>
-                    Google
-                </Button>
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => handleSocialClick("apple")}
-                    className="h-12 border-[#CBD5E1] hover:border-[#111827] hover:bg-[#F8FAFC] transition-all font-semibold rounded-xl"
-                >
-                    <svg className="w-5 h-5 mr-2 shrink-0 fill-current" viewBox="0 0 24 24">
-                        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
-                    </svg>
-                    Apple
-                </Button>
-            </div>
 
             <p className="text-center text-sm text-[#4B5563] dark:text-gray-400">
                 {t("register.alreadyHaveAccount")}{" "}
@@ -692,125 +765,6 @@ function RegisterForm() {
                     {t("register.signIn")}
                 </Link>
             </p>
-
-            {/* Social Auth Modal based on user choice */}
-            <Dialog open={socialModalOpen} onOpenChange={setSocialModalOpen}>
-                <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] shadow-2xl p-6 bg-white dark:bg-gray-900">
-                    <DialogHeader className="text-center pb-2">
-                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center mb-2 shadow-sm border border-[#E2E8F0] bg-white">
-                            {socialProvider === "google" ? (
-                                <svg className="w-6 h-6" viewBox="0 0 24 24">
-                                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                                </svg>
-                            ) : (
-                                <svg className="w-6 h-6 fill-current text-gray-900" viewBox="0 0 24 24">
-                                    <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
-                                </svg>
-                            )}
-                        </div>
-                        <DialogTitle className="text-xl font-black">
-                            {socialProvider === "google" ? "Google" : "Apple"}
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground">
-                            {t("register.socialRoleNotice") || "Contul va fi creat pe baza opțiunii tale de profil:"}
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    {/* Prominent Role Badge showing User's Choice */}
-                    <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-gray-800 border border-[#E2E8F0] dark:border-gray-700 flex items-center justify-between">
-                        <span className="text-xs font-bold text-gray-500">Profil selectat:</span>
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wide ${
-                            role === "SERVICE_OWNER"
-                                ? "bg-[#D1FAE5] text-[#1F6E58] border border-[#6EE7B7]"
-                                : role === "OWNER"
-                                ? "bg-[#DBEAFE] text-[#1E3A8A] border border-[#93C5FD]"
-                                : "bg-[#E0F2F3] text-[#0F5C66] border border-[#99D1D6]"
-                        }`}>
-                            {role === "SERVICE_OWNER" ? (
-                                <>
-                                    <Sparkles className="w-3.5 h-3.5 text-[#1F6E58]" />
-                                    <span>{t("register.serviceOwner") || "Service owner"}</span>
-                                </>
-                            ) : role === "OWNER" ? (
-                                <>
-                                    <User className="w-3.5 h-3.5 text-[#1E3A8A]" />
-                                    <span>{t("register.listSpace") || "Space owner"}</span>
-                                </>
-                            ) : (
-                                <>
-                                    <Briefcase className="w-3.5 h-3.5 text-[#0F5C66]" />
-                                    <span>{t("register.rentSpace") || "Customer"}</span>
-                                </>
-                            )}
-                        </span>
-                    </div>
-
-                    {referralCode && (
-                        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <span>Cod Recomandare: <strong>{referralCode}</strong></span>
-                        </div>
-                    )}
-
-                    <div className="space-y-3 pt-2">
-                        <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
-                                {t("register.socialAccountEmail") || "Adresă de email asociată"}
-                            </label>
-                            <Input
-                                type="email"
-                                value={socialEmail}
-                                onChange={(e) => setSocialEmail(e.target.value)}
-                                placeholder={socialProvider === "google" ? "user@gmail.com" : "user@icloud.com"}
-                                className="h-10 text-sm"
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
-                                {t("register.socialAccountName") || "Nume complet"}
-                            </label>
-                            <Input
-                                type="text"
-                                value={socialName}
-                                onChange={(e) => setSocialName(e.target.value)}
-                                placeholder="Numele tău"
-                                className="h-10 text-sm"
-                                required
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2 pt-3">
-                        <Button
-                            type="button"
-                            onClick={handleSocialSubmit}
-                            disabled={socialLoading || !socialEmail.trim()}
-                            className="w-full h-11 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-extrabold rounded-xl shadow-md role-transition text-sm"
-                        >
-                            {socialLoading ? (
-                                "Se conectează..."
-                            ) : (
-                                socialProvider === "google"
-                                    ? "Continuă cu Google"
-                                    : "Continuă cu Apple"
-                            )}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => setSocialModalOpen(false)}
-                            className="w-full text-xs text-gray-500"
-                        >
-                            {t("common.cancel") || "Anulează"}
-                        </Button>
-                    </div>
-                </DialogContent>
-            </Dialog>
         </form>
     );
 }

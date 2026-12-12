@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import {
     LayoutDashboard,
@@ -20,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 export default function AdminLayout({
@@ -29,11 +29,25 @@ export default function AdminLayout({
     children: React.ReactNode;
 }) {
     const pathname = usePathname();
+    const router = useRouter();
     const { data: session, status } = useSession();
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const { t } = useLanguage();
 
+    const userRole = (session?.user as any)?.role;
+    const isAdmin = status === "authenticated" && userRole === "ADMIN";
+
+    useEffect(() => {
+        if (status === "unauthenticated") {
+            router.replace("/login?callbackUrl=/admin/dashboard");
+        } else if (status === "authenticated" && userRole !== "ADMIN") {
+            router.replace("/");
+        }
+    }, [status, userRole, router]);
+
     if (status === "loading") return <div className="flex py-16 items-center justify-center font-bold text-[var(--role-accent)]">{t("admin.loading")}</div>;
+
+    if (!isAdmin) return null;
 
     const navigation = [
         { name: t("admin.nav.graphsCommand"), href: "/admin/dashboard", icon: BarChart3 },
@@ -112,7 +126,7 @@ export default function AdminLayout({
     return (
         <div className="flex flex-col md:flex-row min-h-screen bg-[#F8FAFC] dark:bg-black">
             {/* Desktop Sidebar positioned below MainNav */}
-            <div className="hidden md:flex w-64 flex-col fixed top-[116px] bottom-0 left-0 z-30 shadow-2xl shadow-black/20">
+            <div className="hidden md:flex w-64 flex-col fixed top-[var(--main-nav-height,100px)] bottom-0 left-0 z-30 shadow-2xl shadow-black/20">
                 <Sidebar />
             </div>
 
@@ -121,7 +135,12 @@ export default function AdminLayout({
                 <span className="font-bold text-amber-400">MyGenie Admin</span>
                 <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
                     <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-white hover:bg-white/15">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Open admin menu"
+                            className="text-white hover:bg-white/15"
+                        >
                             <Menu className="h-6 w-6 text-white" />
                         </Button>
                     </SheetTrigger>

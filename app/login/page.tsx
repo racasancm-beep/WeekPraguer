@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Calendar, Mail, Lock, Eye, EyeOff, ShieldCheck, BarChart3 } from "lucide-react";
+import { Calendar, Mail, Lock, Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,11 +20,11 @@ function LoginFormContent() {
         password: "",
     });
     const [loading, setLoading] = useState(false);
-    const [adminLoading, setAdminLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [resolvedCallbackUrl, setResolvedCallbackUrl] = useState<string | null>(null);
 
     const paramCallbackUrl = searchParams.get("callbackUrl");
+    const resetSuccess = searchParams.get("reset") === "success";
 
     useEffect(() => {
         if (paramCallbackUrl && paramCallbackUrl.startsWith("/")) {
@@ -68,13 +68,17 @@ function LoginFormContent() {
 
         try {
             const result = await signIn("credentials", {
-                email: formData.email,
+                email: formData.email.trim(),
                 password: formData.password,
                 redirect: false,
             });
 
             if (result?.error) {
-                toast.error(t("login.invalidCredentials"));
+                toast.error(
+                    result.error === "EMAIL_NOT_VERIFIED"
+                        ? t("auth.emailNotVerified")
+                        : t("login.invalidCredentials")
+                );
                 return;
             }
 
@@ -91,38 +95,6 @@ function LoginFormContent() {
         }
     };
 
-    const handleAdminQuickLogin = async () => {
-        setAdminLoading(true);
-        setFormData({
-            email: "admin@mygenie.com",
-            password: "admin123",
-        });
-
-        try {
-            const result = await signIn("credentials", {
-                email: "admin@mygenie.com",
-                password: "admin123",
-                redirect: false,
-            });
-
-            if (result?.error) {
-                toast.error(t("login.invalidCredentials"));
-                return;
-            }
-
-            if (result?.ok) {
-                toast.success("ADMIN — Full Platform Access");
-                const targetUrl = getTargetRedirect("/admin/dashboard");
-                router.push(targetUrl);
-                router.refresh();
-            }
-        } catch (error) {
-            toast.error("Something went wrong");
-        } finally {
-            setAdminLoading(false);
-        }
-    };
-
     const activeCallback = paramCallbackUrl || resolvedCallbackUrl;
     const registerHref = activeCallback
         ? `/register?callbackUrl=${encodeURIComponent(activeCallback)}`
@@ -130,43 +102,12 @@ function LoginFormContent() {
 
     return (
         <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6 pt-2">
-            {/* Dedicated ADMIN Login Card */}
-            <div className="rounded-2xl bg-[#111827] p-4 text-white shadow-lg border border-amber-500/30">
-                <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-5 h-5 text-[#F59E0B]" />
-                        <span className="text-sm font-black uppercase tracking-wider">{t("login.adminProfile")}</span>
-                    </div>
-                    <span className="text-[10px] font-bold bg-[#D97706]/20 text-[#FCD34D] px-2 py-0.5 rounded-full border border-[#F59E0B]/40">
-                        {t("login.adminBadge")}
-                    </span>
+            {resetSuccess && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>{t("auth.passwordResetSuccessBanner")}</span>
                 </div>
-                <p className="text-xs text-slate-300 mb-3 leading-relaxed">
-                    {t("login.adminDesc")}
-                </p>
-                <div className="bg-white/[0.07] rounded-xl px-3 py-2 mb-3 text-xs font-mono flex flex-col gap-0.5 border border-white/10">
-                    <div><span className="text-[#93C5FD]">{t("login.emailLabel")}</span> <strong className="text-white">admin@mygenie.com</strong></div>
-                    <div><span className="text-[#93C5FD]">{t("login.passwordLabel")}</span> <strong className="text-white">admin123</strong></div>
-                </div>
-                <Button
-                    type="button"
-                    onClick={handleAdminQuickLogin}
-                    disabled={adminLoading || loading}
-                    className="w-full h-11 bg-[#D97706] hover:bg-[#B45309] text-white font-black rounded-xl shadow-md transition-all"
-                >
-                    <BarChart3 className="w-4 h-4 mr-2" />
-                    {adminLoading ? t("login.adminLoading") : t("login.adminBtn")}
-                </Button>
-            </div>
-
-            <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-[#E2E8F0]"></div>
-                </div>
-                <div className="relative flex justify-center text-xs uppercase font-bold tracking-wider">
-                    <span className="px-2 bg-white dark:bg-gray-900 text-gray-400">{t("login.orCredentials")}</span>
-                </div>
-            </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
@@ -178,7 +119,7 @@ function LoginFormContent() {
                         <Input
                             id="email"
                             type="email"
-                            placeholder="admin@mygenie.com"
+                            placeholder="you@domain.com"
                             className="pl-10"
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -223,7 +164,7 @@ function LoginFormContent() {
                     </div>
                 </div>
 
-                <Button type="submit" className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading || adminLoading}>
+                <Button type="submit" className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading}>
                     {loading ? t("login.signingIn") : t("login.signInBtn")}
                 </Button>
 
