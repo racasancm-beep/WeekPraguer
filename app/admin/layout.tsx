@@ -16,7 +16,8 @@ import {
     Calendar,
     UserCheck,
     Globe,
-    Mail
+    Mail,
+    Archive
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -53,6 +54,7 @@ export default function AdminLayout({
     const navigation = [
         { name: t("admin.nav.graphsCommand"), href: "/admin/dashboard", icon: BarChart3 },
         { name: t("admin.nav.userProfiles"), href: "/admin/dashboard#profiles", icon: Users },
+        { name: t("admin.nav.archive") || "Arhivă Profiluri", href: "/admin/dashboard#archive", icon: Archive },
         { name: t("admin.nav.siteTraffic"), href: "/admin/dashboard#site-traffic", icon: Globe },
         { name: t("admin.nav.emailUsage") || "Emailuri & Cotă (3.000)", href: "/admin/dashboard#email-usage", icon: Mail },
         { name: t("admin.nav.ownerEarnings"), href: "/owner/dashboard/earnings", icon: DollarSign },

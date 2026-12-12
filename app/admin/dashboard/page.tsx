@@ -37,7 +37,8 @@ import {
     MapPin,
     Monitor,
     Smartphone,
-    Tablet
+    Tablet,
+    Archive
 } from "lucide-react";
 import {
     BarChart,
@@ -116,6 +117,43 @@ interface UserProfile {
     recentBookings: ProfileBooking[];
 }
 
+interface ArchivedProfileSpace {
+    id: string;
+    name: string;
+    city: string;
+    address: string;
+    category?: string | null;
+    isService: boolean;
+    serviceCategory?: string | null;
+    hourlyRate: number;
+    dailyRate: number;
+    capacity: number;
+    size: number;
+}
+
+interface ArchivedProfileItem {
+    id: string;
+    originalUserId: string;
+    userName: string;
+    role: string;
+    email?: string | null;
+    phone?: string | null;
+    companyName?: string | null;
+    vatId?: string | null;
+    billingAddress?: string | null;
+    spacesList: ArchivedProfileSpace[];
+    totalSpacesCount: number;
+    totalBookingsCount: number;
+    lifetimeOwnerEarnings: number;
+    lifetimeRenterSpend: number;
+    lifetimeAdminCommission: number;
+    deletedBy: string;
+    deletionReason?: string | null;
+    deletedAt: string;
+    detailsPurged: boolean;
+    detailsPurgedAt?: string | null;
+}
+
 interface GenieLevelCorrelationPoint {
     level: number;
     levelLabel: string;
@@ -153,6 +191,7 @@ interface AdminData {
         admins: UserProfile[];
         all: UserProfile[];
     };
+    archivedProfiles?: ArchivedProfileItem[];
     totalSpaces: number;
     totalBookings: number;
     totalRevenue: number;
@@ -247,6 +286,12 @@ export default function AdminDashboard() {
     const [adminReplyText, setAdminReplyText] = useState("");
     const [sendingReply, setSendingReply] = useState(false);
 
+    // Admin Profile Delete & Archive Purge states
+    const [deleteTargetProfile, setDeleteTargetProfile] = useState<UserProfile | null>(null);
+    const [deletingProfile, setDeletingProfile] = useState(false);
+    const [purgeArchiveTarget, setPurgeArchiveTarget] = useState<ArchivedProfileItem | null>(null);
+    const [purgingArchive, setPurgingArchive] = useState(false);
+
     useEffect(() => {
         fetchStats();
         if (isAdmin) {
@@ -327,6 +372,57 @@ export default function AdminDashboard() {
             console.error("Failed to fetch admin stats:", error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleAdminDeleteProfile = async () => {
+        if (!deleteTargetProfile || deletingProfile) return;
+        setDeletingProfile(true);
+        try {
+            const res = await fetch(`/api/admin/users/${encodeURIComponent(deleteTargetProfile.id)}`, {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ reason: "Șters din panoul de administrare" }),
+            });
+            const resp = await res.json().catch(() => ({}));
+            if (res.ok) {
+                toast.success(`Profilul „${deleteTargetProfile.name}” a fost șters și arhivat.`);
+                setDeleteTargetProfile(null);
+                if (selectedProfile?.id === deleteTargetProfile.id) {
+                    setSelectedProfile(null);
+                }
+                await fetchStats();
+            } else {
+                toast.error(resp?.error || "Eroare la ștergerea profilului.");
+            }
+        } catch {
+            toast.error("Eroare de conexiune la ștergerea profilului.");
+        } finally {
+            setDeletingProfile(false);
+        }
+    };
+
+    const handleAdminPurgeArchive = async () => {
+        if (!purgeArchiveTarget || purgingArchive) return;
+        setPurgingArchive(true);
+        try {
+            const res = await fetch(`/api/admin/archive/${encodeURIComponent(purgeArchiveTarget.id)}`, {
+                method: "DELETE",
+            });
+            const resp = await res.json().catch(() => ({}));
+            if (res.ok) {
+                toast.success(
+                    `Datele de contact și spațiile pentru „${purgeArchiveTarget.userName}” au fost șterse din arhivă (numele și veniturile au rămas salvate).`
+                );
+                setPurgeArchiveTarget(null);
+                await fetchStats();
+            } else {
+                toast.error(resp?.error || "Eroare la ștergerea din arhivă.");
+            }
+        } catch {
+            toast.error("Eroare de conexiune.");
+        } finally {
+            setPurgingArchive(false);
         }
     };
 
@@ -1052,6 +1148,17 @@ export default function AdminDashboard() {
                                                     <ExternalLink className="w-3.5 h-3.5" />
                                                 </Button>
                                             </Link>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                title="Șterge profilul și arhivează datele"
+                                                aria-label={`Șterge profil ${u.name}`}
+                                                data-admin-delete-user={u.id}
+                                                onClick={() => setDeleteTargetProfile(u)}
+                                                className="h-8 w-8 p-0 border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-colors"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </Button>
                                         </div>
                                     </div>
                                 ))}
@@ -1113,6 +1220,17 @@ export default function AdminDashboard() {
                                                     <ExternalLink className="w-3.5 h-3.5" />
                                                 </Button>
                                             </Link>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                title="Șterge profilul și arhivează datele"
+                                                aria-label={`Șterge profil ${u.name}`}
+                                                data-admin-delete-user={u.id}
+                                                onClick={() => setDeleteTargetProfile(u)}
+                                                className="h-8 w-8 p-0 border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-colors"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </Button>
                                         </div>
                                     </div>
                                 ))}
@@ -1151,15 +1269,30 @@ export default function AdminDashboard() {
                                                 </p>
                                             </div>
                                         </div>
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => setSelectedProfile(u)}
-                                            className="h-8 px-2.5 text-[11px] font-bold"
-                                        >
-                                            <Eye className="w-3.5 h-3.5 mr-1" />
-                                            {t("admin.profileBtn")}
-                                        </Button>
+                                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => setSelectedProfile(u)}
+                                                className="h-8 px-2.5 text-[11px] font-bold"
+                                            >
+                                                <Eye className="w-3.5 h-3.5 mr-1" />
+                                                {t("admin.profileBtn")}
+                                            </Button>
+                                            {u.email?.toLowerCase() !== session?.user?.email?.toLowerCase() && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    title="Șterge profilul și arhivează datele"
+                                                    aria-label={`Șterge profil ${u.name}`}
+                                                    data-admin-delete-user={u.id}
+                                                    onClick={() => setDeleteTargetProfile(u)}
+                                                    className="h-8 w-8 p-0 border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-colors"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </Button>
+                                            )}
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -1167,6 +1300,169 @@ export default function AdminDashboard() {
                     </Card>
                 </div>
             </section>
+
+            {/* ADMIN ARCHIVE FOLDER: Deleted Profiles Snapshot & Retained Lifetime Ledger */}
+            {(() => {
+                const archives = data.archivedProfiles || [];
+                const totalArchivedLifetimeEarnings = archives.reduce(
+                    (sum, a) => sum + (a.lifetimeOwnerEarnings || 0) + (a.lifetimeRenterSpend || 0),
+                    0
+                );
+
+                return (
+                    <Card id="archive" className="scroll-mt-32 border border-[#CBD5E1] shadow-xl p-6 bg-white dark:bg-gray-950">
+                        <div className="mb-5 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+                            <div>
+                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black uppercase tracking-wider mb-2 border border-amber-200">
+                                    <Archive className="w-3.5 h-3.5 text-amber-700" />
+                                    Folder Arhivă Admin
+                                </div>
+                                <CardTitle className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
+                                    Arhivă Profiluri Șterse ({archives.length})
+                                </CardTitle>
+                                <CardDescription className="mt-1">
+                                    Păstrează datele de contact, spațiile/serviciile și veniturile totale ale profilurilor șterse. Ștergerea din Arhivă elimină datele confidențiale și păstrează definitiv numele utilizatorului și câștigurile totale.
+                                </CardDescription>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <div className="px-4 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                                    <span className="font-bold text-slate-500 uppercase tracking-wider mr-2">Profiluri arhivate:</span>
+                                    <strong className="text-slate-900 font-black">{archives.length}</strong>
+                                </div>
+                                <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs">
+                                    <span className="font-bold text-emerald-700 uppercase tracking-wider mr-2">Total rulaj arhivat:</span>
+                                    <strong className="text-emerald-900 font-black">{totalArchivedLifetimeEarnings.toLocaleString()} RON</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        {archives.length === 0 ? (
+                            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-sm text-slate-500">
+                                Nu există profiluri șterse în arhivă momentan.
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                {archives.map((arch) => {
+                                    const primaryAmount =
+                                        arch.role === "OWNER" || arch.role === "SERVICE_OWNER"
+                                            ? arch.lifetimeOwnerEarnings
+                                            : arch.lifetimeRenterSpend;
+
+                                    return (
+                                        <div
+                                            key={arch.id}
+                                            data-archive-entry={arch.id}
+                                            className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-xs"
+                                        >
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                        <span
+                                                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase ${
+                                                                arch.detailsPurged
+                                                                    ? "bg-slate-100 text-slate-700 border-slate-300"
+                                                                    : "bg-amber-100 text-amber-900 border-amber-200"
+                                                            }`}
+                                                        >
+                                                            {arch.detailsPurged
+                                                                ? "Arhivă curățată de Admin (Registru Păstrat)"
+                                                                : `Arhivat (${arch.deletedBy === "ADMIN" ? "Admin" : "Utilizator"})`}
+                                                        </span>
+                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                                            {arch.role}
+                                                        </span>
+                                                    </div>
+                                                    <h3 className="text-sm font-black text-slate-900 mt-1 truncate">
+                                                        {arch.userName}
+                                                    </h3>
+                                                    <p className="text-[11px] text-slate-500">
+                                                        {new Date(arch.deletedAt).toLocaleString("ro-RO")}
+                                                        {arch.deletionReason ? ` • Motiv: ${arch.deletionReason}` : ""}
+                                                    </p>
+                                                </div>
+
+                                                <div className="text-right shrink-0">
+                                                    <p className="text-[10px] font-bold uppercase text-slate-400">
+                                                        {arch.role === "OWNER" || arch.role === "SERVICE_OWNER"
+                                                            ? "Venituri Totale"
+                                                            : "Cheltuieli Totale"}
+                                                    </p>
+                                                    <p className="text-base font-black text-emerald-700">
+                                                        {primaryAmount.toLocaleString()} RON
+                                                    </p>
+                                                    {arch.lifetimeOwnerEarnings > 0 && arch.lifetimeRenterSpend > 0 && (
+                                                        <p className="text-[10px] text-slate-500 font-semibold">
+                                                            Proprietar: {arch.lifetimeOwnerEarnings.toLocaleString()} • Client: {arch.lifetimeRenterSpend.toLocaleString()} RON
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {arch.detailsPurged ? (
+                                                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-500 italic">
+                                                    Datele de contact și detaliile spațiilor/serviciilor au fost șterse definitiv din arhivă de către Admin
+                                                    {arch.detailsPurgedAt
+                                                        ? ` la ${new Date(arch.detailsPurgedAt).toLocaleDateString("ro-RO")}`
+                                                        : ""}. Numele utilizatorului și veniturile generate pe platformă sunt păstrate.
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
+                                                        <p>
+                                                            <span className="font-bold text-slate-600">Contact:</span>{" "}
+                                                            {arch.email || "—"} • {arch.phone || "fără telefon"}
+                                                        </p>
+                                                        {(arch.companyName || arch.billingAddress || arch.vatId) && (
+                                                            <p>
+                                                                <span className="font-bold text-slate-600">Firmă / Facturare:</span>{" "}
+                                                                {[arch.companyName, arch.vatId, arch.billingAddress].filter(Boolean).join(" • ")}
+                                                            </p>
+                                                        )}
+                                                        <p>
+                                                            <span className="font-bold text-slate-600">
+                                                                Spații / Servicii ({arch.totalSpacesCount}):
+                                                            </span>{" "}
+                                                            {arch.spacesList.length > 0
+                                                                ? arch.spacesList
+                                                                      .map(
+                                                                          (sp) =>
+                                                                              `${sp.name} (${sp.city}, ${sp.hourlyRate} RON/h)`
+                                                                      )
+                                                                      .join(", ")
+                                                                : "Fără spații sau servicii listate"}
+                                                        </p>
+                                                        <p>
+                                                            <span className="font-bold text-slate-600">Rezervări totale:</span>{" "}
+                                                            {arch.totalBookingsCount} •{" "}
+                                                            <span className="font-bold text-slate-600">Comision platformă:</span>{" "}
+                                                            {arch.lifetimeAdminCommission.toLocaleString()} RON
+                                                        </p>
+                                                    </div>
+
+                                                    <div className="flex justify-end">
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            data-admin-purge-archive={arch.id}
+                                                            onClick={() => setPurgeArchiveTarget(arch)}
+                                                            className="h-8 px-3 rounded-xl border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-xs font-bold transition-colors"
+                                                        >
+                                                            <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+                                                            Șterge din Arhivă (Păstrează Nume &amp; Venituri)
+                                                        </Button>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </Card>
+                );
+            })()}
 
             {/* CORRELATION GRAPH: Profiles (Customers & Owners) vs. Genie Level */}
             <Card id="genie-correlation-graph" className="border border-[#CBD5E1] shadow-xl p-6 bg-white dark:bg-gray-950">
@@ -1935,6 +2231,125 @@ export default function AdminDashboard() {
                                     <Send className="w-3.5 h-3.5 mr-1.5" />
                                     {t("inquiry.sendEmailReply") || "Send via Email"}
                                 </>
+                            )}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Admin Confirm Delete User Profile Dialog */}
+            <Dialog
+                open={Boolean(deleteTargetProfile)}
+                onOpenChange={(open) => {
+                    if (!deletingProfile && !open) setDeleteTargetProfile(null);
+                }}
+            >
+                <DialogContent className="sm:max-w-md bg-white text-slate-900 rounded-2xl border border-slate-200 p-6">
+                    <DialogHeader className="space-y-2 text-left">
+                        <DialogTitle className="flex items-center gap-2 text-rose-600 text-lg font-extrabold">
+                            <span className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+                                <AlertTriangle className="w-4 h-4 text-rose-600" />
+                            </span>
+                            <span>Ștergi profilul „{deleteTargetProfile?.name}”?</span>
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-slate-600 leading-relaxed">
+                            Această acțiune va șterge definitiv profilul{" "}
+                            <strong>{deleteTargetProfile?.email}</strong> ({deleteTargetProfile?.role}),
+                            toate spațiile, serviciile, rezervările și conversațiile chat asociate.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    {deleteTargetProfile && (
+                        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1">
+                            <p>
+                                <strong>Arhivă Admin:</strong> Contactul, spațiile și rulajul total (
+                                <strong>
+                                    {(
+                                        deleteTargetProfile.totalOwnerEarned +
+                                        deleteTargetProfile.totalRenterSpend
+                                    ).toLocaleString()}{" "}
+                                    RON
+                                </strong>
+                                ) vor fi salvate automat în folderul Arhivă de mai jos.
+                            </p>
+                        </div>
+                    )}
+
+                    <DialogFooter className="gap-2 pt-2 sm:justify-end">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={deletingProfile}
+                            onClick={() => setDeleteTargetProfile(null)}
+                            className="rounded-xl text-xs font-bold"
+                        >
+                            Anulează
+                        </Button>
+                        <Button
+                            type="button"
+                            data-admin-confirm-delete="true"
+                            disabled={deletingProfile}
+                            onClick={handleAdminDeleteProfile}
+                            className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                        >
+                            {deletingProfile ? (
+                                <span className="inline-flex items-center gap-1.5">
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    Se șterge...
+                                </span>
+                            ) : (
+                                "Da, șterge și arhivează"
+                            )}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Admin Confirm Purge Archive Entry Dialog */}
+            <Dialog
+                open={Boolean(purgeArchiveTarget)}
+                onOpenChange={(open) => {
+                    if (!purgingArchive && !open) setPurgeArchiveTarget(null);
+                }}
+            >
+                <DialogContent className="sm:max-w-md bg-white text-slate-900 rounded-2xl border border-slate-200 p-6">
+                    <DialogHeader className="space-y-2 text-left">
+                        <DialogTitle className="flex items-center gap-2 text-rose-600 text-lg font-extrabold">
+                            <span className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+                                <Trash2 className="w-4 h-4 text-rose-600" />
+                            </span>
+                            <span>Ștergi detaliile din Arhivă pentru „{purgeArchiveTarget?.userName}”?</span>
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-slate-600 leading-relaxed">
+                            Datele de contact (email, telefon, adresă) și lista de spații/servicii vor fi șterse definitiv din arhivă. Vor rămâne păstrate în registru doar{" "}
+                            <strong>numele utilizatorului</strong> și <strong>veniturile totale pe platformă</strong>.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <DialogFooter className="gap-2 pt-2 sm:justify-end">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={purgingArchive}
+                            onClick={() => setPurgeArchiveTarget(null)}
+                            className="rounded-xl text-xs font-bold"
+                        >
+                            Anulează
+                        </Button>
+                        <Button
+                            type="button"
+                            data-admin-confirm-purge="true"
+                            disabled={purgingArchive}
+                            onClick={handleAdminPurgeArchive}
+                            className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                        >
+                            {purgingArchive ? (
+                                <span className="inline-flex items-center gap-1.5">
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    Se șterge...
+                                </span>
+                            ) : (
+                                "Șterge detalii din Arhivă"
                             )}
                         </Button>
                     </DialogFooter>

@@ -182,6 +182,26 @@ export const authOptions: NextAuthOptions = {
                 token.role = (user as any).role;
                 token.name = user.name;
                 token.email = user.email;
+                (token as any).deleted = false;
+            } else if (token.id) {
+                try {
+                    const dbUser = await prisma.user.findUnique({
+                        where: { id: String(token.id) },
+                        select: { id: true, name: true, role: true },
+                    });
+                    if (!dbUser) {
+                        (token as any).deleted = true;
+                        delete (token as any).id;
+                        delete (token as any).role;
+                        delete (token as any).email;
+                    } else {
+                        (token as any).deleted = false;
+                        token.role = dbUser.role;
+                        if (dbUser.name) token.name = dbUser.name;
+                    }
+                } catch {
+                    // Ignore transient DB lookup errors
+                }
             } else if ((!token.role || !token.name) && token.email) {
                 try {
                     const dbUser = await prisma.user.findFirst({
@@ -194,9 +214,12 @@ export const authOptions: NextAuthOptions = {
                         select: { id: true, name: true, role: true },
                     });
                     if (dbUser) {
+                        (token as any).deleted = false;
                         token.id = dbUser.id;
                         token.role = dbUser.role;
                         if (dbUser.name) token.name = dbUser.name;
+                    } else {
+                        (token as any).deleted = true;
                     }
                 } catch {
                     // Ignore transient DB lookup errors
@@ -205,6 +228,9 @@ export const authOptions: NextAuthOptions = {
             return token;
         },
         async session({ session, token }) {
+            if ((token as any).deleted || !token.id) {
+                return { expires: session.expires } as any;
+            }
             if (session.user) {
                 (session.user as any).id = token.id;
                 (session.user as any).role = token.role || "RENTER";

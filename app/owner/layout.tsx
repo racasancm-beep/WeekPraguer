@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { ProfileQrCard } from "@/components/referral/profile-qr-card";
 import { useUnreadChat } from "@/lib/unread-chat-context";
+import { DeleteProfileSidebarItem } from "@/components/profile/delete-profile-sidebar-item";
 
 export default function OwnerLayout({
     children,
@@ -155,6 +156,9 @@ export default function OwnerLayout({
                         </Link>
                     );
                 })}
+                {!isAdmin && (
+                    <DeleteProfileSidebarItem onCloseMobileMenu={() => setMobileMenuOpen(false)} />
+                )}
             </div>
 
             {/* Bottom-Left Corner: Crisp White Referral Link Card inside the Full-Color Rail */}

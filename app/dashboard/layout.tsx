@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { ProfileQrCard } from "@/components/referral/profile-qr-card";
+import { DeleteProfileSidebarItem } from "@/components/profile/delete-profile-sidebar-item";
 
 export default function RenterLayout({
     children,
@@ -114,6 +115,9 @@ export default function RenterLayout({
                             </Link>
                         );
                     })}
+                    {!isAdmin && (
+                        <DeleteProfileSidebarItem onCloseMobileMenu={() => setIsMobileOpen(false)} />
+                    )}
                 </nav>
             </div>
 

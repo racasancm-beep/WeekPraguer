@@ -29,7 +29,7 @@ export default withAuth(
     },
     {
         callbacks: {
-            authorized: ({ token }) => !!token,
+            authorized: ({ token }) => Boolean(token && (token as any).id && !(token as any).deleted),
         },
     }
 );

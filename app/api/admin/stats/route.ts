@@ -20,8 +20,8 @@ export async function GET() {
         const thirtyDaysAgo = subDays(startOfDay(now), 29);
         const sixMonthsAgoStart = startOfMonth(addMonths(now, -5));
 
-        // Fetch all users, spaces, bookings, referrals, consent IP fallbacks, page views, and email logs in parallel
-        const [users, allSpaces, allBookings, allReferrals, totalPageViews, recentPageViews, consentIpLogs, recentEmailLogs] = await Promise.all([
+        // Fetch all users, spaces, bookings, referrals, consent IP fallbacks, page views, email logs, and archived profiles in parallel
+        const [users, allSpaces, allBookings, allReferrals, totalPageViews, recentPageViews, consentIpLogs, recentEmailLogs, rawArchivedProfiles] = await Promise.all([
             (prisma as any).user.findMany({
                 orderBy: { createdAt: "desc" }
             }),
@@ -58,6 +58,9 @@ export async function GET() {
                     createdAt: true,
                 },
                 orderBy: { createdAt: "desc" },
+            }),
+            (prisma as any).archivedProfile.findMany({
+                orderBy: { deletedAt: "desc" },
             }),
         ]);
 
@@ -514,6 +517,40 @@ export async function GET() {
             byCategory: emailByCategory,
         };
 
+        const archivedProfiles = (rawArchivedProfiles || []).map((a: any) => {
+            let spacesList: any[] = [];
+            if (a.spacesSnapshot) {
+                try {
+                    const parsed = JSON.parse(a.spacesSnapshot);
+                    if (Array.isArray(parsed)) spacesList = parsed;
+                } catch {
+                    spacesList = [];
+                }
+            }
+            return {
+                id: a.id,
+                originalUserId: a.originalUserId,
+                userName: a.userName,
+                role: a.role,
+                email: a.email,
+                phone: a.phone,
+                companyName: a.companyName,
+                vatId: a.vatId,
+                billingAddress: a.billingAddress,
+                spacesList,
+                totalSpacesCount: a.totalSpacesCount || 0,
+                totalBookingsCount: a.totalBookingsCount || 0,
+                lifetimeOwnerEarnings: Math.round(a.lifetimeOwnerEarnings || 0),
+                lifetimeRenterSpend: Math.round(a.lifetimeRenterSpend || 0),
+                lifetimeAdminCommission: Math.round(a.lifetimeAdminCommission || 0),
+                deletedBy: a.deletedBy,
+                deletionReason: a.deletionReason,
+                deletedAt: a.deletedAt,
+                detailsPurged: Boolean(a.detailsPurged),
+                detailsPurgedAt: a.detailsPurgedAt,
+            };
+        });
+
         return NextResponse.json({
             users: {
                 renters,
@@ -521,6 +558,7 @@ export async function GET() {
                 admins,
                 all: allProfiles,
             },
+            archivedProfiles,
             totalSpaces: totalSpacesCount,
             totalBookings: confirmedBookings.length,
             totalRevenue: Math.round(globalFinancials.totalAdminShare),

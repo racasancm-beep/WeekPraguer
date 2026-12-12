@@ -424,5 +424,32 @@ model EmailLog {
   @@map("email_logs")
 }
 
+model ArchivedProfile {
+  id                      String    @id @default(cuid())
+  originalUserId          String
+  userName                String
+  role                    String
+  email                   String?
+  phone                   String?
+  companyName             String?
+  vatId                   String?
+  billingAddress          String?
+  spacesSnapshot          String?
+  totalSpacesCount        Int       @default(0)
+  totalBookingsCount      Int       @default(0)
+  lifetimeOwnerEarnings   Float     @default(0)
+  lifetimeRenterSpend     Float     @default(0)
+  lifetimeAdminCommission Float     @default(0)
+  deletedBy               String    // "ADMIN" | "SELF"
+  deletionReason          String?
+  deletedAt               DateTime  @default(now())
+  detailsPurged           Boolean   @default(false)
+  detailsPurgedAt         DateTime?
+
+  @@index([deletedAt])
+  @@index([originalUserId])
+  @@map("archived_profiles")
+}
+
 
 
