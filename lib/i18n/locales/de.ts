@@ -1226,4 +1226,5 @@ export const de: Record<string, string> = {
         "auth.oauthAccessDenied": "Die Anmeldung wurde abgelehnt oder ist für dieses Konto nicht erlaubt.",
         "auth.oauthGenericError": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
         "auth.oauthGdprRequired": "Bitte akzeptiere die Nutzungsbedingungen und die DSGVO, um fortzufahren.",
+        "auth.oauthFirstTimeRolePrompt": "Zum ersten Mal mit Google / Apple? Profiltyp wählen:",
 };

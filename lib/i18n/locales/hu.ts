@@ -1226,4 +1226,5 @@ export const hu: Record<string, string> = {
         "auth.oauthAccessDenied": "A külső bejelentkezés elutasítva vagy nem engedélyezett ehhez a fiókhoz.",
         "auth.oauthGenericError": "A bejelentkezést nem sikerült befejezni. Próbáld újra.",
         "auth.oauthGdprRequired": "Kérjük, fogadd el a Feltételeket és a GDPR tájékoztatót a folytatáshoz.",
+        "auth.oauthFirstTimeRolePrompt": "Először jelentkezel be Google-lal / Apple-lel? Válassz profiltípust:",
 };

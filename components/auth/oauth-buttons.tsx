@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
-import { Loader2 } from "lucide-react";
+import { Loader2, User, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -27,6 +27,7 @@ export function OAuthButtons({
     const { t } = useLanguage();
     const [configured, setConfigured] = useState<{ google: boolean; apple: boolean } | null>(null);
     const [loadingProvider, setLoadingProvider] = useState<"google" | "apple" | null>(null);
+    const [selectedLoginRole, setSelectedLoginRole] = useState<"RENTER" | "OWNER">("RENTER");
 
     useEffect(() => {
         let active = true;
@@ -52,10 +53,9 @@ export function OAuthButtons({
         if (mode === "register") {
             if (role === "SERVICE_OWNER") return "/owner/dashboard/listings/create?type=SERVICE";
             if (role === "OWNER") return "/owner/dashboard/listings/create";
+            return "/portal";
         }
-        if (callbackUrl && callbackUrl.startsWith("/") && callbackUrl !== "/dashboard") {
-            return callbackUrl;
-        }
+        // Google & Apple login always route users to the main page of their profile (/portal -> /dashboard or /owner/dashboard/bookings), never /messages
         return "/portal";
     };
 
@@ -89,20 +89,27 @@ export function OAuthButtons({
                 return;
             }
 
-            if (mode === "register") {
-                const intentRes = await fetch("/api/auth/oauth-intent", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        role,
-                        referralCode: referralCode?.trim() || undefined,
-                    }),
-                });
-                if (!intentRes.ok) {
-                    const errJson = await intentRes.json().catch(() => ({}));
-                    toast.error(errJson?.error || "Could not prepare account signup.");
-                    setLoadingProvider(null);
-                    return;
+            const chosenRole = mode === "login" ? selectedLoginRole : role;
+            const intentRes = await fetch("/api/auth/oauth-intent", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    role: chosenRole,
+                    referralCode: referralCode?.trim() || undefined,
+                }),
+            });
+            if (!intentRes.ok) {
+                const errJson = await intentRes.json().catch(() => ({}));
+                toast.error(errJson?.error || "Could not prepare authentication.");
+                setLoadingProvider(null);
+                return;
+            }
+
+            if (mode === "login") {
+                try {
+                    sessionStorage.removeItem("postAuthRedirectUrl");
+                } catch {
+                    // ignore storage errors
                 }
             }
 
@@ -127,6 +134,44 @@ export function OAuthButtons({
                     </span>
                 </div>
             </div>
+
+            {mode === "login" && (
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:bg-gray-800/50 p-2.5 space-y-2">
+                    <p className="text-[11px] font-semibold text-[#475569] dark:text-gray-300 text-center">
+                        {t("auth.oauthFirstTimeRolePrompt") || "Primul cont cu Google / Apple? Alege tipul profilului:"}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Profile type">
+                        <button
+                            type="button"
+                            data-oauth-login-role="RENTER"
+                            disabled={disabled || loadingProvider !== null}
+                            onClick={() => setSelectedLoginRole("RENTER")}
+                            className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-bold border transition-all ${
+                                selectedLoginRole === "RENTER"
+                                    ? "bg-[#0F4C5C] text-white border-[#0F4C5C] shadow-xs"
+                                    : "bg-white text-[#334155] border-[#CBD5E1] hover:border-[#0F4C5C]"
+                            }`}
+                        >
+                            <User className="w-3.5 h-3.5 shrink-0" />
+                            <span>{t("renter.roleBadge") || "Client"}</span>
+                        </button>
+                        <button
+                            type="button"
+                            data-oauth-login-role="OWNER"
+                            disabled={disabled || loadingProvider !== null}
+                            onClick={() => setSelectedLoginRole("OWNER")}
+                            className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-bold border transition-all ${
+                                selectedLoginRole === "OWNER"
+                                    ? "bg-[#0F4C5C] text-white border-[#0F4C5C] shadow-xs"
+                                    : "bg-white text-[#334155] border-[#CBD5E1] hover:border-[#0F4C5C]"
+                            }`}
+                        >
+                            <Building2 className="w-3.5 h-3.5 shrink-0" />
+                            <span>{t("owner.roleBadge") || "Proprietar"}</span>
+                        </button>
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
                 <Button
