@@ -108,9 +108,9 @@ export const ro: Record<string, string> = {
         "cities.subtitle": "Spații cu ora în cele mai importante 10 orașe din România",
 
         // Host CTA
-        "host.badge": "Pentru Proprietari",
-        "host.title": "Spațiul sau serviciul tău stă nefolosit? Transformă-l în venit cu ora.",
-        "host.subtitle": "Publică gratuit în câteva minute și primește rezervări de la clienți verificați. Tu controlezi prețurile, orele, politicile de anulare și veniturile — direct din panoul tău de Proprietar.",
+        "host.badge": "Pentru Proprietari de Spații",
+        "host.title": "Ai un spațiu nefolosit? Transformă-l în venit cu ora.",
+        "host.subtitle": "Publică spațiul tău gratuit în câteva minute și primește rezervări de la clienți verificați. Tu controlezi prețurile, orele, politicile de anulare și veniturile — direct din panoul tău de Proprietar.",
         "host.button": "Publică gratuit acum",
         "host.stat1.val": "100%",
         "host.stat1.label": "Control total prețuri, ore și calendar",

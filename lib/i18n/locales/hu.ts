@@ -108,9 +108,9 @@ export const hu: Record<string, string> = {
         "cities.subtitle": "Óradíjas helyiségek Románia 10 legnagyobb városában",
 
         // Host CTA
-        "host.badge": "Tulajdonosoknak",
-        "host.title": "Kihasználatlan helyiség vagy szabad órák? Alakítsd őket óradíjas bevétellé.",
-        "host.subtitle": "Hirdesd meg helyszíned vagy szolgáltatásod ingyen, percek alatt, ellenőrzött ügyfeleknek. Te szabod meg az árakat, az időpontokat, a lemondási feltételeket és a bevételeket a Tulajdonosi pultból.",
+        "host.badge": "Helyszíntulajdonosoknak",
+        "host.title": "Van egy kihasználatlan helyiséged? Alakítsd óradíjas bevétellé.",
+        "host.subtitle": "Hirdesd meg a helyszínedet ingyen, percek alatt, ellenőrzött ügyfeleknek. Te szabod meg az árakat, az időpontokat, a lemondási feltételeket és a bevételeket a Tulajdonosi pultból.",
         "host.button": "Ingyenes hirdetés most",
         "host.stat1.val": "100%",
         "host.stat1.label": "Teljes kontroll az árak és a naptár felett",

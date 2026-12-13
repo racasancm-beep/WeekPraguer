@@ -108,9 +108,9 @@ export const de: Record<string, string> = {
         "cities.subtitle": "Stundenweise buchbare Räume in den 10 größten Städten Rumäniens",
 
         // Host CTA
-        "host.badge": "Für Eigentümer",
-        "host.title": "Freier Raum oder freie Stunden? Verwandle sie in stundenweise Einnahmen.",
-        "host.subtitle": "Inseriere deinen Raum oder Service kostenlos in wenigen Minuten für geprüfte Kunden. Du steuerst Preise, Zeiten, Stornierungsregeln und Einnahmen direkt im Eigentümer-Dashboard.",
+        "host.badge": "Für Raumeigentümer",
+        "host.title": "Hast du einen ungenutzten Raum? Verwandle ihn in stundenweise Einnahmen.",
+        "host.subtitle": "Inseriere deinen Raum kostenlos in wenigen Minuten für geprüfte Kunden. Du steuerst Preise, Zeiten, Stornierungsregeln und Einnahmen direkt im Eigentümer-Dashboard.",
         "host.button": "Jetzt kostenlos inserieren",
         "host.stat1.val": "100%",
         "host.stat1.label": "Volle Kontrolle über Preise, Zeiten & Kalender",

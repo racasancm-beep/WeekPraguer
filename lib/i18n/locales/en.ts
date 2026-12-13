@@ -108,9 +108,9 @@ export const en: Record<string, string> = {
         "cities.subtitle": "Hourly spaces across the top 10 cities of Romania",
 
         // Host CTA
-        "host.badge": "For Owners",
-        "host.title": "Unused space or spare hours? Turn them into steady hourly income.",
-        "host.subtitle": "List your space or service for free in minutes and get booked by verified clients. You control prices, hours, cancellation policies, and earnings from your Owner dashboard.",
+        "host.badge": "For Space Owners",
+        "host.title": "Have an unused space? Turn it into steady hourly income.",
+        "host.subtitle": "List your space for free in minutes and get booked by verified clients. You control prices, hours, cancellation policies, and earnings from your Owner dashboard.",
         "host.button": "List for free now",
         "host.stat1.val": "100%",
         "host.stat1.label": "Full control over prices, hours & calendar",
