@@ -35,6 +35,7 @@ import { useSession } from "next-auth/react";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { AnytimeCitiesShowcase } from "@/components/home/anytime-cities-showcase";
+import { FooterNewsletter } from "@/components/home/footer-newsletter";
 import type { TopCategoriesPayload, TopCityItem } from "@/lib/categories-data";
 
 const DEFAULT_TOP_CITIES: TopCityItem[] = [
@@ -439,7 +440,7 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
 
             {/* Footer */}
             <footer className="bg-[#111827] py-12 pb-20 sm:py-16 text-white border-t border-slate-800">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
                     <div className="space-y-4">
                         <Link href="/" className="flex items-center gap-2">
                             <div className="w-8 h-8 bg-[var(--role-accent)] rounded-xl flex items-center justify-center role-transition">
@@ -452,7 +453,7 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
                         </p>
                     </div>
 
-                    <div className="md:justify-self-center">
+                    <div className="lg:justify-self-center">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-[#93C5FD] mb-4">{t("footer.legal")}</h4>
                         <ul className="space-y-2 text-xs text-gray-400">
                             <li><Link href="/privacy" className="hover:text-white">{t("footer.privacy")}</Link></li>
@@ -462,7 +463,11 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
                         </ul>
                     </div>
 
-                    <div className="flex flex-col items-start md:items-end">
+                    <div>
+                        <FooterNewsletter />
+                    </div>
+
+                    <div className="flex flex-col items-start lg:items-end">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-[#93C5FD] mb-4">{t("footer.authorities")}</h4>
                         <div className="flex items-center gap-5 flex-wrap md:justify-end">
                             <a
