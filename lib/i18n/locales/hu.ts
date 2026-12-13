@@ -37,7 +37,7 @@ export const hu: Record<string, string> = {
         "nav.listSpace": "Helyszín közzététele",
         "nav.dashboard": "Vezérlőpult",
         "nav.adminHub": "ADMIN Központ",
-        "nav.tickerText": "✨ A következő nagyszerű helyed csak egy görgetésre van. • 🪄 Helyre van szükséged? Genie-nek van néhány trükkje a tarsolyában. • 🔥 Ne csak keress. Fedezz fel. • 👀 Rajta... valami lenyűgöző vár rád. • 🚀 Készen állsz a következő kalandodra? • 💡 A nagy ötletekhez nagyszerű terek kellenek. • 🏆 Rejtett kincsek várnak felfedezésre. • 🎁 Váratlan felfedezések. Felejthetetlen élmények. • 🎯 A tökéletes választásod talán csak egy kattintásra van. • 🌟 Terek, amelyekről érdemes beszélni.",
+        "nav.tickerText": "✨ Fedezd fel azt a teret, amely valóra váltja a következő ötletedet. • 🪄 Minden igény megtalálja a tökéletes helyét Genie-vel. • 🔥 Több mint keresés. Egy felfedezés. • 👀 Inspirálódj. Fedezz fel. Találd meg a megfelelő helyet. • 🚀 Kezdd el a következő élményedet itt és most. • 💡 A nagy eredmények rendkívüli terekben születnek. • 🏆 A legizgalmasabb felfedezések közelebb vannak, mint gondolnád. • 🎁 Egyedi terek a fontos pillanatokhoz. • 🎯 A tökéletes választás csak egy kattintásra van. • 🌟 Terek, amelyek inspirálnak, összekötnek és lenyűgöznek.",
 
         // Hero
         "hero.badge": "Bérelj és ossz meg helyiségeket óránként",

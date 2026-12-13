@@ -37,7 +37,7 @@ export const ro: Record<string, string> = {
         "nav.listSpace": "Publică un Spațiu",
         "nav.dashboard": "Panou Control",
         "nav.adminHub": "Panou ADMIN",
-        "nav.tickerText": "✨ Următorul tău spațiu grozav e la un scroll distanță. • 🪄 Ai nevoie de un spațiu? Genie are câteva trucuri în mânecă. • 🔥 Nu doar căuta. Descoperă. • 👀 Continuă... te așteaptă ceva extraordinar. • 🚀 Pregătit pentru următoarea ta aventură? • 💡 Ideile mari au nevoie de spații grozave. • 🏆 Comori ascunse care așteaptă să fie descoperite. • 🎁 Descoperiri neașteptate. Experiențe de neuitat. • 🎯 Potrivirea ta perfectă ar putea fi la un click distanță. • 🌟 Spații despre care merită să vorbești.",
+        "nav.tickerText": "✨ Descoperă spațiul care îți transformă următoarea idee în realitate. • 🪄 Fiecare nevoie își găsește locul perfect cu Genie. • 🔥 Mai mult decât o căutare. O descoperire. • 👀 Inspiră-te. Explorează. Găsește locul potrivit. • 🚀 Începe următoarea ta experiență chiar aici. • 💡 Marile realizări încep în spații extraordinare. • 🏆 Cele mai interesante descoperiri sunt mai aproape decât crezi. • 🎁 Spații unice pentru momente care contează. • 🎯 Potrivirea perfectă este la doar un click distanță. • 🌟 Spații care inspiră, conectează și impresionează.",
 
         // Hero
         "hero.badge": "Închiriază și împarte spații cu ora",

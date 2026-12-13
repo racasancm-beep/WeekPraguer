@@ -37,7 +37,7 @@ export const en: Record<string, string> = {
         "nav.listSpace": "List a Space",
         "nav.dashboard": "Dashboard",
         "nav.adminHub": "ADMIN Hub",
-        "nav.tickerText": "✨ Your next great space is just a scroll away. • 🪄 Need a space? Genie has a few tricks up its sleeve. • 🔥 Don't just search. Discover. • 👀 Go on... something awesome is waiting. • 🚀 Ready for your next adventure? • 💡 Great ideas need great spaces. • 🏆 Hidden gems waiting to be discovered. • 🎁 Unexpected finds. Unforgettable experiences. • 🎯 Your perfect match might be one click away. • 🌟 Spaces worth talking about.",
+        "nav.tickerText": "✨ Discover the space that turns your next idea into reality. • 🪄 Every need finds its perfect place with Genie. • 🔥 More than a search. A discovery. • 👀 Get inspired. Explore. Find the right place. • 🚀 Start your next experience right here. • 💡 Great achievements begin in extraordinary spaces. • 🏆 The most exciting discoveries are closer than you think. • 🎁 Unique spaces for moments that matter. • 🎯 The perfect match is just one click away. • 🌟 Spaces that inspire, connect, and impress.",
 
         // Hero
         "hero.badge": "Rent and share spaces by the hour",

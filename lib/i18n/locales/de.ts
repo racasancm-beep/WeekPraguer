@@ -37,7 +37,7 @@ export const de: Record<string, string> = {
         "nav.listSpace": "Raum inserieren",
         "nav.dashboard": "Dashboard",
         "nav.adminHub": "ADMIN-Zentrum",
-        "nav.tickerText": "✨ Dein nächster großartiger Raum ist nur einen Scroll entfernt. • 🪄 Du brauchst einen Raum? Genie hat ein paar Tricks auf Lager. • 🔥 Nicht nur suchen. Entdecken. • 👀 Weiter geht's... etwas Großartiges wartet auf dich. • 🚀 Bereit für dein nächstes Abenteuer? • 💡 Große Ideen brauchen großartige Räume. • 🏆 Versteckte Schätze warten darauf, entdeckt zu werden. • 🎁 Unerwartete Entdeckungen. Unvergessliche Erlebnisse. • 🎯 Dein perfektes Match ist vielleicht nur einen Klick entfernt. • 🌟 Räume, über die man spricht.",
+        "nav.tickerText": "✨ Entdecke den Raum, der deine nächste Idee Wirklichkeit werden lässt. • 🪄 Jedes Bedürfnis findet mit Genie seinen perfekten Ort. • 🔥 Mehr als eine Suche. Eine Entdeckung. • 👀 Lass dich inspirieren. Entdecke. Finde den richtigen Ort. • 🚀 Starte dein nächstes Erlebnis genau hier. • 💡 Große Erfolge beginnen in außergewöhnlichen Räumen. • 🏆 Die spannendsten Entdeckungen sind näher, als du denkst. • 🎁 Einzigartige Räume für Momente, die zählen. • 🎯 Das perfekte Match ist nur einen Klick entfernt. • 🌟 Räume, die inspirieren, verbinden und beeindrucken.",
 
         // Hero
         "hero.badge": "Räume stundenweise mieten & teilen",
