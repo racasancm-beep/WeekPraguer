@@ -3,6 +3,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import AppleProvider from "next-auth/providers/apple";
+import FacebookProvider from "next-auth/providers/facebook";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { UserRole } from "@prisma/client";
@@ -239,6 +240,16 @@ if (process.env.APPLE_ID?.trim() && appleClientSecret) {
     );
 }
 
+if (process.env.FACEBOOK_CLIENT_ID?.trim() && process.env.FACEBOOK_CLIENT_SECRET?.trim()) {
+    providers.push(
+        FacebookProvider({
+            clientId: process.env.FACEBOOK_CLIENT_ID.trim(),
+            clientSecret: process.env.FACEBOOK_CLIENT_SECRET.trim(),
+            allowDangerousEmailAccountLinking: true,
+        })
+    );
+}
+
 export const authOptions: NextAuthOptions = {
     adapter: customAdapter as any,
     providers,
@@ -280,7 +291,11 @@ export const authOptions: NextAuthOptions = {
 
     callbacks: {
         async signIn({ user, account, profile }) {
-            if (account?.provider === "google" || account?.provider === "apple") {
+            if (
+                account?.provider === "google" ||
+                account?.provider === "apple" ||
+                account?.provider === "facebook"
+            ) {
                 const email = user?.email?.trim().toLowerCase();
                 if (!email) {
                     return false;

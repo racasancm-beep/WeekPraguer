@@ -1226,7 +1226,7 @@ export const ro: Record<string, string> = {
         "auth.oauthAccessDenied": "Autentificarea externă a fost refuzată sau nu este permisă pentru acest cont.",
         "auth.oauthGenericError": "Autentificarea nu a putut fi finalizată. Te rugăm să încerci din nou.",
         "auth.oauthGdprRequired": "Te rugăm să bifezi acordul Termeni și GDPR înainte de a continua.",
-        "auth.oauthFirstTimeRolePrompt": "Primul cont cu Google / Apple? Alege tipul profilului:",
+        "auth.oauthFirstTimeRolePrompt": "Primul cont cu Google / Apple / Facebook? Alege tipul profilului:",
         "newsletter.title": "NEWSLETTER",
         "newsletter.heading": "Primește oferte exclusive și noutăți",
         "newsletter.emailLabel": "Adresă de email *",

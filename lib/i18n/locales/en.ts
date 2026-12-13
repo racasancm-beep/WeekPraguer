@@ -1226,7 +1226,7 @@ export const en: Record<string, string> = {
         "auth.oauthAccessDenied": "Sign-in was denied or is not permitted for this account.",
         "auth.oauthGenericError": "Authentication could not be completed. Please try again.",
         "auth.oauthGdprRequired": "Please accept the Terms & Conditions and GDPR notice before continuing.",
-        "auth.oauthFirstTimeRolePrompt": "First time with Google / Apple? Choose profile type:",
+        "auth.oauthFirstTimeRolePrompt": "First time with Google / Apple / Facebook? Choose profile type:",
         "newsletter.title": "NEWSLETTER",
         "newsletter.heading": "Get exclusive offers and updates",
         "newsletter.emailLabel": "Email address *",

@@ -25,8 +25,8 @@ export function OAuthButtons({
     disabled = false,
 }: OAuthButtonsProps) {
     const { t } = useLanguage();
-    const [configured, setConfigured] = useState<{ google: boolean; apple: boolean } | null>(null);
-    const [loadingProvider, setLoadingProvider] = useState<"google" | "apple" | null>(null);
+    const [configured, setConfigured] = useState<{ google: boolean; apple: boolean; facebook: boolean } | null>(null);
+    const [loadingProvider, setLoadingProvider] = useState<"google" | "apple" | "facebook" | null>(null);
     const [selectedLoginRole, setSelectedLoginRole] = useState<"RENTER" | "OWNER">("RENTER");
 
     useEffect(() => {
@@ -34,14 +34,20 @@ export function OAuthButtons({
         fetch("/api/auth/oauth-providers", { cache: "no-store" })
             .then((res) => (res.ok ? res.json() : null))
             .then((data) => {
-                if (active && data && typeof data.google === "boolean" && typeof data.apple === "boolean") {
-                    setConfigured({ google: data.google, apple: data.apple });
+                if (
+                    active &&
+                    data &&
+                    typeof data.google === "boolean" &&
+                    typeof data.apple === "boolean" &&
+                    typeof data.facebook === "boolean"
+                ) {
+                    setConfigured({ google: data.google, apple: data.apple, facebook: data.facebook });
                 } else if (active) {
-                    setConfigured({ google: false, apple: false });
+                    setConfigured({ google: false, apple: false, facebook: false });
                 }
             })
             .catch(() => {
-                if (active) setConfigured({ google: false, apple: false });
+                if (active) setConfigured({ google: false, apple: false, facebook: false });
             });
 
         return () => {
@@ -59,7 +65,7 @@ export function OAuthButtons({
         return "/portal";
     };
 
-    const handleOAuthClick = async (provider: "google" | "apple") => {
+    const handleOAuthClick = async (provider: "google" | "apple" | "facebook") => {
         if (disabled || loadingProvider) return;
         if (beforeStart && !beforeStart()) {
             return;
@@ -78,7 +84,8 @@ export function OAuthButtons({
             }
 
             if (!isProviderEnabled) {
-                const providerLabel = provider === "google" ? "Google" : "Apple";
+                const providerLabel =
+                    provider === "google" ? "Google" : provider === "apple" ? "Apple" : "Facebook";
                 toast.info(
                     `${providerLabel}: ${
                         t("auth.oauthNotConfigured") ||
@@ -223,6 +230,29 @@ export function OAuthButtons({
                         </svg>
                     )}
                     <span>Apple</span>
+                </Button>
+            </div>
+
+            <div className="flex justify-center">
+                <Button
+                    type="button"
+                    variant="outline"
+                    data-oauth-btn="facebook"
+                    disabled={disabled || loadingProvider !== null}
+                    onClick={() => handleOAuthClick("facebook")}
+                    className="h-11 w-1/2 min-w-[160px] border-[#CBD5E1] bg-white hover:border-[#1877F2] hover:bg-slate-50 font-semibold rounded-xl transition-all"
+                >
+                    {loadingProvider === "facebook" ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                        <svg className="w-4 h-4 mr-2 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                fill="#1877F2"
+                                d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+                            />
+                        </svg>
+                    )}
+                    <span>Facebook</span>
                 </Button>
             </div>
         </div>

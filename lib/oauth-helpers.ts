@@ -68,12 +68,15 @@ export function generateAppleClientSecret(): string | null {
     }
 }
 
-export function getConfiguredOAuthProviders(): { google: boolean; apple: boolean } {
+export function getConfiguredOAuthProviders(): { google: boolean; apple: boolean; facebook: boolean } {
     const google = Boolean(
         process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()
     );
     const apple = Boolean(process.env.APPLE_ID?.trim() && generateAppleClientSecret());
-    return { google, apple };
+    const facebook = Boolean(
+        process.env.FACEBOOK_CLIENT_ID?.trim() && process.env.FACEBOOK_CLIENT_SECRET?.trim()
+    );
+    return { google, apple, facebook };
 }
 
 export interface OAuthIntentData {
