@@ -108,18 +108,18 @@ export const en: Record<string, string> = {
         "cities.subtitle": "Hourly spaces across the top 10 cities of Romania",
 
         // Host CTA
-        "host.badge": "For Hosts",
-        "host.title": "Have a free space? Earn money by the hour.",
-        "host.subtitle": "List your studio, kitchen, room or office for free in minutes. You set the prices, schedules and availability.",
-        "host.button": "List my space",
+        "host.badge": "For Owners",
+        "host.title": "Unused space or spare hours? Turn them into steady hourly income.",
+        "host.subtitle": "List your space or service for free in minutes and get booked by verified clients. You control prices, hours, cancellation policies, and earnings from your Owner dashboard.",
+        "host.button": "List for free now",
         "host.stat1.val": "100%",
-        "host.stat1.label": "Full booking & calendar control",
+        "host.stat1.label": "Full control over prices, hours & calendar",
         "host.stat2.val": "0 RON",
         "host.stat2.label": "Free to sign up & list",
-        "host.stat3.val": "640+",
-        "host.stat3.label": "Active spaces community",
+        "host.stat3.val": "AI + 24/7",
+        "host.stat3.label": "Revenue insights, chat & automated alerts",
         "host.stat4.val": "Secure",
-        "host.stat4.label": "Protected & verified payments",
+        "host.stat4.label": "Verified bookings & protected payouts",
 
         // Footer
         "footer.desc": "Hourly space rental marketplace. Find and book unique spaces across Romania.",

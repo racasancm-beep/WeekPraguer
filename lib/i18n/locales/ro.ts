@@ -108,18 +108,18 @@ export const ro: Record<string, string> = {
         "cities.subtitle": "Spații cu ora în cele mai importante 10 orașe din România",
 
         // Host CTA
-        "host.badge": "Pentru Gazde",
-        "host.title": "Ai un spațiu liber? Câștigă bani închiriindu-l cu ora.",
-        "host.subtitle": "Publică gratuit studioul, bucătăria, sala sau biroul tău în doar câteva minute. Tu decizi prețurile, orele și disponibilitatea.",
-        "host.button": "Publică spațiul meu",
+        "host.badge": "Pentru Proprietari",
+        "host.title": "Spațiul sau serviciul tău stă nefolosit? Transformă-l în venit cu ora.",
+        "host.subtitle": "Publică gratuit în câteva minute și primește rezervări de la clienți verificați. Tu controlezi prețurile, orele, politicile de anulare și veniturile — direct din panoul tău de Proprietar.",
+        "host.button": "Publică gratuit acum",
         "host.stat1.val": "100%",
-        "host.stat1.label": "Control total rezervări și calendar",
+        "host.stat1.label": "Control total prețuri, ore și calendar",
         "host.stat2.val": "0 RON",
         "host.stat2.label": "Înscriere și publicare gratuită",
-        "host.stat3.val": "640+",
-        "host.stat3.label": "Comunitate activă de spații",
+        "host.stat3.val": "AI + 24/7",
+        "host.stat3.label": "Analiză venituri, chat și alerte automate",
         "host.stat4.val": "Sigur",
-        "host.stat4.label": "Plăți securizate și verificate",
+        "host.stat4.label": "Rezervări verificate și plăți protejate",
 
         // Footer
         "footer.desc": "Platformă dedicată închirierii spațiilor cu ora. Găsește și rezervă spații unice în toată România.",

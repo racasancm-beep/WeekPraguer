@@ -108,18 +108,18 @@ export const hu: Record<string, string> = {
         "cities.subtitle": "Óradíjas helyiségek Románia 10 legnagyobb városában",
 
         // Host CTA
-        "host.badge": "Házigazdáknak",
-        "host.title": "Van egy szabad helyiséged? Keress pénzt óránként.",
-        "host.subtitle": "Hirdesd meg stúdiódat, konyhádat vagy tárgyalódat ingyen, percek alatt. Te döntöd el az árakat és az elérhetőséget.",
-        "host.button": "Helyszínem hirdetése",
+        "host.badge": "Tulajdonosoknak",
+        "host.title": "Kihasználatlan helyiség vagy szabad órák? Alakítsd őket óradíjas bevétellé.",
+        "host.subtitle": "Hirdesd meg helyszíned vagy szolgáltatásod ingyen, percek alatt, ellenőrzött ügyfeleknek. Te szabod meg az árakat, az időpontokat, a lemondási feltételeket és a bevételeket a Tulajdonosi pultból.",
+        "host.button": "Ingyenes hirdetés most",
         "host.stat1.val": "100%",
-        "host.stat1.label": "Teljes naptár- és foglaláskezelés",
+        "host.stat1.label": "Teljes kontroll az árak és a naptár felett",
         "host.stat2.val": "0 RON",
         "host.stat2.label": "Ingyenes regisztráció és közzététel",
-        "host.stat3.val": "640+",
-        "host.stat3.label": "Aktív helyszínek közössége",
+        "host.stat3.val": "AI + 24/7",
+        "host.stat3.label": "Bevételi elemzés, chat és automatikus értesítések",
         "host.stat4.val": "Biztonságos",
-        "host.stat4.label": "Biztonságos, ellenőrzött kifizetések",
+        "host.stat4.label": "Ellenőrzött foglalások és védett kifizetések",
 
         // Footer
         "footer.desc": "Óradíjas helyiségbérlési piactér. Találj és foglalj egyedi helyszíneket Románia-szerte.",

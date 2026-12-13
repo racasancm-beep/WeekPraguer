@@ -108,18 +108,18 @@ export const de: Record<string, string> = {
         "cities.subtitle": "Stundenweise buchbare Räume in den 10 größten Städten Rumäniens",
 
         // Host CTA
-        "host.badge": "Für Gastgeber",
-        "host.title": "Hast du freien Platz? Verdiene stundenweise Geld.",
-        "host.subtitle": "Inseriere dein Studio, deine Küche oder dein Büro kostenlos in wenigen Minuten. Du bestimmst Preise, Zeiten und Verfügbarkeit.",
-        "host.button": "Meinen Raum inserieren",
+        "host.badge": "Für Eigentümer",
+        "host.title": "Freier Raum oder freie Stunden? Verwandle sie in stundenweise Einnahmen.",
+        "host.subtitle": "Inseriere deinen Raum oder Service kostenlos in wenigen Minuten für geprüfte Kunden. Du steuerst Preise, Zeiten, Stornierungsregeln und Einnahmen direkt im Eigentümer-Dashboard.",
+        "host.button": "Jetzt kostenlos inserieren",
         "host.stat1.val": "100%",
-        "host.stat1.label": "Volle Kontrolle über Buchungen & Kalender",
+        "host.stat1.label": "Volle Kontrolle über Preise, Zeiten & Kalender",
         "host.stat2.val": "0 RON",
         "host.stat2.label": "Kostenlose Registrierung & Veröffentlichung",
-        "host.stat3.val": "640+",
-        "host.stat3.label": "Aktive Raum-Community",
+        "host.stat3.val": "AI + 24/7",
+        "host.stat3.label": "Umsatzanalysen, Chat & automatische Hinweise",
         "host.stat4.val": "Sicher",
-        "host.stat4.label": "Geschützte und verifizierte Auszahlungen",
+        "host.stat4.label": "Geprüfte Buchungen & geschützte Auszahlungen",
 
         // Footer
         "footer.desc": "Plattform für stundenweise Raummiete. Finde und buche einzigartige Räume in ganz Rumänien.",
