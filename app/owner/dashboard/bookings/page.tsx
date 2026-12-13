@@ -264,7 +264,7 @@ function BookingsPageContent() {
                             : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
                     }`}
                 >
-                    <span>{t("owner.tab.confirmed") || "Confirmate"}</span>
+                    <span>{t("owner.tab.confirmed") || "Confirmat"}</span>
                     <span
                         className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
                             activeTab === "CONFIRMED" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
@@ -587,7 +587,7 @@ function BookingsPageContent() {
                 <div className="space-y-3">
                     {confirmedTabCount === 0 ? (
                         <div className="bg-white p-8 rounded-2xl text-center border border-[#E2E8F0]">
-                            <p className="text-sm text-gray-500">{t("owner.tab.emptyConfirmed") || "Nu există rezervări confirmate momentan."}</p>
+                            <p className="text-sm text-gray-500">{t("owner.tab.emptyConfirmed") || "Nu există rezervări confirmat momentan."}</p>
                         </div>
                     ) : (
                         <>

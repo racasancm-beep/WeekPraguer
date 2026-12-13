@@ -31,8 +31,14 @@ import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakd
 import { formatReservationPeriod, getActivityTimestamp } from "@/lib/date-utils";
 import { useUnreadChat } from "@/lib/unread-chat-context";
 
-type TypeFilter = "ALL" | "SPACE" | "SERVICE";
 type WorkspaceTab = "ATTENTION" | "CONFIRMED" | "HISTORY";
+
+function isBookingPast(booking: any): boolean {
+    const endRaw = booking?.endTime || booking?.startTime;
+    if (!endRaw) return false;
+    const endMs = new Date(endRaw).getTime();
+    return Number.isFinite(endMs) && endMs < Date.now();
+}
 
 function hasBookingProofOfPayment(booking: any): boolean {
     return (
@@ -50,9 +56,12 @@ function getBookingMeta(booking: any) {
     const isPending = booking?.status === "PENDING";
     const isOwnerProposed = booking?.status === "OWNER_PROPOSED";
     const isRejected = booking?.status === "REJECTED" || booking?.status === "CANCELLED";
+    const isPast = isBookingPast(booking);
 
     const statusBucket: "PENDING" | "ACTION" | "CONFIRMED" | "REJECTED" =
-        isReserved || isServiceConfirmed
+        isPast || isRejected
+            ? "REJECTED"
+            : isReserved || isServiceConfirmed
             ? "CONFIRMED"
             : isConfirmedAwaitingPayment
             ? "ACTION"
@@ -69,6 +78,7 @@ function getBookingMeta(booking: any) {
         isPending,
         isOwnerProposed,
         isRejected,
+        isPast,
         statusBucket,
     };
 }
@@ -99,7 +109,6 @@ function RenterDashboardContent() {
     const [bookings, setBookings] = useState<any[]>([]);
     const [inspectedUser, setInspectedUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-    const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
     const [activeTab, setActiveTab] = useState<WorkspaceTab>("ATTENTION");
     const tabInitializedRef = useRef(false);
     const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
@@ -169,7 +178,7 @@ function RenterDashboardContent() {
                 }
 
                 list.forEach((b) => {
-                    if (b.status === "CONFIRMED" && !notifiedIdsRef.current.has(b.id)) {
+                    if (b.status === "CONFIRMED" && !isBookingPast(b) && !notifiedIdsRef.current.has(b.id)) {
                         notifiedIdsRef.current.add(b.id);
                         if (b.space?.isService) {
                             toast.success(
@@ -192,16 +201,6 @@ function RenterDashboardContent() {
 
     if (loading) return <div className="p-4 text-sm text-gray-500">{t("owner.bookings.loading")}</div>;
 
-    const spaceCount = bookings.filter((b) => !getBookingMeta(b).isService).length;
-    const serviceCount = bookings.filter((b) => getBookingMeta(b).isService).length;
-
-    const typeMatchedBookings = bookings.filter((b) => {
-        const isService = getBookingMeta(b).isService;
-        if (typeFilter === "SPACE") return !isService;
-        if (typeFilter === "SERVICE") return isService;
-        return true;
-    });
-
     const sortByRecentActivity = (list: any[], prioritizeAction: boolean = false) =>
         [...list].sort((a, b) => {
             if (prioritizeAction) {
@@ -213,17 +212,17 @@ function RenterDashboardContent() {
         });
 
     const attentionBookings = sortByRecentActivity(
-        typeMatchedBookings.filter((b) => {
+        bookings.filter((b) => {
             const bucket = getBookingMeta(b).statusBucket;
             return bucket === "ACTION" || bucket === "PENDING";
         }),
         true
     );
     const confirmedBookings = sortByRecentActivity(
-        typeMatchedBookings.filter((b) => getBookingMeta(b).statusBucket === "CONFIRMED")
+        bookings.filter((b) => getBookingMeta(b).statusBucket === "CONFIRMED")
     );
     const historyBookings = sortByRecentActivity(
-        typeMatchedBookings.filter((b) => getBookingMeta(b).statusBucket === "REJECTED")
+        bookings.filter((b) => getBookingMeta(b).statusBucket === "REJECTED")
     );
 
     const filteredBookings =
@@ -352,7 +351,7 @@ function RenterDashboardContent() {
                                     : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
                             }`}
                         >
-                            <span>{t("dashboard.tab.confirmed") || "Confirmate"}</span>
+                            <span>{t("dashboard.tab.confirmed") || "Confirmat"}</span>
                             <span
                                 className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
                                     activeTab === "CONFIRMED" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
@@ -382,69 +381,25 @@ function RenterDashboardContent() {
                         </button>
                     </div>
 
-                    {( (spaceCount > 0 && serviceCount > 0) || filteredBookings.length > 0 ) && (
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            {spaceCount > 0 && serviceCount > 0 ? (
-                                <div className="inline-flex items-center bg-gray-100 p-0.5 rounded-lg gap-0.5">
-                                    <button
-                                        type="button"
-                                        onClick={() => setTypeFilter("ALL")}
-                                        className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                                            typeFilter === "ALL"
-                                                ? "bg-white text-gray-900 shadow-xs"
-                                                : "text-gray-600 hover:text-gray-900"
-                                        }`}
-                                    >
-                                        {t("renter.filter.all")} ({bookings.length})
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setTypeFilter("SPACE")}
-                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                                            typeFilter === "SPACE"
-                                                ? "bg-white text-[var(--role-accent)] shadow-xs"
-                                                : "text-gray-600 hover:text-gray-900"
-                                        }`}
-                                    >
-                                        <Building2 className="w-3.5 h-3.5" />
-                                        <span>{t("renter.filter.spaces")} ({spaceCount})</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setTypeFilter("SERVICE")}
-                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                                            typeFilter === "SERVICE"
-                                                ? "bg-white text-[var(--role-accent)] shadow-xs"
-                                                : "text-gray-600 hover:text-gray-900"
-                                        }`}
-                                    >
-                                        <Sparkles className="w-3.5 h-3.5" />
-                                        <span>{t("renter.filter.services")} ({serviceCount})</span>
-                                    </button>
-                                </div>
-                            ) : (
-                                <div />
-                            )}
-
-                            {filteredBookings.length > 0 && (
-                                <button
-                                    type="button"
-                                    onClick={toggleExpandAll}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
-                                >
-                                    {allFilteredExpanded ? (
-                                        <>
-                                            <ChevronUp className="w-3.5 h-3.5" />
-                                            <span>{t("renter.collapseAll")}</span>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <ChevronDown className="w-3.5 h-3.5" />
-                                            <span>{t("renter.expandAll")}</span>
-                                        </>
-                                    )}
-                                </button>
-                            )}
+                    {filteredBookings.length > 0 && (
+                        <div className="flex items-center justify-end">
+                            <button
+                                type="button"
+                                onClick={toggleExpandAll}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                            >
+                                {allFilteredExpanded ? (
+                                    <>
+                                        <ChevronUp className="w-3.5 h-3.5" />
+                                        <span>{t("renter.collapseAll")}</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <ChevronDown className="w-3.5 h-3.5" />
+                                        <span>{t("renter.expandAll")}</span>
+                                    </>
+                                )}
+                            </button>
                         </div>
                     )}
                 </div>

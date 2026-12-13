@@ -231,7 +231,7 @@ export function ProfileQrCard({ role }: { role: "OWNER" | "CUSTOMER" | "SERVICE_
                                 {confirmedCount}{" "}
                                 {confirmedCount === 1
                                     ? t("referral.confirmedCountSingle") || "recomandare confirmată"
-                                    : t("referral.confirmedCount") || "recomandări confirmate"}
+                                    : t("referral.confirmedCount") || "recomandări confirmat"}
                             </span>
                             {pendingCount > 0 && (
                                 <span className="text-amber-700">
