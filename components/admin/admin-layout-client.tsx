@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutWithConsentReset } from "@/lib/client-auth";
 import {
     LayoutDashboard,
     Users,
@@ -87,7 +88,7 @@ export function AdminLayoutClient({
                 <Button
                     variant="outline"
                     className="w-full justify-start text-white hover:text-white hover:bg-white/15 border-white/20 bg-white/10 rounded-xl font-semibold text-xs"
-                    onClick={() => signOut({ callbackUrl: "/" })}
+                    onClick={() => signOutWithConsentReset("/")}
                 >
                     <LogOut className="mr-2 h-4 w-4 text-white" />
                     {t("nav.signOut")}

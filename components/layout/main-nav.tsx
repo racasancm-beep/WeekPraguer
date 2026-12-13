@@ -20,7 +20,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { LanguageSelector } from "@/components/ui/language-selector";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutWithConsentReset } from "@/lib/client-auth";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import {
     Sheet,
@@ -218,7 +219,7 @@ export function MainNav() {
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => signOut({ callbackUrl: "/" })}
+                                        onClick={() => signOutWithConsentReset("/")}
                                         className={`font-semibold text-xs rounded-xl px-2.5 sm:px-3 h-9 flex items-center gap-1.5 shrink-0 ${
                                             isTransparentHeroNav
                                                 ? "border-white/30 text-white hover:text-white hover:bg-white/20 bg-white/10"
@@ -628,7 +629,7 @@ export function MainNav() {
                                             variant="outline"
                                             onClick={() => {
                                                 setMobileMenuOpen(false);
-                                                signOut({ callbackUrl: "/" });
+                                                signOutWithConsentReset("/");
                                             }}
                                             className="w-full border-red-200 text-red-600 hover:text-red-700 hover:bg-red-50 font-bold h-10 rounded-xl text-xs"
                                         >

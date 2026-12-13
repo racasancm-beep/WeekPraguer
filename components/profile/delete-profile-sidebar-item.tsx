@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signOut } from "next-auth/react";
+import { signOutWithConsentReset } from "@/lib/client-auth";
 import { Trash2, AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,7 +57,7 @@ export function DeleteProfileSidebarItem({
             toast.success(
                 t("profile.deleteSuccess") || "Profilul și datele asociate au fost șterse definitiv."
             );
-            await signOut({ callbackUrl: "/" });
+            await signOutWithConsentReset("/");
         } catch {
             toast.error(t("profile.deleteError") || "Eroare de conexiune.");
         } finally {

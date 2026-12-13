@@ -14,9 +14,9 @@ const COOKIE_BUTTON_LABELS: Record<Language, string> = {
 export function FloatingCookieButton() {
     const { language } = useLanguage();
     const label = COOKIE_BUTTON_LABELS[language] || COOKIE_BUTTON_LABELS.en;
-    const { isModalOpen, openModal } = useCookieConsent();
+    const { isInitialized, hasConsented, isModalOpen, openModal } = useCookieConsent();
 
-    if (isModalOpen) {
+    if (!isInitialized || isModalOpen || hasConsented) {
         return null;
     }
 

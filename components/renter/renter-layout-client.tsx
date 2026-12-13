@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutWithConsentReset } from "@/lib/client-auth";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -77,7 +78,7 @@ export function RenterLayoutClient({
                 <Button
                     variant="outline"
                     className="w-full justify-start text-white hover:text-white hover:bg-white/20 border-white/25 bg-white/10 rounded-xl font-semibold text-xs"
-                    onClick={() => signOut({ callbackUrl: "/" })}
+                    onClick={() => signOutWithConsentReset("/")}
                 >
                     <LogOut className="mr-2 h-4 w-4 text-white" />
                     {t("nav.signOut")}

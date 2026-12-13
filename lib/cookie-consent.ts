@@ -201,3 +201,18 @@ export function writeClientConsentCookie(stored: StoredCookieConsent): void {
         window.dispatchEvent(new CustomEvent("mygenie:cookie-consent-updated", { detail: stored }));
     }
 }
+
+/**
+ * Clears stored cookie consent on explicit logout so the cookie prompt / icon
+ * is shown again the next time the user accesses the platform after signing out.
+ */
+export function resetCookieConsentOnLogout(): void {
+    if (typeof window === "undefined") return;
+    deleteClientCookie(CONSENT_COOKIE_NAME);
+    try {
+        window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+    } catch {
+        // Ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent("mygenie:cookie-consent-reset"));
+}
