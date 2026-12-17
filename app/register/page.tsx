@@ -30,7 +30,7 @@ type UserRole = "OWNER" | "RENTER" | "SERVICE_OWNER";
 function RegisterForm() {
     const router = useRouter();
     const { data: session, status } = useSession();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const searchParams = useSearchParams();
     const initialRole = searchParams.get("role")?.toUpperCase() as UserRole;
     const mode = searchParams.get("mode") || searchParams.get("context");
@@ -689,7 +689,16 @@ function RegisterForm() {
                                 : t("auth.resendCode")}
                         </button>
                     </div>
+                </div>
+            )}
 
+            {verificationStep === "code" && isClientTurnstileEnabled && (
+                <div className={turnstileToken ? "hidden" : "space-y-2"}>
+                    <p className="text-xs font-semibold text-[#0F4C5C]">
+                        {language === "ro"
+                            ? "* Verificare de securitate obligatorie pentru a continua"
+                            : "* Security verification required to continue"}
+                    </p>
                     <TurnstileWidget
                         action="register"
                         theme="light"
@@ -702,7 +711,11 @@ function RegisterForm() {
             <Button
                 type="submit"
                 className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition"
-                disabled={loading || sendingCode}
+                disabled={
+                    loading ||
+                    sendingCode ||
+                    (verificationStep === "code" && isClientTurnstileEnabled && !turnstileToken)
+                }
             >
                 {sendingCode ? (
                     <span className="inline-flex items-center gap-2">
@@ -747,7 +760,7 @@ function RegisterForm() {
 }
 
 export default function RegisterPage() {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
             <Card className="w-full max-w-2xl shadow-xl border border-[#E2E8F0] border-t-4 border-t-[var(--role-accent)]">
