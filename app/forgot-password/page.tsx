@@ -9,11 +9,14 @@ import { toast } from "sonner";
 import { Calendar, Mail, ArrowLeft, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { normalizeEmail, validateEmailSyntaxAndDomain } from "@/lib/auth-validation";
+import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
 
 export default function ForgotPasswordPage() {
     const { t } = useLanguage();
     const [email, setEmail] = useState("");
     const [loading, setLoading] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     const [sent, setSent] = useState(false);
     const [serviceUnavailable, setServiceUnavailable] = useState(false);
 
@@ -30,13 +33,18 @@ export default function ForgotPasswordPage() {
             return;
         }
 
+        if (isClientTurnstileEnabled && !turnstileToken) {
+            toast.error("Please complete the security check.");
+            return;
+        }
+
         setLoading(true);
         setServiceUnavailable(false);
         try {
             const res = await fetch("/api/auth/forgot-password", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: normalized }),
+                body: JSON.stringify({ email: normalized, turnstileToken }),
             });
 
             const data = await res.json().catch(() => ({}));
@@ -56,6 +64,8 @@ export default function ForgotPasswordPage() {
             toast.error("Network error. Please try again.");
         } finally {
             setLoading(false);
+            setTurnstileResetKey((k) => k + 1);
+            setTurnstileToken("");
         }
     };
 
@@ -116,9 +126,16 @@ export default function ForgotPasswordPage() {
                                 </div>
                             </div>
 
+                            <TurnstileWidget
+                                action="forgot_password"
+                                theme="light"
+                                resetKey={turnstileResetKey}
+                                onTokenChange={setTurnstileToken}
+                            />
+
                             <Button
                                 type="submit"
-                                disabled={loading}
+                                disabled={loading || (isClientTurnstileEnabled && !turnstileToken)}
                                 className="w-full h-11 rounded-xl bg-[#0F4C5C] hover:bg-[#09323D] text-white font-bold shadow-md transition-all"
                             >
                                 {loading ? (

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
 
 export function FooterNewsletter() {
     const { t, language } = useLanguage();
@@ -14,6 +15,8 @@ export function FooterNewsletter() {
     const [marketingConsent, setMarketingConsent] = useState(false);
     const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     const [submittedState, setSubmittedState] = useState<"idle" | "pending" | "already_active">("idle");
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -28,6 +31,10 @@ export function FooterNewsletter() {
             toast.error(t("newsletter.errorBothBoxes"));
             return;
         }
+        if (isClientTurnstileEnabled && !turnstileToken) {
+            toast.error("Please complete the security check.");
+            return;
+        }
 
         setSubmitting(true);
         try {
@@ -39,6 +46,7 @@ export function FooterNewsletter() {
                     marketingConsent: true,
                     privacyAcknowledged: true,
                     language,
+                    turnstileToken,
                 }),
             });
             const data = await res.json().catch(() => ({}));
@@ -61,6 +69,8 @@ export function FooterNewsletter() {
             toast.error("Connection error. Please try again.");
         } finally {
             setSubmitting(false);
+            setTurnstileResetKey((k) => k + 1);
+            setTurnstileToken("");
         }
     };
 
@@ -140,9 +150,16 @@ export function FooterNewsletter() {
                         </span>
                     </label>
 
+                    <TurnstileWidget
+                        action="newsletter"
+                        theme="dark"
+                        resetKey={turnstileResetKey}
+                        onTokenChange={setTurnstileToken}
+                    />
+
                     <Button
                         type="submit"
-                        disabled={submitting}
+                        disabled={submitting || (isClientTurnstileEnabled && !turnstileToken)}
                         className="w-full h-10 rounded-xl bg-[#0F4C5C] hover:bg-[#136074] text-white font-bold text-xs tracking-wide uppercase transition-colors"
                     >
                         {submitting ? (

@@ -15,6 +15,7 @@ import {
     hashToken,
     verifyEmailDomainHasMx,
 } from "@/lib/auth-server-utils";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 const registerSchema = z.object({
     name: z.string().trim().min(2, { error: "Name must be at least 2 characters" }).max(100),
@@ -34,6 +35,21 @@ const registerSchema = z.object({
 export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
+
+        const turnstileCheck = await verifyTurnstileToken({
+            token: body?.turnstileToken,
+            expectedAction: "register",
+            req,
+        });
+        if (!turnstileCheck.ok) {
+            return NextResponse.json(
+                {
+                    error: turnstileCheck.error || "Security verification failed",
+                    code: "TURNSTILE_FAILED",
+                },
+                { status: 403 }
+            );
+        }
 
         const rawEmail = typeof body?.email === "string" ? body.email : "";
         const syntaxCheck = validateEmailSyntaxAndDomain(rawEmail);

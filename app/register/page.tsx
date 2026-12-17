@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 import { Calendar, Lock, User, Briefcase, Eye, EyeOff, Link2, CheckCircle2, XCircle, Sparkles, Circle, AlertTriangle, Mail, Loader2 } from "lucide-react";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
+import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,6 +71,8 @@ function RegisterForm() {
     const [resendCooldown, setResendCooldown] = useState(0);
     const [emailServiceUnavailable, setEmailServiceUnavailable] = useState(false);
     const [gdprAccepted, setGdprAccepted] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
     useEffect(() => {
         if (resendCooldown <= 0) return;
@@ -258,6 +261,11 @@ function RegisterForm() {
             return;
         }
 
+        if (isClientTurnstileEnabled && !turnstileToken) {
+            toast.error("Please complete the security check.");
+            return;
+        }
+
         setLoading(true);
         try {
             const payload: any = {
@@ -265,6 +273,7 @@ function RegisterForm() {
                 email: normalizeEmail(formData.email),
                 role,
                 verificationCode: trimmedCode,
+                turnstileToken,
             };
             if (hasReferral && referralCode.trim()) {
                 payload.referralCode = extractReferralCode(referralCode);
@@ -316,6 +325,8 @@ function RegisterForm() {
             toast.error("Something went wrong");
         } finally {
             setLoading(false);
+            setTurnstileResetKey((k) => k + 1);
+            setTurnstileToken("");
         }
     };
 
@@ -678,6 +689,13 @@ function RegisterForm() {
                                 : t("auth.resendCode")}
                         </button>
                     </div>
+
+                    <TurnstileWidget
+                        action="register"
+                        theme="light"
+                        resetKey={turnstileResetKey}
+                        onTokenChange={setTurnstileToken}
+                    />
                 </div>
             )}
 

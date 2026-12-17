@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth-server-utils";
 import { isEmailServiceConfigured, sendEmail } from "@/lib/email-service";
 import { escapeHtml } from "@/lib/email-sanitize";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 const RESET_TTL_MS = 60 * 60 * 1000; // 1 hour
 const RESEND_COOLDOWN_MS = 60 * 1000;
@@ -20,6 +21,21 @@ const forgotSchema = z.object({
 export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
+
+        const turnstileCheck = await verifyTurnstileToken({
+            token: body?.turnstileToken,
+            expectedAction: "forgot_password",
+            req,
+        });
+        if (!turnstileCheck.ok) {
+            return NextResponse.json(
+                {
+                    error: turnstileCheck.error || "Security verification failed",
+                    code: "TURNSTILE_FAILED",
+                },
+                { status: 403 }
+            );
+        }
         const parsed = forgotSchema.safeParse(body);
         if (!parsed.success) {
             return NextResponse.json(
