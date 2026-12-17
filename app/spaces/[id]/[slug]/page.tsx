@@ -17,9 +17,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({
     params,
 }: {
-    params: Promise<{ city: string; slug: string }>;
+    params: Promise<{ id: string; slug: string }>;
 }): Promise<Metadata> {
-    const { city, slug } = await params;
+    const { id: city, slug } = await params;
     const resolved = await resolveSpaceByCityAndSlug(city, slug).catch(() => null);
     if (!resolved) {
         return { title: "MyGenie" };
@@ -31,9 +31,9 @@ export async function generateMetadata({
 export default async function SeoSpaceDetailsPage({
     params,
 }: {
-    params: Promise<{ city: string; slug: string }>;
+    params: Promise<{ id: string; slug: string }>;
 }) {
-    const { city, slug } = await params;
+    const { id: city, slug } = await params;
     const resolved = await resolveSpaceByCityAndSlug(city, slug).catch(() => null);
 
     if (!resolved) {
