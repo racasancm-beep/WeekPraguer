@@ -10,6 +10,7 @@ import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
 import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
+import { getSpacePath } from "@/lib/seo";
 
 interface SpaceCardProps {
     space: Space & {
@@ -37,7 +38,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
 
     return (
         <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 border border-[#E2E8F0] hover:border-[var(--role-accent)]/50 rounded-2xl group bg-white role-transition">
-            <Link href={`/spaces/${space.id}`} className="aspect-video w-full bg-gray-100 relative group overflow-hidden block">
+            <Link href={getSpacePath(space)} className="aspect-video w-full bg-gray-100 relative group overflow-hidden block">
                 {space.photos[0] ? (
                     <OptimizedListingImage
                         src={space.photos[0].url}
@@ -160,7 +161,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
                         )}
                     </div>
                 </div>
-                <Link href={`/spaces/${space.id}`} className="shrink-0">
+                <Link href={getSpacePath(space)} className="shrink-0">
                     <Button size="sm" className="bg-[#111827] hover:bg-[var(--role-accent)] text-white rounded-xl text-xs font-semibold h-8 px-3.5 role-transition">
                         {space.isService ? (t("card.viewService") || "Vezi Serviciul") : t("card.viewSpace")}
                     </Button>

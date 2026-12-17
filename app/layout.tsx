@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { PRIMARY_DOMAIN } from "@/lib/seo";
 import { Providers } from "@/components/providers";
 import { MainNav } from "@/components/layout/main-nav";
 import { FloatingHomeButton } from "@/components/ui/floating-home-button";
@@ -13,7 +14,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL(process.env.NEXTAUTH_URL || "https://www.mygenieurope.com"),
+    metadataBase: new URL(PRIMARY_DOMAIN),
+    alternates: {
+        canonical: "/",
+    },
     title: "MyGenie — Rent Unique Spaces by the Hour in Romania",
     description: "Hourly space rental marketplace across Romania. Find and book kitchens, coworking spaces, photography studios, event rooms, gyms and more in Bucharest, Cluj-Napoca, Timișoara and more.",
     keywords: ["hourly space rental", "spaces bucharest", "spaces bucuresti", "spaces cluj", "coworking romania", "photography studios", "kitchen rental", "event rooms", "MyGenie"],

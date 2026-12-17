@@ -89,6 +89,7 @@ model VerificationToken {
 
 model Space {
   id            String       @id @default(cuid())
+  slug          String?      @unique
   ownerId       String
   name          String
   description   String

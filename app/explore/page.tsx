@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { SpaceFilters } from "@/components/explore/space-filters";
+import { PRIMARY_DOMAIN } from "@/lib/seo";
 import { SpaceGrid } from "@/components/explore/space-grid";
 import { ExploreHeader } from "@/components/explore/explore-header";
 import MapComponent from "@/components/ui/map-component";
@@ -9,6 +11,40 @@ import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import React from "react";
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+    searchParams,
+}: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}): Promise<Metadata> {
+    const sp = await searchParams;
+    const city = typeof sp.city === "string" ? sp.city.trim() : "";
+    const category = typeof sp.category === "string" ? sp.category.trim() : "";
+    const type = typeof sp.type === "string" ? sp.type.trim() : "";
+
+    const isServices = type === "servicii" || type === "services" || type === "SERVICE";
+    const subject = isServices ? "Services" : "Spaces";
+    const titleParts = [
+        category ? `${category} ${subject}` : `Explore ${subject}`,
+        city ? `in ${city}` : "in Romania",
+    ];
+    const title = `${titleParts.join(" ")} | MyGenie`;
+    const description = `Browse verified hourly ${isServices ? "services" : "spaces"}${city ? ` in ${city}` : ""}${category ? ` (${category})` : ""} with transparent pricing on MyGenie Europe.`;
+
+    const canonicalParams = new URLSearchParams();
+    if (type) canonicalParams.set("type", type);
+    if (city) canonicalParams.set("city", city);
+    if (category) canonicalParams.set("category", category);
+    const qs = canonicalParams.toString();
+    const canonical = `${PRIMARY_DOMAIN}/explore${qs ? `?${qs}` : ""}`;
+
+    return {
+        title,
+        description,
+        alternates: { canonical },
+        openGraph: { title, description, url: canonical },
+    };
+}
 
 import { unstable_cache } from "next/cache";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";

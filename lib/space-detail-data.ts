@@ -2,6 +2,7 @@ import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
+import { extractSpaceIdFromSlugSegment } from "@/lib/seo";
 
 export interface SpaceReviewAuthor {
     id?: string;
@@ -161,6 +162,7 @@ export async function getSpaceMetadataInfo(id: string) {
     const { space, photos } = data;
     return {
         id: space.id,
+        slug: (space as any).slug ?? null,
         name: space.name,
         description: space.description,
         city: space.city,
@@ -170,6 +172,27 @@ export async function getSpaceMetadataInfo(id: string) {
         platformFeePercent: space.platformFeePercent,
         photos: photos.slice(0, 1).map((p) => ({ url: p.url })),
     };
+}
+
+export async function resolveSpaceByCityAndSlug(city: string, slugSegment: string): Promise<{
+    id: string;
+    slug: string | null;
+} | null> {
+    const fullSlug = `${city}/${slugSegment}`;
+    const byExactSlug = await prisma.space.findUnique({
+        where: { slug: fullSlug },
+        select: { id: true, slug: true },
+    });
+    if (byExactSlug) return byExactSlug;
+
+    const extractedId = extractSpaceIdFromSlugSegment(slugSegment);
+    if (!extractedId) return null;
+
+    const byId = await prisma.space.findUnique({
+        where: { id: extractedId },
+        select: { id: true, slug: true },
+    });
+    return byId;
 }
 
 export async function getSpaceDetailForPage(

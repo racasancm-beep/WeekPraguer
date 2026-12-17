@@ -9,6 +9,7 @@ import {
     NewsletterLang,
     normalizeNewsletterLang,
 } from "@/lib/newsletter-i18n";
+import { getSpacePath } from "@/lib/seo";
 
 export const NEWSLETTER_CONSENT_VERSION = "Privacy Policy v1.2";
 export const NEWSLETTER_SOURCE_FOOTER = "Website Footer";
@@ -229,7 +230,7 @@ export async function subscribeNewsletter(params: {
 }
 
 async function fetchPopularListingsForEmail(): Promise<
-    Array<{ id: string; name: string; city: string; hourlyRate: number; isService: boolean }>
+    Array<{ id: string; slug: string | null; name: string; city: string; hourlyRate: number; isService: boolean }>
 > {
     try {
         const spaces = await prisma.space.findMany({
@@ -238,6 +239,7 @@ async function fetchPopularListingsForEmail(): Promise<
             take: 3,
             select: {
                 id: true,
+                slug: true,
                 name: true,
                 city: true,
                 hourlyRate: true,
@@ -344,7 +346,7 @@ export async function confirmNewsletterSubscription(params: {
                 <p style="margin: 0 0 10px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #0F4C5C;">${escapeHtml(copy.welcomePopularTitle)}</p>
                 ${popularSpaces
                     .map((sp) => {
-                        const spaceUrl = sanitizeEmailUrl(`${baseUrl}/spaces/${encodeURIComponent(sp.id)}`);
+                        const spaceUrl = sanitizeEmailUrl(`${baseUrl}${getSpacePath(sp)}`);
                         return `
                             <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; background: #f8fafc;">
                                 <a href="${escapeHtml(spaceUrl)}" style="font-size: 14px; font-weight: 800; color: #0F4C5C; text-decoration: none;">${escapeHtml(sp.name)}</a>

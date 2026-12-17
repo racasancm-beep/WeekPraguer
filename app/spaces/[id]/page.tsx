@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { SpaceDetailClient } from "@/components/spaces/space-detail-client";
@@ -7,7 +8,8 @@ import {
     getSpaceDetailForPage,
     getSpaceMetadataInfo,
 } from "@/lib/space-detail-data";
-import { calculateSpaceCustomerPrice } from "@/lib/pricing";
+import { buildSpacePageMetadata } from "@/lib/space-page-helpers";
+import { getSpacePath } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -18,41 +20,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { id } = await params;
     const meta = await getSpaceMetadataInfo(id).catch(() => null);
-
-    if (!meta) {
-        return {
-            title: "MyGenie",
-        };
-    }
-
-    const displayPrice = calculateSpaceCustomerPrice(
-        Number(meta.hourlyRate),
-        Boolean(meta.isService),
-        meta.platformFeePercent
-    );
-    const title = `${meta.name} — ${meta.city} | MyGenie`;
-    const cleanDesc = (meta.description || "").replace(/\s+/g, " ").trim();
-    const snippet = cleanDesc.length > 150 ? `${cleanDesc.slice(0, 147)}...` : cleanDesc;
-    const description = snippet
-        ? `${meta.city}${meta.district ? ` (${meta.district})` : ""} • ${displayPrice} RON/h — ${snippet}`
-        : `${meta.name} in ${meta.city} • ${displayPrice} RON/h on MyGenie`;
-
-    const firstPhotoUrl = meta.photos[0]?.url;
-    const ogImage =
-        firstPhotoUrl &&
-        (firstPhotoUrl.startsWith("http://") || firstPhotoUrl.startsWith("https://"))
-            ? firstPhotoUrl
-            : "/hero-image.jpg";
-
-    return {
-        title,
-        description,
-        openGraph: {
-            title: `${meta.name} — ${meta.city}`,
-            description,
-            images: [{ url: ogImage }],
-        },
-    };
+    return buildSpacePageMetadata(meta);
 }
 
 export default async function SpaceDetailsPage({
@@ -61,6 +29,17 @@ export default async function SpaceDetailsPage({
     params: Promise<{ id: string }>;
 }) {
     const { id } = await params;
+    const meta = await getSpaceMetadataInfo(id).catch(() => null);
+
+    if (!meta) {
+        notFound();
+    }
+
+    // New spaces created from today onwards have an SEO slug -> permanent redirect from /spaces/<id> to /spaces/<city>/<slug>
+    if (meta.slug) {
+        permanentRedirect(getSpacePath({ id: meta.id, slug: meta.slug }));
+    }
+
     const session = await getServerSession(authOptions);
     const pageData = await getSpaceDetailForPage(id, session);
 

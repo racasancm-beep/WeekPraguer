@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Building2, Star, Sparkles, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
+import { getSpacePath } from "@/lib/seo";
 import type { TopCityItem } from "@/app/api/categories/top/route";
 
 interface AnytimeCitiesShowcaseProps {
@@ -552,7 +553,7 @@ export function AnytimeCitiesShowcase({
                             return (
                                 <Link
                                     key={space.id}
-                                    href={`/spaces/${space.id}`}
+                                    href={getSpacePath(space)}
                                     className="group block"
                                 >
                                     {/* Card Image */}

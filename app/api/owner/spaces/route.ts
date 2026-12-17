@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { z } from "zod";
 import { resolveOwnerId } from "@/lib/auth-helpers";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
+import { buildSpaceSlug } from "@/lib/seo";
 
 const DEFAULT_OFFICE_PHOTO = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
 
@@ -90,48 +91,56 @@ export async function POST(req: Request) {
         const activePrices = [priceFlex, priceMod, priceNonRef].filter((p): p is number => typeof p === "number" && p > 0);
         const effectiveHourlyRate = !isService && activePrices.length > 0 ? Math.min(...activePrices) : data.hourlyRate;
 
-        const space = await prisma.space.create({
-            data: {
-                ownerId,
-                name: data.name,
-                description: data.description,
-                address: data.address,
-                city: data.city || "București",
-                district: data.district || "",
-                category: data.category || "coworking",
-                latitude: data.latitude ?? 44.4268,
-                longitude: data.longitude ?? 26.1025,
-                size: Math.round(data.size),
-                capacity: Math.round(data.capacity),
-                officeCount: data.officeCount || 1,
-                accessCode: data.accessCode?.trim() || null,
-                reminder24hTemplate: data.reminder24hTemplate?.trim() || null,
-                reminder12hTemplate: data.reminder12hTemplate?.trim() || null,
-                hourlyRate: effectiveHourlyRate,
-                dailyRate,
-                weekendRate,
-                hasFlexiblePolicy: hasFlex,
-                priceFlexible: priceFlex,
-                hasModeratePolicy: hasMod,
-                priceModerate: priceMod,
-                hasNonRefundablePolicy: hasNonRef,
-                priceNonRefundable: priceNonRef,
-                hasWifi: Boolean(data.hasWifi),
-                hasProjector: Boolean(data.hasProjector),
-                hasKitchen: Boolean(data.hasKitchen),
-                hasParking: Boolean(data.hasParking),
-                hasAC: Boolean(data.hasAC),
-                selfCleaning: Boolean(data.selfCleaning),
-                active: data.active ?? true,
-                amenitiesList: data.amenitiesList ? JSON.stringify(data.amenitiesList) : null,
-                listingType: data.listingType || (data.isService ? "SERVICE" : "SPACE"),
-                isService: Boolean(data.isService || data.listingType === "SERVICE"),
-                serviceCategory: data.serviceCategory || null,
-                availableHours: data.availableHours || "09:00 - 18:00",
-                photos: {
-                    create: photoUrls.map(url => ({ url }))
-                }
-            },
+        const space = await prisma.$transaction(async (tx) => {
+            const created = await tx.space.create({
+                data: {
+                    ownerId,
+                    name: data.name,
+                    description: data.description,
+                    address: data.address,
+                    city: data.city || "București",
+                    district: data.district || "",
+                    category: data.category || "coworking",
+                    latitude: data.latitude ?? 44.4268,
+                    longitude: data.longitude ?? 26.1025,
+                    size: Math.round(data.size),
+                    capacity: Math.round(data.capacity),
+                    officeCount: data.officeCount || 1,
+                    accessCode: data.accessCode?.trim() || null,
+                    reminder24hTemplate: data.reminder24hTemplate?.trim() || null,
+                    reminder12hTemplate: data.reminder12hTemplate?.trim() || null,
+                    hourlyRate: effectiveHourlyRate,
+                    dailyRate,
+                    weekendRate,
+                    hasFlexiblePolicy: hasFlex,
+                    priceFlexible: priceFlex,
+                    hasModeratePolicy: hasMod,
+                    priceModerate: priceMod,
+                    hasNonRefundablePolicy: hasNonRef,
+                    priceNonRefundable: priceNonRef,
+                    hasWifi: Boolean(data.hasWifi),
+                    hasProjector: Boolean(data.hasProjector),
+                    hasKitchen: Boolean(data.hasKitchen),
+                    hasParking: Boolean(data.hasParking),
+                    hasAC: Boolean(data.hasAC),
+                    selfCleaning: Boolean(data.selfCleaning),
+                    active: data.active ?? true,
+                    amenitiesList: data.amenitiesList ? JSON.stringify(data.amenitiesList) : null,
+                    listingType: data.listingType || (data.isService ? "SERVICE" : "SPACE"),
+                    isService: Boolean(data.isService || data.listingType === "SERVICE"),
+                    serviceCategory: data.serviceCategory || null,
+                    availableHours: data.availableHours || "09:00 - 18:00",
+                    photos: {
+                        create: photoUrls.map(url => ({ url }))
+                    }
+                },
+            });
+
+            const slug = buildSpaceSlug(created.city, created.name, created.id);
+            return tx.space.update({
+                where: { id: created.id },
+                data: { slug },
+            });
         });
 
         return NextResponse.json({ message: "Space created", space }, { status: 201 });
