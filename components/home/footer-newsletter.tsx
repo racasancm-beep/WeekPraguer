@@ -18,6 +18,7 @@ export function FooterNewsletter() {
     const [turnstileToken, setTurnstileToken] = useState("");
     const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     const [submittedState, setSubmittedState] = useState<"idle" | "pending" | "already_active">("idle");
+    const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -112,7 +113,13 @@ export function FooterNewsletter() {
                                 type="email"
                                 required
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                onChange={(e) => {
+                                    const next = e.target.value;
+                                    setEmail(next);
+                                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.trim()) && turnstileToken) {
+                                        setTurnstileToken("");
+                                    }
+                                }}
                                 placeholder={t("newsletter.emailPlaceholder")}
                                 className="h-10 pl-9 bg-white/5 border-slate-700 text-white placeholder:text-gray-400 rounded-xl text-xs focus-visible:ring-[#93C5FD]"
                             />
@@ -150,17 +157,28 @@ export function FooterNewsletter() {
                         </span>
                     </label>
 
-                    <TurnstileWidget
-                        action="newsletter"
-                        theme="dark"
-                        resetKey={turnstileResetKey}
-                        onTokenChange={setTurnstileToken}
-                    />
+                    {hasEmail && isClientTurnstileEnabled && (
+                        <div className="space-y-1.5">
+                            {!turnstileToken && (
+                                <p className="text-[11px] font-medium text-[#93C5FD]">
+                                    {language === "ro"
+                                        ? "* Verificare de securitate obligatorie pentru abonare"
+                                        : "* Security verification required to subscribe"}
+                                </p>
+                            )}
+                            <TurnstileWidget
+                                action="newsletter"
+                                theme="dark"
+                                resetKey={turnstileResetKey}
+                                onTokenChange={setTurnstileToken}
+                            />
+                        </div>
+                    )}
 
                     <Button
                         type="submit"
-                        disabled={submitting || (isClientTurnstileEnabled && !turnstileToken)}
-                        className="w-full h-10 rounded-xl bg-[#0F4C5C] hover:bg-[#136074] text-white font-bold text-xs tracking-wide uppercase transition-colors"
+                        disabled={submitting || !hasEmail || (isClientTurnstileEnabled && !turnstileToken)}
+                        className="w-full h-10 rounded-xl bg-[#0F4C5C] hover:bg-[#136074] text-white font-bold text-xs tracking-wide uppercase transition-all disabled:opacity-35 disabled:bg-[#0F4C5C]/40 disabled:cursor-not-allowed"
                     >
                         {submitting ? (
                             <span className="inline-flex items-center gap-1.5">
