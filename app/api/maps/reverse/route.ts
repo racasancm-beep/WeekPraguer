@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 
-const GOOGLE_MAPS_API_KEY =
-    process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyBgYxlln25mL1D5b5IxDn95lVIvs2MPcqM";
+const GOOGLE_MAPS_API_KEY = (
+    process.env.GOOGLE_MAPS_SERVER_API_KEY ||
+    process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
+    ""
+).trim();
 
 interface ReversePayload {
     lat: number;
@@ -102,16 +105,17 @@ export async function GET(req: Request) {
     const lng = Number(lngRaw.toFixed(6));
 
     // Primary: Google Geocoding API
-    try {
-        const googleRes = await fetch(
-            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&language=ro&key=${encodeURIComponent(
-                GOOGLE_MAPS_API_KEY
-            )}`,
-            {
-                cache: "no-store",
-                signal: AbortSignal.timeout(3000),
-            }
-        );
+    if (GOOGLE_MAPS_API_KEY) {
+        try {
+            const googleRes = await fetch(
+                `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&language=ro&key=${encodeURIComponent(
+                    GOOGLE_MAPS_API_KEY
+                )}`,
+                {
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(3000),
+                }
+            );
 
         if (googleRes.ok) {
             const data: any = await googleRes.json().catch(() => null);
@@ -134,8 +138,9 @@ export async function GET(req: Request) {
                 return NextResponse.json(payload);
             }
         }
-    } catch {
-        // Fall through to Nominatim reverse geocode
+        } catch {
+            // Fall through to Nominatim reverse geocode
+        }
     }
 
     // Fallback: OpenStreetMap Nominatim reverse geocoding

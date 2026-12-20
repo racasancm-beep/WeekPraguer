@@ -209,13 +209,22 @@ function RegisterForm() {
             return false;
         }
 
+        if (isClientTurnstileEnabled && !turnstileToken) {
+            toast.error("Please complete the security check.");
+            return false;
+        }
+
         setSendingCode(true);
         setEmailServiceUnavailable(false);
         try {
             const res = await fetch("/api/auth/send-verification-code", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: normalized }),
+                body: JSON.stringify({
+                    email: normalized,
+                    turnstileToken,
+                    isResend: verificationStep === "code",
+                }),
             });
             const data = await res.json().catch(() => ({}));
 
@@ -244,6 +253,8 @@ function RegisterForm() {
             return false;
         } finally {
             setSendingCode(false);
+            setTurnstileResetKey((k) => k + 1);
+            setTurnstileToken("");
         }
     };
 
@@ -692,7 +703,7 @@ function RegisterForm() {
                 </div>
             )}
 
-            {verificationStep === "code" && isClientTurnstileEnabled && (
+            {isClientTurnstileEnabled && (
                 <div className={turnstileToken ? "hidden" : "space-y-2"}>
                     <p className="text-xs font-semibold text-[#0F4C5C]">
                         {language === "ro"
@@ -700,7 +711,8 @@ function RegisterForm() {
                             : "* Security verification required to continue"}
                     </p>
                     <TurnstileWidget
-                        action="register"
+                        key={verificationStep}
+                        action={verificationStep === "code" ? "register" : "register_otp"}
                         theme="light"
                         resetKey={turnstileResetKey}
                         onTokenChange={setTurnstileToken}
@@ -714,7 +726,7 @@ function RegisterForm() {
                 disabled={
                     loading ||
                     sendingCode ||
-                    (verificationStep === "code" && isClientTurnstileEnabled && !turnstileToken)
+                    (isClientTurnstileEnabled && !turnstileToken)
                 }
             >
                 {sendingCode ? (

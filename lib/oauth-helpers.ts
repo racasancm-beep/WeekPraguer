@@ -16,8 +16,18 @@ function base64UrlEncode(input: Buffer | string): string {
 }
 
 function getIntentHmacSecret(): string {
-    return process.env.NEXTAUTH_SECRET?.trim() || "dev-oauth-intent-secret";
+    const secret = process.env.NEXTAUTH_SECRET?.trim();
+    if (secret) {
+        return secret;
+    }
+    if (process.env.NODE_ENV === "production") {
+        throw new Error("NEXTAUTH_SECRET must be configured in production");
+    }
+    return "dev-oauth-intent-secret";
 }
+
+let cachedAppleSecret: { token: string; issuedAtSec: number } | null = null;
+const APPLE_REFRESH_AFTER_SEC = 150 * 24 * 60 * 60; // Refresh before 180-day Apple max lifetime
 
 /**
  * Returns Apple Sign In client secret:
@@ -40,8 +50,12 @@ export function generateAppleClientSecret(): string | null {
     }
 
     try {
-        const privateKey = rawPrivateKey.replace(/\\n/g, "\n");
         const now = Math.floor(Date.now() / 1000);
+        if (cachedAppleSecret && now - cachedAppleSecret.issuedAtSec < APPLE_REFRESH_AFTER_SEC) {
+            return cachedAppleSecret.token;
+        }
+
+        const privateKey = rawPrivateKey.replace(/\\n/g, "\n");
         const exp = now + 180 * 24 * 60 * 60; // 180 days (Apple max lifetime)
 
         const header = base64UrlEncode(JSON.stringify({ alg: "ES256", kid: keyId }));
@@ -61,7 +75,9 @@ export function generateAppleClientSecret(): string | null {
             dsaEncoding: "ieee-p1363",
         });
 
-        return `${signingInput}.${base64UrlEncode(signature)}`;
+        const token = `${signingInput}.${base64UrlEncode(signature)}`;
+        cachedAppleSecret = { token, issuedAtSec: now };
+        return token;
     } catch (err) {
         console.error("[APPLE OAUTH SECRET ERROR]: Failed to sign ES256 client secret:", err);
         return null;

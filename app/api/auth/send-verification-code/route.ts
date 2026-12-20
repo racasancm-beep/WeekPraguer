@@ -15,6 +15,7 @@ import {
 } from "@/lib/auth-server-utils";
 import { isEmailServiceConfigured, sendEmail } from "@/lib/email-service";
 import { escapeHtml } from "@/lib/email-sanitize";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 const OTP_TTL_MS = 15 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
@@ -26,6 +27,22 @@ const sendCodeSchema = z.object({
 export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
+
+        const turnstileCheck = await verifyTurnstileToken({
+            token: body?.turnstileToken,
+            expectedAction: body?.isResend === true ? "register" : "register_otp",
+            req,
+        });
+        if (!turnstileCheck.ok) {
+            return NextResponse.json(
+                {
+                    error: turnstileCheck.error || "Security verification failed",
+                    code: "TURNSTILE_FAILED",
+                },
+                { status: 403 }
+            );
+        }
+
         const rawEmail = typeof body?.email === "string" ? body.email : "";
         const syntaxCheck = validateEmailSyntaxAndDomain(rawEmail);
         if (!syntaxCheck.valid) {

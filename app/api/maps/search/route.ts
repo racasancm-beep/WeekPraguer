@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 
-const GOOGLE_MAPS_API_KEY =
-    process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyBgYxlln25mL1D5b5IxDn95lVIvs2MPcqM";
+const GOOGLE_MAPS_API_KEY = (
+    process.env.GOOGLE_MAPS_SERVER_API_KEY ||
+    process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
+    ""
+).trim();
 
 export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
@@ -11,38 +14,39 @@ export async function GET(req: Request) {
         return NextResponse.json({ places: [] });
     }
 
-    try {
-        // Call Google Places API (New) from the server using the WeekPragueR API key and its authorized referer
-        const googleRes = await fetch("https://places.googleapis.com/v1/places:searchText", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
-                "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location",
-                "Referer": "http://localhost:5173/",
-            },
-            body: JSON.stringify({
-                textQuery: q,
-                maxResultCount: 6,
-            }),
-        });
+    if (GOOGLE_MAPS_API_KEY) {
+        try {
+            // Call Google Places API (New) from the server
+            const googleRes = await fetch("https://places.googleapis.com/v1/places:searchText", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+                    "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location",
+                },
+                body: JSON.stringify({
+                    textQuery: q,
+                    maxResultCount: 6,
+                }),
+            });
 
-        if (googleRes.ok) {
-            const data = await googleRes.json();
-            const places = (data.places || [])
-                .filter((p: any) => p.location?.latitude && p.location?.longitude)
-                .map((p: any) => ({
-                    id: p.id || `${p.location.latitude},${p.location.longitude}`,
-                    name: p.displayName?.text || p.formattedAddress,
-                    address: p.formattedAddress || "",
-                    lat: p.location.latitude,
-                    lng: p.location.longitude,
-                }));
+            if (googleRes.ok) {
+                const data = await googleRes.json();
+                const places = (data.places || [])
+                    .filter((p: any) => p.location?.latitude && p.location?.longitude)
+                    .map((p: any) => ({
+                        id: p.id || `${p.location.latitude},${p.location.longitude}`,
+                        name: p.displayName?.text || p.formattedAddress,
+                        address: p.formattedAddress || "",
+                        lat: p.location.latitude,
+                        lng: p.location.longitude,
+                    }));
 
-            return NextResponse.json({ places, source: "google" });
+                return NextResponse.json({ places, source: "google" });
+            }
+        } catch (err) {
+            console.error("Google Places search error:", err);
         }
-    } catch (err) {
-        console.error("Google Places search error:", err);
     }
 
     // Fallback to OpenStreetMap Nominatim if needed
