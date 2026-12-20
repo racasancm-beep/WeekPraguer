@@ -836,12 +836,12 @@ export function SpaceDetailClient({
                         )}
 
                         {/* Description */}
-                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4">
+                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4 min-w-0 overflow-hidden">
                             <h3 className="text-xl font-bold text-[#111827] flex items-center gap-2">
                                 {space.isService ? <Sparkles className="w-5 h-5 text-[var(--role-accent)]" /> : <Clock className="w-5 h-5 text-[var(--role-accent)]" />}
                                 {space.isService ? (t("service.descriptionLabel") || "Descrierea Serviciului") : t("space.descriptionTitle")}
                             </h3>
-                            <div className="text-[#4B5563] leading-relaxed text-sm sm:text-base whitespace-pre-line font-normal">
+                            <div className="text-[#4B5563] leading-relaxed text-sm sm:text-base whitespace-pre-line font-normal break-words [overflow-wrap:anywhere] max-w-full">
                                 {space.description}
                             </div>
                         </div>
