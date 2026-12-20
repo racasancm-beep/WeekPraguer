@@ -18,6 +18,7 @@ model User {
   phone                String?
   verified             Boolean          @default(false)
   idDocument           String?
+  preferredLanguage    String           @default("ro")
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
   subscriptionTier     SubscriptionTier @default(FREE)

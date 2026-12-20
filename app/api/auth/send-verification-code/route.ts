@@ -14,7 +14,7 @@ import {
     verifyEmailDomainHasMx,
 } from "@/lib/auth-server-utils";
 import { isEmailServiceConfigured, sendEmail } from "@/lib/email-service";
-import { escapeHtml } from "@/lib/email-sanitize";
+import { buildAuthOtpEmail, resolveRequestEmailLang } from "@/lib/email-i18n";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
 const OTP_TTL_MS = 15 * 60 * 1000;
@@ -160,26 +160,14 @@ export async function POST(req: NextRequest) {
             },
         });
 
+        const emailLang = resolveRequestEmailLang(req, body?.language);
+        const otpEmail = buildAuthOtpEmail(emailLang, code);
         const sendResult = await sendEmail({
             to: normalizedEmail,
-            subject: "MyGenie — Email Verification Code",
+            subject: otpEmail.subject,
             category: "AUTH_OTP",
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; color: #0f172a;">
-                    <h2 style="margin: 0 0 12px; color: #0F4C5C;">Verify your MyGenie email</h2>
-                    <p style="margin: 0 0 16px; line-height: 1.5;">
-                        Enter the following 6-digit verification code to complete your registration on MyGenie.
-                        This code expires in 15 minutes.
-                    </p>
-                    <div style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #0F4C5C; margin-bottom: 16px;">
-                        ${escapeHtml(code)}
-                    </div>
-                    <p style="margin: 0; font-size: 13px; color: #64748b;">
-                        If you did not request this code, you can safely ignore this email.
-                    </p>
-                </div>
-            `,
-            text: `Your MyGenie verification code is: ${code} (valid for 15 minutes).`,
+            html: otpEmail.html,
+            text: otpEmail.text,
         });
 
         if (!sendResult.success) {

@@ -6,22 +6,39 @@ import {
     escapeHtmlWithBreaks,
     sanitizeEmailSubject,
 } from "@/lib/email-sanitize";
+import { normalizeEmailLang, type SupportedEmailLang } from "@/lib/email-i18n";
+
+const REMINDER_24H_COPY: Record<SupportedEmailLang, { heading: string; codeLabel: string; locationLabel: string; team: string; subject: (s: string) => string }> = {
+    ro: { heading: "Reamintire Închiriere Spațiu (24h)", codeLabel: "Cod de Acces Spațiu:", locationLabel: "Locație:", team: "Echipa MyGenie", subject: (s) => `Reamintire 24h: Rezervarea ta pentru ${s} începe mâine!` },
+    en: { heading: "Space Rental Reminder (24h)", codeLabel: "Space Access Code:", locationLabel: "Location:", team: "MyGenie Team", subject: (s) => `24h Reminder: Your booking for ${s} starts tomorrow!` },
+    hu: { heading: "Helyszínfoglalás emlékeztető (24ó)", codeLabel: "Belépési kód:", locationLabel: "Helyszín:", team: "MyGenie Csapat", subject: (s) => `24 órás emlékeztető: A(z) ${s} foglalásod holnap kezdődik!` },
+    de: { heading: "Raumbuchung-Erinnerung (24 Std.)", codeLabel: "Zugangscode:", locationLabel: "Standort:", team: "MyGenie-Team", subject: (s) => `24h-Erinnerung: Deine Buchung für ${s} beginnt morgen!` },
+};
+
+const REMINDER_12H_COPY: Record<SupportedEmailLang, { heading: string; checkoutLabel: string; locationLabel: string; team: string; subject: (s: string) => string }> = {
+    ro: { heading: "Reamintire Check-out (12h)", checkoutLabel: "Check-out:", locationLabel: "Locație:", team: "Echipa MyGenie", subject: (s) => `Reamintire 12h: Check-out în curând pentru ${s}` },
+    en: { heading: "Check-out Reminder (12h)", checkoutLabel: "Check-out:", locationLabel: "Location:", team: "MyGenie Team", subject: (s) => `12h Reminder: Upcoming check-out for ${s}` },
+    hu: { heading: "Kijelentkezés emlékeztető (12ó)", checkoutLabel: "Kijelentkezés:", locationLabel: "Helyszín:", team: "MyGenie Csapat", subject: (s) => `12 órás emlékeztető: Közelgő kijelentkezés (${s})` },
+    de: { heading: "Check-out-Erinnerung (12 Std.)", checkoutLabel: "Check-out:", locationLabel: "Standort:", team: "MyGenie-Team", subject: (s) => `12h-Erinnerung: Bevorstehender Check-out für ${s}` },
+};
 
 export function renderReminder24hHtml(params: {
     messageText: string;
     accessCode: string;
     address: string;
     city: string;
+    lang?: SupportedEmailLang;
 }): string {
+    const c = REMINDER_24H_COPY[params.lang || "ro"];
     return `
                         <div style="font-family: sans-serif; padding: 20px; color: #1e293b;">
-                            <h2 style="color: #008080;">Reamintire Închiriere Spațiu (24h)</h2>
+                            <h2 style="color: #008080;">${escapeHtml(c.heading)}</h2>
                             <p style="font-size: 15px; line-height: 1.6;">${escapeHtmlWithBreaks(params.messageText)}</p>
                             <div style="margin-top: 20px; padding: 15px; background: #f0fdfa; border-radius: 8px; border: 1px solid #ccfbf1;">
-                                <strong style="color: #0f766e;">Cod de Acces Spațiu:</strong> <span style="font-family: monospace; font-size: 16px; font-weight: bold;">${escapeHtml(params.accessCode)}</span><br/>
-                                <strong style="color: #0f766e;">Locație:</strong> ${escapeHtml(params.address)}, ${escapeHtml(params.city)}
+                                <strong style="color: #0f766e;">${escapeHtml(c.codeLabel)}</strong> <span style="font-family: monospace; font-size: 16px; font-weight: bold;">${escapeHtml(params.accessCode)}</span><br/>
+                                <strong style="color: #0f766e;">${escapeHtml(c.locationLabel)}</strong> ${escapeHtml(params.address)}, ${escapeHtml(params.city)}
                             </div>
-                            <p style="margin-top: 20px; font-size: 12px; color: #64748b;">Echipa MyGenie • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>
+                            <p style="margin-top: 20px; font-size: 12px; color: #64748b;">${escapeHtml(c.team)} • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>
                         </div>
                     `;
 }
@@ -32,16 +49,18 @@ export function renderReminder12hHtml(params: {
     endTimeStr: string;
     address: string;
     city: string;
+    lang?: SupportedEmailLang;
 }): string {
+    const c = REMINDER_12H_COPY[params.lang || "ro"];
     return `
                         <div style="font-family: sans-serif; padding: 20px; color: #1e293b;">
-                            <h2 style="color: #008080;">Reamintire Check-out (12h)</h2>
+                            <h2 style="color: #008080;">${escapeHtml(c.heading)}</h2>
                             <p style="font-size: 15px; line-height: 1.6;">${escapeHtmlWithBreaks(params.messageText)}</p>
                             <div style="margin-top: 20px; padding: 15px; background: #f0fdfa; border-radius: 8px; border: 1px solid #ccfbf1;">
-                                <strong style="color: #0f766e;">Check-out:</strong> ${escapeHtml(params.endDateStr)}, ${escapeHtml(params.endTimeStr)}<br/>
-                                <strong style="color: #0f766e;">Locație:</strong> ${escapeHtml(params.address)}, ${escapeHtml(params.city)}
+                                <strong style="color: #0f766e;">${escapeHtml(c.checkoutLabel)}</strong> ${escapeHtml(params.endDateStr)}, ${escapeHtml(params.endTimeStr)}<br/>
+                                <strong style="color: #0f766e;">${escapeHtml(c.locationLabel)}</strong> ${escapeHtml(params.address)}, ${escapeHtml(params.city)}
                             </div>
-                            <p style="margin-top: 20px; font-size: 12px; color: #64748b;">Echipa MyGenie • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>
+                            <p style="margin-top: 20px; font-size: 12px; color: #64748b;">${escapeHtml(c.team)} • <a href="https://www.mygenieurope.com">www.mygenieurope.com</a></p>
                         </div>
                     `;
 }
@@ -123,6 +142,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         id: true,
                         name: true,
                         email: true,
+                        preferredLanguage: true,
                     },
                 },
                 transaction: { select: { paymentStatus: true } },
@@ -212,14 +232,16 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                 });
 
                 // Send email to customer
+                const renterLang24 = normalizeEmailLang(booking.renter.preferredLanguage);
                 await sendEmail({
                     to: booking.renter.email,
-                    subject: sanitizeEmailSubject(`Reamintire 24h: Rezervarea ta pentru ${spaceName} începe mâine!`),
+                    subject: sanitizeEmailSubject(REMINDER_24H_COPY[renterLang24].subject(spaceName)),
                     html: renderReminder24hHtml({
                         messageText,
                         accessCode: effectiveCode,
                         address: booking.space.address,
                         city: booking.space.city,
+                        lang: renterLang24,
                     }),
                     text: messageText,
                 });
@@ -267,15 +289,17 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                 });
 
                 // Send email to customer
+                const renterLang12 = normalizeEmailLang(booking.renter.preferredLanguage);
                 await sendEmail({
                     to: booking.renter.email,
-                    subject: sanitizeEmailSubject(`Reamintire 12h: Check-out în curând pentru ${spaceName}`),
+                    subject: sanitizeEmailSubject(REMINDER_12H_COPY[renterLang12].subject(spaceName)),
                     html: renderReminder12hHtml({
                         messageText,
                         endDateStr,
                         endTimeStr,
                         address: booking.space.address,
                         city: booking.space.city,
+                        lang: renterLang12,
                     }),
                     text: messageText,
                 });

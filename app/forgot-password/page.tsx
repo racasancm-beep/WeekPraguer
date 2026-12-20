@@ -12,7 +12,7 @@ import { normalizeEmail, validateEmailSyntaxAndDomain } from "@/lib/auth-validat
 import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
 
 export default function ForgotPasswordPage() {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [email, setEmail] = useState("");
     const [loading, setLoading] = useState(false);
     const [turnstileToken, setTurnstileToken] = useState("");
@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
             const res = await fetch("/api/auth/forgot-password", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: normalized, turnstileToken }),
+                body: JSON.stringify({ email: normalized, turnstileToken, language }),
             });
 
             const data = await res.json().catch(() => ({}));

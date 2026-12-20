@@ -8,7 +8,7 @@ import {
     passwordResetIdentifier,
 } from "@/lib/auth-server-utils";
 import { isEmailServiceConfigured, sendEmail } from "@/lib/email-service";
-import { escapeHtml } from "@/lib/email-sanitize";
+import { buildPasswordResetEmail, normalizeEmailLang, resolveRequestEmailLang } from "@/lib/email-i18n";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
 const RESET_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
                     mode: "insensitive",
                 },
             },
-            select: { id: true, email: true, password: true },
+            select: { id: true, email: true, password: true, preferredLanguage: true },
         });
 
         // Always respond generically if account does not exist or has no password
@@ -119,28 +119,18 @@ export async function POST(req: NextRequest) {
         const baseUrl = (process.env.NEXTAUTH_URL || req.nextUrl.origin).replace(/\/$/, "");
         const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(normalizedEmail)}`;
 
+        const emailLang = body?.language
+            ? resolveRequestEmailLang(req, body.language)
+            : req.cookies.get("mygenie_lang")?.value
+              ? resolveRequestEmailLang(req)
+              : normalizeEmailLang(user.preferredLanguage);
+        const resetEmail = buildPasswordResetEmail(emailLang, resetUrl);
         const sendResult = await sendEmail({
             to: normalizedEmail,
-            subject: "MyGenie — Reset your password",
+            subject: resetEmail.subject,
             category: "PASSWORD_RESET",
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; color: #0f172a;">
-                    <h2 style="margin: 0 0 12px; color: #0F4C5C;">Reset your MyGenie password</h2>
-                    <p style="margin: 0 0 16px; line-height: 1.5;">
-                        We received a request to reset the password for your MyGenie account.
-                        Click the button below to choose a new password. This link expires in 1 hour.
-                    </p>
-                    <p style="margin: 20px 0;">
-                        <a href="${escapeHtml(resetUrl)}" style="display: inline-block; background: #0F4C5C; color: #ffffff; text-decoration: none; font-weight: bold; padding: 12px 24px; border-radius: 10px;">
-                            Reset Password
-                        </a>
-                    </p>
-                    <p style="margin: 0; font-size: 13px; color: #64748b;">
-                        If you did not request a password reset, you can safely ignore this email.
-                    </p>
-                </div>
-            `,
-            text: `Reset your MyGenie password using this link (valid for 1 hour): ${resetUrl}`,
+            html: resetEmail.html,
+            text: resetEmail.text,
         });
 
         if (!sendResult.success) {

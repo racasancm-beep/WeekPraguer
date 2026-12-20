@@ -1050,6 +1050,7 @@ export const en: Record<string, string> = {
         "howItWorks.step2Desc": "Customers select the date, hours, and guest count, and you get notified right away. Approve or reject the booking in one click, or propose a different convenient time slot directly from your dashboard.",
         "howItWorks.step3": "Get paid",
         "howItWorks.step3Desc": "The customer completes the payment, the secure chat opens automatically, and the platform transfers the funds according to the contract. Owners with a high Genie level also unlock the option for instant transfer.",
+        "howItWorks.calcBadge": "MyGenie Predictor",
         "howItWorks.calcHeadlinePre": "Is your space idle",
         "howItWorks.calcHeadlineMid": "h per week? You could earn",
         "howItWorks.calcPerMonth": "RON per month",

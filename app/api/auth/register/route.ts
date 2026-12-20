@@ -16,6 +16,7 @@ import {
     verifyEmailDomainHasMx,
 } from "@/lib/auth-server-utils";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { resolveRequestEmailLang } from "@/lib/email-i18n";
 
 const registerSchema = z.object({
     name: z.string().trim().min(2, { error: "Name must be at least 2 characters" }).max(100),
@@ -167,6 +168,7 @@ export async function POST(req: NextRequest) {
                 where: { identifier },
             });
 
+            const preferredLanguage = resolveRequestEmailLang(req, body?.language);
             const created = await tx.user.create({
                 data: {
                     name,
@@ -174,6 +176,7 @@ export async function POST(req: NextRequest) {
                     password: hashedPassword,
                     role,
                     phone: phone || null,
+                    preferredLanguage,
                     emailVerified: new Date(),
                 },
                 select: {

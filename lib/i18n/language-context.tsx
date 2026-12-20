@@ -398,8 +398,17 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (typeof document !== "undefined") {
             document.documentElement.lang = language;
+            document.cookie = `mygenie_lang=${language}; path=/; max-age=31536000; SameSite=Lax`;
         }
     }, [language]);
+
+    const syncLanguageToServer = (lang: Language) => {
+        fetch("/api/user/language", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ language: lang }),
+        }).catch(() => {});
+    };
 
     const setLanguage = (lang: Language) => {
         try {
@@ -409,6 +418,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         } catch {
             // Ignore localStorage errors
         }
+        syncLanguageToServer(lang);
 
         if (dicts[lang] || localeCache[lang]) {
             const cached = dicts[lang] || localeCache[lang]!;

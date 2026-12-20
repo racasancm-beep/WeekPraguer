@@ -224,6 +224,7 @@ function RegisterForm() {
                     email: normalized,
                     turnstileToken,
                     isResend: verificationStep === "code",
+                    language,
                 }),
             });
             const data = await res.json().catch(() => ({}));
@@ -285,6 +286,7 @@ function RegisterForm() {
                 role,
                 verificationCode: trimmedCode,
                 turnstileToken,
+                language,
             };
             if (hasReferral && referralCode.trim()) {
                 payload.referralCode = extractReferralCode(referralCode);

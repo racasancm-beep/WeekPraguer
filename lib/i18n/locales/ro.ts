@@ -1050,6 +1050,7 @@ export const ro: Record<string, string> = {
         "howItWorks.step2Desc": "Clienții selectează data, intervalul orar și numărul de persoane, iar tu primești notificarea instant. Confirmi sau respingi rezervarea cu un click, ori propui un alt interval convenabil direct din panou.",
         "howItWorks.step3": "Primești banii",
         "howItWorks.step3Desc": "Clientul finalizează plata, chat-ul securizat se deschide automat, iar platforma îți transferă banii conform contractului. Pentru nivelurile înalte Genie, proprietarii au și opțiunea de transfer instant.",
+        "howItWorks.calcBadge": "Predictor MyGenie",
         "howItWorks.calcHeadlinePre": "Spațiul tău stă liber",
         "howItWorks.calcHeadlineMid": "h pe săptămână? Poți câștiga",
         "howItWorks.calcPerMonth": "RON pe lună",

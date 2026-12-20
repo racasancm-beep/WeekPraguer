@@ -133,7 +133,7 @@ export default function HowItWorksPage() {
                         <div className="lg:col-span-7 space-y-3">
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#93C5FD] text-[11px] font-black uppercase tracking-wider">
                                 <Clock className="w-3.5 h-3.5" />
-                                MyGenie Estimator
+                                {t("howItWorks.calcBadge")}
                             </div>
                             <h3 className="text-2xl sm:text-3xl font-black leading-tight">
                                 {t("howItWorks.calcHeadlinePre")}{" "}

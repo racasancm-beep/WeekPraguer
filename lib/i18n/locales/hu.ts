@@ -1050,6 +1050,7 @@ export const hu: Record<string, string> = {
         "howItWorks.step2Desc": "Az ügyfelek kiválasztják a dátumot, idősávot és létszámot, te pedig azonnal értesítést kapsz. Egy kattintással jóváhagyhatod vagy elutasíthatod a foglalást, illetve javasolhatsz egy másik megfelelő idősávot közvetlenül a vezérlőpultról.",
         "howItWorks.step3": "Megkapod a pénzt",
         "howItWorks.step3Desc": "Az ügyfél teljesíti a fizetést, a biztonságos chat automatikusan megnyílik, a platform pedig a szerződés szerint átutalja az összeget. A magas Genie-szinttel rendelkező tulajdonosok számára az azonnali átutalás opciója is elérhető.",
+        "howItWorks.calcBadge": "MyGenie Előrejelző",
         "howItWorks.calcHeadlinePre": "Üresen áll a helyed heti",
         "howItWorks.calcHeadlineMid": "órát? Akár ennyit kereshetsz:",
         "howItWorks.calcPerMonth": "RON / hó",

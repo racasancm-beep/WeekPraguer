@@ -1050,6 +1050,7 @@ export const de: Record<string, string> = {
         "howItWorks.step2Desc": "Kunden wählen Datum, Uhrzeit und Personenzahl und Sie werden sofort benachrichtigt. Nehmen Sie die Anfrage mit einem Klick an, lehnen Sie sie ab oder schlagen Sie direkt im Dashboard einen anderen passenden Zeitraum vor.",
         "howItWorks.step3": "Geld erhalten",
         "howItWorks.step3Desc": "Der Kunde schließt die Zahlung ab, der sichere Chat öffnet sich automatisch und die Plattform überweist den Betrag gemäß Vertrag. Eigentümer mit einem hohen Genie-Level profitieren zusätzlich von der Option auf Sofortüberweisung.",
+        "howItWorks.calcBadge": "MyGenie Prognose",
         "howItWorks.calcHeadlinePre": "Steht Ihr Raum",
         "howItWorks.calcHeadlineMid": "Std./Woche leer? Verdienen Sie ca.",
         "howItWorks.calcPerMonth": "RON pro Monat",

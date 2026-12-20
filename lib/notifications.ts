@@ -8,6 +8,8 @@ import {
 } from "@/lib/auth-server-utils";
 import { sendEmail } from "@/lib/email-service";
 import { escapeHtml, sanitizeEmailUrl } from "@/lib/email-sanitize";
+import { normalizeEmailLang, type SupportedEmailLang } from "@/lib/email-i18n";
+import { buildNotificationCopy, getDefaultNotificationFooter } from "@/lib/notification-email-copy";
 
 export { escapeHtml };
 
@@ -16,6 +18,23 @@ export interface NotificationRecipient {
     email?: string | null;
     name?: string | null;
     role: string;
+    preferredLanguage?: string | null;
+}
+
+async function resolveRecipientLang(recipient?: NotificationRecipient | null): Promise<SupportedEmailLang> {
+    if (recipient?.preferredLanguage) {
+        return normalizeEmailLang(recipient.preferredLanguage);
+    }
+    if (!recipient?.id) return "ro";
+    try {
+        const u = await prisma.user.findUnique({
+            where: { id: recipient.id },
+            select: { preferredLanguage: true },
+        });
+        return normalizeEmailLang(u?.preferredLanguage);
+    } catch {
+        return "ro";
+    }
 }
 
 interface BookingSummary {
@@ -185,6 +204,7 @@ export function renderNotificationEmail({
     ctaLabel,
     ctaUrl,
     footerNote,
+    lang = "ro",
 }: {
     preheader: string;
     badge: string;
@@ -195,6 +215,7 @@ export function renderNotificationEmail({
     ctaLabel: string;
     ctaUrl: string;
     footerNote?: string;
+    lang?: SupportedEmailLang;
 }): { html: string; text: string } {
     const detailsHtml = details
         .filter((d) => d.value && d.value.trim().length > 0)
@@ -208,9 +229,7 @@ export function renderNotificationEmail({
         .join("");
 
     const safeCtaUrl = escapeHtml(sanitizeEmailUrl(ctaUrl, getPublicBaseUrl()));
-    const noteText =
-        footerNote ||
-        "Acest link securizat te duce direct în secțiunea relevantă a profilului tău MyGenie.";
+    const noteText = footerNote || getDefaultNotificationFooter(lang);
 
     const html = `
         <div style="background-color: #f8fafc; padding: 28px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a;">
@@ -303,29 +322,24 @@ export async function notifyReservationPending({
                 hasPayment: false,
             });
             const ownerUrl = await buildProfileActionUrl(owner, ownerPath);
+            const ownerLang = await resolveRecipientLang(owner);
+            const copy = buildNotificationCopy(ownerLang, "PENDING_OWNER", {
+                spaceName: space.name,
+                isService: space.isService,
+                renterName: renter?.name || renter?.email || undefined,
+                interval: intervalSummary,
+                total: `${Math.round(totalAmount)} RON`,
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Cerere nouă de rezervare pentru ${space.name} — necesită aprobarea ta.`,
-                badge: "Acțiune Necesară Gazdă",
+                ...copy,
                 badgeColor: "#D97706",
-                heading: `Cerere nouă pentru ${space.name}`,
-                intro: `${
-                    renter?.name || renter?.email || "Un client"
-                } a trimis o cerere de rezervare pentru acest ${itemType} și așteaptă răspunsul tău (Aprobă, Propune alt interval sau Respinge).`,
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Client", value: renter?.name || renter?.email || "Client MyGenie" },
-                    { label: "Interval solicitat", value: intervalSummary },
-                    { label: "Total estimat", value: `${Math.round(totalAmount)} RON` },
-                ],
-                ctaLabel: "Deschide cererea și răspunde direct",
                 ctaUrl: ownerUrl,
-                footerNote:
-                    "Apasă butonul de mai sus pentru a merge direct la cererea din panoul tău, fără a introduce email și parolă.",
+                lang: ownerLang,
             });
 
             await sendEmail({
                 to: owner.email,
-                subject: `Acțiune necesară: Cerere de rezervare pentru ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_PENDING",
                 html,
                 text,
@@ -346,26 +360,23 @@ export async function notifyReservationPending({
                 hasPayment: false,
             });
             const renterUrl = await buildProfileActionUrl(renter, renterPath);
+            const renterLang = await resolveRecipientLang(renter);
+            const copy = buildNotificationCopy(renterLang, "PENDING_RENTER", {
+                spaceName: space.name,
+                isService: space.isService,
+                interval: intervalSummary,
+                total: `${Math.round(totalAmount)} RON`,
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Cererea ta pentru ${space.name} este în așteptarea confirmării gazdei.`,
-                badge: "Rezervare în Așteptare",
+                ...copy,
                 badgeColor: "#0F4C5C",
-                heading: `Cererea ta pentru ${space.name} a fost trimisă`,
-                intro:
-                    "Solicitarea ta este în așteptarea confirmării gazdei. Vei primi un nou email imediat ce gazda aprobă rezervarea sau propune un alt interval.",
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Interval solicitat", value: intervalSummary },
-                    { label: "Total estimat", value: `${Math.round(totalAmount)} RON` },
-                    { label: "Status", value: "În așteptare (Pending)" },
-                ],
-                ctaLabel: "Vezi cererea în profilul tău",
                 ctaUrl: renterUrl,
+                lang: renterLang,
             });
 
             await sendEmail({
                 to: renter.email,
-                subject: `Rezervare în așteptare: ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_PENDING",
                 html,
                 text,
@@ -405,29 +416,23 @@ export async function notifyReservationApproved({
                 hasPayment,
             });
             const renterUrl = await buildProfileActionUrl(renter, renterPath);
+            const renterLang = await resolveRecipientLang(renter);
+            const copy = buildNotificationCopy(renterLang, "APPROVED_RENTER", {
+                spaceName: space.name,
+                isService: space.isService,
+                interval: intervalSummary,
+                total: booking.totalPrice ? `${Math.round(booking.totalPrice)} RON` : "",
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Cererea ta pentru ${space.name} a fost aprobată!`,
-                badge: "Rezervare Aprobată",
+                ...copy,
                 badgeColor: "#0F766E",
-                heading: `Rezervarea ta pentru ${space.name} a fost aprobată!`,
-                intro: space.isService
-                    ? "Gazda a aprobat cererea pentru serviciu. Poți deschide acum rezervarea și chat-ul direct cu prestatorul."
-                    : "Gazda a confirmat disponibilitatea. Accesează profilul tău pentru a finaliza plata și a debloca accesul + chat-ul securizat.",
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Interval aprobat", value: intervalSummary },
-                    {
-                        label: "Total",
-                        value: booking.totalPrice ? `${Math.round(booking.totalPrice)} RON` : "",
-                    },
-                ],
-                ctaLabel: space.isService ? "Vezi rezervarea confirmată" : "Finalizează plata în profil",
                 ctaUrl: renterUrl,
+                lang: renterLang,
             });
 
             await sendEmail({
                 to: renter.email,
-                subject: `Cerere aprobată: ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_APPROVED",
                 html,
                 text,
@@ -448,26 +453,23 @@ export async function notifyReservationApproved({
                 hasPayment,
             });
             const ownerUrl = await buildProfileActionUrl(owner, ownerPath);
+            const ownerLang = await resolveRecipientLang(owner);
+            const copy = buildNotificationCopy(ownerLang, "APPROVED_OWNER", {
+                spaceName: space.name,
+                isService: space.isService,
+                renterName: renter?.name || renter?.email || undefined,
+                interval: intervalSummary,
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Ai aprobat rezervarea pentru ${space.name}.`,
-                badge: "Confirmare Gazdă",
+                ...copy,
                 badgeColor: "#0F766E",
-                heading: `Ai aprobat cererea pentru ${space.name}`,
-                intro: space.isService
-                    ? "Rezervarea serviciului este acum confirmată și activă."
-                    : "Clientul a fost notificat să finalizeze plata pentru a confirma definitiv rezervarea.",
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Client", value: renter?.name || renter?.email || "Client MyGenie" },
-                    { label: "Interval", value: intervalSummary },
-                ],
-                ctaLabel: "Deschide rezervarea în profil",
                 ctaUrl: ownerUrl,
+                lang: ownerLang,
             });
 
             await sendEmail({
                 to: owner.email,
-                subject: `Rezervare aprobată: ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_APPROVED",
                 html,
                 text,
@@ -515,25 +517,23 @@ export async function notifyAlternativeIntervalProposed({
                 hasPayment: false,
             });
             const renterUrl = await buildProfileActionUrl(renter, renterPath);
+            const renterLang = await resolveRecipientLang(renter);
+            const copy = buildNotificationCopy(renterLang, "PROPOSED_RENTER", {
+                spaceName: space.name,
+                isService: space.isService,
+                originalInterval,
+                proposedInterval,
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Gazda a propus un alt interval pentru ${space.name}.`,
-                badge: "Interval Alternativ Propus",
+                ...copy,
                 badgeColor: "#4F46E5",
-                heading: `Propunere nouă de interval pentru ${space.name}`,
-                intro:
-                    "Gazda a propus un nou interval orar pentru rezervarea ta. Intră direct în profil pentru a accepta sau respinge propunerea.",
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Interval inițial", value: originalInterval },
-                    { label: "Nou interval propus", value: proposedInterval },
-                ],
-                ctaLabel: "Vezi propunerea și răspunde",
                 ctaUrl: renterUrl,
+                lang: renterLang,
             });
 
             await sendEmail({
                 to: renter.email,
-                subject: `Propunere nouă de interval pentru ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_PROPOSED",
                 html,
                 text,
@@ -554,25 +554,23 @@ export async function notifyAlternativeIntervalProposed({
                 hasPayment: false,
             });
             const ownerUrl = await buildProfileActionUrl(owner, ownerPath);
+            const ownerLang = await resolveRecipientLang(owner);
+            const copy = buildNotificationCopy(ownerLang, "PROPOSED_OWNER", {
+                spaceName: space.name,
+                isService: space.isService,
+                renterName: renter?.name || renter?.email || undefined,
+                proposedInterval,
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Ai propus un nou interval pentru ${space.name}.`,
-                badge: "Propunere Trimisă",
+                ...copy,
                 badgeColor: "#4F46E5",
-                heading: `Propunere de interval trimisă pentru ${space.name}`,
-                intro:
-                    "Clientul a primit notificarea cu noul interval propus și poate accepta sau refuza direct din profilul său.",
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Client", value: renter?.name || renter?.email || "Client MyGenie" },
-                    { label: "Interval propus", value: proposedInterval },
-                ],
-                ctaLabel: "Vezi cererea în profil",
                 ctaUrl: ownerUrl,
+                lang: ownerLang,
             });
 
             await sendEmail({
                 to: owner.email,
-                subject: `Propunere interval trimisă: ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_PROPOSED",
                 html,
                 text,
@@ -609,24 +607,22 @@ export async function notifyReservationRejected({
             booking.isHourly !== false
         );
 
+        const renterLang = await resolveRecipientLang(renter);
+        const copy = buildNotificationCopy(renterLang, "REJECTED_RENTER", {
+            spaceName: space.name,
+            isService: space.isService,
+            interval: intervalSummary,
+        });
         const { html, text } = renderNotificationEmail({
-            preheader: `Actualizare cerere pentru ${space.name}.`,
-            badge: "Cerere Neconfirmată",
+            ...copy,
             badgeColor: "#DC2626",
-            heading: `Cererea pentru ${space.name} nu a putut fi confirmată`,
-            intro:
-                "Gazda nu a putut confirma rezervarea pentru intervalul solicitat. Poți vedea detaliile în profilul tău sau poți alege un alt interval.",
-            details: [
-                { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                { label: "Interval solicitat", value: intervalSummary },
-            ],
-            ctaLabel: "Vezi istoricul rezervărilor",
             ctaUrl: renterUrl,
+            lang: renterLang,
         });
 
         await sendEmail({
             to: renter.email,
-            subject: `Actualizare rezervare: ${space.name}`,
+            subject: copy.subject,
             category: "BOOKING_REJECTED",
             html,
             text,
@@ -667,26 +663,23 @@ export async function notifyProposalResponded({
                     hasPayment: Boolean(booking.paymentId),
                 });
                 const ownerUrl = await buildProfileActionUrl(owner, ownerPath);
+                const ownerLang = await resolveRecipientLang(owner);
+                const copy = buildNotificationCopy(ownerLang, "PROPOSAL_ACCEPTED_OWNER", {
+                    spaceName: space.name,
+                    isService: space.isService,
+                    renterName: renter?.name || renter?.email || undefined,
+                    interval: intervalSummary,
+                });
                 const { html, text } = renderNotificationEmail({
-                    preheader: `Clientul a acceptat intervalul propus pentru ${space.name}.`,
-                    badge: "Propunere Acceptată",
+                    ...copy,
                     badgeColor: "#0F766E",
-                    heading: `Clientul a acceptat noul interval pentru ${space.name}`,
-                    intro: space.isService
-                        ? "Clientul a acceptat intervalul propus de tine, iar rezervarea este confirmată."
-                        : "Clientul a acceptat intervalul propus de tine și poate finaliza acum plata rezervării.",
-                    details: [
-                        { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                        { label: "Client", value: renter?.name || renter?.email || "Client MyGenie" },
-                        { label: "Interval confirmat", value: intervalSummary },
-                    ],
-                    ctaLabel: "Deschide rezervarea în profil",
                     ctaUrl: ownerUrl,
+                    lang: ownerLang,
                 });
 
                 await sendEmail({
                     to: owner.email,
-                    subject: `Propunere acceptată: ${space.name}`,
+                    subject: copy.subject,
                     category: "BOOKING_PROPOSED",
                     html,
                     text,
@@ -707,25 +700,22 @@ export async function notifyProposalResponded({
                     hasPayment: Boolean(booking.paymentId),
                 });
                 const renterUrl = await buildProfileActionUrl(renter, renterPath);
+                const renterLang = await resolveRecipientLang(renter);
+                const copy = buildNotificationCopy(renterLang, "PROPOSAL_ACCEPTED_RENTER", {
+                    spaceName: space.name,
+                    isService: space.isService,
+                    interval: intervalSummary,
+                });
                 const { html, text } = renderNotificationEmail({
-                    preheader: `Interval confirmat pentru ${space.name}.`,
-                    badge: "Rezervare Confirmată",
+                    ...copy,
                     badgeColor: "#0F766E",
-                    heading: `Interval acceptat pentru ${space.name}`,
-                    intro: space.isService
-                        ? "Noul interval a fost confirmat cu succes."
-                        : "Noul interval este confirmat! Poți finaliza plata direct din profilul tău.",
-                    details: [
-                        { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                        { label: "Interval", value: intervalSummary },
-                    ],
-                    ctaLabel: "Mergi la rezervare",
                     ctaUrl: renterUrl,
+                    lang: renterLang,
                 });
 
                 await sendEmail({
                     to: renter.email,
-                    subject: `Interval confirmat: ${space.name}`,
+                    subject: copy.subject,
                     category: "BOOKING_PROPOSED",
                     html,
                     text,
@@ -748,23 +738,22 @@ export async function notifyProposalResponded({
                 hasPayment: false,
             });
             const ownerUrl = await buildProfileActionUrl(owner, ownerPath);
+            const ownerLang = await resolveRecipientLang(owner);
+            const copy = buildNotificationCopy(ownerLang, "PROPOSAL_REJECTED_OWNER", {
+                spaceName: space.name,
+                isService: space.isService,
+                renterName: renter?.name || renter?.email || undefined,
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Clientul a refuzat intervalul propus pentru ${space.name}.`,
-                badge: "Propunere Refuzată",
+                ...copy,
                 badgeColor: "#DC2626",
-                heading: `Intervalul propus pentru ${space.name} a fost refuzat`,
-                intro: "Clientul a refuzat propunerea de interval alternativ pentru această cerere.",
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Client", value: renter?.name || renter?.email || "Client MyGenie" },
-                ],
-                ctaLabel: "Vezi detalii în profil",
                 ctaUrl: ownerUrl,
+                lang: ownerLang,
             });
 
             await sendEmail({
                 to: owner.email,
-                subject: `Propunere refuzată: ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_PROPOSED",
                 html,
                 text,
@@ -803,28 +792,24 @@ export async function notifyPaymentConfirmed({
                 hasPayment: true,
             });
             const ownerUrl = await buildProfileActionUrl(owner, ownerPath);
+            const ownerLang = await resolveRecipientLang(owner);
+            const copy = buildNotificationCopy(ownerLang, "PAYMENT_OWNER", {
+                spaceName: space.name,
+                isService: space.isService,
+                renterName: renter?.name || renter?.email || undefined,
+                interval: intervalSummary,
+                total: booking.totalPrice ? `${Math.round(booking.totalPrice)} RON` : "",
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Plată confirmată pentru ${space.name}. Rezervarea este finalizată.`,
-                badge: "Rezervare Plătită",
+                ...copy,
                 badgeColor: "#059669",
-                heading: `Plată confirmată pentru ${space.name}`,
-                intro: "Clientul a finalizat plata, iar rezervarea este acum confirmată complet.",
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Client", value: renter?.name || renter?.email || "Client MyGenie" },
-                    { label: "Interval", value: intervalSummary },
-                    {
-                        label: "Total",
-                        value: booking.totalPrice ? `${Math.round(booking.totalPrice)} RON` : "",
-                    },
-                ],
-                ctaLabel: "Vezi rezervarea confirmată",
                 ctaUrl: ownerUrl,
+                lang: ownerLang,
             });
 
             await sendEmail({
                 to: owner.email,
-                subject: `Rezervare confirmată cu plată: ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_PAYMENT",
                 html,
                 text,
@@ -845,27 +830,26 @@ export async function notifyPaymentConfirmed({
                 hasPayment: true,
             });
             const renterUrl = await buildProfileActionUrl(renter, renterPath);
+            const renterLang = await resolveRecipientLang(renter);
+            const copy = buildNotificationCopy(renterLang, "PAYMENT_RENTER", {
+                spaceName: space.name,
+                isService: space.isService,
+                interval: intervalSummary,
+                accessCode:
+                    booking.accessCode && booking.accessCode !== "OWNER_BLOCK"
+                        ? booking.accessCode
+                        : undefined,
+            });
             const { html, text } = renderNotificationEmail({
-                preheader: `Plata pentru ${space.name} a fost confirmată!`,
-                badge: "Plată Confirmată",
+                ...copy,
                 badgeColor: "#059669",
-                heading: `Rezervarea ta pentru ${space.name} este completă!`,
-                intro:
-                    "Plata a fost confirmată. Chat-ul cu gazda este activ, iar detaliile de acces sunt disponibile în profilul tău.",
-                details: [
-                    { label: space.isService ? "Serviciu" : "Spațiu", value: space.name },
-                    { label: "Interval", value: intervalSummary },
-                    ...(booking.accessCode && booking.accessCode !== "OWNER_BLOCK"
-                        ? [{ label: "Cod acces rezervare", value: booking.accessCode }]
-                        : []),
-                ],
-                ctaLabel: "Deschide rezervarea în profil",
                 ctaUrl: renterUrl,
+                lang: renterLang,
             });
 
             await sendEmail({
                 to: renter.email,
-                subject: `Plată confirmată: ${space.name}`,
+                subject: copy.subject,
                 category: "BOOKING_PAYMENT",
                 html,
                 text,
@@ -900,25 +884,23 @@ export async function notifyChatMessageReceived({
 
         const chatPath = resolveChatProfilePath(conversationId, bookingId);
         const chatUrl = await buildProfileActionUrl(recipient, chatPath);
+        const recipientLang = await resolveRecipientLang(recipient);
+        const copy = buildNotificationCopy(recipientLang, "CHAT_MESSAGE", {
+            spaceName,
+            senderName,
+            preview: truncated,
+        });
 
         const { html, text } = renderNotificationEmail({
-            preheader: `Mesaj nou de la ${senderName} despre ${spaceName}.`,
-            badge: "Mesaj Nou în Chat",
+            ...copy,
             badgeColor: "#0F4C5C",
-            heading: `Ai primit un mesaj nou pentru ${spaceName}`,
-            intro: `${senderName} ți-a trimis un mesaj în conversația de pe MyGenie:`,
-            details: [
-                { label: "Expeditor", value: senderName },
-                { label: "Rezervare", value: spaceName },
-                { label: "Mesaj", value: truncated },
-            ],
-            ctaLabel: "Deschide conversația și răspunde",
             ctaUrl: chatUrl,
+            lang: recipientLang,
         });
 
         await sendEmail({
             to: recipient.email,
-            subject: `Mesaj nou de la ${senderName} (${spaceName})`,
+            subject: copy.subject,
             category: "CHAT_MESSAGE",
             html,
             text,
