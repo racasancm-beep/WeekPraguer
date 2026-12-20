@@ -11,8 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Loader2, MapPin, Plus, X, KeyRound, ShieldCheck, MessageSquare, Sparkles, Clock, CheckCircle2 } from "lucide-react";
+import { Loader2, MapPin, Plus, X, KeyRound, ShieldCheck, MessageSquare, Sparkles, Clock, CheckCircle2, Search } from "lucide-react";
 import MapComponent from "@/components/ui/map-component";
+import { getSpacePath } from "@/lib/seo";
 import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 import { AMENITIES_OPTIONS } from "@/lib/constants/amenities";
 import { compressImageFile } from "@/lib/image-compress";
@@ -23,164 +24,107 @@ import {
 } from "@/lib/amenities-utils";
 import { useLanguage } from "@/lib/i18n/language-context";
 
-const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
-    "bucurești": { lat: 44.4268, lng: 26.1025 },
-    "bucuresti": { lat: 44.4268, lng: 26.1025 },
-    "bucharest": { lat: 44.4268, lng: 26.1025 },
-    "cluj-napoca": { lat: 46.7712, lng: 23.6236 },
-    "cluj": { lat: 46.7712, lng: 23.6236 },
-    "timișoara": { lat: 45.7489, lng: 21.2087 },
-    "timisoara": { lat: 45.7489, lng: 21.2087 },
-    "iași": { lat: 47.1585, lng: 27.6014 },
-    "iasi": { lat: 47.1585, lng: 27.6014 },
-    "constanța": { lat: 44.1792, lng: 28.6499 },
-    "constanta": { lat: 44.1792, lng: 28.6499 },
-    "brașov": { lat: 45.6427, lng: 25.5887 },
-    "brasov": { lat: 45.6427, lng: 25.5887 },
-    "craiova": { lat: 44.3302, lng: 23.7949 },
-    "galați": { lat: 45.4353, lng: 28.008 },
-    "galati": { lat: 45.4353, lng: 28.008 },
-    "oradea": { lat: 47.0465, lng: 21.9189 },
-    "sibiu": { lat: 45.7983, lng: 24.1256 },
-    "prague": { lat: 50.0755, lng: 14.4378 },
-    "praha": { lat: 50.0755, lng: 14.4378 },
-    "praga": { lat: 50.0755, lng: 14.4378 },
-    "budapest": { lat: 47.4979, lng: 19.0402 },
-    "budapesta": { lat: 47.4979, lng: 19.0402 },
-    "vienna": { lat: 48.2082, lng: 16.3738 },
-    "wien": { lat: 48.2082, lng: 16.3738 },
-    "viena": { lat: 48.2082, lng: 16.3738 },
-    "berlin": { lat: 52.52, lng: 13.405 },
-    "munich": { lat: 48.1351, lng: 11.582 },
-    "munchen": { lat: 48.1351, lng: 11.582 },
-    "warsaw": { lat: 52.2297, lng: 21.0122 },
-    "bratislava": { lat: 48.1486, lng: 17.1077 },
-};
-
-const DISTRICT_COORDS: Record<string, { lat: number; lng: number }> = {
-    "prague 1": { lat: 50.0875, lng: 14.4213 },
-    "praha 1": { lat: 50.0875, lng: 14.4213 },
-    "prague 2": { lat: 50.0742, lng: 14.4376 },
-    "praha 2": { lat: 50.0742, lng: 14.4376 },
-    "prague 3": { lat: 50.0837, lng: 14.4659 },
-    "praha 3": { lat: 50.0837, lng: 14.4659 },
-    "prague 4": { lat: 50.0378, lng: 14.4494 },
-    "praha 4": { lat: 50.0378, lng: 14.4494 },
-    "prague 5": { lat: 50.0566, lng: 14.3712 },
-    "praha 5": { lat: 50.0566, lng: 14.3712 },
-    "prague 6": { lat: 50.0994, lng: 14.3547 },
-    "praha 6": { lat: 50.0994, lng: 14.3547 },
-    "prague 7": { lat: 50.1038, lng: 14.4307 },
-    "praha 7": { lat: 50.1038, lng: 14.4307 },
-    "prague 8": { lat: 50.1086, lng: 14.4764 },
-    "praha 8": { lat: 50.1086, lng: 14.4764 },
-    "prague 9": { lat: 50.1116, lng: 14.5105 },
-    "praha 9": { lat: 50.1116, lng: 14.5105 },
-    "prague 10": { lat: 50.0686, lng: 14.4876 },
-    "praha 10": { lat: 50.0686, lng: 14.4876 },
-    "sector 1": { lat: 44.4678, lng: 26.0781 },
-    "sector 2": { lat: 44.4495, lng: 26.1322 },
-    "sector 3": { lat: 44.4178, lng: 26.1558 },
-    "sector 4": { lat: 44.3879, lng: 26.1194 },
-    "sector 5": { lat: 44.4072, lng: 26.0596 },
-    "sector 6": { lat: 44.4342, lng: 26.0188 },
-};
-
-async function geocodeQuery(query: string): Promise<{ lat: number; lng: number; label?: string } | null> {
-    const q = query.trim();
-    if (q.length < 2) return null;
-    try {
-        const res = await fetch(`/api/maps/search?q=${encodeURIComponent(q)}`);
-        if (res.ok) {
-            const data = await res.json();
-            const first = data.places?.[0];
-            if (first && typeof first.lat === "number" && typeof first.lng === "number") {
-                return {
-                    lat: Number(first.lat.toFixed(6)),
-                    lng: Number(first.lng.toFixed(6)),
-                    label: first.name || first.address || q,
-                };
-            }
-        }
-    } catch {
-        // Ignore network errors and rely on fallback
-    }
-    return null;
-}
-
-interface LocalitySuggestion {
+interface VerifiedAddressSuggestion {
+    id: string;
     name: string;
-    region?: string;
-    lat?: number;
-    lng?: number;
+    address: string;
+    formattedAddress?: string;
+    streetAddress?: string;
+    city?: string;
+    district?: string;
+    lat: number;
+    lng: number;
 }
 
-const LOCALITY_SUGGESTIONS: LocalitySuggestion[] = [
-    { name: "București", region: "România", lat: 44.4268, lng: 26.1025 },
-    { name: "Cluj-Napoca", region: "Cluj, România", lat: 46.7712, lng: 23.6236 },
-    { name: "Timișoara", region: "Timiș, România", lat: 45.7489, lng: 21.2087 },
-    { name: "Iași", region: "Iași, România", lat: 47.1585, lng: 27.6014 },
-    { name: "Constanța", region: "Constanța, România", lat: 44.1792, lng: 28.6499 },
-    { name: "Brașov", region: "Brașov, România", lat: 45.6427, lng: 25.5887 },
-    { name: "Craiova", region: "Dolj, România", lat: 44.3302, lng: 23.7949 },
-    { name: "Galați", region: "Galați, România", lat: 45.4353, lng: 28.008 },
-    { name: "Oradea", region: "Bihor, România", lat: 47.0465, lng: 21.9189 },
-    { name: "Sibiu", region: "Sibiu, România", lat: 45.7983, lng: 24.1256 },
-    { name: "Ploiești", region: "Prahova, România", lat: 44.9462, lng: 26.0254 },
-    { name: "Brăila", region: "Brăila, România", lat: 45.2692, lng: 27.9575 },
-    { name: "Arad", region: "Arad, România", lat: 46.1866, lng: 21.3123 },
-    { name: "Pitești", region: "Argeș, România", lat: 44.8565, lng: 24.8692 },
-    { name: "Bacău", region: "Bacău, România", lat: 46.567, lng: 26.9146 },
-    { name: "Târgu Mureș", region: "Mureș, România", lat: 46.5386, lng: 24.5575 },
-    { name: "Baia Mare", region: "Maramureș, România", lat: 47.6567, lng: 23.585 },
-    { name: "Buzău", region: "Buzău, România", lat: 45.1517, lng: 26.8236 },
-    { name: "Botoșani", region: "Botoșani, România", lat: 47.7486, lng: 26.6695 },
-    { name: "Satu Mare", region: "Satu Mare, România", lat: 47.8017, lng: 22.8576 },
-    { name: "Râmnicu Vâlcea", region: "Vâlcea, România", lat: 45.0997, lng: 24.3693 },
-    { name: "Suceava", region: "Suceava, România", lat: 47.6635, lng: 26.2732 },
-    { name: "Piatra Neamț", region: "Neamț, România", lat: 46.9275, lng: 26.3708 },
-    { name: "Târgu Jiu", region: "Gorj, România", lat: 45.0378, lng: 23.2747 },
-    { name: "Târgoviște", region: "Dâmbovița, România", lat: 44.9254, lng: 25.4567 },
-    { name: "Focșani", region: "Vrancea, România", lat: 45.6997, lng: 27.1797 },
-    { name: "Bistrița", region: "Bistrița-Năsăud, România", lat: 47.1329, lng: 24.5005 },
-    { name: "Tulcea", region: "Tulcea, România", lat: 45.1716, lng: 28.7914 },
-    { name: "Alba Iulia", region: "Alba, România", lat: 46.0667, lng: 23.58 },
-    { name: "Giurgiu", region: "Giurgiu, România", lat: 43.9037, lng: 25.9699 },
-    { name: "Deva", region: "Hunedoara, România", lat: 45.8833, lng: 22.9 },
-    { name: "Zalău", region: "Sălaj, România", lat: 47.1846, lng: 23.0574 },
-    { name: "Sfântu Gheorghe", region: "Covasna, România", lat: 45.8667, lng: 25.7833 },
-    { name: "Miercurea Ciuc", region: "Harghita, România", lat: 46.3594, lng: 25.8017 },
-    { name: "Corbeanca", region: "Ilfov, România", lat: 44.5889, lng: 26.0361 },
-    { name: "Otopeni", region: "Ilfov, România", lat: 44.5498, lng: 26.0706 },
-    { name: "Voluntari", region: "Ilfov, România", lat: 44.4922, lng: 26.1914 },
-    { name: "Sinaia", region: "Prahova, România", lat: 45.35, lng: 25.55 },
-    { name: "Predeal", region: "Brașov, România", lat: 45.5047, lng: 25.5764 },
-    { name: "Poiana Brașov", region: "Brașov, România", lat: 45.5956, lng: 25.5514 },
-    { name: "Mamaia", region: "Constanța, România", lat: 44.245, lng: 28.622 },
-    { name: "Prague", region: "Czechia", lat: 50.0755, lng: 14.4378 },
-    { name: "Budapest", region: "Hungary", lat: 47.4979, lng: 19.0402 },
-    { name: "Budapesta", region: "Ungaria", lat: 47.4979, lng: 19.0402 },
-    { name: "Vienna", region: "Austria", lat: 48.2082, lng: 16.3738 },
-    { name: "Viena", region: "Austria", lat: 48.2082, lng: 16.3738 },
-    { name: "Berlin", region: "Germany", lat: 52.52, lng: 13.405 },
-    { name: "Munich", region: "Germany", lat: 48.1351, lng: 11.582 },
-    { name: "Warsaw", region: "Poland", lat: 52.2297, lng: 21.0122 },
-    { name: "Bratislava", region: "Slovakia", lat: 48.1486, lng: 17.1077 },
-    { name: "Sofia", region: "Bulgaria", lat: 42.6977, lng: 23.3219 },
-    { name: "London", region: "United Kingdom", lat: 51.5072, lng: -0.1276 },
-    { name: "Paris", region: "France", lat: 48.8566, lng: 2.3522 },
-    { name: "Rome", region: "Italy", lat: 41.9028, lng: 12.4964 },
-    { name: "Madrid", region: "Spain", lat: 40.4168, lng: -3.7038 },
-    { name: "Amsterdam", region: "Netherlands", lat: 52.3676, lng: 4.9041 },
-];
-
-function normalizeLocalityText(input: string): string {
-    return input
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim()
-        .toLowerCase();
-}
+const VERIFIED_LOCATION_COPY: Record<
+    "ro" | "en" | "hu" | "de",
+    {
+        hint: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        searching: string;
+        noResults: string;
+        verifiedBadge: string;
+        unverifiedPrompt: string;
+        previewLabel: string;
+        cityChip: string;
+        districtChip: string;
+        streetChip: string;
+        coordsChip: string;
+        detailsLabel: string;
+        detailsPlaceholder: string;
+        requiredToast: string;
+    }
+> = {
+    ro: {
+        hint: "Caută adresa exactă în bara de mai jos sau fixează pin-ul direct pe hartă. Orașul, sectorul/cartierul și strada sunt completate automat și blocate după poziția pin-ului, astfel încât titlul și harta să fie mereu identice.",
+        searchLabel: "Caută adresa verificată (Google Maps)",
+        searchPlaceholder: "Scrie strada, numărul și orașul (ex. Șoseaua Pantelimon 258, București)...",
+        searching: "Se caută adrese verificate...",
+        noResults: "Nicio adresă găsită. Încearcă alt nume de stradă sau dă click direct pe hartă.",
+        verifiedBadge: "Pin & Adresă Verificate",
+        unverifiedPrompt: "Selectează o adresă din lista de căutare sau dă click pe hartă pentru a fixa locația verificată.",
+        previewLabel: "Afișat sub titlul anunțului:",
+        cityChip: "Oraș (blocat după pin)",
+        districtChip: "Sector / Zonă",
+        streetChip: "Stradă & Număr",
+        coordsChip: "Coordonate Pin",
+        detailsLabel: "Detalii suplimentare clădire / etaj / apartament (opțional)",
+        detailsPlaceholder: "ex. Bl. 13E, Sc. A, Et. 2, Ap. 5 sau reper intrare...",
+        requiredToast: "Te rugăm să selectezi o adresă verificată din căutare sau direct pe hartă.",
+    },
+    en: {
+        hint: "Search the exact address below or place the pin directly on the map. City, district, and street are automatically populated and locked to the map pin so the listing header and map always match.",
+        searchLabel: "Search verified address (Google Maps)",
+        searchPlaceholder: "Type street, number, and city (e.g. Calea Victoriei 120, Bucharest)...",
+        searching: "Searching verified addresses...",
+        noResults: "No matching address found. Try another street name or click directly on the map.",
+        verifiedBadge: "Verified Pin & Address",
+        unverifiedPrompt: "Pick an address from search suggestions or click on the map to lock the verified location.",
+        previewLabel: "Shown under listing title:",
+        cityChip: "City (locked to pin)",
+        districtChip: "District / Area",
+        streetChip: "Street & Number",
+        coordsChip: "Pin Coordinates",
+        detailsLabel: "Building / floor / apartment details (optional)",
+        detailsPlaceholder: "e.g. Bldg B, 2nd Floor, Suite 5 or entrance note...",
+        requiredToast: "Please select a verified address from search suggestions or directly on the map.",
+    },
+    hu: {
+        hint: "Keresd meg a pontos címet alább, vagy helyezd el a tűt közvetlenül a térképen. A város, kerület és utca automatikusan a térképtűhöz igazodik és zárolva van.",
+        searchLabel: "Ellenőrzött cím keresése (Google Maps)",
+        searchPlaceholder: "Írd be az utcát, házszámot és várost...",
+        searching: "Címek keresése...",
+        noResults: "Nincs találat. Próbálj másik címet, vagy kattints a térképre.",
+        verifiedBadge: "Ellenőrzött cím és térképtű",
+        unverifiedPrompt: "Válassz egy címet a javaslatokból, vagy kattints a térképre a helyszín rögzítéséhez.",
+        previewLabel: "A cím alatt megjelenő szöveg:",
+        cityChip: "Város (tűhöz rögzítve)",
+        districtChip: "Kerület / Környék",
+        streetChip: "Utca és házszám",
+        coordsChip: "Koordináták",
+        detailsLabel: "Épület / emelet / ajtó részletek (opcionális)",
+        detailsPlaceholder: "pl. B épület, 2. emelet, 5. ajtó...",
+        requiredToast: "Kérjük, válassz egy ellenőrzött címet a keresőből vagy a térképről.",
+    },
+    de: {
+        hint: "Suche unten nach der genauen Adresse oder setze den Pin direkt auf der Karte. Stadt, Bezirk und Straße werden automatisch mit dem Karten-Pin synchronisiert und gesperrt.",
+        searchLabel: "Verifizierte Adresse suchen (Google Maps)",
+        searchPlaceholder: "Straße, Hausnummer und Stadt eingeben...",
+        searching: "Verifizierte Adressen werden gesucht...",
+        noResults: "Keine Adresse gefunden. Versuche einen anderen Straßennamen oder klicke auf die Karte.",
+        verifiedBadge: "Pin & Adresse verifiziert",
+        unverifiedPrompt: "Wähle eine Adresse aus den Vorschlägen oder klicke auf die Karte, um den Standort festzulegen.",
+        previewLabel: "Unter dem Titel angezeigt:",
+        cityChip: "Stadt (an Pin gekoppelt)",
+        districtChip: "Bezirk / Viertel",
+        streetChip: "Straße & Hausnummer",
+        coordsChip: "Pin-Koordinaten",
+        detailsLabel: "Gebäude / Etage / Wohnung (optional)",
+        detailsPlaceholder: "z. B. Haus B, 2. OG, Eingang Hof...",
+        requiredToast: "Bitte wähle eine verifizierte Adresse über die Suche oder direkt auf der Karte aus.",
+    },
+};
 
 const PRESET_SERVICE_CATEGORIES = [
     "Curățenie & Igienizare",
@@ -204,8 +148,8 @@ const formSchema = z.object({
     name: z.string().min(2, "Required"),
     description: z.string().min(3, "Required").max(3000, "Maximum characters exceeded"),
     category: z.string().optional().default("coworking"),
-    address: z.string().min(2, "Required"),
-    city: z.string().default("București"),
+    address: z.string().optional().default(""),
+    city: z.string().optional().default(""),
     district: z.string().optional(),
     latitude: z.coerce.number().optional(),
     longitude: z.coerce.number().optional(),
@@ -248,7 +192,8 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
     const router = useRouter();
     const searchParams = useSearchParams();
     const { data: session } = useSession();
-    const { t, translateAmenity } = useLanguage();
+    const { t, language, translateAmenity } = useLanguage();
+    const locCopy = VERIFIED_LOCATION_COPY[(language as "ro" | "en" | "hu" | "de") || "ro"] || VERIFIED_LOCATION_COPY.ro;
     const targetSpaceId = spaceId || initialData?.id;
     const isEditMode = Boolean(targetSpaceId);
 
@@ -271,13 +216,21 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
     const [customCategory, setCustomCategory] = useState<string>(!isInitialPreset && initialData?.serviceCategory ? initialData.serviceCategory : "");
     const [availableHours, setAvailableHours] = useState<string>(initialData?.availableHours || "09:00 - 18:00");
 
+    const hasInitialVerifiedPin = Boolean(
+        initialData?.city?.trim() &&
+            typeof initialData?.latitude === "number" &&
+            Number.isFinite(initialData.latitude) &&
+            typeof initialData?.longitude === "number" &&
+            Number.isFinite(initialData.longitude)
+    );
+
     const [loading, setLoading] = useState(false);
     const [geocoding, setGeocoding] = useState(false);
-    const [mapZoom, setMapZoom] = useState<number>(isEditMode ? 14 : 13);
+    const [mapZoom, setMapZoom] = useState<number>(hasInitialVerifiedPin ? 15 : 13);
     const [mapFocusLabel, setMapFocusLabel] = useState<string>(
         initialData?.city
             ? initialData?.district
-                ? `${initialData.city} → ${initialData.district}`
+                ? `${initialData.city} · ${initialData.district}`
                 : initialData.city
             : "București"
     );
@@ -287,22 +240,21 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
     const [photoUrl, setPhotoUrl] = useState("");
     const [uploadingPhotosCount, setUploadingPhotosCount] = useState(0);
     const r2FallbackNotifiedRef = useRef(false);
-    const geocodeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const stepTwoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const citySuggestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const placeSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const reverseAbortRef = useRef<AbortController | null>(null);
-    const geocodeRequestIdRef = useRef<number>(0);
-    const skipForwardGeocodeRef = useRef<{ city: string; district: string; address: string } | null>(null);
-    const cityAutocompleteRef = useRef<HTMLDivElement | null>(null);
-    const lastResolvedCityRef = useRef<string>((initialData?.city || "").trim().toLowerCase());
-    const initialLocationRef = useRef({
-        city: (initialData?.city || "").trim(),
-        district: (initialData?.district || "").trim(),
-        address: (initialData?.address || "").trim(),
-    });
-    const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
-    const [citySuggestions, setCitySuggestions] = useState<LocalitySuggestion[]>(LOCALITY_SUGGESTIONS.slice(0, 8));
-    const [highlightedCityIndex, setHighlightedCityIndex] = useState(-1);
+    const addressAutocompleteRef = useRef<HTMLDivElement | null>(null);
+
+    const [locationVerified, setLocationVerified] = useState<boolean>(hasInitialVerifiedPin);
+    const [addressSearchQuery, setAddressSearchQuery] = useState<string>(
+        hasInitialVerifiedPin
+            ? [initialData?.address, initialData?.district, initialData?.city].filter(Boolean).join(", ")
+            : ""
+    );
+    const [addressDetails, setAddressDetails] = useState<string>("");
+    const [addressDropdownOpen, setAddressDropdownOpen] = useState(false);
+    const [addressSuggestions, setAddressSuggestions] = useState<VerifiedAddressSuggestion[]>([]);
+    const [searchingPlaces, setSearchingPlaces] = useState(false);
+    const [highlightedPlaceIndex, setHighlightedPlaceIndex] = useState(-1);
 
     const initialAmenitiesState = useMemo(
         () =>
@@ -385,257 +337,79 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
         [form]
     );
 
-    // Automatically open Google Map at City first, then move to District / Address and update Latitude & Longitude
-    useEffect(() => {
-        if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
-        if (stepTwoTimerRef.current) clearTimeout(stepTwoTimerRef.current);
-
-        const cityClean = watchedCity.trim();
-        const districtClean = watchedDistrict.trim();
-        const addressClean = watchedAddress.trim();
-
-        if (!cityClean && !districtClean && !addressClean) return;
-
-        // Skip forward geocoding when fields were just populated by clicking/dragging on the map
-        if (
-            skipForwardGeocodeRef.current &&
-            skipForwardGeocodeRef.current.city === cityClean &&
-            skipForwardGeocodeRef.current.district === districtClean &&
-            skipForwardGeocodeRef.current.address === addressClean
-        ) {
-            skipForwardGeocodeRef.current = null;
-            return;
-        }
-
-        // In edit mode, do not overwrite saved coordinates until the user modifies city, district, or address
-        if (
-            isEditMode &&
-            cityClean === initialLocationRef.current.city &&
-            districtClean === initialLocationRef.current.district &&
-            addressClean === initialLocationRef.current.address
-        ) {
-            return;
-        }
-
-        const reqId = ++geocodeRequestIdRef.current;
-
-        // Instant lookup for known City so map jumps immediately while typing
-        const cityNorm = cityClean.toLowerCase();
-        const localCity = CITY_COORDS[cityNorm];
-        const cityChanged = Boolean(cityNorm && cityNorm !== lastResolvedCityRef.current);
-
-        if (cityChanged && localCity) {
-            lastResolvedCityRef.current = cityNorm;
-            updateCoordinates(localCity.lat, localCity.lng, 12, cityClean);
-        }
-
-        // Wait until the user finishes typing (>= 4 chars or a known city match) before querying remote geocoder
-        if (!localCity && cityClean.length < 4 && !districtClean && !addressClean) {
-            return;
-        }
-
-        geocodeTimerRef.current = setTimeout(async () => {
-            if (reqId !== geocodeRequestIdRef.current) return;
-            setGeocoding(true);
-            try {
-                // Step 1: Ensure Google Map opens at the City location first whenever City is set/changed
-                let cityCoords = localCity || null;
-                if (cityClean && cityClean.length >= 4 && (!cityCoords || cityChanged)) {
-                    const remoteCity = await geocodeQuery(cityClean);
-                    if (reqId !== geocodeRequestIdRef.current) return;
-                    if (remoteCity) {
-                        cityCoords = { lat: remoteCity.lat, lng: remoteCity.lng };
-                    }
-                    if (cityCoords) {
-                        lastResolvedCityRef.current = cityNorm;
-                        updateCoordinates(cityCoords.lat, cityCoords.lng, 12, cityClean);
-                    }
-                }
-
-                // Step 2: If District (or Address) is set, move from the City to the District and update Lat/Lng
-                const targetSubLocation = districtClean || addressClean;
-                if (targetSubLocation && targetSubLocation.toLowerCase() !== cityNorm) {
-                    const runDistrictMove = async () => {
-                        if (reqId !== geocodeRequestIdRef.current) return;
-                        const distKey = targetSubLocation.toLowerCase();
-                        const quickDist = DISTRICT_COORDS[distKey];
-                        if (quickDist) {
-                            updateCoordinates(
-                                quickDist.lat,
-                                quickDist.lng,
-                                14,
-                                cityClean ? `${cityClean} → ${targetSubLocation}` : targetSubLocation
-                            );
-                        }
-
-                        // Query Google Maps Places API for exact District + Address in that City
-                        const fullQuery = [
-                            addressClean && addressClean.toLowerCase() !== distKey ? addressClean : "",
-                            districtClean,
-                            cityClean,
-                        ]
-                            .filter(Boolean)
-                            .join(", ");
-
-                        const remoteDistrict = await geocodeQuery(fullQuery);
-                        if (reqId !== geocodeRequestIdRef.current) return;
-                        if (remoteDistrict) {
-                            updateCoordinates(
-                                remoteDistrict.lat,
-                                remoteDistrict.lng,
-                                addressClean && addressClean.toLowerCase() !== distKey ? 15 : 14,
-                                cityClean ? `${cityClean} → ${districtClean || addressClean}` : fullQuery
-                            );
-                        }
-                        if (reqId === geocodeRequestIdRef.current) {
-                            setGeocoding(false);
-                        }
-                    };
-
-                    if (cityChanged) {
-                        stepTwoTimerRef.current = setTimeout(runDistrictMove, 650);
-                        return;
-                    } else {
-                        await runDistrictMove();
-                        return;
-                    }
-                }
-            } finally {
-                if (reqId === geocodeRequestIdRef.current) {
-                    setGeocoding(false);
-                }
-            }
-        }, 380);
-
-        return () => {
-            if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
-            if (stepTwoTimerRef.current) clearTimeout(stepTwoTimerRef.current);
-        };
-    }, [watchedCity, watchedDistrict, watchedAddress, isEditMode, updateCoordinates]);
-
-    // Close city autocomplete dropdown on outside click
+    // Close verified address dropdown on outside click
     useEffect(() => {
         const handleOutside = (e: MouseEvent) => {
-            if (cityAutocompleteRef.current && !cityAutocompleteRef.current.contains(e.target as Node)) {
-                setCityDropdownOpen(false);
+            if (addressAutocompleteRef.current && !addressAutocompleteRef.current.contains(e.target as Node)) {
+                setAddressDropdownOpen(false);
             }
         };
         document.addEventListener("mousedown", handleOutside);
         return () => document.removeEventListener("mousedown", handleOutside);
     }, []);
 
-    // Filter local locality suggestions immediately and merge remote autocomplete matches while typing
+    // Live Google Places address autocomplete search
     useEffect(() => {
-        if (citySuggestTimerRef.current) clearTimeout(citySuggestTimerRef.current);
+        if (placeSearchTimerRef.current) clearTimeout(placeSearchTimerRef.current);
 
-        const qNorm = normalizeLocalityText(watchedCity);
-        const prefixMatches = qNorm
-            ? LOCALITY_SUGGESTIONS.filter((item) => normalizeLocalityText(item.name).startsWith(qNorm))
-            : LOCALITY_SUGGESTIONS.slice(0, 8);
-        const containsMatches = qNorm
-            ? LOCALITY_SUGGESTIONS.filter(
-                  (item) =>
-                      !normalizeLocalityText(item.name).startsWith(qNorm) &&
-                      normalizeLocalityText(item.name).includes(qNorm)
-              )
-            : [];
-        const localFiltered = [...prefixMatches, ...containsMatches].slice(0, 8);
-        setCitySuggestions(localFiltered);
-
-        if (!cityDropdownOpen || watchedCity.trim().length < 2) {
+        const q = addressSearchQuery.trim();
+        if (!addressDropdownOpen || q.length < 2) {
+            if (q.length < 2) {
+                setAddressSuggestions([]);
+                setSearchingPlaces(false);
+            }
             return;
         }
 
         let cancelled = false;
-        citySuggestTimerRef.current = setTimeout(async () => {
+        setSearchingPlaces(true);
+        placeSearchTimerRef.current = setTimeout(async () => {
             try {
-                const res = await fetch(`/api/maps/search?q=${encodeURIComponent(watchedCity.trim())}`);
+                const res = await fetch(`/api/maps/search?q=${encodeURIComponent(q)}`);
                 if (!res.ok || cancelled) return;
                 const data = await res.json();
-                const remoteList: LocalitySuggestion[] = (data?.places || []).map((p: any) => {
-                    const rawName = String(p.name || "").split(",")[0].trim() || String(p.address || "").split(",")[0].trim();
-                    const addressParts = String(p.address || "")
-                        .split(",")
-                        .map((s: string) => s.trim())
-                        .filter(Boolean);
-                    const regionLabel =
-                        addressParts.length > 1
-                            ? addressParts.slice(1, 3).join(", ")
-                            : String(p.address || "");
-                    return {
-                        name: rawName,
-                        region: regionLabel,
-                        lat: typeof p.lat === "number" ? Number(p.lat.toFixed(6)) : undefined,
-                        lng: typeof p.lng === "number" ? Number(p.lng.toFixed(6)) : undefined,
-                    };
-                });
-
-                const seen = new Set(localFiltered.map((x) => normalizeLocalityText(x.name)));
-                const merged = [...localFiltered];
-                for (const item of remoteList) {
-                    const key = normalizeLocalityText(item.name);
-                    if (!key || seen.has(key)) continue;
-                    seen.add(key);
-                    merged.push(item);
-                    if (merged.length >= 10) break;
-                }
                 if (!cancelled) {
-                    setCitySuggestions(merged);
+                    setAddressSuggestions(Array.isArray(data?.places) ? data.places : []);
                 }
             } catch {
-                // Keep instant local matches on network error
+                if (!cancelled) {
+                    setAddressSuggestions([]);
+                }
+            } finally {
+                if (!cancelled) {
+                    setSearchingPlaces(false);
+                }
             }
-        }, 280);
+        }, 250);
 
         return () => {
             cancelled = true;
-            if (citySuggestTimerRef.current) clearTimeout(citySuggestTimerRef.current);
+            if (placeSearchTimerRef.current) clearTimeout(placeSearchTimerRef.current);
         };
-    }, [watchedCity, cityDropdownOpen]);
+    }, [addressSearchQuery, addressDropdownOpen]);
 
-    const selectLocalitySuggestion = useCallback(
-        (item: LocalitySuggestion) => {
-            if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
-            if (stepTwoTimerRef.current) clearTimeout(stepTwoTimerRef.current);
-            geocodeRequestIdRef.current += 1;
-            setGeocoding(false);
-            setCityDropdownOpen(false);
-            setHighlightedCityIndex(-1);
+    // Authoritative pin resolver: reverse-geocodes (lat, lng) so city, district, and street ALWAYS match the pin
+    const resolveAndLockPin = useCallback(
+        async (
+            newLat: number,
+            newLng: number,
+            targetZoom = 16,
+            prefill?: { city?: string; district?: string; streetAddress?: string; displayQuery?: string }
+        ) => {
+            updateCoordinates(newLat, newLng, targetZoom);
+            setAddressDropdownOpen(false);
+            setHighlightedPlaceIndex(-1);
 
-            const cityNorm = item.name.trim().toLowerCase();
-            lastResolvedCityRef.current = cityNorm;
-
-            const existingDistrict = (form.getValues("district") || "").trim();
-            const existingAddress = (form.getValues("address") || "").trim();
-            skipForwardGeocodeRef.current = {
-                city: item.name,
-                district: existingDistrict,
-                address: existingAddress,
-            };
-
-            form.setValue("city", item.name, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-
-            if (typeof item.lat === "number" && typeof item.lng === "number") {
-                updateCoordinates(item.lat, item.lng, 13, item.name);
-            } else {
-                const known = CITY_COORDS[cityNorm];
-                if (known) {
-                    updateCoordinates(known.lat, known.lng, 13, item.name);
+            if (prefill?.city && prefill?.streetAddress) {
+                form.setValue("city", prefill.city, { shouldValidate: true, shouldDirty: true });
+                form.setValue("district", prefill.district || "", { shouldValidate: true, shouldDirty: true });
+                form.setValue("address", prefill.streetAddress, { shouldValidate: true, shouldDirty: true });
+                setLocationVerified(true);
+                setMapFocusLabel([prefill.city, prefill.district].filter(Boolean).join(" · "));
+                if (prefill.displayQuery) {
+                    setAddressSearchQuery(prefill.displayQuery);
                 }
             }
-        },
-        [form, updateCoordinates]
-    );
-
-    const handleMapLocationPick = useCallback(
-        async (newLat: number, newLng: number, currentZoom?: number) => {
-            if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
-            if (stepTwoTimerRef.current) clearTimeout(stepTwoTimerRef.current);
-            geocodeRequestIdRef.current += 1;
-
-            const targetZoom = typeof currentZoom === "number" ? Math.max(currentZoom, 14) : Math.max(mapZoom, 14);
-            updateCoordinates(newLat, newLng, targetZoom);
-            setCityDropdownOpen(false);
 
             if (reverseAbortRef.current) {
                 reverseAbortRef.current.abort();
@@ -652,43 +426,51 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 if (!res.ok || controller.signal.aborted) return;
                 const data = await res.json();
 
-                const currentCity = (form.getValues("city") || "").trim();
-                const currentDistrict = (form.getValues("district") || "").trim();
-                const resolvedCity = (data.city || currentCity || "").trim();
-                const resolvedDistrict =
-                    typeof data.district === "string" && data.district.trim()
-                        ? data.district.trim()
-                        : currentDistrict;
-                const resolvedAddress =
-                    (data.address && String(data.address).trim()) ||
-                    (data.formattedAddress && String(data.formattedAddress).trim()) ||
-                    `${newLat.toFixed(6)}, ${newLng.toFixed(6)}`;
+                const resolvedCity = String(data.city || prefill?.city || "").trim();
+                const resolvedDistrict = String(data.district || prefill?.district || "").trim();
+                const resolvedStreet = String(
+                    data.address || prefill?.streetAddress || data.formattedAddress || resolvedCity
+                ).trim();
 
-                skipForwardGeocodeRef.current = {
-                    city: resolvedCity,
-                    district: resolvedDistrict,
-                    address: resolvedAddress,
-                };
                 if (resolvedCity) {
-                    lastResolvedCityRef.current = resolvedCity.toLowerCase();
                     form.setValue("city", resolvedCity, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-                }
-                form.setValue("district", resolvedDistrict, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-                form.setValue("address", resolvedAddress, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
+                    form.setValue("district", resolvedDistrict, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
+                    form.setValue("address", resolvedStreet, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
+                    setLocationVerified(true);
 
-                const labelParts = [resolvedCity, resolvedDistrict].filter(Boolean);
-                setMapFocusLabel(
-                    labelParts.length > 0 ? labelParts.join(" · ") : `${newLat.toFixed(4)}, ${newLng.toFixed(4)}`
-                );
+                    const fullSummary = [resolvedStreet, resolvedDistrict, resolvedCity].filter(Boolean).join(", ");
+                    setAddressSearchQuery(fullSummary);
+                    setMapFocusLabel([resolvedCity, resolvedDistrict].filter(Boolean).join(" · "));
+                }
             } catch {
-                // Keep exact clicked coordinates even if offline
+                // Keep prefill if offline
             } finally {
                 if (!controller.signal.aborted) {
                     setGeocoding(false);
                 }
             }
         },
-        [form, mapZoom, updateCoordinates]
+        [form, updateCoordinates]
+    );
+
+    const selectAddressSuggestion = useCallback(
+        (item: VerifiedAddressSuggestion) => {
+            void resolveAndLockPin(item.lat, item.lng, 16, {
+                city: item.city,
+                district: item.district,
+                streetAddress: item.streetAddress || item.name,
+                displayQuery: item.formattedAddress || item.address || item.name,
+            });
+        },
+        [resolveAndLockPin]
+    );
+
+    const handleMapLocationPick = useCallback(
+        async (newLat: number, newLng: number, currentZoom?: number) => {
+            const targetZoom = typeof currentZoom === "number" ? Math.max(currentZoom, 15) : Math.max(mapZoom, 15);
+            await resolveAndLockPin(newLat, newLng, targetZoom);
+        },
+        [mapZoom, resolveAndLockPin]
     );
 
     const addPhoto = () => {
@@ -704,27 +486,19 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
     const onSubmit = async (values: SpaceFormOutput) => {
         setLoading(true);
         try {
-            let finalLat = Number(values.latitude);
-            let finalLng = Number(values.longitude);
+            const finalLat = Number(values.latitude);
+            const finalLng = Number(values.longitude);
 
-            const locationChanged =
-                !isEditMode ||
-                values.city?.trim() !== initialLocationRef.current.city ||
-                (values.district || "").trim() !== initialLocationRef.current.district ||
-                values.address?.trim() !== initialLocationRef.current.address;
-
-            const locationQuery = [values.address, values.district, values.city]
-                .map((s) => s?.trim())
-                .filter(Boolean)
-                .join(", ");
-
-            if (locationQuery && locationChanged) {
-                const resolved = await geocodeQuery(locationQuery);
-                if (resolved) {
-                    finalLat = resolved.lat;
-                    finalLng = resolved.lng;
-                    updateCoordinates(finalLat, finalLng, 14, locationQuery);
-                }
+            if (
+                !locationVerified ||
+                !values.city?.trim() ||
+                !values.address?.trim() ||
+                !Number.isFinite(finalLat) ||
+                !Number.isFinite(finalLng)
+            ) {
+                toast.error(locCopy.requiredToast);
+                setLoading(false);
+                return;
             }
 
             const finalPhotos =
@@ -795,6 +569,7 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 body: JSON.stringify({
                     ...values,
                     ...amenitiesPayload,
+                    addressDetails: addressDetails.trim() || null,
                     hourlyRate: effectiveHourlyRate,
                     listingType,
                     isService: isServiceListing,
@@ -823,7 +598,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 if (onSuccess) {
                     onSuccess(data.space);
                 } else if (isEditMode) {
-                    router.push(`/spaces/${targetSpaceId}`);
+                    const nextPath = data?.space
+                        ? getSpacePath({ id: data.space.id, slug: data.space.slug })
+                        : `/spaces/${targetSpaceId}`;
+                    router.push(nextPath);
                     router.refresh();
                 } else {
                     router.push("/owner/dashboard/earnings");
@@ -1072,148 +850,224 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 </>
             )}
 
-            <div className="space-y-4">
-                <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-lg font-medium">{t("owner.form.location")}</h3>
-                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--role-accent)] bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] px-2.5 py-1 rounded-full">
-                            {geocoding ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--role-accent)]" />
-                            ) : (
-                                <MapPin className="w-3.5 h-3.5 text-[var(--role-accent)]" />
-                            )}
-                            <span>{mapFocusLabel}</span>
-                        </div>
-                    </div>
-                    <p className="text-xs text-[#4B5563] dark:text-gray-400 leading-relaxed">
-                        {t("owner.form.locationMapHint") ||
-                            "Alege locația exactă a spațiului direct pe hartă (click sau trage pin-ul) și toate câmpurile — Oraș, Adresă, Sector / Cartier, Latitudine și Longitudine — se vor completa automat."}
-                    </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                    {/* City field directly beneath Location header with live autocomplete */}
-                    <div className="col-span-2 relative" ref={cityAutocompleteRef}>
-                        <label className="text-sm font-medium mb-1 block">{t("owner.form.city")}</label>
-                        <Input
-                            name="city"
-                            autoComplete="off"
-                            value={watchedCity}
-                            placeholder={
-                                t("owner.form.cityAutocompletePlaceholder") ||
-                                "Scrie primele litere ale localității (ex. București, Cluj, Brașov)..."
-                            }
-                            onFocus={() => setCityDropdownOpen(true)}
-                            onChange={(e) => {
-                                form.setValue("city", e.target.value, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                    shouldTouch: true,
-                                });
-                                setCityDropdownOpen(true);
-                                setHighlightedCityIndex(-1);
-                            }}
-                            onKeyDown={(e) => {
-                                if (!cityDropdownOpen || citySuggestions.length === 0) return;
-                                if (e.key === "ArrowDown") {
-                                    e.preventDefault();
-                                    setHighlightedCityIndex((prev) => (prev + 1) % citySuggestions.length);
-                                } else if (e.key === "ArrowUp") {
-                                    e.preventDefault();
-                                    setHighlightedCityIndex((prev) =>
-                                        prev <= 0 ? citySuggestions.length - 1 : prev - 1
-                                    );
-                                } else if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    const targetIdx = highlightedCityIndex >= 0 ? highlightedCityIndex : 0;
-                                    if (citySuggestions[targetIdx]) {
-                                        selectLocalitySuggestion(citySuggestions[targetIdx]);
-                                    }
-                                } else if (e.key === "Escape") {
-                                    setCityDropdownOpen(false);
-                                }
-                            }}
-                        />
-                        {cityDropdownOpen && citySuggestions.length > 0 && (
-                            <div
-                                data-city-autocomplete="true"
-                                className="absolute left-0 right-0 top-full mt-1 z-30 max-h-60 overflow-y-auto rounded-xl border border-[#CBD5E1] bg-white dark:bg-gray-900 shadow-lg divide-y divide-gray-100 dark:divide-gray-800"
-                            >
-                                {citySuggestions.map((item, idx) => (
-                                    <button
-                                        key={`${item.name}-${idx}`}
-                                        type="button"
-                                        onMouseDown={(e) => {
-                                            e.preventDefault();
-                                            selectLocalitySuggestion(item);
-                                        }}
-                                        className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors ${
-                                            idx === highlightedCityIndex
-                                                ? "bg-[var(--role-accent-tint)] text-[#111827] font-bold"
-                                                : "hover:bg-[#F8FAFC] text-[#111827] dark:text-gray-100"
-                                        }`}
-                                    >
-                                        <span className="inline-flex items-center gap-2 font-semibold">
-                                            <MapPin className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
-                                            <span>{item.name}</span>
-                                        </span>
-                                        {item.region && (
-                                            <span className="text-[11px] text-gray-400 truncate">{item.region}</span>
-                                        )}
-                                    </button>
-                                ))}
+            <div className="space-y-4 p-5 rounded-2xl border border-[#E2E8F0] dark:border-gray-700 bg-[#F8FAFC] dark:bg-gray-800/40 shadow-sm">
+                <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 className="text-lg font-bold text-[#111827] dark:text-gray-100 flex items-center gap-2">
+                            <MapPin className="w-5 h-5 text-[var(--role-accent)]" />
+                            <span>{t("owner.form.location")}</span>
+                        </h3>
+                        {locationVerified && watchedCity ? (
+                            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-300 px-3 py-1 rounded-full">
+                                {geocoding ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700" />
+                                ) : (
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                                )}
+                                <span>{locCopy.verifiedBadge}</span>
+                            </div>
+                        ) : (
+                            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-100/80 border border-amber-300 px-3 py-1 rounded-full">
+                                {geocoding ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />
+                                ) : (
+                                    <MapPin className="w-3.5 h-3.5 text-amber-700" />
+                                )}
+                                <span>{mapFocusLabel}</span>
                             </div>
                         )}
                     </div>
+                    <p className="text-xs text-[#4B5563] dark:text-gray-400 leading-relaxed">
+                        {locCopy.hint}
+                    </p>
+                </div>
 
-                    <div className="col-span-2 sm:col-span-1">
-                        <label className="text-sm font-medium mb-1 block">{t("owner.form.address")}</label>
-                        <Input {...form.register("address")} placeholder="Calea Victoriei 120, București" />
-                        {form.formState.errors.address && <p className="text-red-500 text-xs mt-1">{form.formState.errors.address.message}</p>}
-                    </div>
-                    <div className="col-span-2 sm:col-span-1">
-                        <label className="text-sm font-medium mb-1 block">{t("owner.form.district")}</label>
-                        <Input {...form.register("district")} placeholder="Sector 1, Centru..." />
-                    </div>
-                    <div>
-                        <label className="text-sm font-medium mb-1 block">{t("owner.form.latitude")}</label>
+                {/* Single Verified Google Places Address Search Bar */}
+                <div className="relative" ref={addressAutocompleteRef}>
+                    <label className="text-sm font-semibold mb-1.5 block text-[#111827] dark:text-gray-100">
+                        {locCopy.searchLabel} <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                        <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <Input
-                            name="latitude"
-                            type="number"
-                            step="any"
-                            value={(watchedLat as number | string | undefined) ?? ""}
-                            onChange={(e) =>
-                                form.setValue("latitude", parseFloat(e.target.value) || 0, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
+                            name="verifiedAddressSearch"
+                            autoComplete="off"
+                            value={addressSearchQuery}
+                            placeholder={locCopy.searchPlaceholder}
+                            className="pl-10 pr-9 h-11 bg-white dark:bg-gray-900 border-[#CBD5E1] rounded-xl font-medium"
+                            onFocus={() => setAddressDropdownOpen(true)}
+                            onChange={(e) => {
+                                setAddressSearchQuery(e.target.value);
+                                setAddressDropdownOpen(true);
+                                setHighlightedPlaceIndex(-1);
+                            }}
+                            onKeyDown={(e) => {
+                                if (!addressDropdownOpen || addressSuggestions.length === 0) return;
+                                if (e.key === "ArrowDown") {
+                                    e.preventDefault();
+                                    setHighlightedPlaceIndex((prev) => (prev + 1) % addressSuggestions.length);
+                                } else if (e.key === "ArrowUp") {
+                                    e.preventDefault();
+                                    setHighlightedPlaceIndex((prev) =>
+                                        prev <= 0 ? addressSuggestions.length - 1 : prev - 1
+                                    );
+                                } else if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    const targetIdx = highlightedPlaceIndex >= 0 ? highlightedPlaceIndex : 0;
+                                    if (addressSuggestions[targetIdx]) {
+                                        selectAddressSuggestion(addressSuggestions[targetIdx]);
+                                    }
+                                } else if (e.key === "Escape") {
+                                    setAddressDropdownOpen(false);
+                                }
+                            }}
                         />
+                        {addressSearchQuery && (
+                            <button
+                                type="button"
+                                aria-label="Clear search"
+                                onClick={() => {
+                                    setAddressSearchQuery("");
+                                    setAddressSuggestions([]);
+                                    setAddressDropdownOpen(true);
+                                }}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        )}
                     </div>
-                    <div>
-                        <label className="text-sm font-medium mb-1 block">{t("owner.form.longitude")}</label>
-                        <Input
-                            name="longitude"
-                            type="number"
-                            step="any"
-                            value={(watchedLng as number | string | undefined) ?? ""}
-                            onChange={(e) =>
-                                form.setValue("longitude", parseFloat(e.target.value) || 0, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
+
+                    {addressDropdownOpen && addressSearchQuery.trim().length >= 2 && (
+                        <div
+                            data-verified-address-autocomplete="true"
+                            className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-64 overflow-y-auto rounded-xl border border-[#CBD5E1] bg-white dark:bg-gray-900 shadow-xl divide-y divide-gray-100 dark:divide-gray-800"
+                        >
+                            {searchingPlaces ? (
+                                <div className="px-4 py-3 text-xs text-gray-500 flex items-center gap-2">
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--role-accent)]" />
+                                    <span>{locCopy.searching}</span>
+                                </div>
+                            ) : addressSuggestions.length === 0 ? (
+                                <div className="px-4 py-3 text-xs text-gray-500">{locCopy.noResults}</div>
+                            ) : (
+                                addressSuggestions.map((item, idx) => (
+                                    <button
+                                        key={`${item.id}-${idx}`}
+                                        type="button"
+                                        onMouseDown={(e) => {
+                                            e.preventDefault();
+                                            selectAddressSuggestion(item);
+                                        }}
+                                        className={`w-full px-3.5 py-2.5 text-left flex items-start justify-between gap-3 text-xs transition-colors ${
+                                            idx === highlightedPlaceIndex
+                                                ? "bg-[var(--role-accent-tint)] text-[#111827]"
+                                                : "hover:bg-[#F8FAFC] text-[#111827] dark:text-gray-100"
+                                        }`}
+                                    >
+                                        <div className="flex items-start gap-2.5 min-w-0">
+                                            <MapPin className="w-4 h-4 text-[var(--role-accent)] shrink-0 mt-0.5" />
+                                            <div className="min-w-0">
+                                                <div className="font-bold truncate">{item.name}</div>
+                                                <div className="text-[11px] text-gray-500 truncate">
+                                                    {item.formattedAddress || item.address}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {item.city && (
+                                            <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                                {item.city}
+                                            </span>
+                                        )}
+                                    </button>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                {/* Interactive Map Pin */}
+                <div className="h-72 sm:h-80 rounded-xl overflow-hidden border border-[#CBD5E1] shadow-inner bg-white">
+                    <MapComponent
+                        lat={Number(watchedLat) || 44.4268}
+                        lng={Number(watchedLng) || 26.1025}
+                        zoom={mapZoom}
+                        address={fullLocationLabel || watchedCity}
+                        onLocationChange={handleMapLocationPick}
+                    />
+                </div>
+
+                {/* Read-Only Verified Location Chips (Locked to Map Pin) */}
+                {locationVerified && watchedCity ? (
+                    <div className="rounded-xl bg-white dark:bg-gray-900 border border-emerald-200 p-3.5 space-y-3">
+                        <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+                            <span className="text-gray-500 font-medium">{locCopy.previewLabel}</span>
+                            <span className="inline-flex items-center gap-1.5 font-bold text-[#111827] dark:text-gray-100 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                                <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                                <span>
+                                    {watchedAddress}
+                                    {addressDetails.trim() ? `, ${addressDetails.trim()}` : ""}
+                                </span>
+                                <span>•</span>
+                                <span className="text-emerald-900">{watchedCity}</span>
+                            </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                            <div className="rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 px-2.5 py-2">
+                                <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">
+                                    {locCopy.cityChip}
+                                </div>
+                                <div className="font-bold text-[#111827] dark:text-gray-100 truncate mt-0.5">
+                                    {watchedCity}
+                                </div>
+                            </div>
+                            <div className="rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 px-2.5 py-2">
+                                <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">
+                                    {locCopy.districtChip}
+                                </div>
+                                <div className="font-semibold text-[#111827] dark:text-gray-100 truncate mt-0.5">
+                                    {watchedDistrict || "—"}
+                                </div>
+                            </div>
+                            <div className="rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 px-2.5 py-2">
+                                <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">
+                                    {locCopy.streetChip}
+                                </div>
+                                <div className="font-semibold text-[#111827] dark:text-gray-100 truncate mt-0.5">
+                                    {watchedAddress}
+                                </div>
+                            </div>
+                            <div className="rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 px-2.5 py-2">
+                                <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">
+                                    {locCopy.coordsChip}
+                                </div>
+                                <div className="font-mono text-[11px] text-gray-600 dark:text-gray-300 truncate mt-0.5">
+                                    {Number(watchedLat).toFixed(5)}, {Number(watchedLng).toFixed(5)}
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div className="col-span-2 h-72 sm:h-80 rounded-md overflow-hidden border mt-1">
-                        <MapComponent
-                            lat={Number(watchedLat) || 44.4268}
-                            lng={Number(watchedLng) || 26.1025}
-                            zoom={mapZoom}
-                            address={fullLocationLabel || watchedCity}
-                            onLocationChange={handleMapLocationPick}
-                        />
+                ) : (
+                    <div className="rounded-xl bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 text-xs font-medium text-amber-900 flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-amber-700 shrink-0" />
+                        <span>{locCopy.unverifiedPrompt}</span>
                     </div>
+                )}
+
+                {/* Optional Building / Floor / Apartment Details */}
+                <div>
+                    <label className="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1 block">
+                        {locCopy.detailsLabel}
+                    </label>
+                    <Input
+                        name="addressDetails"
+                        maxLength={80}
+                        value={addressDetails}
+                        onChange={(e) => setAddressDetails(e.target.value)}
+                        placeholder={locCopy.detailsPlaceholder}
+                        className="bg-white dark:bg-gray-900 border-[#CBD5E1] rounded-xl text-xs h-10"
+                    />
                 </div>
             </div>
 

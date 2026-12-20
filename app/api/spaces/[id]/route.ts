@@ -4,6 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { computeSpaceRatingSummary } from "@/lib/review-utils";
 import { extractProxyPhotoId, fetchSafePhotosBySpaceIds, getSafePhotoUrl } from "@/lib/photo-url";
+import { buildSpaceSlug } from "@/lib/seo";
+import { enforceVerifiedLocationOnWrite } from "@/lib/location-verify";
 
 const DEFAULT_OFFICE_PHOTO =
     "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
@@ -187,24 +189,74 @@ async function handleUpdateSpace(req: Request, { params }: { params: Promise<{ i
                   })
             : undefined;
 
+        const hasLocationPayload =
+            body.latitude !== undefined ||
+            body.longitude !== undefined ||
+            body.address !== undefined ||
+            body.city !== undefined ||
+            body.district !== undefined ||
+            body.addressDetails !== undefined ||
+            existingSpace.latitude == null ||
+            existingSpace.longitude == null;
+
+        let resolvedAddress = existingSpace.address;
+        let resolvedCity = existingSpace.city;
+        let resolvedDistrict = existingSpace.district || "";
+        let resolvedLat = existingSpace.latitude;
+        let resolvedLng = existingSpace.longitude;
+
+        if (hasLocationPayload) {
+            const candidateLat =
+                body.latitude !== undefined && Number.isFinite(Number(body.latitude))
+                    ? Number(body.latitude)
+                    : existingSpace.latitude;
+            const candidateLng =
+                body.longitude !== undefined && Number.isFinite(Number(body.longitude))
+                    ? Number(body.longitude)
+                    : existingSpace.longitude;
+
+            const verifiedLoc = await enforceVerifiedLocationOnWrite({
+                latitude: candidateLat,
+                longitude: candidateLng,
+                addressDetails: body.addressDetails,
+                fallbackQuery: [
+                    body.address ?? existingSpace.address,
+                    body.district ?? existingSpace.district,
+                    body.city ?? existingSpace.city,
+                ]
+                    .filter(Boolean)
+                    .join(", "),
+            });
+
+            if (!verifiedLoc.ok) {
+                return NextResponse.json({ message: verifiedLoc.error }, { status: 400 });
+            }
+
+            resolvedAddress = verifiedLoc.location.address;
+            resolvedCity = verifiedLoc.location.city;
+            resolvedDistrict = verifiedLoc.location.district;
+            resolvedLat = verifiedLoc.location.lat;
+            resolvedLng = verifiedLoc.location.lng;
+        }
+
+        const nextName = body.name !== undefined ? String(body.name) : existingSpace.name;
+        const nextSlug = existingSpace.slug
+            ? buildSpaceSlug(resolvedCity, nextName, existingSpace.id)
+            : null;
+
         const updatedSpace = await prisma.space.update({
             where: { id },
             data: {
-                name: body.name !== undefined ? String(body.name) : existingSpace.name,
+                name: nextName,
+                ...(existingSpace.slug ? { slug: nextSlug } : {}),
                 description:
                     body.description !== undefined ? String(body.description) : existingSpace.description,
-                address: body.address !== undefined ? String(body.address) : existingSpace.address,
-                city: body.city !== undefined ? String(body.city) : existingSpace.city,
-                district: body.district !== undefined ? String(body.district) : existingSpace.district,
+                address: resolvedAddress,
+                city: resolvedCity,
+                district: resolvedDistrict,
                 category: body.category !== undefined ? String(body.category) : existingSpace.category,
-                latitude:
-                    body.latitude !== undefined && Number.isFinite(Number(body.latitude))
-                        ? Number(body.latitude)
-                        : existingSpace.latitude,
-                longitude:
-                    body.longitude !== undefined && Number.isFinite(Number(body.longitude))
-                        ? Number(body.longitude)
-                        : existingSpace.longitude,
+                latitude: resolvedLat,
+                longitude: resolvedLng,
                 size:
                     body.size !== undefined ? Math.max(1, Math.round(Number(body.size))) : existingSpace.size,
                 capacity:

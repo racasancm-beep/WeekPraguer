@@ -587,9 +587,12 @@ export function SpaceDetailClient({
                             {space.name}
                         </h1>
 
-                        <div className="flex items-center text-sm text-[#4B5563] gap-1.5">
+                        <div className="flex items-center text-sm text-[#4B5563] gap-1.5 flex-wrap">
                             <MapPin className="w-4 h-4 text-[var(--role-accent)] flex-shrink-0" />
-                            <span>{space.address}</span>
+                            <span>
+                                {space.address}
+                                {space.district ? `, ${space.district}` : ""}
+                            </span>
                             <span>•</span>
                             <span className="font-semibold text-[#111827]">{space.city}</span>
                         </div>

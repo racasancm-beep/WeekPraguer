@@ -6,18 +6,20 @@ import { z } from "zod";
 import { resolveOwnerId } from "@/lib/auth-helpers";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 import { buildSpaceSlug } from "@/lib/seo";
+import { enforceVerifiedLocationOnWrite } from "@/lib/location-verify";
 
 const DEFAULT_OFFICE_PHOTO = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
 
 const spaceSchema = z.object({
     name: z.string().min(2),
     description: z.string().min(3),
-    address: z.string().min(3),
-    city: z.string().default("București"),
+    address: z.string().optional().default(""),
+    addressDetails: z.string().optional().nullable(),
+    city: z.string().optional().default(""),
     district: z.string().optional(),
     category: z.string().optional().default("coworking"),
-    latitude: z.coerce.number().optional().default(44.4268),
-    longitude: z.coerce.number().optional().default(26.1025),
+    latitude: z.coerce.number(),
+    longitude: z.coerce.number(),
     size: z.coerce.number().positive(),
     capacity: z.coerce.number().int().positive(),
     officeCount: z.coerce.number().int().optional().default(1),
@@ -75,6 +77,17 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: "Owner account not found" }, { status: 400 });
         }
 
+        const verifiedLoc = await enforceVerifiedLocationOnWrite({
+            latitude: data.latitude,
+            longitude: data.longitude,
+            addressDetails: data.addressDetails,
+            fallbackQuery: [data.address, data.district, data.city].filter(Boolean).join(", "),
+        });
+        if (!verifiedLoc.ok) {
+            return NextResponse.json({ message: verifiedLoc.error }, { status: 400 });
+        }
+        const loc = verifiedLoc.location;
+
         const photoUrls = data.photos && data.photos.length > 0 ? data.photos : [DEFAULT_OFFICE_PHOTO];
         const dailyRate = data.dailyRate && data.dailyRate > 0 ? data.dailyRate : data.hourlyRate * 8;
         const weekendRate = data.weekendRate && data.weekendRate > 0 ? data.weekendRate : data.hourlyRate * 16;
@@ -97,12 +110,12 @@ export async function POST(req: Request) {
                     ownerId,
                     name: data.name,
                     description: data.description,
-                    address: data.address,
-                    city: data.city || "București",
-                    district: data.district || "",
+                    address: loc.address,
+                    city: loc.city,
+                    district: loc.district,
                     category: data.category || "coworking",
-                    latitude: data.latitude ?? 44.4268,
-                    longitude: data.longitude ?? 26.1025,
+                    latitude: loc.lat,
+                    longitude: loc.lng,
                     size: Math.round(data.size),
                     capacity: Math.round(data.capacity),
                     officeCount: data.officeCount || 1,
