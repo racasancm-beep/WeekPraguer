@@ -18,6 +18,9 @@ export const metadata: Metadata = {
     alternates: {
         canonical: "/",
     },
+    verification: {
+        google: "Ragmz_GQBFizzmAACB6hzLy4LD3MT34tStZfFkrhnqg",
+    },
     title: "MyGenie — Rent Unique Spaces by the Hour in Romania",
     description: "Hourly space rental marketplace across Romania. Find and book kitchens, coworking spaces, photography studios, event rooms, gyms and more in Bucharest, Cluj-Napoca, Timișoara and more.",
     keywords: ["hourly space rental", "spaces bucharest", "spaces bucuresti", "spaces cluj", "coworking romania", "photography studios", "kitchen rental", "event rooms", "MyGenie"],
