@@ -485,7 +485,7 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
                                 />
                             </a>
                             <a
-                                href="https://consumer-redress.ec.europa.eu/index_en"
+                                href="https://consumer-redress.ec.europa.eu/index_ro"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="European Commission - Consumer Redress in the EU"

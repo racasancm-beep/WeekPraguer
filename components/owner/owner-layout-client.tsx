@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useSession } from "next-auth/react";
-import { signOutWithConsentReset } from "@/lib/client-auth";
+import { isSigningOut, signOutWithConsentReset } from "@/lib/client-auth";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -31,6 +31,7 @@ export function OwnerLayoutClient({
 
     useEffect(() => {
         if (status === "unauthenticated") {
+            if (isSigningOut()) return;
             router.push("/login");
         } else if (status === "authenticated" && !isOwnerOrService) {
             router.push("/dashboard");

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { isSigningOut } from "@/lib/client-auth";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export default function EditListingPage() {
 
     useEffect(() => {
         if (status === "unauthenticated") {
+            if (isSigningOut()) return;
             router.push("/login");
             return;
         }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { signOutWithConsentReset } from "@/lib/client-auth";
+import { isSigningOut, signOutWithConsentReset } from "@/lib/client-auth";
 import {
     LayoutDashboard,
     Users,
@@ -42,6 +42,7 @@ export function AdminLayoutClient({
 
     useEffect(() => {
         if (status === "unauthenticated") {
+            if (isSigningOut()) return;
             router.replace("/login?callbackUrl=/admin/dashboard");
         } else if (status === "authenticated" && userRole !== "ADMIN") {
             router.replace("/");
