@@ -10,10 +10,13 @@ import { Calendar, Mail, ArrowLeft, CheckCircle2, AlertTriangle, Loader2 } from 
 import { useLanguage } from "@/lib/i18n/language-context";
 import { normalizeEmail, validateEmailSyntaxAndDomain } from "@/lib/auth-validation";
 import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
+import { useEmailDomainCheck } from "@/hooks/use-email-domain-check";
+import { EmailDomainFeedback } from "@/components/security/email-domain-feedback";
 
 export default function ForgotPasswordPage() {
     const { t, language } = useLanguage();
     const [email, setEmail] = useState("");
+    const emailCheck = useEmailDomainCheck(email, language);
     const [loading, setLoading] = useState(false);
     const [turnstileToken, setTurnstileToken] = useState("");
     const [turnstileResetKey, setTurnstileResetKey] = useState(0);
@@ -22,6 +25,11 @@ export default function ForgotPasswordPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!emailCheck.isValid) {
+            emailCheck.onBlur();
+            toast.error(emailCheck.errorMessage || t("auth.invalidEmail"));
+            return;
+        }
         const normalized = normalizeEmail(email);
         const check = validateEmailSyntaxAndDomain(normalized);
         if (!check.valid) {
@@ -121,22 +129,41 @@ export default function ForgotPasswordPage() {
                                         required
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
-                                        className="pl-10 h-11 rounded-xl border-slate-200 focus:border-[#0F4C5C]"
+                                        onBlur={emailCheck.onBlur}
+                                        aria-invalid={Boolean(emailCheck.errorMessage)}
+                                        className={`pl-10 h-11 rounded-xl ${
+                                            emailCheck.errorMessage
+                                                ? "border-rose-500 focus:border-rose-500"
+                                                : "border-slate-200 focus:border-[#0F4C5C]"
+                                        }`}
                                     />
                                 </div>
+                                <EmailDomainFeedback
+                                    isChecking={emailCheck.isChecking}
+                                    errorMessage={emailCheck.errorMessage}
+                                    suggestedDomain={emailCheck.suggestedDomain}
+                                    language={language}
+                                    onApplySuggestion={() => setEmail(emailCheck.applySuggestion(email))}
+                                />
                             </div>
 
-                            <TurnstileWidget
-                                action="forgot_password"
-                                theme="light"
-                                resetKey={turnstileResetKey}
-                                onTokenChange={setTurnstileToken}
-                            />
+                            {emailCheck.isValid && (
+                                <TurnstileWidget
+                                    action="forgot_password"
+                                    theme="light"
+                                    resetKey={turnstileResetKey}
+                                    onTokenChange={setTurnstileToken}
+                                />
+                            )}
 
                             <Button
                                 type="submit"
-                                disabled={loading || (isClientTurnstileEnabled && !turnstileToken)}
-                                className="w-full h-11 rounded-xl bg-[#0F4C5C] hover:bg-[#09323D] text-white font-bold shadow-md transition-all"
+                                disabled={
+                                    loading ||
+                                    !emailCheck.isValid ||
+                                    (isClientTurnstileEnabled && !turnstileToken)
+                                }
+                                className="w-full h-11 rounded-xl bg-[#0F4C5C] hover:bg-[#09323D] text-white font-bold shadow-md transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 {loading ? (
                                     <span className="inline-flex items-center gap-2">

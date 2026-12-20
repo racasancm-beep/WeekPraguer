@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail, CheckCircle2, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
+import { useEmailDomainCheck } from "@/hooks/use-email-domain-check";
+import { EmailDomainFeedback } from "@/components/security/email-domain-feedback";
 
 export function FooterNewsletter() {
     const { t, language } = useLanguage();
@@ -18,14 +20,22 @@ export function FooterNewsletter() {
     const [turnstileToken, setTurnstileToken] = useState("");
     const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     const [submittedState, setSubmittedState] = useState<"idle" | "pending" | "already_active">("idle");
-    const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    const emailCheck = useEmailDomainCheck(email, language);
+    const hasVerifiedEmail = emailCheck.isValid;
+
+    useEffect(() => {
+        if (!hasVerifiedEmail && turnstileToken) {
+            setTurnstileToken("");
+        }
+    }, [hasVerifiedEmail, turnstileToken]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (submitting) return;
 
-        if (!email.trim()) {
-            toast.error(t("auth.invalidEmail"));
+        if (!hasVerifiedEmail) {
+            emailCheck.onBlur();
+            toast.error(emailCheck.errorMessage || t("auth.invalidEmail"));
             return;
         }
         if (!marketingConsent || !privacyAcknowledged) {
@@ -113,17 +123,25 @@ export function FooterNewsletter() {
                                 type="email"
                                 required
                                 value={email}
-                                onChange={(e) => {
-                                    const next = e.target.value;
-                                    setEmail(next);
-                                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.trim()) && turnstileToken) {
-                                        setTurnstileToken("");
-                                    }
-                                }}
+                                onChange={(e) => setEmail(e.target.value)}
+                                onBlur={emailCheck.onBlur}
+                                aria-invalid={Boolean(emailCheck.errorMessage)}
                                 placeholder={t("newsletter.emailPlaceholder")}
-                                className="h-10 pl-9 bg-white/5 border-slate-700 text-white placeholder:text-gray-400 rounded-xl text-xs focus-visible:ring-[#93C5FD]"
+                                className={`h-10 pl-9 bg-white/5 text-white placeholder:text-gray-400 rounded-xl text-xs ${
+                                    emailCheck.errorMessage
+                                        ? "border-rose-400 focus-visible:ring-rose-400"
+                                        : "border-slate-700 focus-visible:ring-[#93C5FD]"
+                                }`}
                             />
                         </div>
+                        <EmailDomainFeedback
+                            variant="dark"
+                            isChecking={emailCheck.isChecking}
+                            errorMessage={emailCheck.errorMessage}
+                            suggestedDomain={emailCheck.suggestedDomain}
+                            language={language}
+                            onApplySuggestion={() => setEmail(emailCheck.applySuggestion(email))}
+                        />
                     </div>
 
                     <label className="flex items-start gap-2.5 text-[11px] leading-snug text-gray-300 cursor-pointer select-none">
@@ -157,7 +175,7 @@ export function FooterNewsletter() {
                         </span>
                     </label>
 
-                    {hasEmail && isClientTurnstileEnabled && (
+                    {hasVerifiedEmail && isClientTurnstileEnabled && (
                         <div className="space-y-1.5">
                             {!turnstileToken && (
                                 <p className="text-[11px] font-medium text-[#93C5FD]">
@@ -177,7 +195,7 @@ export function FooterNewsletter() {
 
                     <Button
                         type="submit"
-                        disabled={submitting || !hasEmail || (isClientTurnstileEnabled && !turnstileToken)}
+                        disabled={submitting || !hasVerifiedEmail || (isClientTurnstileEnabled && !turnstileToken)}
                         className="w-full h-10 rounded-xl bg-[#0F4C5C] hover:bg-[#136074] text-white font-bold text-xs tracking-wide uppercase transition-all disabled:opacity-35 disabled:bg-[#0F4C5C]/40 disabled:cursor-not-allowed"
                     >
                         {submitting ? (

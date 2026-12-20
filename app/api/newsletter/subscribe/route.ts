@@ -3,6 +3,13 @@ import { z } from "zod";
 import { isCloudflareD1Configured } from "@/lib/cloudflare-d1";
 import { extractClientIp, subscribeNewsletter } from "@/lib/newsletter";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import {
+    getEmailDomainErrorMessage,
+    normalizeEmail,
+    validateEmailSyntaxAndDomain,
+} from "@/lib/auth-validation";
+import { verifyEmailDomainHasMx } from "@/lib/auth-server-utils";
+import { resolveRequestEmailLang } from "@/lib/email-i18n";
 
 const subscribeSchema = z.object({
     email: z.string().trim().email("Invalid email address").max(255),
@@ -48,6 +55,35 @@ export async function POST(req: NextRequest) {
         if (!parsed.success) {
             return NextResponse.json(
                 { error: parsed.error.issues[0]?.message || "Invalid input" },
+                { status: 400 }
+            );
+        }
+
+        const reqLang = resolveRequestEmailLang(req, parsed.data.language);
+        const normalizedEmail = normalizeEmail(parsed.data.email);
+        const syntaxCheck = validateEmailSyntaxAndDomain(normalizedEmail);
+        if (!syntaxCheck.valid) {
+            return NextResponse.json(
+                {
+                    error: getEmailDomainErrorMessage(reqLang, syntaxCheck.reason || "invalid_format", {
+                        domain: syntaxCheck.domain,
+                        suggestedDomain: syntaxCheck.suggestedDomain,
+                    }),
+                    code: "INVALID_EMAIL_DOMAIN",
+                },
+                { status: 400 }
+            );
+        }
+
+        const hasMx = await verifyEmailDomainHasMx(normalizedEmail);
+        if (!hasMx) {
+            return NextResponse.json(
+                {
+                    error: getEmailDomainErrorMessage(reqLang, "no_mx", {
+                        domain: syntaxCheck.domain,
+                    }),
+                    code: "INVALID_EMAIL_DOMAIN",
+                },
                 { status: 400 }
             );
         }

@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { normalizeEmail } from "@/lib/auth-validation";
+import {
+    getEmailDomainErrorMessage,
+    normalizeEmail,
+    validateEmailSyntaxAndDomain,
+} from "@/lib/auth-validation";
 import {
     generateResetToken,
     hashToken,
     passwordResetIdentifier,
+    verifyEmailDomainHasMx,
 } from "@/lib/auth-server-utils";
 import { isEmailServiceConfigured, sendEmail } from "@/lib/email-service";
 import { buildPasswordResetEmail, normalizeEmailLang, resolveRequestEmailLang } from "@/lib/email-i18n";
@@ -36,11 +41,27 @@ export async function POST(req: NextRequest) {
                 { status: 403 }
             );
         }
+        const reqLang = resolveRequestEmailLang(req, body?.language);
+        const rawEmail = typeof body?.email === "string" ? body.email : "";
+        const syntaxCheck = validateEmailSyntaxAndDomain(rawEmail);
+        if (!syntaxCheck.valid) {
+            return NextResponse.json(
+                {
+                    error: getEmailDomainErrorMessage(reqLang, syntaxCheck.reason || "invalid_format", {
+                        domain: syntaxCheck.domain,
+                        suggestedDomain: syntaxCheck.suggestedDomain,
+                    }),
+                    code: "INVALID_EMAIL_DOMAIN",
+                },
+                { status: 400 }
+            );
+        }
+
         const parsed = forgotSchema.safeParse(body);
         if (!parsed.success) {
             return NextResponse.json(
                 {
-                    error: parsed.error.issues[0]?.message || "Please enter a valid email address",
+                    error: getEmailDomainErrorMessage(reqLang, "invalid_format"),
                     code: "INVALID_EMAIL",
                 },
                 { status: 400 }
@@ -48,6 +69,18 @@ export async function POST(req: NextRequest) {
         }
 
         const normalizedEmail = normalizeEmail(parsed.data.email);
+        const hasMx = await verifyEmailDomainHasMx(normalizedEmail);
+        if (!hasMx) {
+            return NextResponse.json(
+                {
+                    error: getEmailDomainErrorMessage(reqLang, "no_mx", {
+                        domain: syntaxCheck.domain,
+                    }),
+                    code: "INVALID_EMAIL_DOMAIN",
+                },
+                { status: 400 }
+            );
+        }
 
         if (!isEmailServiceConfigured()) {
             return NextResponse.json(

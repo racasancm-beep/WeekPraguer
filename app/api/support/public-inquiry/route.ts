@@ -1,8 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import {
+    getEmailDomainErrorMessage,
+    normalizeEmail,
+    validateEmailSyntaxAndDomain,
+} from "@/lib/auth-validation";
+import { verifyEmailDomainHasMx } from "@/lib/auth-server-utils";
+import { resolveRequestEmailLang } from "@/lib/email-i18n";
 
 const inquirySchema = z.object({
     category: z.enum(["HOW_IT_WORKS", "PAYMENT_ISSUES", "FRAUD_REPORT"]),
@@ -12,9 +19,24 @@ const inquirySchema = z.object({
     pageUrl: z.string().optional(),
 });
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
+        const reqLang = resolveRequestEmailLang(req, body?.language);
+        const rawEmail = typeof body?.email === "string" ? body.email : "";
+        const syntaxCheck = validateEmailSyntaxAndDomain(rawEmail);
+        if (!syntaxCheck.valid) {
+            return NextResponse.json(
+                {
+                    message: getEmailDomainErrorMessage(reqLang, syntaxCheck.reason || "invalid_format", {
+                        domain: syntaxCheck.domain,
+                        suggestedDomain: syntaxCheck.suggestedDomain,
+                    }),
+                },
+                { status: 400 }
+            );
+        }
+
         const parsed = inquirySchema.safeParse(body);
 
         if (!parsed.success) {
@@ -25,6 +47,18 @@ export async function POST(req: Request) {
         }
 
         const data = parsed.data;
+        const normalizedEmail = normalizeEmail(data.email);
+        const hasMx = await verifyEmailDomainHasMx(normalizedEmail);
+        if (!hasMx) {
+            return NextResponse.json(
+                {
+                    message: getEmailDomainErrorMessage(reqLang, "no_mx", {
+                        domain: syntaxCheck.domain,
+                    }),
+                },
+                { status: 400 }
+            );
+        }
 
         const inquiry = await prisma.publicInquiry.create({
             data: {

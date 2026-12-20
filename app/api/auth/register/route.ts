@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { extractReferralCode } from "@/lib/referral-utils";
 import {
+    getEmailDomainErrorMessage,
     isDisposableEmail,
     normalizeEmail,
     strongPasswordSchema,
@@ -52,22 +53,20 @@ export async function POST(req: NextRequest) {
             );
         }
 
+        const reqLang = resolveRequestEmailLang(req, body?.language);
         const rawEmail = typeof body?.email === "string" ? body.email : "";
         const syntaxCheck = validateEmailSyntaxAndDomain(rawEmail);
         if (!syntaxCheck.valid) {
-            if (syntaxCheck.reason === "disposable_domain" || isDisposableEmail(rawEmail)) {
-                return NextResponse.json(
-                    {
-                        error: "Disposable or temporary email addresses are not allowed",
-                        code: "DISPOSABLE_EMAIL",
-                    },
-                    { status: 400 }
-                );
-            }
             return NextResponse.json(
                 {
-                    error: "Please enter a valid email address",
-                    code: "INVALID_EMAIL",
+                    error: getEmailDomainErrorMessage(reqLang, syntaxCheck.reason || "invalid_format", {
+                        domain: syntaxCheck.domain,
+                        suggestedDomain: syntaxCheck.suggestedDomain,
+                    }),
+                    code:
+                        syntaxCheck.reason === "disposable_domain" || isDisposableEmail(rawEmail)
+                            ? "DISPOSABLE_EMAIL"
+                            : "INVALID_EMAIL",
                 },
                 { status: 400 }
             );
@@ -91,7 +90,9 @@ export async function POST(req: NextRequest) {
         if (!hasMx) {
             return NextResponse.json(
                 {
-                    error: "This email domain cannot receive emails",
+                    error: getEmailDomainErrorMessage(reqLang, "no_mx", {
+                        domain: syntaxCheck.domain,
+                    }),
                     code: "INVALID_EMAIL_DOMAIN",
                 },
                 { status: 400 }

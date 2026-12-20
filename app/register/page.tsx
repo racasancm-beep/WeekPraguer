@@ -7,6 +7,8 @@ import { useSession, signIn } from "next-auth/react";
 import { Calendar, Lock, User, Briefcase, Eye, EyeOff, Link2, CheckCircle2, XCircle, Sparkles, Circle, AlertTriangle, Mail, Loader2 } from "lucide-react";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
+import { useEmailDomainCheck } from "@/hooks/use-email-domain-check";
+import { EmailDomainFeedback } from "@/components/security/email-domain-feedback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,6 +83,7 @@ function RegisterForm() {
     }, [resendCooldown]);
 
     const passwordStrength = evaluatePasswordStrength(formData.password);
+    const emailCheck = useEmailDomainCheck(formData.email, language);
 
     const verifyCode = async (codeToVerify: string, fromStoredAttribution: boolean = false) => {
         const clean = extractReferralCode(codeToVerify);
@@ -193,6 +196,11 @@ function RegisterForm() {
     }, [status, session, router, activeCallback]);
 
     const requestVerificationCode = async () => {
+        if (!emailCheck.isValid) {
+            emailCheck.onBlur();
+            toast.error(emailCheck.errorMessage || t("auth.invalidEmail"));
+            return false;
+        }
         const normalized = normalizeEmail(formData.email);
         const syntaxCheck = validateEmailSyntaxAndDomain(normalized);
         if (!syntaxCheck.valid) {
@@ -449,6 +457,12 @@ function RegisterForm() {
                         type="email"
                         placeholder="you@domain.com"
                         value={formData.email}
+                        aria-invalid={Boolean(emailCheck.errorMessage)}
+                        className={
+                            emailCheck.errorMessage
+                                ? "border-rose-500 focus-visible:ring-rose-500"
+                                : ""
+                        }
                         onChange={(e) => {
                             setFormData({ ...formData, email: e.target.value });
                             if (verificationStep === "code") {
@@ -456,8 +470,21 @@ function RegisterForm() {
                                 setVerificationCode("");
                             }
                         }}
+                        onBlur={emailCheck.onBlur}
                         disabled={verificationStep === "code"}
                         required
+                    />
+                    <EmailDomainFeedback
+                        isChecking={emailCheck.isChecking}
+                        errorMessage={emailCheck.errorMessage}
+                        suggestedDomain={emailCheck.suggestedDomain}
+                        language={language}
+                        onApplySuggestion={() =>
+                            setFormData({
+                                ...formData,
+                                email: emailCheck.applySuggestion(formData.email),
+                            })
+                        }
                     />
                 </div>
 
@@ -705,7 +732,7 @@ function RegisterForm() {
                 </div>
             )}
 
-            {isClientTurnstileEnabled && (
+            {emailCheck.isValid && isClientTurnstileEnabled && (
                 <div className={turnstileToken ? "hidden" : "space-y-2"}>
                     <p className="text-xs font-semibold text-[#0F4C5C]">
                         {language === "ro"
@@ -724,10 +751,11 @@ function RegisterForm() {
 
             <Button
                 type="submit"
-                className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition"
+                className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition disabled:opacity-40 disabled:cursor-not-allowed"
                 disabled={
                     loading ||
                     sendingCode ||
+                    !emailCheck.isValid ||
                     (isClientTurnstileEnabled && !turnstileToken)
                 }
             >

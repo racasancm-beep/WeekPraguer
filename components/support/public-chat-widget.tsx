@@ -21,18 +21,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useEmailDomainCheck } from "@/hooks/use-email-domain-check";
+import { EmailDomainFeedback } from "@/components/security/email-domain-feedback";
 
 type InquiryCategory = "HOW_IT_WORKS" | "PAYMENT_ISSUES" | "FRAUD_REPORT";
 
 export function PublicChatWidget() {
     const { data: session } = useSession();
     const pathname = usePathname();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
 
     const [isOpen, setIsOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<InquiryCategory | null>(null);
     const [message, setMessage] = useState("");
     const [email, setEmail] = useState(session?.user?.email || "");
+    const emailCheck = useEmailDomainCheck(email, language);
     const [loading, setLoading] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -80,8 +83,9 @@ export function PublicChatWidget() {
         }
 
         const trimmedEmail = email.trim();
-        if (!trimmedEmail || !trimmedEmail.includes("@")) {
-            toast.error(t("inquiry.errInvalidEmail"));
+        if (!trimmedEmail || !emailCheck.isValid) {
+            emailCheck.onBlur();
+            toast.error(emailCheck.errorMessage || t("inquiry.errInvalidEmail"));
             return;
         }
 
@@ -280,11 +284,24 @@ export function PublicChatWidget() {
                                             type="email"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            placeholder="nume@exemplu.ro"
+                                            onBlur={emailCheck.onBlur}
+                                            aria-invalid={Boolean(emailCheck.errorMessage)}
+                                            placeholder="nume@gmail.com"
                                             required
-                                            className="text-xs pl-8 h-9"
+                                            className={`text-xs pl-8 h-9 ${
+                                                emailCheck.errorMessage
+                                                    ? "border-rose-500 focus-visible:ring-rose-500"
+                                                    : ""
+                                            }`}
                                         />
                                     </div>
+                                    <EmailDomainFeedback
+                                        isChecking={emailCheck.isChecking}
+                                        errorMessage={emailCheck.errorMessage}
+                                        suggestedDomain={emailCheck.suggestedDomain}
+                                        language={language}
+                                        onApplySuggestion={() => setEmail(emailCheck.applySuggestion(email))}
+                                    />
                                     <p className="text-[10px] text-gray-500 mt-1">
                                         {t("inquiry.emailNotice") ||
                                             "Pentru a primi răspuns, este necesar să specifici o adresă de email validă."}
@@ -293,8 +310,8 @@ export function PublicChatWidget() {
 
                                 <Button
                                     type="submit"
-                                    disabled={loading || !message.trim() || !email.trim()}
-                                    className="w-full h-10 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl text-xs shadow-md role-transition"
+                                    disabled={loading || !message.trim() || !emailCheck.isValid}
+                                    className="w-full h-10 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl text-xs shadow-md role-transition disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                     {loading ? (
                                         <>

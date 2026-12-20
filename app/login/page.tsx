@@ -11,15 +11,18 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useEmailDomainCheck } from "@/hooks/use-email-domain-check";
+import { EmailDomainFeedback } from "@/components/security/email-domain-feedback";
 
 function LoginFormContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [formData, setFormData] = useState({
         email: "",
         password: "",
     });
+    const emailCheck = useEmailDomainCheck(formData.email, language);
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [resolvedCallbackUrl, setResolvedCallbackUrl] = useState<string | null>(null);
@@ -66,6 +69,13 @@ function LoginFormContent() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!emailCheck.isValid) {
+            emailCheck.onBlur();
+            if (emailCheck.errorMessage) {
+                toast.error(emailCheck.errorMessage);
+            }
+            return;
+        }
         setLoading(true);
 
         try {
@@ -138,12 +148,30 @@ function LoginFormContent() {
                             id="email"
                             type="email"
                             placeholder="you@domain.com"
-                            className="pl-10"
+                            className={`pl-10 ${
+                                emailCheck.errorMessage
+                                    ? "border-rose-500 focus-visible:ring-rose-500"
+                                    : ""
+                            }`}
+                            aria-invalid={Boolean(emailCheck.errorMessage)}
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                            onBlur={emailCheck.onBlur}
                             required
                         />
                     </div>
+                    <EmailDomainFeedback
+                        isChecking={emailCheck.isChecking}
+                        errorMessage={emailCheck.errorMessage}
+                        suggestedDomain={emailCheck.suggestedDomain}
+                        language={language}
+                        onApplySuggestion={() =>
+                            setFormData({
+                                ...formData,
+                                email: emailCheck.applySuggestion(formData.email),
+                            })
+                        }
+                    />
                 </div>
 
                 <div>
@@ -182,7 +210,11 @@ function LoginFormContent() {
                     </div>
                 </div>
 
-                <Button type="submit" className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition" disabled={loading}>
+                <Button
+                    type="submit"
+                    className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition disabled:opacity-40 disabled:cursor-not-allowed"
+                    disabled={loading || !emailCheck.isValid || !formData.password}
+                >
                     {loading ? t("login.signingIn") : t("login.signInBtn")}
                 </Button>
 

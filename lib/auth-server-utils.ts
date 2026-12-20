@@ -1,6 +1,6 @@
 import crypto from "crypto";
-import { resolve4, resolve6, resolveMx } from "dns/promises";
-import { normalizeEmail } from "./auth-validation";
+import { resolveMx } from "dns/promises";
+import { normalizeEmail, validateEmailSyntaxAndDomain } from "./auth-validation";
 
 export const EMAIL_VERIFY_PREFIX = "email-verify:";
 export const PASSWORD_RESET_PREFIX = "password-reset:";
@@ -88,50 +88,90 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
     });
 }
 
-/**
- * Checks whether the email's domain has valid MX (or fallback A/AAAA) DNS records
- * so typos and nonexistent domains are rejected at verification/registration time.
- * Transient DNS timeouts/network errors fail open so legitimate signups are not blocked.
- */
-export async function verifyEmailDomainHasMx(email: string): Promise<boolean> {
-    const normalized = normalizeEmail(email);
-    const atIdx = normalized.lastIndexOf("@");
-    if (atIdx < 1) return false;
-    const domain = normalized.slice(atIdx + 1);
-    if (!domain) return false;
+const DOMAIN_MX_CACHE = new Map<string, { valid: boolean; expiresAt: number }>();
+const DOMAIN_MX_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
+async function checkDomainMxViaDoh(domain: string): Promise<boolean | null> {
     try {
-        const mxRecords = await withTimeout(resolveMx(domain), 3000);
-        if (Array.isArray(mxRecords) && mxRecords.length > 0) {
-            return true;
-        }
-    } catch (err: any) {
-        const code = err?.code;
-        if (code === "ENOTFOUND" || code === "ESERVFAIL" || code === "EREFUSED") {
+        const res = await fetch(
+            `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`,
+            {
+                headers: { Accept: "application/dns-json" },
+                signal: AbortSignal.timeout(2500),
+                cache: "no-store",
+            }
+        );
+        if (!res.ok) return null;
+        const data: any = await res.json();
+        // Status 3 = NXDOMAIN
+        if (data?.Status === 3 || data?.Status === 2) {
             return false;
         }
-        if (code === "ETIMEOUT" || code === "EAI_AGAIN") {
-            return true;
+        const answers: any[] = Array.isArray(data?.Answer) ? data.Answer : [];
+        const mxAnswers = answers.filter((a) => a?.type === 15 && typeof a?.data === "string");
+        if (mxAnswers.length === 0) return false;
+        return mxAnswers.some((a) => {
+            const parts = String(a.data).trim().split(/\s+/);
+            const exchange = (parts[1] || "").replace(/\.$/, "").trim();
+            return exchange.length > 0;
+        });
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Verifies that an email address passes syntax/typo/disposable rules AND
+ * that its domain has at least one real (non-null) DNS MX record capable of receiving mail.
+ */
+export async function verifyEmailDomainHasMx(email: string): Promise<boolean> {
+    const syntax = validateEmailSyntaxAndDomain(email);
+    if (!syntax.valid || !syntax.domain) {
+        return false;
+    }
+    const domain = syntax.domain;
+
+    const now = Date.now();
+    const cached = DOMAIN_MX_CACHE.get(domain);
+    if (cached && cached.expiresAt > now) {
+        return cached.valid;
+    }
+
+    const remember = (valid: boolean) => {
+        if (DOMAIN_MX_CACHE.size > 1000) {
+            DOMAIN_MX_CACHE.clear();
         }
-        // For ENODATA / ENOENT, fall through to check A/AAAA records
-    }
+        DOMAIN_MX_CACHE.set(domain, { valid, expiresAt: now + DOMAIN_MX_TTL_MS });
+        return valid;
+    };
 
     try {
-        const aRecords = await withTimeout(resolve4(domain), 2000);
-        if (Array.isArray(aRecords) && aRecords.length > 0) return true;
+        const mxRecords = await withTimeout(resolveMx(domain), 2500);
+        const hasRealMx =
+            Array.isArray(mxRecords) &&
+            mxRecords.some((r) => {
+                const ex = String(r?.exchange || "").replace(/\.$/, "").trim();
+                return ex.length > 0;
+            });
+        return remember(hasRealMx);
     } catch (err: any) {
         const code = err?.code;
-        if (code === "ENOTFOUND") return false;
-        if (code === "ETIMEOUT" || code === "EAI_AGAIN") return true;
-    }
+        if (
+            code === "ENOTFOUND" ||
+            code === "ENODATA" ||
+            code === "ENOENT" ||
+            code === "ESERVFAIL" ||
+            code === "EREFUSED"
+        ) {
+            return remember(false);
+        }
 
-    try {
-        const aaaaRecords = await withTimeout(resolve6(domain), 2000);
-        if (Array.isArray(aaaaRecords) && aaaaRecords.length > 0) return true;
-    } catch (err: any) {
-        const code = err?.code;
-        if (code === "ETIMEOUT" || code === "EAI_AGAIN") return true;
-    }
+        // On local UDP DNS timeout, verify over Cloudflare DNS-over-HTTPS before failing open
+        const dohResult = await checkDomainMxViaDoh(domain);
+        if (typeof dohResult === "boolean") {
+            return remember(dohResult);
+        }
 
-    return false;
+        return true;
+    }
 }
