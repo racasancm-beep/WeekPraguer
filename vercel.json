@@ -4,14 +4,12 @@
     "installCommand": "npm install --legacy-peer-deps",
     "env": {
         "NEXTAUTH_URL": "https://www.mygenieurope.com",
-        "NEXT_PUBLIC_APP_URL": "https://www.mygenieurope.com",
-        "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyBgYxlln25mL1D5b5IxDn95lVIvs2MPcqM"
+        "NEXT_PUBLIC_APP_URL": "https://www.mygenieurope.com"
     },
     "build": {
         "env": {
             "NEXTAUTH_URL": "https://www.mygenieurope.com",
-            "NEXT_PUBLIC_APP_URL": "https://www.mygenieurope.com",
-            "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyBgYxlln25mL1D5b5IxDn95lVIvs2MPcqM"
+            "NEXT_PUBLIC_APP_URL": "https://www.mygenieurope.com"
         }
     }
 }

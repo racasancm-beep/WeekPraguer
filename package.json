@@ -9,6 +9,7 @@
     "lint": "next lint",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
+    "security:scan": "node scripts/check-no-secrets.mjs --all",
     "postinstall": "prisma generate"
   },
   "dependencies": {

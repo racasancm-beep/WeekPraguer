@@ -27,9 +27,17 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Local env files
+# Local env & secret files (never commit real keys or passwords)
 .env
-.env*.local
+.env.*
+!.env.example
+!.env.production.example
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+UPLOAD_NOW.md
 
 # Vercel
 .vercel

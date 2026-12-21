@@ -13,7 +13,7 @@ We need a database accessible by Vercel. We'll use **Neon** (Serverless Postgres
 
 ## Step 2: Get Connection String
 1.  Once created, look for the **Connection String** on the Dashboard.
-2.  It looks like: `postgresql://neondb_owner:AbC123...@ep-cool-....neon.tech/neondb?sslmode=require`
+2.  It looks like: `postgresql://user:password@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`
 3.  **Click "Copy to Clipboard"**.
 
 ## Step 3: Deployment Variables
