@@ -6,7 +6,11 @@ import { ExploreHeader } from "@/components/explore/explore-header";
 import MapComponent from "@/components/ui/map-component";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { buildCategorizedAmenities, LEGACY_AMENITY_FLAG_MAP } from "@/lib/amenities-utils";
-import { computeSpaceRatingSummary } from "@/lib/review-utils";
+import {
+    computeSpaceRatingSummary,
+    countConfirmedReservations,
+    filterReviewsForListing,
+} from "@/lib/review-utils";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
 import React from "react";
 
@@ -207,12 +211,22 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
         include: {
             reviews: {
                 select: {
+                    authorId: true,
+                    comment: true,
                     rating: true,
                     accuracyRating: true,
                     cleanlinessRating: true,
                     communicationRating: true,
                     locationRating: true,
                     valueRating: true,
+                    booking: {
+                        select: {
+                            id: true,
+                            renterId: true,
+                            status: true,
+                            accessCode: true,
+                        },
+                    },
                 },
             },
             bookings: {
@@ -256,7 +270,15 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
                 Boolean(space.isService),
                 (space as any).platformFeePercent
             ),
-            ratingSummary: computeSpaceRatingSummary(space.id, space.reviews),
+            ratingSummary: computeSpaceRatingSummary(
+                space.id,
+                filterReviewsForListing(space.reviews, {
+                    createdAt: space.createdAt,
+                    ownerId: space.ownerId,
+                }),
+                { createdAt: space.createdAt, ownerId: space.ownerId }
+            ),
+            confirmedBookingsCount: countConfirmedReservations(space.bookings),
         };
     });
 

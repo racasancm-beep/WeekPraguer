@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { computeSpaceRatingSummary } from "@/lib/review-utils";
+import {
+    computeSpaceRatingSummary,
+    countConfirmedReservations,
+    filterReviewsForListing,
+} from "@/lib/review-utils";
 import { extractProxyPhotoId, fetchSafePhotosBySpaceIds, getSafePhotoUrl } from "@/lib/photo-url";
 import { buildSpaceSlug } from "@/lib/seo";
 import { enforceVerifiedLocationOnWrite } from "@/lib/location-verify";
@@ -27,12 +31,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                     },
                     reviews: {
                         select: {
+                            authorId: true,
+                            comment: true,
                             rating: true,
                             accuracyRating: true,
                             cleanlinessRating: true,
                             communicationRating: true,
                             locationRating: true,
                             valueRating: true,
+                            booking: {
+                                select: {
+                                    id: true,
+                                    renterId: true,
+                                    status: true,
+                                    accessCode: true,
+                                },
+                            },
                         },
                     },
                     bookings: {
@@ -66,10 +80,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             sessionUserRole === "ADMIN" ||
             (sessionUserId && (space.ownerId === sessionUserId || space.owner?.email === session?.user?.email));
 
-        const ratingSummary = computeSpaceRatingSummary(space.id, space.reviews);
+        const publishedReviews = filterReviewsForListing(space.reviews, {
+            createdAt: space.createdAt,
+            ownerId: space.ownerId,
+        });
+        const ratingSummary = computeSpaceRatingSummary(space.id, publishedReviews, {
+            createdAt: space.createdAt,
+            ownerId: space.ownerId,
+        });
+        const confirmedBookingsCount = countConfirmedReservations(space.bookings);
 
         const sanitizedSpace = {
             ...space,
+            reviews: publishedReviews,
             photos: (photoMap.get(space.id) || []).map((p) => ({
                 id: p.id,
                 spaceId: p.spaceId,
@@ -77,6 +100,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                 createdAt: p.createdAt,
             })),
             ratingSummary,
+            confirmedBookingsCount,
             owner: space.owner
                 ? {
                       id: space.owner.id,

@@ -55,9 +55,9 @@ interface SpaceReviewsSectionProps {
 }
 
 function StarRowDisplay({ value }: { value: number }) {
-    const filled = Math.max(1, Math.min(5, Math.round(value)));
+    const filled = value <= 0 ? 0 : Math.max(1, Math.min(5, Math.round(value)));
     return (
-        <span className="inline-flex items-center gap-0.5" aria-label={`${value.toFixed(1)} out of 5 stars`}>
+        <span className="inline-flex items-center gap-0.5" aria-label={value > 0 ? `${value.toFixed(1)} out of 5 stars` : "0 out of 5 stars"}>
             {[1, 2, 3, 4, 5].map((star) => (
                 <Star
                     key={star}
@@ -209,10 +209,14 @@ export function SpaceReviewsSection({
 
                 <div className="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-amber-50/80 border border-amber-200 shrink-0">
                     <span className="text-2xl font-black text-[#111827]">
-                        {summary.averageRating.toFixed(1)}
+                        {summary.reviewCount > 0 || summary.isSeededInitial
+                            ? summary.averageRating.toFixed(1)
+                            : "—"}
                     </span>
                     <div>
-                        <StarRowDisplay value={summary.averageRating} />
+                        <StarRowDisplay
+                            value={summary.reviewCount > 0 || summary.isSeededInitial ? summary.averageRating : 0}
+                        />
                         <p className="text-[11px] font-semibold text-amber-900 mt-0.5">
                             {summary.reviewCount > 0
                                 ? `${summary.reviewCount} ${
@@ -220,7 +224,9 @@ export function SpaceReviewsSection({
                                           ? t("reviews.countSingle") || "recenzie verificată"
                                           : t("reviews.countPlural") || "recenzii verificate"
                                   }`
-                                : t("reviews.initialPlatformScore") || "Scor inițial de afișare (3–5★)"}
+                                : summary.isSeededInitial
+                                ? t("reviews.initialPlatformScore") || "Scor inițial de afișare (3–5★)"
+                                : t("reviews.noVerifiedReviewsYet") || "Fără recenzii verificate încă"}
                         </p>
                     </div>
                 </div>
@@ -239,7 +245,8 @@ export function SpaceReviewsSection({
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-sm">
                         {REVIEW_PARAMETERS.map((param) => {
-                            const val = summary.parameters[param.key];
+                            const hasRating = summary.reviewCount > 0 || summary.isSeededInitial;
+                            const val = hasRating ? summary.parameters[param.key] : 0;
                             return (
                                 <tr key={param.key} className="hover:bg-gray-50/70">
                                     <td className="py-3 px-4">
@@ -254,7 +261,7 @@ export function SpaceReviewsSection({
                                         <div className="inline-flex items-center gap-2">
                                             <StarRowDisplay value={val} />
                                             <span className="font-black text-xs text-[#111827] min-w-[28px] text-right">
-                                                {val.toFixed(1)}
+                                                {hasRating ? val.toFixed(1) : "—"}
                                             </span>
                                         </div>
                                     </td>

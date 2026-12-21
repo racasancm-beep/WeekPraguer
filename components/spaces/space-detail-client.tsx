@@ -34,7 +34,13 @@ import MapComponent from "@/components/ui/map-component";
 import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { parseSpaceAmenitiesForDisplay } from "@/lib/amenities-utils";
-import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
+import {
+    computeSpaceRatingSummary,
+    countConfirmedReservations,
+    MIN_CONFIRMED_RESERVATIONS_FOR_VERIFIED,
+    SpaceRatingSummary,
+    usesStrictVerifiedAndReviewsRule,
+} from "@/lib/review-utils";
 import {
     SpaceReviewsSection,
     type InitialSpaceReviewData,
@@ -152,7 +158,7 @@ export function SpaceDetailClient({
         return (
             initialSpace.ratingSummary ||
             initialReviewData?.summary ||
-            computeSpaceRatingSummary(initialSpace.id, [])
+            computeSpaceRatingSummary(initialSpace.id, [], { createdAt: initialSpace.createdAt })
         );
     });
 
@@ -222,7 +228,13 @@ export function SpaceDetailClient({
             if (!res.ok) throw new Error("Space not found");
             const data = await res.json();
             setSpace(data);
-            setRatingSummary(data.ratingSummary || computeSpaceRatingSummary(data.id, data.reviews));
+            setRatingSummary(
+                data.ratingSummary ||
+                    computeSpaceRatingSummary(data.id, data.reviews, {
+                        createdAt: data.createdAt,
+                        ownerId: data.ownerId,
+                    })
+            );
             const avail = getSpaceAvailablePolicies(data);
             if (avail.length > 0) {
                 setSelectedPolicy((prev) => (avail.some((p) => p.id === prev) ? prev : avail[0].id));
@@ -554,33 +566,66 @@ export function SpaceDetailClient({
                 <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
                         <div className="flex flex-wrap items-center gap-3 mb-2">
-                            {space.isService ? (
-                                <>
-                                    <span className="text-xs font-black uppercase tracking-wider bg-[var(--role-accent)] text-white px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5 role-transition">
-                                        <Sparkles className="w-3.5 h-3.5" />
-                                        {space.serviceCategory || space.category || t("service.badge") || "Serviciu Profesional"}
-                                    </span>
-                                    <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full ${
-                                        space.active !== false
-                                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                            : "bg-red-50 text-red-700 border border-red-200"
-                                    }`}>
-                                        {space.active !== false ? t("service.availabilityNow") || "Disponibil Acum" : t("service.availabilityUnavailable") || "Momentan Indisponibil"}
-                                    </span>
-                                </>
-                            ) : (
-                                <>
-                                    {space.category && (
-                                        <span className="text-xs font-bold uppercase tracking-wider bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] px-3 py-1 rounded-full">
-                                            {translateCategory(space.category)}
+                            {(() => {
+                                const isStrictListing = usesStrictVerifiedAndReviewsRule(space.createdAt);
+                                const confirmedReservations =
+                                    typeof (space as any).confirmedBookingsCount === "number"
+                                        ? (space as any).confirmedBookingsCount
+                                        : countConfirmedReservations(existingBookings);
+                                const isVerifiedListing =
+                                    confirmedReservations >= MIN_CONFIRMED_RESERVATIONS_FOR_VERIFIED;
+
+                                const statusBadge = isStrictListing ? (
+                                    isVerifiedListing ? (
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                                            <Shield className="w-3.5 h-3.5 text-emerald-600" />
+                                            {t("space.verifiedBadge") || "Verificat"}
                                         </span>
-                                    )}
-                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                                        <Shield className="w-3.5 h-3.5 text-emerald-600" />
-                                        {t("space.verifiedHost")}
-                                    </span>
-                                </>
-                            )}
+                                    ) : (
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full">
+                                            <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+                                            {t("space.newOnSiteBadge") || "Nou pe site"}
+                                        </span>
+                                    )
+                                ) : null;
+
+                                if (space.isService) {
+                                    return (
+                                        <>
+                                            <span className="text-xs font-black uppercase tracking-wider bg-[var(--role-accent)] text-white px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5 role-transition">
+                                                <Sparkles className="w-3.5 h-3.5" />
+                                                {space.serviceCategory || space.category || t("service.badge") || "Serviciu Profesional"}
+                                            </span>
+                                            <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full ${
+                                                space.active !== false
+                                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                                    : "bg-red-50 text-red-700 border border-red-200"
+                                            }`}>
+                                                {space.active !== false ? t("service.availabilityNow") || "Disponibil Acum" : t("service.availabilityUnavailable") || "Momentan Indisponibil"}
+                                            </span>
+                                            {statusBadge}
+                                        </>
+                                    );
+                                }
+
+                                return (
+                                    <>
+                                        {space.category && (
+                                            <span className="text-xs font-bold uppercase tracking-wider bg-[var(--role-accent-tint)] text-[var(--role-accent)] border border-[var(--role-accent-border)] px-3 py-1 rounded-full">
+                                                {translateCategory(space.category)}
+                                            </span>
+                                        )}
+                                        {isStrictListing ? (
+                                            statusBadge
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                                                <Shield className="w-3.5 h-3.5 text-emerald-600" />
+                                                {t("space.verifiedHost")}
+                                            </span>
+                                        )}
+                                    </>
+                                );
+                            })()}
                         </div>
 
                         <h1 className="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight mb-2">
@@ -910,7 +955,10 @@ export function SpaceDetailClient({
                         <SpaceReviewsSection
                             spaceId={space.id}
                             isService={Boolean(space.isService)}
-                            initialSummary={ratingSummary || computeSpaceRatingSummary(space.id)}
+                            initialSummary={
+                                ratingSummary ||
+                                computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt })
+                            }
                             initialReviewData={initialReviewData || undefined}
                             onSummaryChange={(next) => setRatingSummary(next)}
                         />
@@ -934,8 +982,14 @@ export function SpaceDetailClient({
                                     {t("space.perFullDay")}
                                 </p>
                                 {(() => {
-                                    const activeRating = ratingSummary || computeSpaceRatingSummary(space.id);
-                                    const filled = Math.max(1, Math.min(5, Math.round(activeRating.averageRating)));
+                                    const activeRating =
+                                        ratingSummary ||
+                                        computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt });
+                                    const hasVisibleRating =
+                                        activeRating.reviewCount > 0 || activeRating.isSeededInitial;
+                                    const filled = hasVisibleRating
+                                        ? Math.max(1, Math.min(5, Math.round(activeRating.averageRating)))
+                                        : 0;
                                     return (
                                         <a
                                             href="#reviews-section"
@@ -954,10 +1008,18 @@ export function SpaceDetailClient({
                                                     />
                                                 ))}
                                             </span>
-                                            <span>{activeRating.averageRating.toFixed(1)}</span>
-                                            {activeRating.reviewCount > 0 && (
-                                                <span className="text-[11px] font-medium text-gray-600">
-                                                    ({activeRating.reviewCount})
+                                            {hasVisibleRating ? (
+                                                <>
+                                                    <span>{activeRating.averageRating.toFixed(1)}</span>
+                                                    {activeRating.reviewCount > 0 && (
+                                                        <span className="text-[11px] font-medium text-gray-600">
+                                                            ({activeRating.reviewCount})
+                                                        </span>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <span className="text-[11px] font-semibold text-gray-600">
+                                                    {t("reviews.noVerifiedReviewsYet") || "Fără recenzii verificate încă"}
                                                 </span>
                                             )}
                                         </a>

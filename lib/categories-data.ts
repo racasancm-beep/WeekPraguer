@@ -1,7 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
-import { computeSpaceRatingSummary } from "@/lib/review-utils";
+import {
+    computeSpaceRatingSummary,
+    filterReviewsForListing,
+} from "@/lib/review-utils";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export interface TopCategoryItem {
@@ -180,14 +183,25 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
             hourlyRate: true,
             platformFeePercent: true,
             createdAt: true,
+            ownerId: true,
             reviews: {
                 select: {
+                    authorId: true,
+                    comment: true,
                     rating: true,
                     accuracyRating: true,
                     cleanlinessRating: true,
                     communicationRating: true,
                     locationRating: true,
                     valueRating: true,
+                    booking: {
+                        select: {
+                            id: true,
+                            renterId: true,
+                            status: true,
+                            accessCode: true,
+                        },
+                    },
                 },
             },
             bookings: {
@@ -240,7 +254,14 @@ async function computeTopCategoriesAndCities(): Promise<TopCategoriesPayload> {
             ).length;
             const totalBookingsCount = validBookings.length;
 
-            const ratingSummary = computeSpaceRatingSummary(item.id, item.reviews);
+            const publishedReviews = filterReviewsForListing(item.reviews, {
+                createdAt: item.createdAt,
+                ownerId: item.ownerId,
+            });
+            const ratingSummary = computeSpaceRatingSummary(item.id, publishedReviews, {
+                createdAt: item.createdAt,
+                ownerId: item.ownerId,
+            });
             const reviewsCount = ratingSummary.reviewCount;
             const avgRating = ratingSummary.averageRating;
 

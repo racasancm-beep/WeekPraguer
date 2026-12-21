@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
-import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
+import {
+    computeSpaceRatingSummary,
+    filterReviewsForListing,
+    SpaceRatingSummary,
+} from "@/lib/review-utils";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 
 export const dynamic = "force-dynamic";
@@ -72,6 +76,8 @@ export async function GET() {
             where: { active: true },
             select: {
                 id: true,
+                ownerId: true,
+                createdAt: true,
                 name: true,
                 city: true,
                 district: true,
@@ -83,6 +89,7 @@ export async function GET() {
                 reviews: {
                     orderBy: { createdAt: "desc" },
                     select: {
+                        authorId: true,
                         rating: true,
                         accuracyRating: true,
                         cleanlinessRating: true,
@@ -91,6 +98,14 @@ export async function GET() {
                         valueRating: true,
                         comment: true,
                         author: { select: { name: true } },
+                        booking: {
+                            select: {
+                                id: true,
+                                renterId: true,
+                                status: true,
+                                accessCode: true,
+                            },
+                        },
                     },
                 },
             },
@@ -113,8 +128,15 @@ export async function GET() {
                 ? normalizeServiceCategory(rawCat)
                 : normalizeSpaceCategory(rawCat);
 
-            const ratingSummary = computeSpaceRatingSummary(item.id, item.reviews);
-            const reviewWithComment = item.reviews.find((r) => r.comment && r.comment.trim().length > 0);
+            const publishedReviews = filterReviewsForListing(item.reviews, {
+                createdAt: item.createdAt,
+                ownerId: item.ownerId,
+            });
+            const ratingSummary = computeSpaceRatingSummary(item.id, publishedReviews, {
+                createdAt: item.createdAt,
+                ownerId: item.ownerId,
+            });
+            const reviewWithComment = publishedReviews.find((r) => r.comment && r.comment.trim().length > 0);
 
             const entry: TopCategoryReviewItem = {
                 spaceId: item.id,

@@ -33,8 +33,16 @@ export function SpaceCard({ space }: SpaceCardProps) {
         ? occupancy.activeBlockedPeriods
         : occupancy.activeFullyBookedPeriods;
     const occupancyPercent = occupancy.occupancyPercentToday;
-    const ratingSummary = space.ratingSummary || computeSpaceRatingSummary(space.id, space.reviews);
-    const filledStars = Math.max(1, Math.min(5, Math.round(ratingSummary.averageRating)));
+    const ratingSummary =
+        space.ratingSummary ||
+        computeSpaceRatingSummary(space.id, space.reviews, {
+            createdAt: space.createdAt,
+            ownerId: space.ownerId,
+        });
+    const hasVisibleRating = ratingSummary.reviewCount > 0 || ratingSummary.isSeededInitial;
+    const filledStars = hasVisibleRating
+        ? Math.max(1, Math.min(5, Math.round(ratingSummary.averageRating)))
+        : 0;
 
     return (
         <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 border border-[#E2E8F0] hover:border-[var(--role-accent)]/50 rounded-2xl group bg-white role-transition">
@@ -153,10 +161,18 @@ export function SpaceCard({ space }: SpaceCardProps) {
                                 />
                             ))}
                         </div>
-                        <span>{ratingSummary.averageRating.toFixed(1)}</span>
-                        {ratingSummary.reviewCount > 0 && (
-                            <span className="text-[10px] font-medium text-gray-500">
-                                ({ratingSummary.reviewCount})
+                        {hasVisibleRating ? (
+                            <>
+                                <span>{ratingSummary.averageRating.toFixed(1)}</span>
+                                {ratingSummary.reviewCount > 0 && (
+                                    <span className="text-[10px] font-medium text-gray-500">
+                                        ({ratingSummary.reviewCount})
+                                    </span>
+                                )}
+                            </>
+                        ) : (
+                            <span className="text-[10px] font-semibold text-sky-700">
+                                {t("space.newOnSiteBadge") || "Nou pe site"}
                             </span>
                         )}
                     </div>

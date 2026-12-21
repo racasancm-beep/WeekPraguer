@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { computeSpaceRatingSummary } from "@/lib/review-utils";
+import {
+    computeSpaceRatingSummary,
+    filterReviewsForListing,
+    usesStrictVerifiedAndReviewsRule,
+} from "@/lib/review-utils";
 import * as z from "zod";
 
 export const dynamic = "force-dynamic";
@@ -73,7 +77,7 @@ export async function POST(req: Request) {
 
             const space = await prisma.space.findUnique({
                 where: { id: resolvedSpaceId },
-                select: { id: true, ownerId: true, isService: true },
+                select: { id: true, ownerId: true, isService: true, createdAt: true },
             });
 
             if (!space) {
@@ -160,15 +164,32 @@ export async function POST(req: Request) {
             const allSpaceReviews = await prisma.review.findMany({
                 where: { spaceId: space.id },
                 select: {
+                    authorId: true,
+                    comment: true,
                     rating: true,
                     accuracyRating: true,
                     cleanlinessRating: true,
                     communicationRating: true,
                     locationRating: true,
                     valueRating: true,
+                    booking: {
+                        select: {
+                            id: true,
+                            renterId: true,
+                            status: true,
+                            accessCode: true,
+                        },
+                    },
                 },
             });
-            const summary = computeSpaceRatingSummary(space.id, allSpaceReviews);
+            const publishedSpaceReviews = filterReviewsForListing(allSpaceReviews, {
+                createdAt: space.createdAt,
+                ownerId: space.ownerId,
+            });
+            const summary = computeSpaceRatingSummary(space.id, publishedSpaceReviews, {
+                createdAt: space.createdAt,
+                ownerId: space.ownerId,
+            });
 
             return NextResponse.json({ review, summary });
         }
@@ -180,7 +201,7 @@ export async function POST(req: Request) {
         if (legacyBody.bookingId) {
             const booking = await prisma.booking.findUnique({
                 where: { id: legacyBody.bookingId },
-                select: { id: true, spaceId: true, renterId: true, status: true },
+                select: { id: true, spaceId: true, renterId: true, status: true, accessCode: true },
             });
             if (!booking || booking.renterId !== sessionUserId) {
                 return NextResponse.json(
@@ -188,13 +209,26 @@ export async function POST(req: Request) {
                     { status: 403 }
                 );
             }
-            if (!["CONFIRMED", "COMPLETED"].includes(booking.status)) {
+            if (!["CONFIRMED", "COMPLETED"].includes(booking.status) || booking.accessCode === "OWNER_BLOCK") {
                 return NextResponse.json(
                     { message: "Only confirmed or completed bookings can be reviewed." },
                     { status: 403 }
                 );
             }
             resolvedSpaceId = booking.spaceId;
+        }
+
+        if (resolvedSpaceId) {
+            const targetSpace = await prisma.space.findUnique({
+                where: { id: resolvedSpaceId },
+                select: { id: true, ownerId: true, createdAt: true },
+            });
+            if (targetSpace && usesStrictVerifiedAndReviewsRule(targetSpace.createdAt)) {
+                return NextResponse.json(
+                    { message: "All 5 rating parameters (1-5 stars) and a confirmed booking are required to review this listing." },
+                    { status: 422 }
+                );
+            }
         }
 
         const clamped = Math.min(5, Math.max(1, Math.round(legacyBody.rating)));
@@ -244,11 +278,14 @@ export async function GET(req: Request) {
             const [space, reviews, session] = await Promise.all([
                 prisma.space.findUnique({
                     where: { id: spaceId },
-                    select: { id: true, ownerId: true, isService: true },
+                    select: { id: true, ownerId: true, isService: true, createdAt: true },
                 }),
                 prisma.review.findMany({
                     where: { spaceId },
-                    include: { author: { select: { id: true, name: true, image: true } } },
+                    include: {
+                        author: { select: { id: true, name: true, image: true } },
+                        booking: { select: { id: true, renterId: true, status: true, accessCode: true } },
+                    },
                     orderBy: { createdAt: "desc" },
                 }),
                 getServerSession(authOptions),
@@ -258,7 +295,14 @@ export async function GET(req: Request) {
                 return NextResponse.json({ message: "Not found" }, { status: 404 });
             }
 
-            const summary = computeSpaceRatingSummary(spaceId, reviews);
+            const publishedReviews = filterReviewsForListing(reviews, {
+                createdAt: space.createdAt,
+                ownerId: space.ownerId,
+            });
+            const summary = computeSpaceRatingSummary(spaceId, publishedReviews, {
+                createdAt: space.createdAt,
+                ownerId: space.ownerId,
+            });
             const sessionUserId = (session?.user as any)?.id as string | undefined;
 
             let eligibility: {
@@ -328,7 +372,7 @@ export async function GET(req: Request) {
 
             return NextResponse.json({
                 summary,
-                reviews,
+                reviews: publishedReviews.map(({ booking: _booking, ...rest }) => rest),
                 eligibility,
             });
         }

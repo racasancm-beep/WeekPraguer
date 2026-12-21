@@ -1,6 +1,11 @@
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
-import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
+import {
+    computeSpaceRatingSummary,
+    countConfirmedReservations,
+    filterReviewsForListing,
+    SpaceRatingSummary,
+} from "@/lib/review-utils";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
 import { extractSpaceIdFromSlugSegment } from "@/lib/seo";
 
@@ -80,6 +85,7 @@ export interface SerializedSpaceDetailed {
     hasNonRefundablePolicy?: boolean;
     priceNonRefundable?: number | null;
     ratingSummary?: SpaceRatingSummary;
+    confirmedBookingsCount?: number;
     hasWifi: boolean;
     hasAC: boolean;
     hasKitchen: boolean;
@@ -122,6 +128,14 @@ const getBaseSpaceWithSafePhotos = cache(async (id: string) => {
                                 id: true,
                                 name: true,
                                 image: true,
+                            },
+                        },
+                        booking: {
+                            select: {
+                                id: true,
+                                renterId: true,
+                                status: true,
+                                accessCode: true,
                             },
                         },
                     },
@@ -215,7 +229,15 @@ export async function getSpaceDetailForPage(
                     (sessionEmail && space.owner?.email?.trim().toLowerCase() === sessionEmail))
         );
 
-    const ratingSummary = computeSpaceRatingSummary(space.id, space.reviews);
+    const publishedReviews = filterReviewsForListing(space.reviews, {
+        createdAt: space.createdAt,
+        ownerId: space.ownerId,
+    });
+    const ratingSummary = computeSpaceRatingSummary(space.id, publishedReviews, {
+        createdAt: space.createdAt,
+        ownerId: space.ownerId,
+    });
+    const confirmedBookingsCount = countConfirmedReservations(space.bookings);
 
     let eligibility: SpaceReviewEligibility = {
         isLoggedIn: Boolean(sessionUserId),
@@ -277,7 +299,7 @@ export async function getSpaceDetailForPage(
         }
     }
 
-    const serializedReviews: SpaceReviewEntry[] = space.reviews.map((rev) => ({
+    const serializedReviews: SpaceReviewEntry[] = publishedReviews.map((rev) => ({
         id: rev.id,
         rating: rev.rating,
         accuracyRating: rev.accuracyRating,
@@ -332,6 +354,7 @@ export async function getSpaceDetailForPage(
         hasNonRefundablePolicy: space.hasNonRefundablePolicy,
         priceNonRefundable: space.priceNonRefundable,
         ratingSummary,
+        confirmedBookingsCount,
         hasWifi: space.hasWifi,
         hasAC: space.hasAC,
         hasKitchen: space.hasKitchen,
