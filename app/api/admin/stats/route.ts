@@ -488,11 +488,17 @@ export async function GET() {
             const mEnd = endOfMonth(monthDate);
             let sent = 0;
             let failed = 0;
+            const monthByCategory: Record<string, number> = {};
             for (const log of recentEmailLogs) {
                 const created = new Date(log.createdAt);
                 if (created >= mStart && created <= mEnd) {
-                    if (log.status === "SENT") sent += 1;
-                    else if (log.status === "FAILED") failed += 1;
+                    if (log.status === "SENT") {
+                        sent += 1;
+                        const cat = String(log.category || "GENERAL");
+                        monthByCategory[cat] = (monthByCategory[cat] || 0) + 1;
+                    } else if (log.status === "FAILED") {
+                        failed += 1;
+                    }
                 }
             }
             return {
@@ -501,6 +507,7 @@ export async function GET() {
                 failed,
                 limit: MONTHLY_EMAIL_LIMIT,
                 usedPercent: Number(((sent / MONTHLY_EMAIL_LIMIT) * 100).toFixed(1)),
+                byCategory: monthByCategory,
             };
         });
 

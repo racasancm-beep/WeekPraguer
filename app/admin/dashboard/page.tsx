@@ -224,6 +224,7 @@ interface AdminData {
             failed: number;
             limit: number;
             usedPercent: number;
+            byCategory?: Record<string, number>;
         }[];
         byCategory: Record<string, number>;
     };
@@ -1716,10 +1717,48 @@ export default function AdminDashboard() {
                                         tick={{ fontSize: 11, fontWeight: 600, fill: "#64748B" }}
                                     />
                                     <Tooltip
-                                        formatter={(value: any, name: any) => [
-                                            `${Number(value || 0).toLocaleString()} emailuri`,
-                                            name === "sent" ? "Trimise" : "Eșuate",
-                                        ]}
+                                        content={({ active, payload, label }) => {
+                                            if (!active || !payload || payload.length === 0) return null;
+                                            const row = payload[0]?.payload as
+                                                | {
+                                                      sent?: number;
+                                                      failed?: number;
+                                                      byCategory?: Record<string, number>;
+                                                  }
+                                                | undefined;
+                                            const sentCount = Number(row?.sent || 0);
+                                            const failedCount = Number(row?.failed || 0);
+                                            const monthCats = Object.entries(row?.byCategory || {}).filter(
+                                                ([, count]) => Number(count) > 0
+                                            );
+                                            return (
+                                                <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg text-xs">
+                                                    <p className="font-bold text-slate-900 mb-1.5">{label}</p>
+                                                    <p className="font-semibold text-[#0F4C5C]">
+                                                        Trimise: {sentCount.toLocaleString()} emailuri
+                                                    </p>
+                                                    <p className="font-semibold text-[#EF4444] mt-0.5">
+                                                        Eșuate: {failedCount.toLocaleString()} emailuri
+                                                    </p>
+                                                    {monthCats.length > 0 && (
+                                                        <div className="mt-2 pt-2 border-t border-slate-200 space-y-0.5">
+                                                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                                                Distribuție categorii
+                                                            </p>
+                                                            {monthCats.map(([cat, count]) => (
+                                                                <p
+                                                                    key={cat}
+                                                                    className="flex items-center justify-between gap-4 text-slate-700"
+                                                                >
+                                                                    <span>{categoryLabels[cat] || cat}:</span>
+                                                                    <strong className="text-slate-900">{count}</strong>
+                                                                </p>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        }}
                                     />
                                     <ReferenceLine
                                         y={3000}
