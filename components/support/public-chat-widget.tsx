@@ -136,7 +136,7 @@ export function PublicChatWidget() {
                 {!isOpen && (
                     <button
                         onClick={() => setIsOpen(true)}
-                        className="group flex items-center justify-center gap-2 w-11 h-11 sm:w-auto sm:h-auto p-0 sm:px-3.5 sm:py-2 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold shadow-2xl hover:scale-105 role-transition border-2 border-white/25"
+                        className="group flex items-center justify-center gap-2.5 w-12 h-12 sm:w-auto sm:h-auto p-1 sm:pl-1.5 sm:pr-4 sm:py-1.5 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold shadow-2xl hover:scale-105 role-transition border-2 border-white/30"
                         title={t("inquiry.widgetBtn") || "Asistență & Întrebări"}
                         aria-label={t("inquiry.widgetBtn") || "Asistență / Raportare"}
                     >
@@ -144,9 +144,9 @@ export function PublicChatWidget() {
                             variant="icon"
                             tone="dark"
                             size="sm"
-                            iconClassName="w-7 h-7 group-hover:scale-110 transition-transform"
+                            iconClassName="w-9 h-9 rounded-full p-1 group-hover:scale-105 transition-transform"
                         />
-                        <span className="hidden sm:inline text-xs tracking-wide pr-1">
+                        <span className="hidden sm:inline text-xs tracking-wide">
                             {t("inquiry.widgetBtn") || "Asistență / Raportare"}
                         </span>
                     </button>

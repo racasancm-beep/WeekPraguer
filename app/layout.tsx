@@ -22,6 +22,14 @@ export const metadata: Metadata = {
         google: "Ragmz_GQBFizzmAACB6hzLy4LD3MT34tStZfFkrhnqg",
     },
     title: "MyGenie — Rent Unique Spaces by the Hour in Romania",
+    icons: {
+        icon: [
+            { url: "/favicon.ico?v=2", sizes: "any" },
+            { url: "/brand/mygenie-favicon.png?v=2", type: "image/png", sizes: "192x192" },
+        ],
+        shortcut: "/favicon.ico?v=2",
+        apple: [{ url: "/apple-icon.png?v=2", sizes: "180x180", type: "image/png" }],
+    },
     description: "Hourly space rental marketplace across Romania. Find and book kitchens, coworking spaces, photography studios, event rooms, gyms and more in Bucharest, Cluj-Napoca, Timișoara and more.",
     keywords: ["hourly space rental", "spaces bucharest", "spaces bucuresti", "spaces cluj", "coworking romania", "photography studios", "kitchen rental", "event rooms", "MyGenie"],
     openGraph: {

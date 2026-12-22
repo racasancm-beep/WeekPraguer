@@ -239,8 +239,8 @@ export function MainNav() {
                                 variant="split"
                                 tone={isTransparentHeroNav ? "dark" : "light"}
                                 size="md"
-                                iconClassName="w-9 h-9 sm:w-10 sm:h-10 group-hover:scale-105"
-                                wordmarkClassName={`text-base sm:text-2xl font-black transition-colors ${
+                                iconClassName="group-hover:scale-105"
+                                wordmarkClassName={`text-lg sm:text-2xl font-black transition-colors ${
                                     isTransparentHeroNav
                                         ? "drop-shadow-sm"
                                         : "group-hover:text-[var(--role-accent)]"
