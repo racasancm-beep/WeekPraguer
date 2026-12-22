@@ -530,7 +530,7 @@ export function SpaceDetailClient({
     const upcomingOwnerBlocks = occupancy.upcomingOwnerBlocks;
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] pb-24 sm:pb-20">
+        <div className="min-h-screen bg-[#F8FAFC] pb-24 sm:pb-20 overflow-x-clip">
             {/* Header breadcrumb */}
             <div className="bg-white border-b border-[#E2E8F0]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
@@ -781,9 +781,9 @@ export function SpaceDetailClient({
                 </div>
 
                 {/* Content Grid */}
-                <div className="grid lg:grid-cols-12 gap-8 lg:gap-10">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
                     {/* Left Column (8 cols): Info, Details, Amenities, Location */}
-                    <div className="lg:col-span-8 space-y-6 sm:space-y-8">
+                    <div className="lg:col-span-8 space-y-6 sm:space-y-8 min-w-0">
                         {/* Quick Stats Banner */}
                         {space.isService ? (
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 p-3.5 sm:p-5 bg-white rounded-3xl border border-[#E2E8F0] shadow-sm">
@@ -895,16 +895,16 @@ export function SpaceDetailClient({
                         </div>
 
                         {/* Amenities */}
-                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4">
+                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4 min-w-0 overflow-hidden">
                             <h3 className="text-xl font-bold text-[#111827] flex items-center gap-2">
-                                <Sparkles className="w-5 h-5 text-[var(--role-accent)]" />
-                                {t("space.amenitiesTitle")}
+                                <Sparkles className="w-5 h-5 text-[var(--role-accent)] shrink-0" />
+                                <span className="break-words">{t("space.amenitiesTitle")}</span>
                             </h3>
                             <div className="flex flex-wrap gap-2.5">
                                 {includedAmenities.map((a: string, i: number) => (
                                     <span
                                         key={`inc-${i}`}
-                                        className="px-4 py-2 bg-[var(--role-accent-tint)] text-[var(--role-accent)] rounded-2xl text-xs font-semibold border border-[var(--role-accent-border)]"
+                                        className="px-3.5 py-2 bg-[var(--role-accent-tint)] text-[var(--role-accent)] rounded-2xl text-xs font-semibold border border-[var(--role-accent-border)] max-w-full break-words"
                                     >
                                         ✓ {translateAmenity(a)}
                                     </span>
@@ -912,7 +912,7 @@ export function SpaceDetailClient({
                                 {extraChargeAmenities.map((a: string, i: number) => (
                                     <span
                                         key={`extra-${i}`}
-                                        className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-950 rounded-2xl text-xs font-semibold border border-amber-300"
+                                        className="inline-flex flex-wrap items-center gap-2 px-3.5 py-2 bg-amber-50 text-amber-950 rounded-2xl text-xs font-semibold border border-amber-300 max-w-full break-words"
                                     >
                                         <span>+ {translateAmenity(a)}</span>
                                         <span className="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[10px] font-bold uppercase tracking-wide">
@@ -929,13 +929,13 @@ export function SpaceDetailClient({
                         </div>
 
                         {/* Google Map & Location Section */}
-                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-4 min-w-0 overflow-hidden">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
                                 <h3 className="text-xl font-bold text-[#111827] flex items-center gap-2">
-                                    <MapPin className="w-5 h-5 text-[var(--role-accent)]" />
-                                    {t("space.locationTitle")}
+                                    <MapPin className="w-5 h-5 text-[var(--role-accent)] shrink-0" />
+                                    <span>{t("space.locationTitle")}</span>
                                 </h3>
-                                <span className="text-xs text-gray-500 font-medium">
+                                <span className="text-xs text-gray-500 font-medium break-words">
                                     {space.address}
                                     {space.district ? `, ${space.district}` : ""}, {space.city}
                                 </span>
@@ -966,8 +966,8 @@ export function SpaceDetailClient({
                     </div>
 
                     {/* Right Column (4 cols): Owner Calendar Block Card OR Renter Booking Card */}
-                    <div id="booking-panel" className="lg:col-span-4 scroll-mt-24">
-                        <div className="p-4 sm:p-6 md:p-8 border rounded-3xl shadow-xl lg:sticky lg:top-28 bg-white border-gray-100 space-y-6">
+                    <div id="booking-panel" className="lg:col-span-4 scroll-mt-24 min-w-0">
+                        <div className="p-4 sm:p-6 md:p-8 border rounded-3xl shadow-xl lg:sticky lg:top-28 bg-white border-gray-100 space-y-6 min-w-0 overflow-hidden">
                             <div>
                                 <div className="flex justify-between items-baseline mb-1">
                                     <span className="text-3xl font-black text-gray-900">
@@ -1095,8 +1095,8 @@ export function SpaceDetailClient({
                                                         </div>
                                                     </div>
 
-                                                    <div className="mt-2 pt-1.5 border-t border-gray-100 flex items-center justify-between">
-                                                        <span className="text-[10px] font-semibold text-gray-600 truncate max-w-[190px]">
+                                                    <div className="mt-2 pt-1.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-1.5">
+                                                        <span className="text-[10px] font-semibold text-gray-600 break-words min-w-0">
                                                             {pol.id === "FLEXIBLE"
                                                                 ? t("policy.flexible.shortSummary")
                                                                 : pol.id === "MODERATE"

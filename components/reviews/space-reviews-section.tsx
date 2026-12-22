@@ -213,7 +213,7 @@ export function SpaceReviewsSection({
     return (
         <section
             id="reviews-section"
-            className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-6 scroll-mt-24"
+            className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-6 scroll-mt-24 min-w-0 overflow-hidden"
         >
             {/* Header & Aggregate Rating */}
             <div
