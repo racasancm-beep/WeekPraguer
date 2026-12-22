@@ -69,11 +69,54 @@ export function getPublicBaseUrl(): string {
         .replace(/\/$/, "");
 }
 
+async function resolveSpaceForNotification(space: SpaceSummary): Promise<SpaceSummary> {
+    if (space.createdAt && space.city !== undefined) {
+        return space;
+    }
+    if (!space.id) return space;
+    try {
+        const dbSpace = await prisma.space.findUnique({
+            where: { id: space.id },
+            select: {
+                city: true,
+                latitude: true,
+                longitude: true,
+                createdAt: true,
+            },
+        });
+        if (!dbSpace) return space;
+        return {
+            ...space,
+            city: space.city ?? dbSpace.city,
+            latitude: space.latitude ?? dbSpace.latitude,
+            longitude: space.longitude ?? dbSpace.longitude,
+            createdAt: space.createdAt ?? dbSpace.createdAt,
+        };
+    } catch {
+        return space;
+    }
+}
+
+const FULL_DAY_LABEL: Record<SupportedEmailLang, string> = {
+    ro: "toată ziua",
+    en: "full day",
+    hu: "egész nap",
+    de: "ganztägig",
+};
+
+const INTL_LOCALE_BY_LANG: Record<SupportedEmailLang, string> = {
+    ro: "ro-RO",
+    en: "en-GB",
+    hu: "hu-HU",
+    de: "de-DE",
+};
+
 export function formatBookingInterval(
     startInput: Date | string,
     endInput: Date | string,
     isHourly: boolean = true,
-    space?: SpaceSummary | null
+    space?: SpaceSummary | null,
+    lang: SupportedEmailLang = "ro"
 ): string {
     const start = startInput instanceof Date ? startInput : new Date(startInput);
     const end = endInput instanceof Date ? endInput : new Date(endInput);
@@ -82,8 +125,9 @@ export function formatBookingInterval(
     }
 
     const tz = getSpaceTimeZoneIfEnabled(space) || "UTC";
+    const locale = INTL_LOCALE_BY_LANG[lang] || "ro-RO";
 
-    const dateStr = start.toLocaleDateString("ro-RO", {
+    const dateStr = start.toLocaleDateString(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -91,29 +135,30 @@ export function formatBookingInterval(
     });
 
     if (!isHourly) {
-        const endDateStr = end.toLocaleDateString("ro-RO", {
+        const endDateStr = end.toLocaleDateString(locale, {
             day: "numeric",
             month: "short",
             year: "numeric",
             timeZone: tz,
         });
-        return dateStr === endDateStr ? `${dateStr} (toată ziua)` : `${dateStr} – ${endDateStr}`;
+        const fullDayWord = FULL_DAY_LABEL[lang] || "toată ziua";
+        return dateStr === endDateStr ? `${dateStr} (${fullDayWord})` : `${dateStr} – ${endDateStr}`;
     }
 
-    const startTime = start.toLocaleTimeString("ro-RO", {
+    const startTime = start.toLocaleTimeString(locale, {
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
         timeZone: tz,
     });
-    const endTime = end.toLocaleTimeString("ro-RO", {
+    const endTime = end.toLocaleTimeString(locale, {
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
         timeZone: tz,
     });
 
-    const endDateStr = end.toLocaleDateString("ro-RO", {
+    const endDateStr = end.toLocaleDateString(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -302,22 +347,17 @@ export async function notifyReservationPending({
     renter?: NotificationRecipient | null;
 }): Promise<void> {
     if (!bookings || bookings.length === 0) return;
+    const resolvedSpace = await resolveSpaceForNotification(space);
     const primaryBooking = bookings[0];
     const totalAmount = bookings.reduce((sum, b) => sum + Number(b.totalPrice || 0), 0);
-    const intervalSummary =
-        bookings.length === 1
-            ? formatBookingInterval(
-                  primaryBooking.startTime,
-                  primaryBooking.endTime,
-                  primaryBooking.isHourly !== false,
-                  space
-              )
-            : `${bookings.length} intervale (${formatBookingInterval(
-                  primaryBooking.startTime,
-                  primaryBooking.endTime,
-                  primaryBooking.isHourly !== false,
-                  space
-              )})`;
+    const formatAllSlots = (lang: SupportedEmailLang) =>
+        bookings
+            .map((b) =>
+                formatBookingInterval(b.startTime, b.endTime, b.isHourly !== false, resolvedSpace, lang)
+            )
+            .filter(Boolean)
+            .join(" • ");
+    const intervalSummary = formatAllSlots("ro");
 
     const itemType = space.isService ? "serviciu" : "spațiu";
 
@@ -337,7 +377,7 @@ export async function notifyReservationPending({
                 spaceName: space.name,
                 isService: space.isService,
                 renterName: renter?.name || renter?.email || undefined,
-                interval: intervalSummary,
+                interval: formatAllSlots(ownerLang),
                 total: `${Math.round(totalAmount)} RON`,
             });
             const { html, text } = renderNotificationEmail({
@@ -374,7 +414,7 @@ export async function notifyReservationPending({
             const copy = buildNotificationCopy(renterLang, "PENDING_RENTER", {
                 spaceName: space.name,
                 isService: space.isService,
-                interval: intervalSummary,
+                interval: formatAllSlots(renterLang),
                 total: `${Math.round(totalAmount)} RON`,
             });
             const { html, text } = renderNotificationEmail({
@@ -408,11 +448,12 @@ export async function notifyReservationApproved({
     owner?: NotificationRecipient | null;
     renter?: NotificationRecipient | null;
 }): Promise<void> {
+    const resolvedSpace = await resolveSpaceForNotification(space);
     const intervalSummary = formatBookingInterval(
         booking.startTime,
         booking.endTime,
         booking.isHourly !== false,
-        space
+        resolvedSpace
     );
     const hasPayment = Boolean(booking.paymentId);
 
@@ -506,17 +547,18 @@ export async function notifyAlternativeIntervalProposed({
     proposedStartTime: Date | string;
     proposedEndTime: Date | string;
 }): Promise<void> {
+    const resolvedSpace = await resolveSpaceForNotification(space);
     const originalInterval = formatBookingInterval(
         booking.startTime,
         booking.endTime,
         booking.isHourly !== false,
-        space
+        resolvedSpace
     );
     const proposedInterval = formatBookingInterval(
         proposedStartTime,
         proposedEndTime,
         true,
-        space
+        resolvedSpace
     );
 
     try {
@@ -613,12 +655,13 @@ export async function notifyReservationRejected({
             isService: space.isService,
             hasPayment: false,
         });
+        const resolvedSpace = await resolveSpaceForNotification(space);
         const renterUrl = await buildProfileActionUrl(renter, renterPath);
         const intervalSummary = formatBookingInterval(
             booking.startTime,
             booking.endTime,
             booking.isHourly !== false,
-            space
+            resolvedSpace
         );
 
         const renterLang = await resolveRecipientLang(renter);
@@ -659,11 +702,12 @@ export async function notifyProposalResponded({
     renter?: NotificationRecipient | null;
     accepted: boolean;
 }): Promise<void> {
+    const resolvedSpace = await resolveSpaceForNotification(space);
     const intervalSummary = formatBookingInterval(
         booking.startTime,
         booking.endTime,
         booking.isHourly !== false,
-        space
+        resolvedSpace
     );
 
     if (accepted) {
@@ -790,11 +834,12 @@ export async function notifyPaymentConfirmed({
     owner?: NotificationRecipient | null;
     renter?: NotificationRecipient | null;
 }): Promise<void> {
+    const resolvedSpace = await resolveSpaceForNotification(space);
     const intervalSummary = formatBookingInterval(
         booking.startTime,
         booking.endTime,
         booking.isHourly !== false,
-        space
+        resolvedSpace
     );
 
     try {

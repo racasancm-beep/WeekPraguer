@@ -305,7 +305,15 @@ export async function POST(req: Request) {
             after(async () => {
                 await notifyReservationPending({
                     bookings: result,
-                    space: { id: space.id, name: space.name, isService: space.isService },
+                    space: {
+                        id: space.id,
+                        name: space.name,
+                        isService: space.isService,
+                        city: space.city,
+                        latitude: space.latitude,
+                        longitude: space.longitude,
+                        createdAt: space.createdAt,
+                    },
                     owner: space.owner,
                     renter: renterUser,
                 });
