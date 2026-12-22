@@ -33,6 +33,11 @@ import {
     type GroupedCalendarBlock,
 } from "@/lib/date-utils";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
+import {
+    formatBookingDateTimeForSpace,
+    getSpaceTimeZoneIfEnabled,
+    localDateTimeInputToUtcDate,
+} from "@/lib/booking-time";
 
 type OwnerWorkspaceTab = "REQUESTS" | "CONFIRMED" | "BLOCKS" | "MY_BOOKINGS";
 
@@ -153,17 +158,22 @@ function BookingsPageContent() {
             return;
         }
         setSuggestingBookingId(booking.id);
-        setProposedStart(toDateTimeLocalValue(booking.proposedStartTime || booking.startTime));
-        setProposedEnd(toDateTimeLocalValue(booking.proposedEndTime || booking.endTime));
+        setProposedStart(toDateTimeLocalValue(booking.proposedStartTime || booking.startTime, booking.space));
+        setProposedEnd(toDateTimeLocalValue(booking.proposedEndTime || booking.endTime, booking.space));
     };
 
-    const handleSendSuggestedInterval = async (bookingId: string) => {
+    const handleSendSuggestedInterval = async (bookingId: string, space?: any) => {
         if (!proposedStart || !proposedEnd) {
             toast.error("Please select both start and end date/time");
             return;
         }
-        const startObj = new Date(proposedStart);
-        const endObj = new Date(proposedEnd);
+        const spaceTz = getSpaceTimeZoneIfEnabled(space);
+        const startObj = spaceTz
+            ? localDateTimeInputToUtcDate(proposedStart, spaceTz)
+            : new Date(proposedStart);
+        const endObj = spaceTz
+            ? localDateTimeInputToUtcDate(proposedEnd, spaceTz)
+            : new Date(proposedEnd);
         if (isNaN(startObj.getTime()) || isNaN(endObj.getTime()) || endObj <= startObj) {
             toast.error("End time must be after start time");
             return;
@@ -548,7 +558,7 @@ function BookingsPageContent() {
                                                         </Button>
                                                         <Button
                                                             size="sm"
-                                                            onClick={() => handleSendSuggestedInterval(booking.id)}
+                                                            onClick={() => handleSendSuggestedInterval(booking.id, booking.space)}
                                                             className="h-8 text-xs bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold role-transition"
                                                         >
                                                             {t("owner.bookings.suggestAlternative")}
@@ -1269,7 +1279,7 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
                                 {t("renter.newProposedInterval")}:
                             </span>
                             <span className="font-mono font-bold text-sm text-[var(--role-accent)]">
-                                {new Date(booking.proposedStartTime).toLocaleString()} - {new Date(booking.proposedEndTime).toLocaleString()}
+                                {formatBookingDateTimeForSpace(booking.proposedStartTime, booking.space)} - {formatBookingDateTimeForSpace(booking.proposedEndTime, booking.space)}
                             </span>
                         </div>
                         <div className="flex items-center gap-2">

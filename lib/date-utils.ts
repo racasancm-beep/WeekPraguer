@@ -2,6 +2,13 @@
  * Shared date formatting and activity grouping utilities across booking and dashboard components.
  */
 
+import {
+    getSpaceTimeZoneIfEnabled,
+    getZonedParts,
+    utcDateToLocalDateTimeInput,
+    type SpaceTimeZoneLike,
+} from "@/lib/booking-time";
+
 const SHORT_MONTHS = [
     "Ian",
     "Feb",
@@ -35,8 +42,29 @@ function formatShortTime(d: Date): string {
     return `${hh}:${min}`;
 }
 
+function getDisplayParts(d: Date, timeZone: string | null) {
+    if (timeZone) {
+        const p = getZonedParts(d, timeZone);
+        return {
+            year: p.year,
+            monthIndex: p.month - 1,
+            day: p.day,
+            hour: p.hour,
+            minute: p.minute,
+        };
+    }
+    return {
+        year: d.getFullYear(),
+        monthIndex: d.getMonth(),
+        day: d.getDate(),
+        hour: d.getHours(),
+        minute: d.getMinutes(),
+    };
+}
+
 /**
  * Formats a booking period concisely without repeating identical dates or `:00` seconds.
+ * Uses the space's city-based IANA timezone for listings on/after SPACE_TIMEZONE_CUTOFF.
  */
 export function formatReservationPeriod(booking: any): string {
     if (!booking || !booking.startTime) return "";
@@ -46,26 +74,32 @@ export function formatReservationPeriod(booking: any): string {
     if (isNaN(start.getTime())) return "";
     const safeEnd = isNaN(end.getTime()) ? start : end;
 
+    const tz = getSpaceTimeZoneIfEnabled(booking?.space);
+    const sp = getDisplayParts(start, tz);
+    const ep = getDisplayParts(safeEnd, tz);
+    const sameDay = sp.year === ep.year && sp.monthIndex === ep.monthIndex && sp.day === ep.day;
+    const fmtDayMonth = (p: { day: number; monthIndex: number }) =>
+        `${p.day} ${SHORT_MONTHS[p.monthIndex]}`;
+    const fmtTime = (p: { hour: number; minute: number }) =>
+        `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
+
     if (booking?.accessCode === "OWNER_BLOCK" || booking?.isHourly === false) {
-        if (isSameCalendarDay(start, safeEnd)) {
-            return `${formatDayMonth(start)} ${start.getFullYear()}`;
+        if (sameDay) {
+            return `${fmtDayMonth(sp)} ${sp.year}`;
         }
-        if (
-            start.getFullYear() === safeEnd.getFullYear() &&
-            start.getMonth() === safeEnd.getMonth()
-        ) {
-            return `${start.getDate()}–${safeEnd.getDate()} ${SHORT_MONTHS[start.getMonth()]} ${start.getFullYear()}`;
+        if (sp.year === ep.year && sp.monthIndex === ep.monthIndex) {
+            return `${sp.day}–${ep.day} ${SHORT_MONTHS[sp.monthIndex]} ${sp.year}`;
         }
-        if (start.getFullYear() === safeEnd.getFullYear()) {
-            return `${formatDayMonth(start)} – ${formatDayMonth(safeEnd)} ${start.getFullYear()}`;
+        if (sp.year === ep.year) {
+            return `${fmtDayMonth(sp)} – ${fmtDayMonth(ep)} ${sp.year}`;
         }
-        return `${formatDayMonth(start)} ${start.getFullYear()} – ${formatDayMonth(safeEnd)} ${safeEnd.getFullYear()}`;
+        return `${fmtDayMonth(sp)} ${sp.year} – ${fmtDayMonth(ep)} ${ep.year}`;
     }
 
-    if (isSameCalendarDay(start, safeEnd)) {
-        return `${formatDayMonth(start)} ${start.getFullYear()}, ${formatShortTime(start)}–${formatShortTime(safeEnd)}`;
+    if (sameDay) {
+        return `${fmtDayMonth(sp)} ${sp.year}, ${fmtTime(sp)}–${fmtTime(ep)}`;
     }
-    return `${formatDayMonth(start)}, ${formatShortTime(start)} – ${formatDayMonth(safeEnd)}, ${formatShortTime(safeEnd)}`;
+    return `${fmtDayMonth(sp)}, ${fmtTime(sp)} – ${fmtDayMonth(ep)}, ${fmtTime(ep)}`;
 }
 
 /**
@@ -140,14 +174,9 @@ export function groupOwnerCalendarBlocks(blocks: any[]): GroupedCalendarBlock[] 
     return groups.sort((a, b) => b.startTime.getTime() - a.startTime.getTime());
 }
 
-export function toDateTimeLocalValue(dateStrOrObj: string | Date | null | undefined): string {
-    if (!dateStrOrObj) return "";
-    const d = new Date(dateStrOrObj);
-    if (isNaN(d.getTime())) return "";
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    const hh = String(d.getHours()).padStart(2, "0");
-    const min = String(d.getMinutes()).padStart(2, "0");
-    return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+export function toDateTimeLocalValue(
+    dateStrOrObj: string | Date | null | undefined,
+    space?: SpaceTimeZoneLike | null
+): string {
+    return utcDateToLocalDateTimeInput(dateStrOrObj, getSpaceTimeZoneIfEnabled(space));
 }

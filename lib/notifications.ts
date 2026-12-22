@@ -10,6 +10,7 @@ import { sendEmail } from "@/lib/email-service";
 import { escapeHtml, sanitizeEmailUrl } from "@/lib/email-sanitize";
 import { normalizeEmailLang, type SupportedEmailLang } from "@/lib/email-i18n";
 import { buildNotificationCopy, getDefaultNotificationFooter } from "@/lib/notification-email-copy";
+import { getSpaceTimeZoneIfEnabled } from "@/lib/booking-time";
 
 export { escapeHtml };
 
@@ -52,6 +53,10 @@ interface SpaceSummary {
     id: string;
     name: string;
     isService?: boolean | null;
+    city?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    createdAt?: Date | string | null;
 }
 
 export function getPublicBaseUrl(): string {
@@ -67,7 +72,8 @@ export function getPublicBaseUrl(): string {
 export function formatBookingInterval(
     startInput: Date | string,
     endInput: Date | string,
-    isHourly: boolean = true
+    isHourly: boolean = true,
+    space?: SpaceSummary | null
 ): string {
     const start = startInput instanceof Date ? startInput : new Date(startInput);
     const end = endInput instanceof Date ? endInput : new Date(endInput);
@@ -75,11 +81,13 @@ export function formatBookingInterval(
         return "";
     }
 
+    const tz = getSpaceTimeZoneIfEnabled(space) || "UTC";
+
     const dateStr = start.toLocaleDateString("ro-RO", {
         day: "numeric",
         month: "short",
         year: "numeric",
-        timeZone: "UTC",
+        timeZone: tz,
     });
 
     if (!isHourly) {
@@ -87,7 +95,7 @@ export function formatBookingInterval(
             day: "numeric",
             month: "short",
             year: "numeric",
-            timeZone: "UTC",
+            timeZone: tz,
         });
         return dateStr === endDateStr ? `${dateStr} (toată ziua)` : `${dateStr} – ${endDateStr}`;
     }
@@ -96,20 +104,20 @@ export function formatBookingInterval(
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
-        timeZone: "UTC",
+        timeZone: tz,
     });
     const endTime = end.toLocaleTimeString("ro-RO", {
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
-        timeZone: "UTC",
+        timeZone: tz,
     });
 
     const endDateStr = end.toLocaleDateString("ro-RO", {
         day: "numeric",
         month: "short",
         year: "numeric",
-        timeZone: "UTC",
+        timeZone: tz,
     });
 
     if (dateStr === endDateStr) {
@@ -301,12 +309,14 @@ export async function notifyReservationPending({
             ? formatBookingInterval(
                   primaryBooking.startTime,
                   primaryBooking.endTime,
-                  primaryBooking.isHourly !== false
+                  primaryBooking.isHourly !== false,
+                  space
               )
             : `${bookings.length} intervale (${formatBookingInterval(
                   primaryBooking.startTime,
                   primaryBooking.endTime,
-                  primaryBooking.isHourly !== false
+                  primaryBooking.isHourly !== false,
+                  space
               )})`;
 
     const itemType = space.isService ? "serviciu" : "spațiu";
@@ -401,7 +411,8 @@ export async function notifyReservationApproved({
     const intervalSummary = formatBookingInterval(
         booking.startTime,
         booking.endTime,
-        booking.isHourly !== false
+        booking.isHourly !== false,
+        space
     );
     const hasPayment = Boolean(booking.paymentId);
 
@@ -498,12 +509,14 @@ export async function notifyAlternativeIntervalProposed({
     const originalInterval = formatBookingInterval(
         booking.startTime,
         booking.endTime,
-        booking.isHourly !== false
+        booking.isHourly !== false,
+        space
     );
     const proposedInterval = formatBookingInterval(
         proposedStartTime,
         proposedEndTime,
-        true
+        true,
+        space
     );
 
     try {
@@ -604,7 +617,8 @@ export async function notifyReservationRejected({
         const intervalSummary = formatBookingInterval(
             booking.startTime,
             booking.endTime,
-            booking.isHourly !== false
+            booking.isHourly !== false,
+            space
         );
 
         const renterLang = await resolveRecipientLang(renter);
@@ -648,7 +662,8 @@ export async function notifyProposalResponded({
     const intervalSummary = formatBookingInterval(
         booking.startTime,
         booking.endTime,
-        booking.isHourly !== false
+        booking.isHourly !== false,
+        space
     );
 
     if (accepted) {
@@ -778,7 +793,8 @@ export async function notifyPaymentConfirmed({
     const intervalSummary = formatBookingInterval(
         booking.startTime,
         booking.endTime,
-        booking.isHourly !== false
+        booking.isHourly !== false,
+        space
     );
 
     try {

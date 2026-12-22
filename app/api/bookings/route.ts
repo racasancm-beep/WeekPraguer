@@ -4,6 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { calculatePricing } from "@/lib/pricing";
 import { notifyReservationPending } from "@/lib/notifications";
+import {
+    resolveSpaceTimeZone,
+    usesSpaceTimezoneRule,
+    wallClockToUtcDate,
+} from "@/lib/booking-time";
 
 async function resolveSessionUserId(session: any): Promise<string | null> {
     const rawId = (session?.user as any)?.id;
@@ -178,15 +183,26 @@ export async function POST(req: Request) {
                 const [sH, sM] = (slot.startTime || "09:00").split(":").map(Number);
                 const [eH, eM] = (slot.endTime || "18:00").split(":").map(Number);
 
-                const start = slot.isFullDay
+                const useSpaceTz = usesSpaceTimezoneRule(space.createdAt);
+                const spaceTz = useSpaceTz ? resolveSpaceTimeZone(space) : null;
+
+                const start = spaceTz
+                    ? wallClockToUtcDate(datePart, slot.isFullDay ? "08:00" : (slot.startTime || "09:00"), spaceTz)
+                    : slot.isFullDay
                     ? new Date(Date.UTC(y, m - 1, d, 8, 0, 0))
                     : new Date(Date.UTC(y, m - 1, d, sH, sM));
-                const end = slot.isFullDay
+                const end = spaceTz
+                    ? wallClockToUtcDate(datePart, slot.isFullDay ? "20:00" : (slot.endTime || "18:00"), spaceTz)
+                    : slot.isFullDay
                     ? new Date(Date.UTC(y, m - 1, d, 20, 0, 0))
                     : new Date(Date.UTC(y, m - 1, d, eH, eM));
 
-                const dayStart = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
-                const dayEnd = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
+                const dayStart = spaceTz
+                    ? wallClockToUtcDate(datePart, "00:00", spaceTz, 0, 0)
+                    : new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
+                const dayEnd = spaceTz
+                    ? wallClockToUtcDate(datePart, "23:59", spaceTz, 59, 999)
+                    : new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
 
                 // Check if the day is blocked by Owner or has overlapping confirmed/pending bookings
                 const overlapping = await tx.booking.findFirst({

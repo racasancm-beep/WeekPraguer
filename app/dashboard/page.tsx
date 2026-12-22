@@ -29,6 +29,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { toast } from "sonner";
 import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakdown";
 import { formatReservationPeriod, getActivityTimestamp } from "@/lib/date-utils";
+import { formatBookingDateForSpace, formatBookingTimeForSpace } from "@/lib/booking-time";
 import { useUnreadChat } from "@/lib/unread-chat-context";
 
 type WorkspaceTab = "ATTENTION" | "CONFIRMED" | "HISTORY";
@@ -791,11 +792,11 @@ function BookingClientCard({
                                 {t("renter.dateTime")}
                             </p>
                             <p className="font-bold text-gray-900 mt-0.5">
-                                {new Date(booking.startTime).toLocaleDateString()}
+                                {formatBookingDateForSpace(booking.startTime, booking.space)}
                             </p>
                             <p className="text-gray-500">
-                                {new Date(booking.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} -{" "}
-                                {new Date(booking.endTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                {formatBookingTimeForSpace(booking.startTime, booking.space)} -{" "}
+                                {formatBookingTimeForSpace(booking.endTime, booking.space)}
                             </p>
                         </div>
                         <div>
@@ -852,16 +853,10 @@ function BookingClientCard({
                                     {t("renter.newProposedInterval")}
                                 </p>
                                 <p className="text-sm font-bold text-gray-900 mt-0.5">
-                                    {new Date(booking.proposedStartTime).toLocaleDateString()}{" "}
-                                    {new Date(booking.proposedStartTime).toLocaleTimeString([], {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                    })}{" "}
+                                    {formatBookingDateForSpace(booking.proposedStartTime, booking.space)}{" "}
+                                    {formatBookingTimeForSpace(booking.proposedStartTime, booking.space)}{" "}
                                     -{" "}
-                                    {new Date(booking.proposedEndTime).toLocaleTimeString([], {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                    })}
+                                    {formatBookingTimeForSpace(booking.proposedEndTime, booking.space)}
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-2">

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { formatBookingDateForSpace } from "@/lib/booking-time";
 import { useUnreadChat } from "@/lib/unread-chat-context";
 import { isChatMessageVisibleToUser } from "@/lib/chat-visibility";
 
@@ -499,8 +500,8 @@ function MessagesContent() {
                                             <span className="truncate">{currentConversation.space.name}</span>
                                             <span className="shrink-0">•</span>
                                             <span className="shrink-0">
-                                                {new Date(currentConversation.booking.startTime).toLocaleDateString()} -{" "}
-                                                {new Date(currentConversation.booking.endTime).toLocaleDateString()}
+                                                {formatBookingDateForSpace(currentConversation.booking.startTime, currentConversation.space)} -{" "}
+                                                {formatBookingDateForSpace(currentConversation.booking.endTime, currentConversation.space)}
                                             </span>
                                         </div>
                                     </div>
