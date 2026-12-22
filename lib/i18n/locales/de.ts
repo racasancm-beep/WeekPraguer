@@ -1102,6 +1102,8 @@ export const de: Record<string, string> = {
         "reviews.countPlural": "verifizierte Bewertungen",
         "reviews.initialPlatformScore": "Anfängliche Bewertung (3–5★)",
         "reviews.noVerifiedReviewsYet": "Noch keine verifizierten Bewertungen",
+        "reviews.showDetails": "Details anzeigen (5 Kategorien)",
+        "reviews.hideDetails": "Details ausblenden",
         "reviews.tableParamHeader": "Kriterium",
         "reviews.tableRatingHeader": "Bewertung (1–5)",
         "reviews.leaveReviewTitle": "Buchung bewerten",

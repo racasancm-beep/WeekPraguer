@@ -1102,6 +1102,8 @@ export const hu: Record<string, string> = {
         "reviews.countPlural": "ellenőrzött értékelés",
         "reviews.initialPlatformScore": "Kezdeti megjelenítési pontszám (3–5★)",
         "reviews.noVerifiedReviewsYet": "Még nincs ellenőrzött értékelés",
+        "reviews.showDetails": "Részletek (5 szempont)",
+        "reviews.hideDetails": "Részletek elrejtése",
         "reviews.tableParamHeader": "Szempont",
         "reviews.tableRatingHeader": "Értékelés (1–5)",
         "reviews.leaveReviewTitle": "Értékeld a foglalásodat",

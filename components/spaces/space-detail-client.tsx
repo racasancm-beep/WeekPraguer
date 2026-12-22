@@ -955,6 +955,7 @@ export function SpaceDetailClient({
                         <SpaceReviewsSection
                             spaceId={space.id}
                             isService={Boolean(space.isService)}
+                            createdAt={space.createdAt}
                             initialSummary={
                                 ratingSummary ||
                                 computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt })

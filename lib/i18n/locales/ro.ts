@@ -1102,6 +1102,8 @@ export const ro: Record<string, string> = {
         "reviews.countPlural": "recenzii verificate",
         "reviews.initialPlatformScore": "Scor inițial de afișare (3–5★)",
         "reviews.noVerifiedReviewsYet": "Fără recenzii verificate încă",
+        "reviews.showDetails": "Vezi detalii (5 criterii)",
+        "reviews.hideDetails": "Ascunde detalii",
         "reviews.tableParamHeader": "Parametru",
         "reviews.tableRatingHeader": "Rating (1–5)",
         "reviews.leaveReviewTitle": "Acordă o recenzie pentru această rezervare",
