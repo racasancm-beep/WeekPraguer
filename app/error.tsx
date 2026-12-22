@@ -1,17 +1,53 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, Home, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 export default function GlobalErrorPage({
+    error,
     reset,
 }: {
     error: Error & { digest?: string };
     reset: () => void;
 }) {
     const { t } = useLanguage();
+
+    useEffect(() => {
+        console.error("[MyGenie ErrorBoundary]", error);
+        const msg = String(error?.message || "");
+        const isChunkError =
+            error?.name === "ChunkLoadError" ||
+            msg.includes("ChunkLoadError") ||
+            msg.includes("Loading chunk") ||
+            msg.includes("Failed to fetch dynamically imported module") ||
+            msg.includes("Importing a module script failed");
+
+        if (isChunkError && typeof window !== "undefined") {
+            const key = "mygenie_chunk_reload_at";
+            const last = Number(window.sessionStorage.getItem(key) || "0");
+            if (Date.now() - last > 15000) {
+                window.sessionStorage.setItem(key, String(Date.now()));
+                window.location.reload();
+            }
+        }
+    }, [error]);
+
+    const handleRetry = () => {
+        if (typeof window !== "undefined") {
+            window.location.reload();
+            return;
+        }
+        reset();
+    };
+
+    const diagnostic = error?.digest
+        ? `Ref: ${error.digest}`
+        : error?.message
+        ? `${error.name || "Error"}: ${error.message.slice(0, 140)}`
+        : null;
 
     return (
         <div className="min-h-[75vh] bg-[#F8FAFC] flex items-center justify-center px-4 py-16">
@@ -30,7 +66,7 @@ export default function GlobalErrorPage({
                 <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
                     <Button
                         type="button"
-                        onClick={() => reset()}
+                        onClick={handleRetry}
                         className="w-full sm:w-auto bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl gap-2"
                     >
                         <RefreshCw className="w-4 h-4" />
@@ -46,6 +82,11 @@ export default function GlobalErrorPage({
                         </Button>
                     </Link>
                 </div>
+                {diagnostic && (
+                    <p className="text-[11px] font-mono text-gray-400 break-words pt-2 border-t border-gray-100">
+                        {diagnostic}
+                    </p>
+                )}
             </div>
         </div>
     );
