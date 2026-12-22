@@ -136,7 +136,7 @@ export function PublicChatWidget() {
                 {!isOpen && (
                     <button
                         onClick={() => setIsOpen(true)}
-                        className="group flex items-center justify-center gap-2.5 w-12 h-12 sm:w-auto sm:h-auto p-1 sm:pl-1.5 sm:pr-4 sm:py-1.5 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold shadow-2xl hover:scale-105 role-transition border-2 border-white/30"
+                        className="group flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:h-auto p-0 sm:pl-2 sm:pr-4 sm:py-1.5 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold shadow-2xl hover:scale-105 role-transition border-2 border-white/25"
                         title={t("inquiry.widgetBtn") || "Asistență & Întrebări"}
                         aria-label={t("inquiry.widgetBtn") || "Asistență / Raportare"}
                     >
@@ -144,7 +144,7 @@ export function PublicChatWidget() {
                             variant="icon"
                             tone="dark"
                             size="sm"
-                            iconClassName="w-9 h-9 rounded-full p-1 group-hover:scale-105 transition-transform"
+                            iconClassName="w-9 h-9 group-hover:scale-105 transition-transform"
                         />
                         <span className="hidden sm:inline text-xs tracking-wide">
                             {t("inquiry.widgetBtn") || "Asistență / Raportare"}
@@ -159,9 +159,7 @@ export function PublicChatWidget() {
                     {/* Header */}
                     <div className="p-4 bg-[var(--role-rail-bg)] text-white flex items-center justify-between shadow-sm role-transition">
                         <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 p-0.5">
-                                <MyGenieBrand variant="icon" tone="dark" size="sm" iconClassName="w-7 h-7" />
-                            </div>
+                            <MyGenieBrand variant="icon" tone="dark" size="sm" iconClassName="w-9 h-9 shrink-0" />
                             <div className="min-w-0">
                                 <h3 className="text-sm font-black truncate">
                                     {t("inquiry.headerTitle") || "Asistență & Contact Direct"}
