@@ -36,6 +36,7 @@ import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { AnytimeCitiesShowcase } from "@/components/home/anytime-cities-showcase";
 import { FooterNewsletter } from "@/components/home/footer-newsletter";
+import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 import type { TopCategoriesPayload, TopCityItem } from "@/lib/categories-data";
 
 const DEFAULT_TOP_CITIES: TopCityItem[] = [
@@ -442,11 +443,13 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
             <footer className="bg-[#111827] py-12 pb-20 sm:py-16 text-white border-t border-slate-800">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
                     <div className="space-y-4">
-                        <Link href="/" className="flex items-center gap-2">
-                            <div className="w-8 h-8 bg-[var(--role-accent)] rounded-xl flex items-center justify-center role-transition">
-                                <Clock className="w-5 h-5 text-white" />
-                            </div>
-                            <span className="text-xl font-black tracking-tight">My<span className="text-[#93C5FD]">Genie</span></span>
+                        <Link href="/" className="inline-flex items-center">
+                            <MyGenieBrand
+                                variant="split"
+                                tone="dark"
+                                size="md"
+                                wordmarkClassName="text-xl font-black"
+                            />
                         </Link>
                         <p className="text-xs text-gray-400 leading-relaxed">
                             {t("footer.desc")}

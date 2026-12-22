@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useEmailDomainCheck } from "@/hooks/use-email-domain-check";
 import { EmailDomainFeedback } from "@/components/security/email-domain-feedback";
+import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 
 type InquiryCategory = "HOW_IT_WORKS" | "PAYMENT_ISSUES" | "FRAUD_REPORT";
 
@@ -135,12 +136,17 @@ export function PublicChatWidget() {
                 {!isOpen && (
                     <button
                         onClick={() => setIsOpen(true)}
-                        className="group flex items-center justify-center gap-2.5 w-10 h-10 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold shadow-2xl hover:scale-105 role-transition border-2 border-white/20"
+                        className="group flex items-center justify-center gap-2 w-11 h-11 sm:w-auto sm:h-auto p-0 sm:px-3.5 sm:py-2 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold shadow-2xl hover:scale-105 role-transition border-2 border-white/25"
                         title={t("inquiry.widgetBtn") || "Asistență & Întrebări"}
                         aria-label={t("inquiry.widgetBtn") || "Asistență / Raportare"}
                     >
-                        <MessageSquare className="w-5 h-5 group-hover:rotate-12 transition-transform shrink-0" />
-                        <span className="hidden sm:inline text-xs tracking-wide">
+                        <MyGenieBrand
+                            variant="icon"
+                            tone="dark"
+                            size="sm"
+                            iconClassName="w-7 h-7 group-hover:scale-110 transition-transform"
+                        />
+                        <span className="hidden sm:inline text-xs tracking-wide pr-1">
                             {t("inquiry.widgetBtn") || "Asistență / Raportare"}
                         </span>
                     </button>
@@ -153,8 +159,8 @@ export function PublicChatWidget() {
                     {/* Header */}
                     <div className="p-4 bg-[var(--role-rail-bg)] text-white flex items-center justify-between shadow-sm role-transition">
                         <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                                <MessageSquare className="w-4 h-4 text-white" />
+                            <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 p-0.5">
+                                <MyGenieBrand variant="icon" tone="dark" size="sm" iconClassName="w-7 h-7" />
                             </div>
                             <div className="min-w-0">
                                 <h3 className="text-sm font-black truncate">

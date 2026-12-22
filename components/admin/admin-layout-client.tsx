@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { isSigningOut, signOutWithConsentReset } from "@/lib/client-auth";
+import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 import {
     LayoutDashboard,
     Users,
@@ -138,7 +139,10 @@ export function AdminLayoutClient({
 
             {/* Mobile Sidebar */}
             <div className="md:hidden bg-[#111827] text-white border-b border-slate-800 px-4 h-14 flex items-center justify-between">
-                <span className="font-bold text-amber-400">MyGenie Admin</span>
+                <div className="flex items-center gap-2">
+                    <MyGenieBrand variant="icon" tone="dark" size="sm" iconClassName="w-7 h-7" />
+                    <span className="font-bold text-amber-400">MyGenie Admin</span>
+                </div>
                 <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
                     <SheetTrigger asChild>
                         <Button

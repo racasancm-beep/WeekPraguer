@@ -2,6 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { isSigningOut, signOutWithConsentReset } from "@/lib/client-auth";
+import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -143,7 +144,7 @@ export function RenterLayoutClient({
 
             {/* Mobile Header */}
             <div className="md:hidden bg-[var(--role-rail-bg)] text-white border-b border-white/15 px-4 h-14 flex items-center justify-between role-transition">
-                <span className="font-bold text-white tracking-tight">MyGenie</span>
+                <MyGenieBrand variant="split" tone="dark" size="sm" wordmarkClassName="text-base font-bold" />
                 <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
                     <SheetTrigger asChild>
                         <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/15" aria-label="Open navigation menu">

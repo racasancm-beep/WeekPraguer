@@ -22,6 +22,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { useSession } from "next-auth/react";
 import { signOutWithConsentReset } from "@/lib/client-auth";
+import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import {
     Sheet,
@@ -233,25 +234,18 @@ export function MainNav() {
                             </>
                         )}
 
-                        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-                            <div
-                                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300 role-transition ${
+                        <Link href="/" className="flex items-center group shrink-0">
+                            <MyGenieBrand
+                                variant="split"
+                                tone={isTransparentHeroNav ? "dark" : "light"}
+                                size="md"
+                                iconClassName="w-9 h-9 sm:w-10 sm:h-10 group-hover:scale-105"
+                                wordmarkClassName={`text-base sm:text-2xl font-black transition-colors ${
                                     isTransparentHeroNav
-                                        ? "bg-[var(--role-accent)]/95 backdrop-blur-md shadow-black/25 border border-white/20"
-                                        : "bg-[var(--role-accent)] shadow-black/10"
+                                        ? "drop-shadow-sm"
+                                        : "group-hover:text-[var(--role-accent)]"
                                 }`}
-                            >
-                                <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                            </div>
-                            <span
-                                className={`text-base sm:text-2xl font-black tracking-tight transition-colors ${
-                                    isTransparentHeroNav
-                                        ? "text-white drop-shadow-sm"
-                                        : "text-[#111827] group-hover:text-[var(--role-accent)]"
-                                }`}
-                            >
-                                My<span className={isTransparentHeroNav ? "text-[#93C5FD]" : "text-[var(--role-accent)]"}>Genie</span>
-                            </span>
+                            />
                         </Link>
                     </div>
 
@@ -421,13 +415,13 @@ export function MainNav() {
                     <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                         <SheetContent side="right" className="w-[85vw] max-w-sm p-0 flex flex-col bg-white">
                             <SheetHeader className="p-4 border-b border-gray-100 flex flex-row items-center justify-between text-left">
-                                <SheetTitle className="flex items-center gap-2">
-                                    <div className="w-8 h-8 bg-[var(--role-accent)] rounded-xl flex items-center justify-center shadow-xs role-transition">
-                                        <Clock className="w-4 h-4 text-white" />
-                                    </div>
-                                    <span className="text-lg font-black tracking-tight text-[#111827]">
-                                        My<span className="text-[var(--role-accent)]">Genie</span>
-                                    </span>
+                                <SheetTitle className="flex items-center">
+                                    <MyGenieBrand
+                                        variant="split"
+                                        tone="light"
+                                        size="sm"
+                                        wordmarkClassName="text-lg font-black"
+                                    />
                                 </SheetTitle>
                             </SheetHeader>
 

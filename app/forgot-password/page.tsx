@@ -12,6 +12,7 @@ import { normalizeEmail, validateEmailSyntaxAndDomain } from "@/lib/auth-validat
 import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
 import { useEmailDomainCheck } from "@/hooks/use-email-domain-check";
 import { EmailDomainFeedback } from "@/components/security/email-domain-feedback";
+import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 
 export default function ForgotPasswordPage() {
     const { t, language } = useLanguage();
@@ -82,9 +83,13 @@ export default function ForgotPasswordPage() {
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
                 <div className="bg-white rounded-3xl shadow-xl border border-slate-100 p-8 border-t-4 border-t-[#0F4C5C]">
                     <div className="text-center mb-6">
-                        <Link href="/" className="inline-flex items-center gap-2 font-bold text-2xl text-[#0F4C5C] mb-3">
-                            <Calendar className="h-7 w-7" />
-                            <span>MyGenie</span>
+                        <Link href="/" className="inline-flex items-center justify-center mb-3">
+                            <MyGenieBrand
+                                variant="split"
+                                tone="light"
+                                size="lg"
+                                wordmarkClassName="text-2xl font-black"
+                            />
                         </Link>
                         <h1 className="text-2xl font-extrabold text-slate-900">
                             {t("auth.forgotTitle")}

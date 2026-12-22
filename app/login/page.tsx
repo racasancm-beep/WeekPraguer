@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Calendar, Mail, Lock, Eye, EyeOff, CheckCircle2, AlertTriangle } from "lucide-react";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
+import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -238,11 +239,13 @@ export default function LoginPage() {
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
             <Card className="w-full max-w-md shadow-xl border border-[#E2E8F0] border-t-4 border-t-[var(--role-accent)]">
                 <CardHeader className="text-center p-4 sm:p-6 pb-2 sm:pb-4">
-                    <Link href="/" className="flex items-center justify-center gap-2 mb-2 sm:mb-4">
-                        <Calendar className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--role-accent)]" />
-                        <span className="text-xl sm:text-2xl font-black text-[#111827] dark:text-white">
-                            My<span className="text-[var(--role-accent)]">Genie</span>
-                        </span>
+                    <Link href="/" className="flex items-center justify-center mb-2 sm:mb-4">
+                        <MyGenieBrand
+                            variant="split"
+                            tone="light"
+                            size="lg"
+                            wordmarkClassName="text-xl sm:text-2xl font-black dark:text-white"
+                        />
                     </Link>
                     <CardTitle className="text-2xl sm:text-3xl font-bold">{t("login.welcomeBack")}</CardTitle>
                     <CardDescription className="text-sm sm:text-base">
