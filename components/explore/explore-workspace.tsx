@@ -37,6 +37,7 @@ export function ExploreWorkspace({
 }: ExploreWorkspaceProps) {
     const { t } = useLanguage();
     const [showMap, setShowMap] = useState(false);
+    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
     return (
         <div className="space-y-5">
@@ -57,6 +58,7 @@ export function ExploreWorkspace({
                     resultsCount={spaces.length}
                     showMap={showMap}
                     onToggleMap={() => setShowMap((prev) => !prev)}
+                    onMobileDrawerChange={setMobileFiltersOpen}
                 />
             </React.Suspense>
 
@@ -96,26 +98,28 @@ export function ExploreWorkspace({
                 <SpaceGrid spaces={spaces} isServiceMode={isServiceMode} columnsMode="wide" />
             )}
 
-            {/* Mobile Floating Bottom-Left Map/List Toggle (Clear of Bottom-Right Support/Home Widgets) */}
-            <div className="fixed bottom-5 left-4 z-30 lg:hidden">
-                <button
-                    type="button"
-                    onClick={() => setShowMap((prev) => !prev)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-extrabold shadow-lg border border-white/15 transition-transform active:scale-95"
-                >
-                    {showMap ? (
-                        <>
-                            <List className="w-4 h-4" />
-                            <span>{t("explore.showList") || "Listă"}</span>
-                        </>
-                    ) : (
-                        <>
-                            <MapIcon className="w-4 h-4" />
-                            <span>{t("explore.mapLabel") || "Hartă"}</span>
-                        </>
-                    )}
-                </button>
-            </div>
+            {/* Mobile Floating Centered Map/List Toggle (Auto-hides while Filters drawer is open) */}
+            {!mobileFiltersOpen && (
+                <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 lg:hidden">
+                    <button
+                        type="button"
+                        onClick={() => setShowMap((prev) => !prev)}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-extrabold shadow-xl border border-white/15 transition-transform active:scale-95 whitespace-nowrap"
+                    >
+                        {showMap ? (
+                            <>
+                                <List className="w-4 h-4" />
+                                <span>{t("explore.showList") || "Listă"}</span>
+                            </>
+                        ) : (
+                            <>
+                                <MapIcon className="w-4 h-4" />
+                                <span>{t("explore.mapLabel") || "Hartă"}</span>
+                            </>
+                        )}
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

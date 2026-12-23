@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
     Sparkles,
     Building2,
@@ -91,6 +92,7 @@ interface SpaceFiltersProps {
     resultsCount?: number;
     showMap?: boolean;
     onToggleMap?: () => void;
+    onMobileDrawerChange?: (open: boolean) => void;
 }
 
 const MAX_PRICE_LIMIT = 1000;
@@ -106,6 +108,7 @@ export function SpaceFilters({
     resultsCount = 0,
     showMap = false,
     onToggleMap,
+    onMobileDrawerChange,
 }: SpaceFiltersProps = {}) {
     const { t, translateAmenity } = useLanguage();
     const searchParams = useSearchParams();
@@ -143,6 +146,17 @@ export function SpaceFilters({
     const barRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => setMounted(true), []);
+
+    useEffect(() => {
+        onMobileDrawerChange?.(mobileDrawerOpen);
+        if (mobileDrawerOpen) {
+            const prevOverflow = document.body.style.overflow;
+            document.body.style.overflow = "hidden";
+            return () => {
+                document.body.style.overflow = prevOverflow;
+            };
+        }
+    }, [mobileDrawerOpen, onMobileDrawerChange]);
 
     useEffect(() => {
         const handleOutside = (e: MouseEvent) => {
@@ -876,10 +890,18 @@ export function SpaceFilters({
                 )}
             </div>
 
-            {/* Mobile Full Filters Bottom Sheet / Drawer */}
-            {mobileDrawerOpen && (
-                <div className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end bg-black/50 backdrop-blur-xs">
-                    <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            {/* Mobile Full Filters Bottom Sheet / Drawer (Portaled above all floating widgets) */}
+            {mounted &&
+                mobileDrawerOpen &&
+                createPortal(
+                    <div
+                        className="fixed inset-0 z-[120] lg:hidden flex flex-col justify-end bg-black/55 backdrop-blur-xs"
+                        onClick={() => setMobileDrawerOpen(false)}
+                    >
+                        <div
+                            className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden"
+                            onClick={(e) => e.stopPropagation()}
+                        >
                         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-gray-800">
                             <span className="font-extrabold text-base text-[#111827] dark:text-gray-100">
                                 {t("filters.title")}
@@ -1052,25 +1074,26 @@ export function SpaceFilters({
                             )}
                         </div>
 
-                        <div className="p-4 border-t border-slate-200 dark:border-gray-800 flex items-center gap-3 bg-white dark:bg-gray-900">
+                        <div className="p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-slate-200 dark:border-gray-800 flex items-center gap-3 bg-white dark:bg-gray-900 shrink-0">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={clearFilters}
-                                className="flex-1 rounded-xl font-bold"
+                                className="flex-1 rounded-xl font-bold h-11"
                             >
                                 {t("filters.reset")}
                             </Button>
                             <Button
                                 type="button"
                                 onClick={applyFilters}
-                                className="flex-1 rounded-xl bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold"
+                                className="flex-1 rounded-xl bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold h-11"
                             >
                                 {t("filters.apply")}
                             </Button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );
