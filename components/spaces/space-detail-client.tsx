@@ -960,20 +960,19 @@ export function SpaceDetailClient({
                             </div>
                         </div>
 
-                        {/* Verified 5-Parameter Reviews Section (Desktop Left Column) */}
-                        <div className="hidden lg:block">
-                            <SpaceReviewsSection
-                                spaceId={space.id}
-                                isService={Boolean(space.isService)}
-                                createdAt={space.createdAt}
-                                initialSummary={
-                                    ratingSummary ||
-                                    computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt })
-                                }
-                                initialReviewData={initialReviewData || undefined}
-                                onSummaryChange={(next) => setRatingSummary(next)}
-                            />
-                        </div>
+                        {/* Verified 5-Parameter Reviews Section (Single 1-Line Expandable Bar Under Map — Desktop & Mobile) */}
+                        <SpaceReviewsSection
+                            spaceId={space.id}
+                            isService={Boolean(space.isService)}
+                            createdAt={space.createdAt}
+                            initialSummary={
+                                ratingSummary ||
+                                computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt })
+                            }
+                            initialReviewData={initialReviewData || undefined}
+                            onSummaryChange={(next) => setRatingSummary(next)}
+                            mobileCompact
+                        />
                     </div>
 
                     {/* Right Column (4 cols): Owner Calendar Block Card OR Renter Booking Card */}
@@ -993,50 +992,6 @@ export function SpaceDetailClient({
                                     </span>{" "}
                                     {t("space.perFullDay")}
                                 </p>
-                                {(() => {
-                                    const activeRating =
-                                        ratingSummary ||
-                                        computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt });
-                                    const hasVisibleRating =
-                                        activeRating.reviewCount > 0 || activeRating.isSeededInitial;
-                                    const filled = hasVisibleRating
-                                        ? Math.max(1, Math.min(5, Math.round(activeRating.averageRating)))
-                                        : 0;
-                                    return (
-                                        <a
-                                            href="#reviews-section"
-                                            data-price-rating-summary="true"
-                                            className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50/80 border border-amber-200 hover:bg-amber-100/70 transition-colors text-xs font-bold text-[#111827]"
-                                        >
-                                            <span className="inline-flex items-center gap-0.5">
-                                                {[0, 1, 2, 3, 4].map((idx) => (
-                                                    <Star
-                                                        key={idx}
-                                                        className={`w-3.5 h-3.5 ${
-                                                            idx < filled
-                                                                ? "fill-amber-400 text-amber-500"
-                                                                : "fill-gray-200 text-gray-200"
-                                                        }`}
-                                                    />
-                                                ))}
-                                            </span>
-                                            {hasVisibleRating ? (
-                                                <>
-                                                    <span>{activeRating.averageRating.toFixed(1)}</span>
-                                                    {activeRating.reviewCount > 0 && (
-                                                        <span className="text-[11px] font-medium text-gray-600">
-                                                            ({activeRating.reviewCount})
-                                                        </span>
-                                                    )}
-                                                </>
-                                            ) : (
-                                                <span className="text-[11px] font-semibold text-gray-600">
-                                                    {t("reviews.noVerifiedReviewsYet") || "Fără recenzii verificate încă"}
-                                                </span>
-                                            )}
-                                        </a>
-                                    );
-                                })()}
                             </div>
 
                             {/* 3 Pricing Options & Cancellation Policies (Spaces only - Customer can choose one option) */}
@@ -1521,22 +1476,6 @@ export function SpaceDetailClient({
                             )}
                         </div>
                     </div>
-                </div>
-
-                {/* Verified 5-Parameter Reviews Section (Mobile: After Booking Button, 1-Line Expandable) */}
-                <div className="lg:hidden mt-6">
-                    <SpaceReviewsSection
-                        spaceId={space.id}
-                        isService={Boolean(space.isService)}
-                        createdAt={space.createdAt}
-                        initialSummary={
-                            ratingSummary ||
-                            computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt })
-                        }
-                        initialReviewData={initialReviewData || undefined}
-                        onSummaryChange={(next) => setRatingSummary(next)}
-                        mobileCompact
-                    />
                 </div>
             </div>
 

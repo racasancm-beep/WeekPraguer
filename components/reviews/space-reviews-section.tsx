@@ -218,21 +218,21 @@ export function SpaceReviewsSection({
     if (mobileCompact && !mobileExpanded) {
         return (
             <section
-                id="reviews-section-mobile"
-                className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden"
+                id="reviews-section"
+                className="bg-white rounded-2xl sm:rounded-3xl border border-[#E2E8F0] shadow-sm overflow-hidden scroll-mt-24"
             >
                 <button
                     type="button"
                     onClick={() => setMobileExpanded(true)}
                     aria-expanded={false}
-                    className="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-[#F8FAFC] transition-colors"
+                    className="w-full px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-2 text-left hover:bg-[#F8FAFC] transition-colors"
                 >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                         <Star className="w-4 h-4 fill-amber-400 text-amber-500 shrink-0" />
-                        <span className="font-bold text-sm text-[#111827] truncate">
+                        <span className="font-bold text-sm sm:text-base text-[#111827] truncate">
                             {t("reviews.sectionTitle") || "Evaluări & Recenzii"}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-black text-[#111827] shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-black text-[#111827] shrink-0">
                             {hasVisibleScore ? summary.averageRating.toFixed(1) : "—"}
                             {summary.reviewCount > 0 && (
                                 <span className="font-semibold text-amber-900 text-[11px]">
@@ -249,7 +249,7 @@ export function SpaceReviewsSection({
 
     return (
         <section
-            id={mobileCompact ? "reviews-section-mobile" : "reviews-section"}
+            id="reviews-section"
             className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-6 scroll-mt-24 min-w-0 overflow-hidden"
         >
             {mobileCompact && (
