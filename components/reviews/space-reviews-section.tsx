@@ -63,6 +63,7 @@ interface SpaceReviewsSectionProps {
     initialSummary?: SpaceRatingSummary;
     initialReviewData?: InitialSpaceReviewData;
     onSummaryChange?: (summary: SpaceRatingSummary) => void;
+    mobileCompact?: boolean;
 }
 
 function StarRowDisplay({ value }: { value: number }) {
@@ -90,8 +91,10 @@ export function SpaceReviewsSection({
     initialSummary,
     initialReviewData,
     onSummaryChange,
+    mobileCompact = false,
 }: SpaceReviewsSectionProps) {
     const { t } = useLanguage();
+    const [mobileExpanded, setMobileExpanded] = useState(!mobileCompact);
     const [summary, setSummary] = useState<SpaceRatingSummary>(
         initialReviewData?.summary ||
             initialSummary ||
@@ -210,11 +213,59 @@ export function SpaceReviewsSection({
         5
     ).toFixed(1);
 
+    const hasVisibleScore = summary.reviewCount > 0 || summary.isSeededInitial;
+
+    if (mobileCompact && !mobileExpanded) {
+        return (
+            <section
+                id="reviews-section-mobile"
+                className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden"
+            >
+                <button
+                    type="button"
+                    onClick={() => setMobileExpanded(true)}
+                    aria-expanded={false}
+                    className="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-[#F8FAFC] transition-colors"
+                >
+                    <div className="flex items-center gap-2 min-w-0">
+                        <Star className="w-4 h-4 fill-amber-400 text-amber-500 shrink-0" />
+                        <span className="font-bold text-sm text-[#111827] truncate">
+                            {t("reviews.sectionTitle") || "Evaluări & Recenzii"}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-black text-[#111827] shrink-0">
+                            {hasVisibleScore ? summary.averageRating.toFixed(1) : "—"}
+                            {summary.reviewCount > 0 && (
+                                <span className="font-semibold text-amber-900 text-[11px]">
+                                    ({summary.reviewCount})
+                                </span>
+                            )}
+                        </span>
+                    </div>
+                    <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />
+                </button>
+            </section>
+        );
+    }
+
     return (
         <section
-            id="reviews-section"
+            id={mobileCompact ? "reviews-section-mobile" : "reviews-section"}
             className="bg-white p-5 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-sm space-y-6 scroll-mt-24 min-w-0 overflow-hidden"
         >
+            {mobileCompact && (
+                <button
+                    type="button"
+                    onClick={() => setMobileExpanded(false)}
+                    aria-expanded={true}
+                    className="w-full -mt-1 pb-3 border-b border-gray-100 flex items-center justify-between gap-2 text-left"
+                >
+                    <span className="inline-flex items-center gap-2 text-xs font-bold text-[var(--role-accent)]">
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                        <span>{t("reviews.sectionTitle") || "Evaluări & Recenzii"}</span>
+                    </span>
+                    <ChevronUp className="w-4 h-4 text-gray-500 shrink-0" />
+                </button>
+            )}
             {/* Header & Aggregate Rating */}
             <div
                 className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${

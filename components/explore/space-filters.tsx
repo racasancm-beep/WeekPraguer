@@ -874,7 +874,7 @@ export function SpaceFilters({
                     <button
                         type="button"
                         onClick={onToggleMap}
-                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-all shadow-xs shrink-0 ${
+                        className={`hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-all shadow-xs shrink-0 ${
                             showMap
                                 ? "bg-[var(--role-accent)] text-white border-[var(--role-accent)] hover:bg-[var(--role-accent-hover)]"
                                 : "bg-white dark:bg-gray-800 text-[#111827] dark:text-gray-100 border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)]"

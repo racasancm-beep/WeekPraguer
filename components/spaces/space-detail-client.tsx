@@ -789,33 +789,6 @@ export function SpaceDetailClient({
                     )}
                 </div>
 
-                {/* Mobile Quick Price & Jump-to-Book Bar */}
-                <div className="lg:hidden mb-5 p-3.5 rounded-2xl bg-white border border-[var(--role-accent-border)] shadow-sm flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                        <div className="flex items-baseline gap-1.5 flex-wrap">
-                            <span className="text-xl font-black text-[#111827]">
-                                {formatPrice(calculateSpaceCustomerPrice(activeHourlyRate, Boolean(space.isService), space.platformFeePercent))}
-                            </span>
-                            <span className="text-xs text-gray-500 font-semibold">{t("space.perHour")}</span>
-                        </div>
-                    </div>
-                    <a
-                        href="#booking-panel"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 h-9 rounded-xl bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-bold shadow-sm shrink-0 role-transition"
-                    >
-                        {(space as any).bookingMode === "INSTANT_BOOK" ? (
-                            <>
-                                <Zap className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-                                {t("bookingMode.ctaInstant") || "Rezervă Instant & Plătește"}
-                            </>
-                        ) : space.isService ? (
-                            t("service.bookService") || "Rezervă Serviciu"
-                        ) : (
-                            t("space.requestBooking")
-                        )}
-                    </a>
-                </div>
-
                 {/* Content Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
                     {/* Left Column (8 cols): Info, Details, Amenities, Location */}
@@ -987,18 +960,20 @@ export function SpaceDetailClient({
                             </div>
                         </div>
 
-                        {/* Verified 5-Parameter Reviews Section */}
-                        <SpaceReviewsSection
-                            spaceId={space.id}
-                            isService={Boolean(space.isService)}
-                            createdAt={space.createdAt}
-                            initialSummary={
-                                ratingSummary ||
-                                computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt })
-                            }
-                            initialReviewData={initialReviewData || undefined}
-                            onSummaryChange={(next) => setRatingSummary(next)}
-                        />
+                        {/* Verified 5-Parameter Reviews Section (Desktop Left Column) */}
+                        <div className="hidden lg:block">
+                            <SpaceReviewsSection
+                                spaceId={space.id}
+                                isService={Boolean(space.isService)}
+                                createdAt={space.createdAt}
+                                initialSummary={
+                                    ratingSummary ||
+                                    computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt })
+                                }
+                                initialReviewData={initialReviewData || undefined}
+                                onSummaryChange={(next) => setRatingSummary(next)}
+                            />
+                        </div>
                     </div>
 
                     {/* Right Column (4 cols): Owner Calendar Block Card OR Renter Booking Card */}
@@ -1546,6 +1521,22 @@ export function SpaceDetailClient({
                             )}
                         </div>
                     </div>
+                </div>
+
+                {/* Verified 5-Parameter Reviews Section (Mobile: After Booking Button, 1-Line Expandable) */}
+                <div className="lg:hidden mt-6">
+                    <SpaceReviewsSection
+                        spaceId={space.id}
+                        isService={Boolean(space.isService)}
+                        createdAt={space.createdAt}
+                        initialSummary={
+                            ratingSummary ||
+                            computeSpaceRatingSummary(space.id, [], { createdAt: space.createdAt })
+                        }
+                        initialReviewData={initialReviewData || undefined}
+                        onSummaryChange={(next) => setRatingSummary(next)}
+                        mobileCompact
+                    />
                 </div>
             </div>
 
