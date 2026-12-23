@@ -3,7 +3,7 @@
 import { Space, SpacePhoto } from "@prisma/client";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Users, Ruler, Star } from "lucide-react";
+import { MapPin, Users, Ruler, Star, Zap, Clock } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
@@ -73,9 +73,22 @@ export function SpaceCard({ space }: SpaceCardProps) {
             </Link>
 
             <CardContent className="p-4">
-                <h3 className="font-bold text-base line-clamp-1 mb-1 text-[#111827] group-hover:text-[var(--role-accent)] transition-colors" title={space.name}>
-                    {space.name}
-                </h3>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                    <h3 className="font-bold text-base line-clamp-1 text-[#111827] group-hover:text-[var(--role-accent)] transition-colors min-w-0" title={space.name}>
+                        {space.name}
+                    </h3>
+                    {(space as any).bookingMode === "INSTANT_BOOK" ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold shrink-0 whitespace-nowrap">
+                            <Zap className="w-2.5 h-2.5 text-amber-600 fill-amber-500" />
+                            {t("bookingMode.badgeInstant") || "Rezervare Instant"}
+                        </span>
+                    ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold shrink-0 whitespace-nowrap">
+                            <Clock className="w-2.5 h-2.5 text-slate-500" />
+                            {t("bookingMode.badgeRequest") || "Cu aprobare proprietar"}
+                        </span>
+                    )}
+                </div>
                 <div className="flex items-center text-xs text-[#4B5563] mb-3">
                     <MapPin className="w-3.5 h-3.5 mr-1 text-[var(--role-accent)] flex-shrink-0" />
                     <span className="truncate">{space.city}{space.district ? ` • ${space.district}` : ""}</span>

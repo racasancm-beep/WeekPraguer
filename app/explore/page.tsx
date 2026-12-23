@@ -65,6 +65,7 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
     const lat = searchParams.lat ? parseFloat(searchParams.lat as string) : undefined;
     const lng = searchParams.lng ? parseFloat(searchParams.lng as string) : undefined;
     const type = searchParams.type as string | undefined;
+    const bookingMode = searchParams.bookingMode as string | undefined;
 
     const isServiceMode =
         type === "servicii" ||
@@ -76,6 +77,9 @@ async function getSpaces(searchParams: { [key: string]: string | string[] | unde
     const where: any = {
         active: true,
         isService: isServiceMode ? true : false,
+        ...(bookingMode === "INSTANT_BOOK" || bookingMode === "REQUEST_APPROVAL"
+            ? { bookingMode }
+            : {}),
     };
     const andFilters: any[] = [];
 

@@ -114,6 +114,8 @@ model Space {
   dailyRate     Float
   weekendRate   Float
   platformFeePercent Float @default(15)
+  // Booking category: "REQUEST_APPROVAL" (owner approves first) | "INSTANT_BOOK" (direct booking + immediate payment)
+  bookingMode           String       @default("REQUEST_APPROVAL")
   // 3 Pricing & Cancellation Policies (Spaces only)
   hasFlexiblePolicy      Boolean      @default(true)
   priceFlexible          Float?
@@ -175,6 +177,10 @@ model Booking {
   paymentId       String?
   cancellationPolicy String?    @default("FLEXIBLE")
   pricingOption      String?    @default("FLEXIBLE")
+  bookingMode        String     @default("REQUEST_APPROVAL")
+  cancellationReason String?
+  cancelledBy        String?
+  ownerSupportsPaymentFees Boolean @default(false)
   termsAcceptedAt DateTime?
   termsAcceptedIp String?
   proposedStartTime DateTime?

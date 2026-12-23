@@ -785,6 +785,26 @@ function BookingClientCard({
                         )
                     )}
 
+                    {booking.bookingMode === "INSTANT_BOOK" && (
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">
+                            <span>⚡</span>
+                            <span>{t("bookingMode.badgeInstant") || "Rezervare Instant"}</span>
+                        </div>
+                    )}
+
+                    {booking.cancelledBy === "OWNER" && (
+                        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-1">
+                            <p className="font-extrabold">
+                                {t("bookingMode.ownerCancelledBadge") || "Anulată de proprietar"}
+                                {booking.cancellationReason ? `: ${booking.cancellationReason}` : ""}
+                            </p>
+                            <p className="text-[11px] text-red-700 font-medium">
+                                {t("bookingMode.ownerCancelFeeNotice") ||
+                                    "Conform politicii de anulare, proprietarul suportă comisioanele de plată aferente acestei anulări."}
+                            </p>
+                        </div>
+                    )}
+
                     {/* Compact 3-Column Metadata Strip */}
                     <div className="grid sm:grid-cols-3 gap-3 p-3 rounded-lg bg-white border border-gray-100 text-xs">
                         <div>

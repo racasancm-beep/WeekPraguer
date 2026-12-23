@@ -6,6 +6,7 @@ import { checkAndQualifyReferralsForBooking } from "@/lib/referral";
 import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 import {
     notifyAlternativeIntervalProposed,
+    notifyOwnerCancelledBooking,
     notifyReservationApproved,
     notifyReservationRejected,
 } from "@/lib/notifications";
@@ -24,7 +25,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     try {
         const body = await req.json();
-        const { action, proposedStartTime, proposedEndTime } = body;
+        const { action, proposedStartTime, proposedEndTime, reason } = body;
         const resolvedParams = await params;
         const bookingId = resolvedParams.id;
 
@@ -196,6 +197,58 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             });
 
             return NextResponse.json({ success: true });
+        }
+
+        if (action === "CANCEL_BY_OWNER") {
+            const cleanReason = String(reason || "").trim();
+            if (!cleanReason) {
+                return NextResponse.json(
+                    { error: "Cancellation reason is required." },
+                    { status: 400 }
+                );
+            }
+
+            const updated = await prisma.booking.update({
+                where: { id: bookingId },
+                data: {
+                    status: "CANCELLED",
+                    cancellationReason: cleanReason,
+                    cancelledBy: "OWNER",
+                    ownerSupportsPaymentFees: true,
+                },
+            });
+
+            try {
+                await prisma.chatMessage.create({
+                    data: {
+                        conversationId: conversation.id,
+                        senderRole: "SYSTEM",
+                        isAutomated: true,
+                        automatedType: "OWNER_CANCELLED",
+                        content: `❌ Proprietarul a anulat rezervarea. Motiv: ${cleanReason}. Comisioanele de plată sunt suportate de proprietar conform politicii de anulare.`,
+                        readByCustomer: false,
+                        readByOwner: true,
+                    },
+                });
+            } catch (chatErr) {
+                console.error("Chat message create error:", chatErr);
+            }
+
+            after(async () => {
+                await notifyOwnerCancelledBooking({
+                    booking: updated,
+                    space: booking.space,
+                    renter: booking.renter,
+                    reason: cleanReason,
+                });
+            });
+
+            return NextResponse.json({
+                success: true,
+                status: updated.status,
+                cancellationReason: cleanReason,
+                ownerSupportsPaymentFees: true,
+            });
         }
 
         return NextResponse.json({ error: "Invalid action" }, { status: 400 });

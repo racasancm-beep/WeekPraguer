@@ -3,7 +3,8 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { calculatePricing } from "@/lib/pricing";
-import { notifyReservationPending } from "@/lib/notifications";
+import { notifyInstantBookingConfirmed, notifyReservationPending } from "@/lib/notifications";
+import { checkAndQualifyReferralsForBooking } from "@/lib/referral";
 import {
     resolveSpaceTimeZone,
     usesSpaceTimezoneRule,
@@ -255,6 +256,16 @@ export async function POST(req: Request) {
                     (space as any).platformFeePercent
                 );
 
+                const isInstantBook = (space as any).bookingMode === "INSTANT_BOOK";
+                const generatedAccessCode = isInstantBook
+                    ? (space.accessCode && space.accessCode.trim()
+                          ? space.accessCode.trim()
+                          : String(Math.floor(100000 + Math.random() * 900000)))
+                    : null;
+                const instantPaymentId = isInstantBook
+                    ? `INSTANT_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`
+                    : null;
+
                 const booking = await tx.booking.create({
                     data: {
                         spaceId,
@@ -270,13 +281,34 @@ export async function POST(req: Request) {
                         commission: pricing.commission,
                         ownerEarnings: pricing.ownerPayout,
                         adminEarnings: pricing.commission,
-                        status: "PENDING",
+                        status: isInstantBook ? "CONFIRMED" : "PENDING",
+                        bookingMode: isInstantBook ? "INSTANT_BOOK" : "REQUEST_APPROVAL",
+                        accessCode: generatedAccessCode,
+                        paymentId: instantPaymentId,
                         cancellationPolicy: isService ? null : chosenPolicy,
                         pricingOption: isService ? null : chosenPolicy,
                         termsAcceptedAt: new Date(),
                         termsAcceptedIp: ip,
                     },
                 });
+
+                if (isInstantBook) {
+                    await tx.transaction.upsert({
+                        where: { bookingId: booking.id },
+                        create: {
+                            bookingId: booking.id,
+                            amount: pricing.totalPrice,
+                            currency: "RON",
+                            stripePaymentId: instantPaymentId,
+                            paymentStatus: "COMPLETED",
+                        },
+                        update: {
+                            amount: pricing.totalPrice,
+                            stripePaymentId: instantPaymentId,
+                            paymentStatus: "COMPLETED",
+                        },
+                    });
+                }
 
                 // Auto-create conversation so customer and space/service owner can immediately message each other
                 await tx.conversation.upsert({
@@ -297,30 +329,55 @@ export async function POST(req: Request) {
             return bookings;
         });
 
+        const isInstantBook = (space as any).bookingMode === "INSTANT_BOOK";
+
         if (result.length > 0) {
             const renterUser = await prisma.user.findUnique({
                 where: { id: userId },
                 select: { id: true, email: true, name: true, role: true },
             });
+            const spaceMeta = {
+                id: space.id,
+                name: space.name,
+                isService: space.isService,
+                city: space.city,
+                latitude: space.latitude,
+                longitude: space.longitude,
+                createdAt: space.createdAt,
+            };
             after(async () => {
-                await notifyReservationPending({
-                    bookings: result,
-                    space: {
-                        id: space.id,
-                        name: space.name,
-                        isService: space.isService,
-                        city: space.city,
-                        latitude: space.latitude,
-                        longitude: space.longitude,
-                        createdAt: space.createdAt,
-                    },
-                    owner: space.owner,
-                    renter: renterUser,
-                });
+                if (isInstantBook) {
+                    await notifyInstantBookingConfirmed({
+                        bookings: result,
+                        space: spaceMeta,
+                        owner: space.owner,
+                        renter: renterUser,
+                    });
+                    for (const bk of result) {
+                        await checkAndQualifyReferralsForBooking({
+                            renterId: session.user.id,
+                            ownerId: space.ownerId,
+                            bookingId: bk.id,
+                        }).catch(() => {});
+                    }
+                } else {
+                    await notifyReservationPending({
+                        bookings: result,
+                        space: spaceMeta,
+                        owner: space.owner,
+                        renter: renterUser,
+                    });
+                }
             });
         }
 
-        return NextResponse.json({ success: true, count: result.length });
+        return NextResponse.json({
+            success: true,
+            count: result.length,
+            bookingMode: isInstantBook ? "INSTANT_BOOK" : "REQUEST_APPROVAL",
+            instantConfirmed: isInstantBook,
+            bookingId: result[0]?.id || null,
+        });
     } catch (error: any) {
         console.error("Booking error:", error);
         return NextResponse.json(

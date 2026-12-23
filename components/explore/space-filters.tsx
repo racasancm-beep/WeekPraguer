@@ -6,8 +6,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
-import { Sparkles, Building2, SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Sparkles, Building2, SlidersHorizontal, ChevronDown, ChevronUp, Zap, Clock, Check } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { AmenityCategoryGroup, buildCategorizedAmenities } from "@/lib/amenities-utils";
 
@@ -99,7 +99,9 @@ export function SpaceFilters({
 
     const [city, setCity] = useState(searchParams.get("city") || initialCity || "");
     const [category, setCategory] = useState(searchParams.get("category") || initialCategory || "");
-    const [query, setQuery] = useState(currentQ && currentQ.toLowerCase() !== "servicii" ? currentQ : "");
+    const [bookingMode, setBookingMode] = useState(searchParams.get("bookingMode") || "");
+    const [bookingDropdownOpen, setBookingDropdownOpen] = useState(false);
+    const bookingDropdownRef = useRef<HTMLDivElement>(null);
     const [priceRange, setPriceRange] = useState([0, parseMaxPrice(searchParams.get("maxPrice"))]);
     const [sort, setSort] = useState(searchParams.get("sort") || "");
     const [capacity, setCapacity] = useState(searchParams.get("capacity") || "");
@@ -111,12 +113,21 @@ export function SpaceFilters({
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     useEffect(() => setMounted(true), []);
 
+    useEffect(() => {
+        const handleOutside = (e: MouseEvent) => {
+            if (bookingDropdownRef.current && !bookingDropdownRef.current.contains(e.target as Node)) {
+                setBookingDropdownOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleOutside);
+        return () => document.removeEventListener("mousedown", handleOutside);
+    }, []);
+
     // Keep all local filter controls synchronized with URL searchParams (back/forward or Reset button)
     useEffect(() => {
         setCity(searchParams.get("city") || "");
         setCategory(searchParams.get("category") || "");
-        const paramQ = searchParams.get("q");
-        setQuery(paramQ && paramQ.toLowerCase() !== "servicii" ? paramQ : "");
+        setBookingMode(searchParams.get("bookingMode") || "");
         setPriceRange([0, parseMaxPrice(searchParams.get("maxPrice"))]);
         setSort(searchParams.get("sort") || "");
         setCapacity(searchParams.get("capacity") || "");
@@ -153,7 +164,7 @@ export function SpaceFilters({
 
     const applyFilters = () => {
         const params = new URLSearchParams();
-        if (query) params.set("q", query);
+        if (bookingMode) params.set("bookingMode", bookingMode);
         if (city) {
             params.set("city", city);
             params.delete("lat");
@@ -178,7 +189,7 @@ export function SpaceFilters({
     };
 
     const clearFilters = () => {
-        setQuery("");
+        setBookingMode("");
         setCity("");
         setCategory("");
         setPriceRange([0, MAX_PRICE_LIMIT]);
@@ -197,18 +208,16 @@ export function SpaceFilters({
         ? (topServiceCities && topServiceCities.length > 0 ? topServiceCities : ["Berlin", "Iași"])
         : (topSpaceCities && topSpaceCities.length > 0 ? topSpaceCities : ["București", "Constanța", "Brașov", "Prague", "Corbeanca"]);
 
-    const urlQueryValue = searchParams.get("q") && searchParams.get("q")?.toLowerCase() !== "servicii" ? searchParams.get("q")! : "";
     const hasPendingTextChanges =
         mounted &&
-        (query.trim() !== urlQueryValue.trim() ||
-            city.trim() !== (searchParams.get("city") || "").trim() ||
+        (city.trim() !== (searchParams.get("city") || "").trim() ||
             (!isServiceMode && capacity.trim() !== (searchParams.get("capacity") || "").trim()));
 
     const activeFilterCount = mounted
         ? [
               city,
               category,
-              query,
+              bookingMode,
               !isServiceMode ? capacity : "",
               sort,
               priceRange[1] < MAX_PRICE_LIMIT ? "p" : "",
@@ -320,18 +329,98 @@ export function SpaceFilters({
                 </div>
 
                 <div className={`${mobileFiltersOpen ? "block mt-4 pt-4 border-t border-[#E2E8F0]" : "hidden"} lg:block space-y-5`}>
-                    {/* Search Query */}
-                    <div className="space-y-1.5">
+                    {/* Booking Type Filter (Replaces SEARCH — Any / Instant Book Only / Request to Book) */}
+                    <div className="space-y-1.5" ref={bookingDropdownRef}>
                         <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            {t("filters.search")}
+                            {t("bookingMode.filterLabel") || "Tip Rezervare"}
                         </Label>
-                        <Input
-                            placeholder={isServiceMode ? t("filters.searchServicesPlaceholder") : t("filters.searchSpacesPlaceholder")}
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && applyFilters()}
-                            className="text-sm"
-                        />
+                        <div className="relative">
+                            <button
+                                type="button"
+                                data-booking-type-trigger="true"
+                                onClick={() => setBookingDropdownOpen((prev) => !prev)}
+                                aria-expanded={bookingDropdownOpen}
+                                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-full border text-sm font-semibold transition-all bg-white dark:bg-gray-900 ${
+                                    bookingMode
+                                        ? "border-[var(--role-accent)] text-[#111827] ring-2 ring-[var(--role-accent-tint)]"
+                                        : "border-[#CBD5E1] text-slate-700 hover:border-[var(--role-accent)]"
+                                }`}
+                            >
+                                <span className="inline-flex items-center gap-2 truncate">
+                                    <Zap
+                                        className={`w-4 h-4 shrink-0 ${
+                                            bookingMode === "INSTANT_BOOK"
+                                                ? "text-amber-500 fill-amber-400"
+                                                : "text-slate-400"
+                                        }`}
+                                    />
+                                    <span className="truncate">
+                                        {bookingMode === "INSTANT_BOOK"
+                                            ? t("bookingMode.filterInstantOnly") || "Doar Rezervare Instant"
+                                            : bookingMode === "REQUEST_APPROVAL"
+                                            ? t("bookingMode.filterRequestOnly") || "Cu aprobare proprietar"
+                                            : t("bookingMode.filterAny") || "Oricare (Toate)"}
+                                    </span>
+                                </span>
+                                {bookingDropdownOpen ? (
+                                    <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
+                                ) : (
+                                    <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                                )}
+                            </button>
+
+                            {bookingDropdownOpen && (
+                                <div
+                                    role="listbox"
+                                    aria-label={t("bookingMode.filterLabel") || "Tip Rezervare"}
+                                    className="absolute left-0 right-0 mt-1.5 z-30 rounded-2xl border border-[#E2E8F0] bg-white dark:bg-gray-900 shadow-xl p-1.5 space-y-1"
+                                >
+                                    {[
+                                        {
+                                            value: "",
+                                            label: t("bookingMode.filterAny") || "Oricare (Toate)",
+                                            icon: null,
+                                        },
+                                        {
+                                            value: "INSTANT_BOOK",
+                                            label: t("bookingMode.filterInstantOnly") || "Doar Rezervare Instant",
+                                            icon: <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-400 shrink-0" />,
+                                        },
+                                        {
+                                            value: "REQUEST_APPROVAL",
+                                            label: t("bookingMode.filterRequestOnly") || "Cu aprobare proprietar",
+                                            icon: <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />,
+                                        },
+                                    ].map((opt) => {
+                                        const selected = bookingMode === opt.value;
+                                        return (
+                                            <button
+                                                key={opt.value || "ANY"}
+                                                type="button"
+                                                role="option"
+                                                aria-selected={selected}
+                                                onClick={() => {
+                                                    setBookingMode(opt.value);
+                                                    setBookingDropdownOpen(false);
+                                                    pushUpdatedParams({ bookingMode: opt.value || null });
+                                                }}
+                                                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm text-left transition-colors ${
+                                                    selected
+                                                        ? "bg-amber-50 text-[#111827] font-bold"
+                                                        : "text-slate-700 hover:bg-slate-50 font-medium"
+                                                }`}
+                                            >
+                                                <span className="inline-flex items-center gap-2 truncate">
+                                                    {opt.icon}
+                                                    <span className="truncate">{opt.label}</span>
+                                                </span>
+                                                {selected && <Check className="w-4 h-4 text-[var(--role-accent)] shrink-0" />}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {/* Category Dropdown (dynamically switches to Top 10 Services when in service mode) */}

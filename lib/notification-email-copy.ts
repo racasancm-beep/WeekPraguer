@@ -13,6 +13,9 @@ export type NotificationTemplateKey =
     | "PROPOSAL_REJECTED_OWNER"
     | "PAYMENT_OWNER"
     | "PAYMENT_RENTER"
+    | "INSTANT_BOOKED_OWNER"
+    | "INSTANT_BOOKED_RENTER"
+    | "OWNER_CANCELLED_RENTER"
     | "CHAT_MESSAGE";
 
 interface CopyArgs {
@@ -26,6 +29,7 @@ interface CopyArgs {
     total?: string;
     accessCode?: string;
     preview?: string;
+    cancellationReason?: string;
 }
 
 export interface RenderedCopy {
@@ -173,6 +177,201 @@ export function buildNotificationCopy(
     const itemWord = a.isService ? l.serviceWord : l.spaceWord;
     const clientName = a.renterName || "Client MyGenie";
     const s = a.spaceName;
+
+    if (key === "INSTANT_BOOKED_OWNER") {
+        const copyByLang: Record<SupportedEmailLang, RenderedCopy> = {
+            ro: {
+                subject: `⚡ Rezervare Instant confirmată și plătită: ${s}`,
+                preheader: `Ai o Rezervare Instant nouă și plătită pentru ${s}.`,
+                badge: "⚡ Rezervare Instant",
+                heading: `Rezervare Instant confirmată pentru ${s}`,
+                intro: "Clientul a efectuat o Rezervare Instant și a finalizat plata imediat. Rezervarea este confirmată automat; o poți gestiona sau anula cu motiv din profilul tău (conform politicii de anulare).",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: "Tip rezervare", value: "⚡ Rezervare Instant" },
+                    { label: l.client, value: clientName },
+                    { label: l.confirmedInterval, value: a.interval || "" },
+                    { label: l.total, value: a.total || "" },
+                ],
+                ctaLabel: "Deschide rezervarea în profil",
+            },
+            en: {
+                subject: `⚡ Instant Booking confirmed & paid: ${s}`,
+                preheader: `You received a new paid Instant Booking for ${s}.`,
+                badge: "⚡ Instant Booking",
+                heading: `Instant Booking confirmed for ${s}`,
+                intro: "The customer completed an Instant Booking with immediate payment. The booking is automatically confirmed; you can manage it or cancel with a reason from your dashboard (payment fees apply per the cancellation policy).",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: "Booking type", value: "⚡ Instant Booking" },
+                    { label: l.client, value: clientName },
+                    { label: l.confirmedInterval, value: a.interval || "" },
+                    { label: l.total, value: a.total || "" },
+                ],
+                ctaLabel: "Open booking in dashboard",
+            },
+            hu: {
+                subject: `⚡ Azonnali foglalás megerősítve és kifizetve: ${s}`,
+                preheader: `Új kifizetett Azonnali foglalás érkezett: ${s}.`,
+                badge: "⚡ Azonnali foglalás",
+                heading: `Azonnali foglalás megerősítve: ${s}`,
+                intro: "Az ügyfél Azonnali foglalást végzett és azonnal fizetett. A foglalás automatikusan megerősítésre került.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: "Foglalás típusa", value: "⚡ Azonnali foglalás" },
+                    { label: l.client, value: clientName },
+                    { label: l.confirmedInterval, value: a.interval || "" },
+                    { label: l.total, value: a.total || "" },
+                ],
+                ctaLabel: "Foglalás megnyitása",
+            },
+            de: {
+                subject: `⚡ Sofortbuchung bestätigt & bezahlt: ${s}`,
+                preheader: `Neue bezahlte Sofortbuchung für ${s}.`,
+                badge: "⚡ Sofortbuchung",
+                heading: `Sofortbuchung bestätigt für ${s}`,
+                intro: "Der Kunde hat eine Sofortbuchung direkt bezahlt. Die Buchung ist automatisch bestätigt.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: "Buchungsart", value: "⚡ Sofortbuchung" },
+                    { label: l.client, value: clientName },
+                    { label: l.confirmedInterval, value: a.interval || "" },
+                    { label: l.total, value: a.total || "" },
+                ],
+                ctaLabel: "Buchung im Profil öffnen",
+            },
+        };
+        return copyByLang[lang] || copyByLang.ro;
+    }
+
+    if (key === "INSTANT_BOOKED_RENTER") {
+        const copyByLang: Record<SupportedEmailLang, RenderedCopy> = {
+            ro: {
+                subject: `⚡ Rezervare Instant confirmată: ${s}`,
+                preheader: `Rezervarea ta Instant pentru ${s} este confirmată și plătită!`,
+                badge: "⚡ Rezervare Instant Confirmată",
+                heading: `Rezervarea ta Instant pentru ${s} este confirmată!`,
+                intro: "Plata a fost procesată cu succes. Chat-ul cu proprietarul este activ, iar opțiunile tale de anulare rămân valabile conform politicii spațiului.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: "Tip rezervare", value: "⚡ Rezervare Instant" },
+                    { label: l.confirmedInterval, value: a.interval || "" },
+                    { label: l.total, value: a.total || "" },
+                    ...(a.accessCode ? [{ label: l.accessCode, value: a.accessCode }] : []),
+                ],
+                ctaLabel: "Deschide rezervarea în profil",
+            },
+            en: {
+                subject: `⚡ Instant Booking confirmed: ${s}`,
+                preheader: `Your Instant Booking for ${s} is confirmed and paid!`,
+                badge: "⚡ Instant Booking Confirmed",
+                heading: `Your Instant Booking for ${s} is confirmed!`,
+                intro: "Your payment has been confirmed. Chat with the owner is active, and your cancellation options remain available according to the listing's cancellation policy.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: "Booking type", value: "⚡ Instant Booking" },
+                    { label: l.confirmedInterval, value: a.interval || "" },
+                    { label: l.total, value: a.total || "" },
+                    ...(a.accessCode ? [{ label: l.accessCode, value: a.accessCode }] : []),
+                ],
+                ctaLabel: "Open booking in profile",
+            },
+            hu: {
+                subject: `⚡ Azonnali foglalás megerősítve: ${s}`,
+                preheader: `Azonnali foglalásod megerősítve: ${s}!`,
+                badge: "⚡ Azonnali foglalás megerősítve",
+                heading: `Azonnali foglalásod megerősítve: ${s}!`,
+                intro: "A fizetés sikeres volt. A chat a tulajdonossal aktív, és a lemondási lehetőségek a szabályzat szerint érvényesek.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: "Foglalás típusa", value: "⚡ Azonnali foglalás" },
+                    { label: l.confirmedInterval, value: a.interval || "" },
+                    { label: l.total, value: a.total || "" },
+                    ...(a.accessCode ? [{ label: l.accessCode, value: a.accessCode }] : []),
+                ],
+                ctaLabel: "Foglalás megnyitása",
+            },
+            de: {
+                subject: `⚡ Sofortbuchung bestätigt: ${s}`,
+                preheader: `Deine Sofortbuchung für ${s} ist bestätigt und bezahlt!`,
+                badge: "⚡ Sofortbuchung Bestätigt",
+                heading: `Deine Sofortbuchung für ${s} ist bestätigt!`,
+                intro: "Deine Zahlung wurde bestätigt. Der Chat mit dem Eigentümer ist aktiv und deine Stornierungsoptionen gelten gemäß der gewählten Richtlinie.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: "Buchungsart", value: "⚡ Sofortbuchung" },
+                    { label: l.confirmedInterval, value: a.interval || "" },
+                    { label: l.total, value: a.total || "" },
+                    ...(a.accessCode ? [{ label: l.accessCode, value: a.accessCode }] : []),
+                ],
+                ctaLabel: "Buchung im Profil öffnen",
+            },
+        };
+        return copyByLang[lang] || copyByLang.ro;
+    }
+
+    if (key === "OWNER_CANCELLED_RENTER") {
+        const reasonText = a.cancellationReason || "—";
+        const copyByLang: Record<SupportedEmailLang, RenderedCopy> = {
+            ro: {
+                subject: `Rezervare anulată de proprietar: ${s}`,
+                preheader: `Proprietarul a anulat rezervarea pentru ${s}.`,
+                badge: "Anulată de Proprietar",
+                heading: `Rezervarea ta pentru ${s} a fost anulată de proprietar`,
+                intro: "Proprietarul a anulat această rezervare. Conform politicii de anulare, comisioanele de plată sunt suportate integral de proprietar.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: l.interval, value: a.interval || "" },
+                    { label: "Motivul proprietarului", value: reasonText },
+                    { label: "Comisioane plată", value: "Suportate de proprietar conform politicii de anulare" },
+                ],
+                ctaLabel: "Vezi detalii în profil",
+            },
+            en: {
+                subject: `Booking cancelled by owner: ${s}`,
+                preheader: `The owner cancelled your booking for ${s}.`,
+                badge: "Cancelled by Owner",
+                heading: `Your booking for ${s} was cancelled by the owner`,
+                intro: "The owner had to cancel this booking. In accordance with the cancellation policy, payment processing fees are covered by the owner.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: l.interval, value: a.interval || "" },
+                    { label: "Owner's reason", value: reasonText },
+                    { label: "Payment fees", value: "Covered by the owner per cancellation policy" },
+                ],
+                ctaLabel: "View details in profile",
+            },
+            hu: {
+                subject: `Tulajdonos által lemondott foglalás: ${s}`,
+                preheader: `A tulajdonos lemondta a foglalásodat: ${s}.`,
+                badge: "Tulajdonos által lemondva",
+                heading: `A foglalásodat (${s}) a tulajdonos lemondta`,
+                intro: "A tulajdonos lemondta ezt a foglalást. A lemondási szabályzat szerint a fizetési díjakat a tulajdonos viseli.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: l.interval, value: a.interval || "" },
+                    { label: "Tulajdonos indoka", value: reasonText },
+                    { label: "Fizetési díjak", value: "A tulajdonos viseli a szabályzat szerint" },
+                ],
+                ctaLabel: "Részletek megtekintése",
+            },
+            de: {
+                subject: `Buchung vom Eigentümer storniert: ${s}`,
+                preheader: `Der Eigentümer hat deine Buchung für ${s} storniert.`,
+                badge: "Vom Eigentümer storniert",
+                heading: `Deine Buchung für ${s} wurde vom Eigentümer storniert`,
+                intro: "Der Eigentümer hat diese Buchung storniert. Gemäß den Stornierungsbedingungen trägt der Eigentümer die Zahlungsgebühren.",
+                details: [
+                    { label: itemLabel, value: s },
+                    { label: l.interval, value: a.interval || "" },
+                    { label: "Grund des Eigentümers", value: reasonText },
+                    { label: "Zahlungsgebühren", value: "Vom Eigentümer gemäß Richtlinie getragen" },
+                ],
+                ctaLabel: "Details im Profil ansehen",
+            },
+        };
+        return copyByLang[lang] || copyByLang.ro;
+    }
 
     if (lang === "en") {
         switch (key) {

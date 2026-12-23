@@ -306,6 +306,10 @@ async function handleUpdateSpace(req: Request, { params }: { params: Promise<{ i
                 hourlyRate,
                 dailyRate,
                 weekendRate,
+                bookingMode:
+                    body.bookingMode === "INSTANT_BOOK" || body.bookingMode === "REQUEST_APPROVAL"
+                        ? body.bookingMode
+                        : existingSpace.bookingMode,
                 hasFlexiblePolicy: hasFlex,
                 priceFlexible: priceFlex,
                 hasModeratePolicy: hasMod,

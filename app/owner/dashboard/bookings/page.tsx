@@ -584,6 +584,7 @@ function BookingsPageContent() {
                                     <OwnerBookingHistoryItem
                                         booking={booking}
                                         isAdmin={sessionRole === "ADMIN"}
+                                        onRefresh={fetchData}
                                     />
                                 </div>
                             ))}
@@ -614,6 +615,7 @@ function BookingsPageContent() {
                                     <OwnerBookingHistoryItem
                                         booking={booking}
                                         isAdmin={sessionRole === "ADMIN"}
+                                        onRefresh={fetchData}
                                     />
                                 </div>
                             ))}
@@ -630,6 +632,7 @@ function BookingsPageContent() {
                                     <OwnerBookingHistoryItem
                                         booking={booking}
                                         isAdmin={sessionRole === "ADMIN"}
+                                        onRefresh={fetchData}
                                     />
                                 </div>
                             ))}
@@ -746,7 +749,15 @@ function GroupedCalendarBlockCard({ group }: { group: GroupedCalendarBlock }) {
     );
 }
 
-function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; isAdmin?: boolean }) {
+function OwnerBookingHistoryItem({
+    booking,
+    isAdmin = false,
+    onRefresh,
+}: {
+    booking: any;
+    isAdmin?: boolean;
+    onRefresh?: () => void;
+}) {
     const { t } = useLanguage();
     const isService = Boolean(booking.space?.isService);
     const isOwnerBlock = booking.accessCode === "OWNER_BLOCK";
@@ -755,8 +766,44 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
     const proofRef = booking.paymentId || booking.transaction?.stripePaymentId;
     const isConfirmed = !isOwnerBlock && !isRejected && (booking.status === "CONFIRMED" || booking.status === "COMPLETED" || hasProof);
     const chatEligible = !isOwnerBlock && !isRejected && isBookingChatEligible(booking).eligible;
+    const isInstantBooking = booking.bookingMode === "INSTANT_BOOK";
 
     const [isExpanded, setIsExpanded] = useState(false);
+    const [showOwnerCancel, setShowOwnerCancel] = useState(false);
+    const [cancelReason, setCancelReason] = useState("");
+    const [cancelling, setCancelling] = useState(false);
+
+    const handleOwnerCancelBooking = async () => {
+        const trimmed = cancelReason.trim();
+        if (!trimmed) {
+            toast.error(t("bookingMode.ownerCancelReasonRequired") || "Te rugăm să introduci motivul anulării.");
+            return;
+        }
+        setCancelling(true);
+        try {
+            const res = await fetch(`/api/owner/bookings/${booking.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "CANCEL_BY_OWNER", reason: trimmed }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                toast.success(
+                    t("bookingMode.ownerCancelledToast") ||
+                        "Rezervarea a fost anulată, iar clientul a fost notificat cu motivul tău."
+                );
+                setShowOwnerCancel(false);
+                setCancelReason("");
+                onRefresh?.();
+            } else {
+                toast.error(data.error || "Failed to cancel booking");
+            }
+        } catch {
+            toast.error("Failed to cancel booking");
+        } finally {
+            setCancelling(false);
+        }
+    };
 
     const statusBadgeText = isOwnerBlock
         ? `${t("card.occupied100")} • ${t("card.otherSources")}`
@@ -803,8 +850,15 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
             >
                 <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0">
-                        <div className="font-bold text-base text-[#111827] group-hover:text-[var(--role-accent)] transition-colors truncate">
-                            {booking.space?.name}
+                        <div className="flex items-center gap-2 min-w-0">
+                            <span className="font-bold text-base text-[#111827] group-hover:text-[var(--role-accent)] transition-colors truncate">
+                                {booking.space?.name}
+                            </span>
+                            {isInstantBooking && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold shrink-0">
+                                    ⚡ {t("bookingMode.badgeInstant") || "Rezervare Instant"}
+                                </span>
+                            )}
                         </div>
                         <div className="text-sm font-medium text-gray-600 flex items-center gap-1.5">
                             <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
@@ -944,9 +998,86 @@ function OwnerBookingHistoryItem({ booking, isAdmin = false }: { booking: any; i
                             )}
                         </div>
                     )}
+                    {booking.cancelledBy === "OWNER" && booking.cancellationReason && (
+                        <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-0.5">
+                            <p className="font-extrabold">
+                                {t("bookingMode.ownerCancelledBadge") || "Anulată de proprietar"}: {booking.cancellationReason}
+                            </p>
+                            <p className="text-[11px] text-red-700">
+                                {t("bookingMode.ownerCancelFeeNotice") ||
+                                    "Conform politicii de anulare, proprietarul suportă comisioanele de plată aferente acestei anulări."}
+                            </p>
+                        </div>
+                    )}
+
+                    {showOwnerCancel && isConfirmed && !isAdmin && (
+                        <div className="p-3.5 rounded-xl bg-red-50/90 border border-red-200 space-y-2.5 mt-2">
+                            <p className="text-xs font-extrabold text-red-900">
+                                {t("bookingMode.ownerCancelTitle") || "Anulare rezervare de către proprietar"}
+                            </p>
+                            <label className="block text-[11px] font-semibold text-red-800">
+                                {t("bookingMode.ownerCancelReasonLabel") || "Motivul anulării (va fi trimis clientului)"}
+                            </label>
+                            <textarea
+                                rows={2}
+                                value={cancelReason}
+                                onChange={(e) => setCancelReason(e.target.value)}
+                                placeholder={
+                                    t("bookingMode.ownerCancelReasonPlaceholder") ||
+                                    "Explică motivul pentru care anulezi această rezervare..."
+                                }
+                                className="w-full rounded-lg border border-red-300 bg-white px-3 py-2 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-400"
+                            />
+                            <p className="text-[11px] font-semibold text-red-800">
+                                ⚠️ {t("bookingMode.ownerCancelFeeNotice") || "Conform politicii de anulare, proprietarul suportă comisioanele de plată aferente acestei anulări."}
+                            </p>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="destructive"
+                                    disabled={cancelling}
+                                    onClick={handleOwnerCancelBooking}
+                                    className="h-8 text-xs font-bold"
+                                >
+                                    {t("bookingMode.ownerCancelConfirmBtn") || "Confirmă Anularea"}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={cancelling}
+                                    onClick={() => {
+                                        setShowOwnerCancel(false);
+                                        setCancelReason("");
+                                    }}
+                                    className="h-8 text-xs"
+                                >
+                                    {t("common.cancel") || "Renunță"}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-0 border-gray-100">
+                    {isInstantBooking && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold">
+                            ⚡ {t("bookingMode.badgeInstant") || "Rezervare Instant"}
+                        </span>
+                    )}
                     <span className={badgeClassName}>{statusBadgeText}</span>
+                    {isConfirmed && !isAdmin && !showOwnerCancel && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setShowOwnerCancel(true)}
+                            className="h-8 text-xs font-bold text-red-700 border-red-200 hover:bg-red-50"
+                        >
+                            <X className="w-3.5 h-3.5 mr-1" />
+                            {t("bookingMode.ownerCancelBtn") || "Anulează Rezervarea"}
+                        </Button>
+                    )}
                     {chatEligible && (
                         <Link href={`/messages?bookingId=${booking.id}`}>
                             <Button size="sm" variant="outline" className="h-8 text-xs font-bold text-[var(--role-accent)] border-[var(--role-accent-border)] hover:bg-[var(--role-accent-tint)]/40 shadow-sm">
@@ -1077,6 +1208,8 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
             : "bg-blue-100 text-blue-800 border border-blue-200"
     }`;
 
+    const isInstantBooking = (booking.bookingMode || booking.space?.bookingMode) === "INSTANT_BOOK";
+
     // Collapsed quick summary card
     if (!isExpanded) {
         return (
@@ -1094,8 +1227,15 @@ function OwnerCustomerBookingCard({ booking, onUpdate, isAdmin = false }: { book
             >
                 <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0">
-                        <div className="font-bold text-base text-[#111827] group-hover:text-[var(--role-accent)] transition-colors truncate">
-                            {booking.space?.name}
+                        <div className="flex items-center gap-2 min-w-0">
+                            <span className="font-bold text-base text-[#111827] group-hover:text-[var(--role-accent)] transition-colors truncate">
+                                {booking.space?.name}
+                            </span>
+                            {isInstantBooking && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold shrink-0">
+                                    ⚡ {t("bookingMode.badgeInstant") || "Rezervare Instant"}
+                                </span>
+                            )}
                         </div>
                         <div className="text-sm font-medium text-gray-600 flex items-center gap-1.5">
                             <Calendar className="w-4 h-4 text-gray-400 shrink-0" />

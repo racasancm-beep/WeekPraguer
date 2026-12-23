@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Loader2, MapPin, Plus, X, KeyRound, ShieldCheck, MessageSquare, Sparkles, Clock, CheckCircle2, Search } from "lucide-react";
+import { Loader2, MapPin, Plus, X, KeyRound, ShieldCheck, MessageSquare, Sparkles, Clock, CheckCircle2, Search, Zap } from "lucide-react";
 import MapComponent from "@/components/ui/map-component";
 import { getSpacePath } from "@/lib/seo";
 import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
@@ -162,6 +162,7 @@ const formSchema = z.object({
     hourlyRate: z.coerce.number().positive(),
     dailyRate: z.coerce.number().optional(),
     weekendRate: z.coerce.number().optional(),
+    bookingMode: z.enum(["REQUEST_APPROVAL", "INSTANT_BOOK"]).default("REQUEST_APPROVAL"),
     hasFlexiblePolicy: z.boolean().default(true),
     priceFlexible: z.coerce.number().optional().nullable(),
     hasModeratePolicy: z.boolean().default(false),
@@ -298,6 +299,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
             hourlyRate: initialData?.hourlyRate ?? 100,
             dailyRate: initialData?.dailyRate ?? 600,
             weekendRate: initialData?.weekendRate ?? 1100,
+            bookingMode:
+                initialData?.bookingMode === "INSTANT_BOOK"
+                    ? "INSTANT_BOOK"
+                    : "REQUEST_APPROVAL",
             hasFlexiblePolicy: initialData?.hasFlexiblePolicy ?? true,
             priceFlexible: initialData?.priceFlexible ?? initialData?.hourlyRate ?? 100,
             hasModeratePolicy: Boolean(initialData?.hasModeratePolicy),
@@ -575,6 +580,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                     isService: isServiceListing,
                     serviceCategory: isServiceListing ? (resolvedServiceCategory || "General") : null,
                     availableHours: isServiceListing ? (availableHours.trim() || "09:00 - 18:00") : null,
+                    bookingMode:
+                        values.bookingMode === "INSTANT_BOOK"
+                            ? "INSTANT_BOOK"
+                            : "REQUEST_APPROVAL",
                     hasFlexiblePolicy: isServiceListing ? false : Boolean(values.hasFlexiblePolicy),
                     priceFlexible: isServiceListing ? null : (values.hasFlexiblePolicy ? Number(values.priceFlexible) : null),
                     hasModeratePolicy: isServiceListing ? false : Boolean(values.hasModeratePolicy),
@@ -1525,6 +1534,75 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                         </div>
                 </>
             )}
+
+            {/* Booking Mode Selector (Applies to BOTH Spaces & Services — Single Choice Only) */}
+            <div className="space-y-4 p-5 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] dark:bg-gray-800 dark:border-gray-700 shadow-sm">
+                <div>
+                    <h3 className="text-lg font-black text-[#111827] dark:text-gray-100 flex items-center gap-2">
+                        <Zap className="w-5 h-5 text-[var(--role-accent)]" />
+                        {t("bookingMode.sectionTitle") || "Mod de Rezervare"}
+                    </h3>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                        {t("bookingMode.sectionDesc") || "Alege o singură opțiune pentru modul în care clienții pot rezerva acest spațiu sau serviciu."}
+                    </p>
+                </div>
+
+                <div
+                    role="radiogroup"
+                    aria-label={t("bookingMode.sectionTitle") || "Mod de Rezervare"}
+                    className="grid sm:grid-cols-2 gap-3"
+                >
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={form.watch("bookingMode") === "REQUEST_APPROVAL"}
+                        onClick={() => form.setValue("bookingMode", "REQUEST_APPROVAL")}
+                        className={`text-left p-4 rounded-xl border-2 transition-all ${
+                            form.watch("bookingMode") === "REQUEST_APPROVAL"
+                                ? "bg-white border-[var(--role-accent)] ring-2 ring-[var(--role-accent-tint)] shadow-sm"
+                                : "bg-white/60 border-gray-200 hover:border-gray-300 opacity-80"
+                        }`}
+                    >
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <span className="inline-flex items-center gap-1.5 font-black text-sm text-[#111827]">
+                                <Clock className="w-4 h-4 text-[var(--role-accent)]" />
+                                {t("bookingMode.requestTitle") || "Cu aprobare proprietar"}
+                            </span>
+                            {form.watch("bookingMode") === "REQUEST_APPROVAL" && (
+                                <CheckCircle2 className="w-4 h-4 text-[var(--role-accent)] shrink-0" />
+                            )}
+                        </div>
+                        <p className="text-xs text-gray-600 leading-relaxed">
+                            {t("bookingMode.requestDesc") || "Primești cererea de rezervare și o aprobi manual înainte ca clientul să efectueze plata."}
+                        </p>
+                    </button>
+
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={form.watch("bookingMode") === "INSTANT_BOOK"}
+                        onClick={() => form.setValue("bookingMode", "INSTANT_BOOK")}
+                        className={`text-left p-4 rounded-xl border-2 transition-all ${
+                            form.watch("bookingMode") === "INSTANT_BOOK"
+                                ? "bg-amber-50/70 border-amber-500 ring-2 ring-amber-200/70 shadow-sm"
+                                : "bg-white/60 border-gray-200 hover:border-gray-300 opacity-80"
+                        }`}
+                    >
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <span className="inline-flex items-center gap-1.5 font-black text-sm text-[#111827]">
+                                <Zap className="w-4 h-4 text-amber-500 fill-amber-400" />
+                                {t("bookingMode.instantTitle") || "Rezervare Instant (Directă)"}
+                            </span>
+                            {form.watch("bookingMode") === "INSTANT_BOOK" && (
+                                <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />
+                            )}
+                        </div>
+                        <p className="text-xs text-gray-600 leading-relaxed">
+                            {t("bookingMode.instantDesc") || "Clientul trece direct la plată și confirmare imediată, fără aprobare prealabilă. Primești notificare imediată și poți anula dacă este necesar."}
+                        </p>
+                    </button>
+                </div>
+            </div>
 
             <div className="space-y-4">
                 <div className="flex justify-between items-center">

@@ -970,3 +970,156 @@ export async function notifyChatMessageReceived({
         console.error("[NOTIFY CHAT -> RECIPIENT ERROR]:", err);
     }
 }
+
+export async function notifyInstantBookingConfirmed({
+    bookings,
+    space,
+    owner,
+    renter,
+}: {
+    bookings: BookingSummary[];
+    space: SpaceSummary;
+    owner?: NotificationRecipient | null;
+    renter?: NotificationRecipient | null;
+}): Promise<void> {
+    if (!bookings.length) return;
+    const resolvedSpace = await resolveSpaceForNotification(space);
+    const primaryBooking = bookings[0];
+    const totalAmount = bookings.reduce((sum, b) => sum + Number(b.totalPrice || 0), 0);
+    const formatAllSlots = (lang: SupportedEmailLang) =>
+        bookings
+            .map((b) =>
+                formatBookingInterval(b.startTime, b.endTime, b.isHourly !== false, resolvedSpace, lang)
+            )
+            .filter(Boolean)
+            .join(" • ");
+
+    try {
+        if (owner?.email) {
+            const ownerPath = resolveBookingProfilePath({
+                role: owner.role,
+                perspective: "OWNER",
+                bookingId: primaryBooking.id,
+                status: "CONFIRMED",
+                isService: space.isService,
+                hasPayment: true,
+            });
+            const ownerUrl = await buildProfileActionUrl(owner, ownerPath);
+            const ownerLang = await resolveRecipientLang(owner);
+            const copy = buildNotificationCopy(ownerLang, "INSTANT_BOOKED_OWNER", {
+                spaceName: space.name,
+                isService: space.isService,
+                renterName: renter?.name || renter?.email || undefined,
+                interval: formatAllSlots(ownerLang),
+                total: `${Math.round(totalAmount)} RON`,
+            });
+            const { html, text } = renderNotificationEmail({
+                ...copy,
+                badgeColor: "#0F5C66",
+                ctaUrl: ownerUrl,
+                lang: ownerLang,
+            });
+            await sendEmail({
+                to: owner.email,
+                subject: copy.subject,
+                category: "BOOKING_PAYMENT",
+                html,
+                text,
+            });
+        }
+    } catch (err) {
+        console.error("[NOTIFY INSTANT -> OWNER ERROR]:", err);
+    }
+
+    try {
+        if (renter?.email && renter.id !== owner?.id) {
+            const renterPath = resolveBookingProfilePath({
+                role: renter.role,
+                perspective: "RENTER",
+                bookingId: primaryBooking.id,
+                status: "CONFIRMED",
+                isService: space.isService,
+                hasPayment: true,
+            });
+            const renterUrl = await buildProfileActionUrl(renter, renterPath);
+            const renterLang = await resolveRecipientLang(renter);
+            const copy = buildNotificationCopy(renterLang, "INSTANT_BOOKED_RENTER", {
+                spaceName: space.name,
+                isService: space.isService,
+                interval: formatAllSlots(renterLang),
+                total: `${Math.round(totalAmount)} RON`,
+                accessCode: primaryBooking.accessCode || undefined,
+            });
+            const { html, text } = renderNotificationEmail({
+                ...copy,
+                badgeColor: "#0F5C66",
+                ctaUrl: renterUrl,
+                lang: renterLang,
+            });
+            await sendEmail({
+                to: renter.email,
+                subject: copy.subject,
+                category: "BOOKING_PAYMENT",
+                html,
+                text,
+            });
+        }
+    } catch (err) {
+        console.error("[NOTIFY INSTANT -> RENTER ERROR]:", err);
+    }
+}
+
+export async function notifyOwnerCancelledBooking({
+    booking,
+    space,
+    renter,
+    reason,
+}: {
+    booking: BookingSummary;
+    space: SpaceSummary;
+    renter?: NotificationRecipient | null;
+    reason: string;
+}): Promise<void> {
+    try {
+        if (!renter?.email) return;
+        const resolvedSpace = await resolveSpaceForNotification(space);
+        const renterPath = resolveBookingProfilePath({
+            role: renter.role,
+            perspective: "RENTER",
+            bookingId: booking.id,
+            status: "CANCELLED",
+            isService: space.isService,
+            hasPayment: false,
+        });
+        const renterUrl = await buildProfileActionUrl(renter, renterPath);
+        const renterLang = await resolveRecipientLang(renter);
+        const intervalSummary = formatBookingInterval(
+            booking.startTime,
+            booking.endTime,
+            booking.isHourly !== false,
+            resolvedSpace,
+            renterLang
+        );
+        const copy = buildNotificationCopy(renterLang, "OWNER_CANCELLED_RENTER", {
+            spaceName: space.name,
+            isService: space.isService,
+            interval: intervalSummary,
+            cancellationReason: reason,
+        });
+        const { html, text } = renderNotificationEmail({
+            ...copy,
+            badgeColor: "#DC2626",
+            ctaUrl: renterUrl,
+            lang: renterLang,
+        });
+        await sendEmail({
+            to: renter.email,
+            subject: copy.subject,
+            category: "BOOKING_REJECTED",
+            html,
+            text,
+        });
+    } catch (err) {
+        console.error("[NOTIFY OWNER CANCELLED -> RENTER ERROR]:", err);
+    }
+}

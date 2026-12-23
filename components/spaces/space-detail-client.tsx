@@ -26,6 +26,7 @@ import {
     AlertTriangle,
     CheckCircle2,
     Star,
+    Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { expandBookingDateKeys, formatPrice } from "@/lib/utils";
@@ -474,7 +475,15 @@ export function SpaceDetailClient({
             });
 
             if (res.ok) {
-                toast.success(t("space.bookingSuccess"));
+                const resData = await res.json().catch(() => ({}));
+                if (resData?.instantConfirmed) {
+                    toast.success(
+                        t("bookingMode.instantSuccess") ||
+                            "Rezervare Instant confirmată și plătită!"
+                    );
+                } else {
+                    toast.success(t("space.bookingSuccess"));
+                }
                 router.push("/dashboard");
             } else {
                 const err = await res.json();
@@ -628,9 +637,28 @@ export function SpaceDetailClient({
                             })()}
                         </div>
 
-                        <h1 className="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight mb-2">
-                            {space.name}
-                        </h1>
+                        <div className="flex flex-wrap items-center gap-2.5 mb-2">
+                            <h1 className="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight">
+                                {space.name}
+                            </h1>
+                            {(space as any).bookingMode === "INSTANT_BOOK" ? (
+                                <span
+                                    data-booking-mode="INSTANT_BOOK"
+                                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full shrink-0"
+                                >
+                                    <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+                                    {t("bookingMode.badgeInstant") || "Rezervare Instant"}
+                                </span>
+                            ) : (
+                                <span
+                                    data-booking-mode="REQUEST_APPROVAL"
+                                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full shrink-0"
+                                >
+                                    <Clock className="w-3.5 h-3.5 text-slate-500" />
+                                    {t("bookingMode.badgeRequest") || "Cu aprobare proprietar"}
+                                </span>
+                            )}
+                        </div>
 
                         <div className="flex items-center text-sm text-[#4B5563] gap-1.5 flex-wrap">
                             <MapPin className="w-4 h-4 text-[var(--role-accent)] flex-shrink-0" />
@@ -774,9 +802,18 @@ export function SpaceDetailClient({
                     </div>
                     <a
                         href="#booking-panel"
-                        className="inline-flex items-center justify-center px-4 h-9 rounded-xl bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-bold shadow-sm shrink-0 role-transition"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 h-9 rounded-xl bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-bold shadow-sm shrink-0 role-transition"
                     >
-                        {space.isService ? (t("service.bookService") || "Rezervă Serviciu") : t("space.requestBooking")}
+                        {(space as any).bookingMode === "INSTANT_BOOK" ? (
+                            <>
+                                <Zap className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                                {t("bookingMode.ctaInstant") || "Rezervă Instant & Plătește"}
+                            </>
+                        ) : space.isService ? (
+                            t("service.bookService") || "Rezervă Serviciu"
+                        ) : (
+                            t("space.requestBooking")
+                        )}
                     </a>
                 </div>
 
@@ -1473,15 +1510,34 @@ export function SpaceDetailClient({
                                         );
                                     })()}
 
+                                    {(space as any).bookingMode === "INSTANT_BOOK" && (
+                                        <div className="flex items-start gap-2 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                                            <Zap className="w-4 h-4 text-amber-600 fill-amber-400 shrink-0 mt-0.5" />
+                                            <span>
+                                                {t("bookingMode.instantNote") ||
+                                                    "Confirmare imediată: vei trece direct la plată fără să aștepți aprobarea proprietarului. Politica de anulare aleasă rămâne valabilă."}
+                                            </span>
+                                        </div>
+                                    )}
+
                                     <Button
                                         onClick={handleBook}
                                         disabled={bookingLoading}
                                         className="w-full h-12 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white rounded-2xl font-bold shadow-lg role-transition"
                                     >
                                         {bookingLoading
-                                            ? t("space.processing")
+                                            ? (space as any).bookingMode === "INSTANT_BOOK"
+                                                ? t("bookingMode.ctaInstantProcessing") || "Se finalizează rezervarea instant..."
+                                                : t("space.processing")
                                             : !session
                                             ? t("space.signInToBook")
+                                            : (space as any).bookingMode === "INSTANT_BOOK"
+                                            ? (
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <Zap className="w-4 h-4 fill-amber-300 text-amber-300" />
+                                                    {t("bookingMode.ctaInstant") || "Rezervă Instant & Plătește"}
+                                                </span>
+                                            )
                                             : t("space.requestBooking")}
                                     </Button>
                                     <p className="text-[11px] text-center text-gray-500 font-medium leading-snug">
