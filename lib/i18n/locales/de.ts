@@ -227,6 +227,7 @@ export const de: Record<string, string> = {
         "space.backToSpaces": "Zurück zu den Räumen",
         "space.backToServices": "Zurück zu den Dienstleistungen",
         "space.verifiedHost": "Verifizierter Gastgeber",
+        "space.verifiedService": "Verifizierter Service",
         "space.verifiedBadge": "Verifiziert",
         "space.newOnSiteBadge": "Neu auf der Website",
         "space.photos": "Fotos",

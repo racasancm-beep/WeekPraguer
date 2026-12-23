@@ -576,27 +576,33 @@ export function SpaceDetailClient({
                     <div>
                         <div className="flex flex-wrap items-center gap-3 mb-2">
                             {(() => {
-                                const isStrictListing = usesStrictVerifiedAndReviewsRule(space.createdAt);
                                 const confirmedReservations =
                                     typeof (space as any).confirmedBookingsCount === "number"
                                         ? (space as any).confirmedBookingsCount
                                         : countConfirmedReservations(existingBookings);
                                 const isVerifiedListing =
                                     confirmedReservations >= MIN_CONFIRMED_RESERVATIONS_FOR_VERIFIED;
+                                const verifiedBadgeLabel = space.isService
+                                    ? t("space.verifiedService") || "Serviciu Verificat"
+                                    : t("space.verifiedHost") || "Gazdă Verificată";
 
-                                const statusBadge = isStrictListing ? (
-                                    isVerifiedListing ? (
-                                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-                                            <Shield className="w-3.5 h-3.5 text-emerald-600" />
-                                            {t("space.verifiedBadge") || "Verificat"}
-                                        </span>
-                                    ) : (
-                                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full">
-                                            <Sparkles className="w-3.5 h-3.5 text-sky-600" />
-                                            {t("space.newOnSiteBadge") || "Nou pe site"}
-                                        </span>
-                                    )
-                                ) : null;
+                                const statusBadge = isVerifiedListing ? (
+                                    <span
+                                        data-listing-status-badge="verified"
+                                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full"
+                                    >
+                                        <Shield className="w-3.5 h-3.5 text-emerald-600" />
+                                        {verifiedBadgeLabel}
+                                    </span>
+                                ) : (
+                                    <span
+                                        data-listing-status-badge="new"
+                                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full"
+                                    >
+                                        <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+                                        {t("space.newOnSiteBadge") || "Nou pe site"}
+                                    </span>
+                                );
 
                                 if (space.isService) {
                                     return (
@@ -624,14 +630,7 @@ export function SpaceDetailClient({
                                                 {translateCategory(space.category)}
                                             </span>
                                         )}
-                                        {isStrictListing ? (
-                                            statusBadge
-                                        ) : (
-                                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                                                <Shield className="w-3.5 h-3.5 text-emerald-600" />
-                                                {t("space.verifiedHost")}
-                                            </span>
-                                        )}
+                                        {statusBadge}
                                     </>
                                 );
                             })()}

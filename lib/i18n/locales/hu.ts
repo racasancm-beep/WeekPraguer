@@ -227,6 +227,7 @@ export const hu: Record<string, string> = {
         "space.backToSpaces": "Vissza a helyszínekhez",
         "space.backToServices": "Vissza a szolgáltatásokhoz",
         "space.verifiedHost": "Ellenőrzött Házigazda",
+        "space.verifiedService": "Ellenőrzött Szolgáltatás",
         "space.verifiedBadge": "Ellenőrzött",
         "space.newOnSiteBadge": "Új az oldalon",
         "space.photos": "fénykép",

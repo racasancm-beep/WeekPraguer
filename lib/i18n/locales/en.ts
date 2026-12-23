@@ -227,6 +227,7 @@ export const en: Record<string, string> = {
         "space.backToSpaces": "Back to spaces",
         "space.backToServices": "Back to services",
         "space.verifiedHost": "Verified Host",
+        "space.verifiedService": "Verified Service",
         "space.verifiedBadge": "Verified",
         "space.newOnSiteBadge": "New on the site",
         "space.photos": "photos",

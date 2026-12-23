@@ -2,12 +2,17 @@
 
 import { Space, SpacePhoto } from "@prisma/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Users, Ruler, Star, Zap, Clock } from "lucide-react";
+import { MapPin, Users, Ruler, Star, Zap, Clock, Shield, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { getActiveSpaceOccupancy } from "@/lib/space-occupancy";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
-import { computeSpaceRatingSummary, SpaceRatingSummary } from "@/lib/review-utils";
+import {
+    computeSpaceRatingSummary,
+    countConfirmedReservations,
+    MIN_CONFIRMED_RESERVATIONS_FOR_VERIFIED,
+    SpaceRatingSummary,
+} from "@/lib/review-utils";
 import { OptimizedListingImage } from "@/components/ui/optimized-listing-image";
 import { getSpacePath } from "@/lib/seo";
 
@@ -17,6 +22,7 @@ interface SpaceCardProps {
         bookings?: any[];
         reviews?: any[];
         ratingSummary?: SpaceRatingSummary;
+        confirmedBookingsCount?: number;
         isService?: boolean;
         serviceCategory?: string | null;
         availableHours?: string | null;
@@ -43,6 +49,15 @@ export function SpaceCard({ space }: SpaceCardProps) {
         ? Math.max(1, Math.min(5, Math.round(ratingSummary.averageRating)))
         : 0;
     const isInstantBook = (space as any).bookingMode === "INSTANT_BOOK";
+    const confirmedReservations =
+        typeof space.confirmedBookingsCount === "number"
+            ? space.confirmedBookingsCount
+            : countConfirmedReservations(space.bookings);
+    const isVerifiedListing =
+        confirmedReservations >= MIN_CONFIRMED_RESERVATIONS_FOR_VERIFIED;
+    const verifiedBadgeLabel = space.isService
+        ? t("space.verifiedService") || "Serviciu Verificat"
+        : t("space.verifiedHost") || "Gazdă Verificată";
     const customerPrice = calculateSpaceCustomerPrice(
         space.hourlyRate,
         space.isService,
@@ -142,16 +157,9 @@ export function SpaceCard({ space }: SpaceCardProps) {
                                 </>
                             )}
                         </div>
-
-                        {/* Short 1-line Description */}
-                        {space.description && (
-                            <p className="text-xs text-[#64748B] dark:text-gray-400 line-clamp-1">
-                                {space.description}
-                            </p>
-                        )}
                     </div>
 
-                    {/* Bottom Stack: 1. Price -> 2. Occupancy Info (Screenshot 3) -> 3. Reviews */}
+                    {/* Bottom Stack: 1. Price -> 2. Occupancy Info (Screenshot 3) -> 3. Reviews & Status Badge */}
                     <div className="pt-2 border-t border-[#F1F5F9] dark:border-gray-700/70 space-y-2">
                         {/* 1. Price */}
                         <div className="flex items-baseline justify-between gap-2">
@@ -201,34 +209,50 @@ export function SpaceCard({ space }: SpaceCardProps) {
                             </div>
                         )}
 
-                        {/* 3. Reviews / Rating */}
-                        <div
-                            data-card-rating="true"
-                            className="flex items-center gap-1.5 text-[11px] font-bold text-[#111827] dark:text-gray-200 whitespace-nowrap"
-                        >
-                            <div className="flex items-center gap-0.5 shrink-0">
-                                {[0, 1, 2, 3, 4].map((idx) => (
-                                    <Star
-                                        key={idx}
-                                        className={`w-3 h-3 ${
-                                            idx < filledStars
-                                                ? "fill-amber-400 text-amber-500"
-                                                : "fill-gray-200 text-gray-200"
-                                        }`}
-                                    />
-                                ))}
+                        {/* 3. Reviews / Rating + Consistent Verified / New on Site Badge */}
+                        <div className="flex items-center justify-between gap-2">
+                            <div
+                                data-card-rating="true"
+                                className="flex items-center gap-1.5 text-[11px] font-bold text-[#111827] dark:text-gray-200 whitespace-nowrap"
+                            >
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                    {[0, 1, 2, 3, 4].map((idx) => (
+                                        <Star
+                                            key={idx}
+                                            className={`w-3 h-3 ${
+                                                idx < filledStars
+                                                    ? "fill-amber-400 text-amber-500"
+                                                    : "fill-gray-200 text-gray-200"
+                                            }`}
+                                        />
+                                    ))}
+                                </div>
+                                {hasVisibleRating && (
+                                    <>
+                                        <span>{ratingSummary.averageRating.toFixed(1)}</span>
+                                        {ratingSummary.reviewCount > 0 && (
+                                            <span className="text-[10px] font-medium text-gray-500">
+                                                ({ratingSummary.reviewCount})
+                                            </span>
+                                        )}
+                                    </>
+                                )}
                             </div>
-                            {hasVisibleRating ? (
-                                <>
-                                    <span>{ratingSummary.averageRating.toFixed(1)}</span>
-                                    {ratingSummary.reviewCount > 0 && (
-                                        <span className="text-[10px] font-medium text-gray-500">
-                                            ({ratingSummary.reviewCount})
-                                        </span>
-                                    )}
-                                </>
+
+                            {isVerifiedListing ? (
+                                <span
+                                    data-listing-status-badge="verified"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold shrink-0 whitespace-nowrap"
+                                >
+                                    <Shield className="w-2.5 h-2.5 text-emerald-600 shrink-0" />
+                                    {verifiedBadgeLabel}
+                                </span>
                             ) : (
-                                <span className="text-[10px] font-semibold text-sky-700">
+                                <span
+                                    data-listing-status-badge="new"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold shrink-0 whitespace-nowrap"
+                                >
+                                    <Sparkles className="w-2.5 h-2.5 text-sky-600 shrink-0" />
                                     {t("space.newOnSiteBadge") || "Nou pe site"}
                                 </span>
                             )}

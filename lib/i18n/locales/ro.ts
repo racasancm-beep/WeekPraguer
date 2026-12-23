@@ -227,6 +227,7 @@ export const ro: Record<string, string> = {
         "space.backToSpaces": "Înapoi la spații",
         "space.backToServices": "Înapoi la servicii",
         "space.verifiedHost": "Gazdă Verificată",
+        "space.verifiedService": "Serviciu Verificat",
         "space.verifiedBadge": "Verificat",
         "space.newOnSiteBadge": "Nou pe site",
         "space.photos": "fotografii",
