@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { SpaceFilters } from "@/components/explore/space-filters";
+import { ExploreWorkspace } from "@/components/explore/explore-workspace";
 import { PRIMARY_DOMAIN } from "@/lib/seo";
-import { SpaceGrid } from "@/components/explore/space-grid";
 import { ExploreHeader } from "@/components/explore/explore-header";
-import MapComponent from "@/components/ui/map-component";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { buildCategorizedAmenities, LEGACY_AMENITY_FLAG_MAP } from "@/lib/amenities-utils";
 import {
@@ -447,35 +445,22 @@ export default async function ExploreSpacesPage({
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 pb-20 sm:pb-8">
+            <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 sm:pb-10">
                 <ExploreHeader isServiceMode={isServiceMode} count={spaces.length} />
 
-                <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
-                    {/* Sidebar Filters */}
-                    <div className="w-full lg:w-64 xl:w-72 flex-shrink-0 relative z-20 overflow-visible">
-                        <div className="bg-white dark:bg-gray-800 p-3 sm:p-6 rounded-2xl border border-[#E2E8F0] dark:border-gray-700 shadow-sm lg:sticky lg:top-8 overflow-visible">
-                            <React.Suspense fallback={<div className="h-96 animate-pulse bg-gray-100 dark:bg-gray-800 rounded-xl" />}>
-                                <SpaceFilters
-                                    initialType={params.type as string}
-                                    initialCategory={params.category as string}
-                                    initialQuery={params.q as string}
-                                    initialCity={params.city as string}
-                                    topSpaceCities={topSpaceCities}
-                                    topServiceCities={topServiceCities}
-                                    amenityCategories={amenityCategories}
-                                />
-                            </React.Suspense>
-                        </div>
-                    </div>
-
-                    {/* Main Content */}
-                    <div className="flex-1 flex flex-col gap-5 sm:gap-6">
-                        <div className="w-full h-[200px] sm:h-[300px] md:h-[400px]">
-                            <MapComponent lat={centerLat} lng={centerLng} zoom={13} showDirectionsLink={false} spaces={spaces} />
-                        </div>
-                        <SpaceGrid spaces={spaces} isServiceMode={isServiceMode} />
-                    </div>
-                </div>
+                <ExploreWorkspace
+                    spaces={spaces}
+                    isServiceMode={isServiceMode}
+                    centerLat={centerLat}
+                    centerLng={centerLng}
+                    initialType={params.type as string}
+                    initialCategory={params.category as string}
+                    initialQuery={params.q as string}
+                    initialCity={params.city as string}
+                    topSpaceCities={topSpaceCities}
+                    topServiceCities={topServiceCities}
+                    amenityCategories={amenityCategories}
+                />
             </div>
 
             {/* Public Support & Fraud Report Chat */}

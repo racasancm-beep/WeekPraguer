@@ -1303,4 +1303,11 @@ export const hu: Record<string, string> = {
         "newsletter.unsubscribedTitle": "Sikeresen leiratkoztál",
         "newsletter.unsubscribedDesc": "Többé nem kapsz marketing emaileket a MyGenie Europe-tól.",
         "newsletter.backHome": "Vissza a főoldalra",
+        "explore.showMap": "Térkép mutatása",
+        "explore.hideMap": "Térkép elrejtése",
+        "explore.showList": "Lista",
+        "explore.mapLabel": "Térkép",
+        "explore.moreFilters": "Szűrők",
+        "bookingMode.badgeInstantShort": "Azonnali",
+        "bookingMode.badgeRequestShort": "Jóváhagyással",
 };

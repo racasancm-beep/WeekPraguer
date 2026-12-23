@@ -1303,4 +1303,11 @@ export const en: Record<string, string> = {
         "newsletter.unsubscribedTitle": "You have been unsubscribed",
         "newsletter.unsubscribedDesc": "You will no longer receive marketing emails from MyGenie Europe.",
         "newsletter.backHome": "Back to home page",
+        "explore.showMap": "Show Map",
+        "explore.hideMap": "Hide Map",
+        "explore.showList": "List",
+        "explore.mapLabel": "Map",
+        "explore.moreFilters": "Filters",
+        "bookingMode.badgeInstantShort": "Instant",
+        "bookingMode.badgeRequestShort": "Approval",
 };

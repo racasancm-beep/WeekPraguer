@@ -1303,4 +1303,11 @@ export const ro: Record<string, string> = {
         "newsletter.unsubscribedTitle": "Te-ai dezabonat cu succes",
         "newsletter.unsubscribedDesc": "Nu vei mai primi emailuri de marketing de la MyGenie Europe.",
         "newsletter.backHome": "Înapoi la pagina principală",
+        "explore.showMap": "Arată harta",
+        "explore.hideMap": "Ascunde harta",
+        "explore.showList": "Listă",
+        "explore.mapLabel": "Hartă",
+        "explore.moreFilters": "Filtre",
+        "bookingMode.badgeInstantShort": "Instant",
+        "bookingMode.badgeRequestShort": "La cerere",
 };

@@ -11,9 +11,10 @@ import type { SpaceRatingSummary } from "@/lib/review-utils";
 interface SpaceGridProps {
     spaces: (Space & { photos: SpacePhoto[]; bookings?: any[]; reviews?: any[]; ratingSummary?: SpaceRatingSummary })[];
     isServiceMode?: boolean;
+    columnsMode?: "wide" | "split";
 }
 
-export function SpaceGrid({ spaces, isServiceMode = false }: SpaceGridProps) {
+export function SpaceGrid({ spaces, isServiceMode = false, columnsMode = "wide" }: SpaceGridProps) {
     const { t } = useLanguage();
 
     if (spaces.length === 0) {
@@ -38,8 +39,13 @@ export function SpaceGrid({ spaces, isServiceMode = false }: SpaceGridProps) {
         );
     }
 
+    const gridClass =
+        columnsMode === "split"
+            ? "grid grid-cols-1 sm:grid-cols-2 gap-5"
+            : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5";
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className={gridClass}>
             {spaces.map((space) => (
                 <SpaceCard key={space.id} space={space} />
             ))}
