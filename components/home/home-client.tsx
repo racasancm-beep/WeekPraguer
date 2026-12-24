@@ -35,6 +35,7 @@ import { useSession } from "next-auth/react";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { AnytimeCitiesShowcase } from "@/components/home/anytime-cities-showcase";
+import { CinematicHero } from "@/components/home/cinematic-hero";
 import { FooterNewsletter } from "@/components/home/footer-newsletter";
 import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 import type { TopCategoriesPayload, TopCityItem } from "@/lib/categories-data";
@@ -151,73 +152,9 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] text-[#111827] selection:bg-[var(--role-accent-tint)]">
-            {/* Hero Section (Option 10 Theme over existing top hero space image) */}
+            {/* Full-Screen Cinematic Hero Section */}
             <main>
-                <section className="relative pt-36 sm:pt-44 lg:pt-48 pb-16 sm:pb-24 min-h-[520px] sm:min-h-[580px] lg:min-h-[640px] flex items-center overflow-hidden bg-[#111827]">
-                    {/* Keep existing top main page space picture */}
-                    <Image
-                        src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=85"
-                        alt="MyGenie Exclusive Space"
-                        fill
-                        priority
-                        sizes="100vw"
-                        className="object-cover object-center scale-[1.02]"
-                    />
-                    {/* Option 10 Obsidian scrim overlay */}
-                    <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-b from-[#111827]/82 via-[#111827]/68 to-[#111827]/88"
-                    />
-                    <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(15,92,102,0.22)_0%,transparent_70%)]"
-                    />
-
-                    <div className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5 sm:space-y-6 animate-in fade-in duration-700">
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/15 backdrop-blur-md text-[#93C5FD] text-[10px] sm:text-xs font-black uppercase tracking-widest border border-white/25 shadow-sm">
-                            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#93C5FD]" />
-                            <span>{t("hero.badge")}</span>
-                        </div>
-
-                        <h1 className="text-[32px] sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.08] text-white drop-shadow-md">
-                            {t("hero.title1")}{" "}
-                            <span className="text-[#93C5FD] block sm:inline">{t("hero.title2")}</span>
-                        </h1>
-
-                        <p className="text-sm sm:text-lg lg:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-sm">
-                            {heroSubtitle}
-                        </p>
-
-                        {/* Trust Checkmarks & Rating Strip */}
-                        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-xs sm:text-sm font-bold text-white/95">
-                            <span className="flex items-center gap-1.5">
-                                <CheckCircle2 className="w-4 h-4 text-[#93C5FD] shrink-0" />
-                                <span>{verifiedText}</span>
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                                <CheckCircle2 className="w-4 h-4 text-[#93C5FD] shrink-0" />
-                                <span>{t("hero.noDeposit")}</span>
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                                <Star className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" />
-                                <span>4.9/5</span>
-                            </span>
-                        </div>
-
-                        {/* Centered Primary CTA */}
-                        <div className="pt-2 flex justify-center">
-                            <Button
-                                type="button"
-                                size="lg"
-                                onClick={handleListSpaceClick}
-                                className="h-12 sm:h-14 px-7 sm:px-9 rounded-full bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-sm sm:text-base font-bold shadow-xl shadow-black/30 border border-white/20 role-transition hover:scale-105 flex items-center justify-center gap-2.5 whitespace-nowrap cursor-pointer"
-                            >
-                                <Sparkles className="w-4 h-4 shrink-0" />
-                                <span>{t("nav.listSpaceOrService") || "List a Space / Service Owner"}</span>
-                            </Button>
-                        </div>
-                    </div>
-                </section>
+                <CinematicHero onListSpaceClick={handleListSpaceClick} />
 
                 {/* Full-Width "Anytime, Anywhere" Top 5 Cities & Top-Rented Spaces Showcase */}
                 <AnytimeCitiesShowcase
