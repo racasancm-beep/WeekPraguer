@@ -7,12 +7,12 @@ import { Search, Store, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 /**
- * 30-second continuous, fluid 5-scene cinematic background montage (6s per scene, auto-looping):
- * 0-6s:   Modern coworking space with people collaborating
- * 6-12s:  Photography and video studio in use
- * 12-18s: Event venue being prepared with warm lighting
- * 18-24s: Meeting room, creative workspace and professional services
- * 24-30s: Welcoming multipurpose space, transitioning smoothly back to 0-6s
+ * 45-second continuous, fluid 5-scene cinematic background montage (9s per scene, auto-looping):
+ * 0-9s:   Modern coworking space with people collaborating
+ * 9-18s:  Photography and video studio in use
+ * 18-27s: Event venue being prepared with warm lighting
+ * 27-36s: Meeting room, creative workspace and professional services
+ * 36-45s: Welcoming multipurpose space, transitioning smoothly back to 0-9s
  */
 const HERO_SCENES = [
     {
@@ -97,11 +97,11 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
         return () => stopGenieTimers();
     }, [stopGenieTimers]);
 
-    // Continuous 30-second 5-scene rotation (6s per scene)
+    // Continuous 45-second 5-scene rotation (9s per scene for calm, easy visual perception)
     useEffect(() => {
         const timer = setInterval(() => {
             setActiveScene((prev) => (prev + 1) % HERO_SCENES.length);
-        }, 6000);
+        }, 9000);
         return () => clearInterval(timer);
     }, []);
 
@@ -112,8 +112,8 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
     const isFinalGoldLevel = genieLevel === 7;
 
     return (
-        <section className="relative min-h-screen min-h-[100svh] w-full flex items-center justify-center overflow-hidden bg-[#07131D] pt-24 sm:pt-28 lg:pt-28 pb-10 sm:pb-14">
-            {/* Continuous Fluid 30-Second 5-Scene Background Montage (No Bottom Control Bar) */}
+        <section className="relative min-h-screen min-h-[100svh] w-full flex flex-col overflow-hidden bg-[#07131D] pt-24 sm:pt-28 lg:pt-[108px] pb-8 sm:pb-10 lg:pb-10">
+            {/* Continuous Fluid 45-Second 5-Scene Background Montage (No Bottom Control Bar) */}
             <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
                 {HERO_SCENES.map((scene, idx) => {
                     const isActive = idx === activeScene;
@@ -123,7 +123,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                             className="absolute inset-0 will-change-[opacity]"
                             style={{
                                 opacity: isActive ? 1 : 0,
-                                transition: "opacity 2400ms cubic-bezier(0.4, 0, 0.2, 1)",
+                                transition: "opacity 3200ms cubic-bezier(0.4, 0, 0.2, 1)",
                             }}
                         >
                             <Image
@@ -135,9 +135,9 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                 className="object-cover object-center will-change-transform"
                                 style={{
                                     transform: isActive
-                                        ? "scale(1.07) translate3d(-0.8%, -0.4%, 0)"
+                                        ? "scale(1.06) translate3d(-0.6%, -0.3%, 0)"
                                         : "scale(1.0) translate3d(0, 0, 0)",
-                                    transition: "transform 8000ms cubic-bezier(0.25, 0.1, 0.25, 1)",
+                                    transition: "transform 12000ms cubic-bezier(0.25, 0.1, 0.25, 1)",
                                 }}
                             />
                         </div>
@@ -149,14 +149,17 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(15,92,102,0.22)_0%,transparent_72%)]" />
             </div>
 
-            {/* Full-Width Foreground Hero Content */}
-            <div className="relative z-20 w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col items-center">
-                {/* Headline Block (Small heading higher & bigger, 2 crisp lines, bright white supporting text) */}
-                <div className="text-center max-w-6xl mx-auto mb-8 sm:mb-10 lg:mb-12">
-                    <div className="inline-flex items-center px-6 py-2 rounded-full bg-slate-950/65 border border-white/45 text-xs sm:text-sm font-extrabold tracking-widest uppercase text-white mb-5 backdrop-blur-md shadow-lg">
+            {/* Full-Width Foreground Hero Content (Balanced Equal Vertical Rhythm on Desktop) */}
+            <div className="relative z-20 flex-1 w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col items-center justify-evenly gap-6 lg:gap-0">
+                {/* 1. Small Heading Pill — Vertically Centered Between Top Bar and Main Headline */}
+                <div className="text-center">
+                    <div className="inline-flex items-center px-6 py-2 rounded-full bg-slate-950/65 border border-white/45 text-xs sm:text-sm font-extrabold tracking-widest uppercase text-white backdrop-blur-md shadow-lg">
                         {t("hero.v2.badge") || "PLATFORMA CARE VALORIFICĂ SPAȚIILE DISPONIBILE"}
                     </div>
+                </div>
 
+                {/* 2. Main Headline & Supporting Text — Centered Halfway Between Small Heading and Genie Head */}
+                <div className="text-center max-w-6xl mx-auto">
                     <h1
                         className="text-[28px] sm:text-4xl lg:text-[46px] xl:text-[52px] font-black tracking-tight leading-[1.13] text-white"
                         style={{ textShadow: "0 4px 20px rgba(0, 0, 0, 0.55)" }}
@@ -336,6 +339,29 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                         filter: "contrast(1.12) drop-shadow(0 16px 36px rgba(217, 119, 6, 0.62))",
                                     }}
                                 />
+                            </div>
+
+                            {/* Restored Original Obsidian & Champagne Gold Genie Whisper Plaque */}
+                            <div
+                                data-genie-speech="true"
+                                className={`pointer-events-none absolute bottom-[88%] left-1/2 -translate-x-1/2 lg:left-[64%] lg:translate-x-0 z-40 w-[220px] sm:w-[260px] lg:w-[290px] xl:w-[315px] origin-bottom lg:origin-bottom-left transition-all duration-300 ${
+                                    isGenieHovered
+                                        ? "opacity-100 scale-100 translate-y-0"
+                                        : "opacity-0 scale-95 translate-y-2"
+                                }`}
+                            >
+                                <div className="relative rounded-2xl bg-gradient-to-br from-[#111827] to-[#1E293B] border-[1.5px] border-[#D97706] px-3.5 py-2.5 sm:px-4 sm:py-3 lg:px-5 lg:py-3.5 shadow-[0_22px_46px_-10px_rgba(17,24,39,0.55),0_0_24px_rgba(245,158,11,0.22)] text-[#F8FAFC]">
+                                    <div className="hidden lg:block absolute top-1/2 -translate-y-1/2 -left-[8px] w-3.5 h-3.5 bg-[#151E2E] border-l-[1.5px] border-b-[1.5px] border-[#D97706] rotate-45" />
+                                    <div className="relative z-10 flex items-center gap-1.5 mb-1">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#F59E0B] shrink-0" />
+                                        <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#FBBF24]">
+                                            MyGenie{genieLevel > 0 ? ` · Lv. ${genieLevel}` : ""}
+                                        </span>
+                                    </div>
+                                    <p className="relative z-10 text-[11px] sm:text-xs lg:text-[13.5px] font-bold leading-snug tracking-tight text-[#F8FAFC]">
+                                        &ldquo;{t("hero.genieQuote")}&rdquo;
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
