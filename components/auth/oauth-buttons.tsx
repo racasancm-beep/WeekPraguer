@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
-import { Loader2, User, Building2 } from "lucide-react";
+import { Loader2, User, Building2, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -14,6 +14,7 @@ interface OAuthButtonsProps {
     callbackUrl?: string | null;
     beforeStart?: () => boolean;
     disabled?: boolean;
+    placement?: "bottom" | "top";
 }
 
 export function OAuthButtons({
@@ -23,11 +24,13 @@ export function OAuthButtons({
     callbackUrl,
     beforeStart,
     disabled = false,
+    placement = "bottom",
 }: OAuthButtonsProps) {
     const { t } = useLanguage();
     const [configured, setConfigured] = useState<{ google: boolean; apple: boolean; facebook: boolean } | null>(null);
     const [loadingProvider, setLoadingProvider] = useState<"google" | "apple" | "facebook" | null>(null);
     const [selectedLoginRole, setSelectedLoginRole] = useState<"RENTER" | "OWNER">("RENTER");
+    const [rolePickerOpen, setRolePickerOpen] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -129,70 +132,36 @@ export function OAuthButtons({
         }
     };
 
-    return (
-        <div className="space-y-4">
-            <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase font-bold tracking-wider">
-                    <span className="px-2.5 bg-white dark:bg-gray-900 text-gray-400">
-                        {t("register.orContinueWith") || "Sau continuă cu"}
-                    </span>
-                </div>
+    const dividerBlock = (
+        <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200" />
             </div>
+            <div className="relative flex justify-center text-xs uppercase font-bold tracking-wider">
+                <span className="px-2.5 bg-white dark:bg-gray-900 text-gray-400">
+                    {t("register.orContinueWith") || "Sau continuă cu"}
+                </span>
+            </div>
+        </div>
+    );
 
-            {mode === "login" && (
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:bg-gray-800/50 p-2.5 space-y-2">
-                    <p className="text-[11px] font-semibold text-[#475569] dark:text-gray-300 text-center">
-                        {t("auth.oauthFirstTimeRolePrompt") || "Primul cont cu Google / Apple? Alege tipul profilului:"}
-                    </p>
-                    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Profile type">
-                        <button
-                            type="button"
-                            data-oauth-login-role="RENTER"
-                            disabled={disabled || loadingProvider !== null}
-                            onClick={() => setSelectedLoginRole("RENTER")}
-                            className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-bold border transition-all ${
-                                selectedLoginRole === "RENTER"
-                                    ? "bg-[#0F4C5C] text-white border-[#0F4C5C] shadow-xs"
-                                    : "bg-white text-[#334155] border-[#CBD5E1] hover:border-[#0F4C5C]"
-                            }`}
-                        >
-                            <User className="w-3.5 h-3.5 shrink-0" />
-                            <span>{t("renter.roleBadge") || "Client"}</span>
-                        </button>
-                        <button
-                            type="button"
-                            data-oauth-login-role="OWNER"
-                            disabled={disabled || loadingProvider !== null}
-                            onClick={() => setSelectedLoginRole("OWNER")}
-                            className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-bold border transition-all ${
-                                selectedLoginRole === "OWNER"
-                                    ? "bg-[#0F4C5C] text-white border-[#0F4C5C] shadow-xs"
-                                    : "bg-white text-[#334155] border-[#CBD5E1] hover:border-[#0F4C5C]"
-                            }`}
-                        >
-                            <Building2 className="w-3.5 h-3.5 shrink-0" />
-                            <span>{t("owner.roleBadge") || "Proprietar"}</span>
-                        </button>
-                    </div>
-                </div>
-            )}
+    return (
+        <div className="space-y-3.5">
+            {placement === "bottom" && dividerBlock}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
                 <Button
                     type="button"
                     variant="outline"
                     data-oauth-btn="google"
                     disabled={disabled || loadingProvider !== null}
                     onClick={() => handleOAuthClick("google")}
-                    className="h-11 border-[#CBD5E1] bg-white hover:border-[var(--role-accent)] hover:bg-slate-50 font-semibold rounded-xl role-transition"
+                    className="h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[var(--role-accent)] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl role-transition"
                 >
                     {loadingProvider === "google" ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        <Loader2 className="w-4 h-4 mr-1.5 animate-spin shrink-0" />
                     ) : (
-                        <svg className="w-4 h-4 mr-2 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg className="w-4 h-4 mr-1.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                             <path
                                 fill="#4285F4"
                                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -211,7 +180,7 @@ export function OAuthButtons({
                             />
                         </svg>
                     )}
-                    <span>Google</span>
+                    <span className="truncate">Google</span>
                 </Button>
 
                 <Button
@@ -220,41 +189,96 @@ export function OAuthButtons({
                     data-oauth-btn="apple"
                     disabled={disabled || loadingProvider !== null}
                     onClick={() => handleOAuthClick("apple")}
-                    className="h-11 border-[#CBD5E1] bg-white hover:border-[#111827] hover:bg-slate-50 font-semibold rounded-xl transition-all"
+                    className="h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[#111827] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl transition-all"
                 >
                     {loadingProvider === "apple" ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        <Loader2 className="w-4 h-4 mr-1.5 animate-spin shrink-0" />
                     ) : (
-                        <svg className="w-4 h-4 mr-2 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg className="w-4 h-4 mr-1.5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
                         </svg>
                     )}
-                    <span>Apple</span>
+                    <span className="truncate">Apple</span>
                 </Button>
-            </div>
 
-            <div className="flex justify-center">
                 <Button
                     type="button"
                     variant="outline"
                     data-oauth-btn="facebook"
                     disabled={disabled || loadingProvider !== null}
                     onClick={() => handleOAuthClick("facebook")}
-                    className="h-11 w-1/2 min-w-[160px] border-[#CBD5E1] bg-white hover:border-[#1877F2] hover:bg-slate-50 font-semibold rounded-xl transition-all"
+                    className="h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[#1877F2] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl transition-all"
                 >
                     {loadingProvider === "facebook" ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        <Loader2 className="w-4 h-4 mr-1.5 animate-spin shrink-0" />
                     ) : (
-                        <svg className="w-4 h-4 mr-2 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg className="w-4 h-4 mr-1.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                             <path
                                 fill="#1877F2"
                                 d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
                             />
                         </svg>
                     )}
-                    <span>Facebook</span>
+                    <span className="truncate">Facebook</span>
                 </Button>
             </div>
+
+            {mode === "login" && (
+                <div className="text-center">
+                    <button
+                        type="button"
+                        onClick={() => setRolePickerOpen((prev) => !prev)}
+                        aria-expanded={rolePickerOpen}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B] hover:text-[var(--role-accent)] transition-colors"
+                    >
+                        <span>
+                            {t("auth.oauthFirstTimeRolePrompt") || "Primul cont cu Google / Apple / Facebook? Alege tipul profilului:"}
+                        </span>
+                        {rolePickerOpen ? (
+                            <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                            <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                    </button>
+
+                    {rolePickerOpen && (
+                        <div className="mt-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:bg-gray-800/50 p-2 animate-in fade-in slide-in-from-top-1 duration-150">
+                            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Profile type">
+                                <button
+                                    type="button"
+                                    data-oauth-login-role="RENTER"
+                                    disabled={disabled || loadingProvider !== null}
+                                    onClick={() => setSelectedLoginRole("RENTER")}
+                                    className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-bold border transition-all ${
+                                        selectedLoginRole === "RENTER"
+                                            ? "bg-[#0F4C5C] text-white border-[#0F4C5C] shadow-xs"
+                                            : "bg-white text-[#334155] border-[#CBD5E1] hover:border-[#0F4C5C]"
+                                    }`}
+                                >
+                                    <User className="w-3.5 h-3.5 shrink-0" />
+                                    <span>{t("renter.roleBadge") || "Client"}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    data-oauth-login-role="OWNER"
+                                    disabled={disabled || loadingProvider !== null}
+                                    onClick={() => setSelectedLoginRole("OWNER")}
+                                    className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-bold border transition-all ${
+                                        selectedLoginRole === "OWNER"
+                                            ? "bg-[#0F4C5C] text-white border-[#0F4C5C] shadow-xs"
+                                            : "bg-white text-[#334155] border-[#CBD5E1] hover:border-[#0F4C5C]"
+                                    }`}
+                                >
+                                    <Building2 className="w-3.5 h-3.5 shrink-0" />
+                                    <span>{t("owner.roleBadge") || "Proprietar"}</span>
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {placement === "top" && dividerBlock}
         </div>
     );
 }

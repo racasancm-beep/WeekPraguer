@@ -138,7 +138,11 @@ function LoginFormContent() {
                 </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Step 1: 1-Click Social Login (Single Row) + On-Demand Role Picker */}
+            <OAuthButtons mode="login" placement="top" callbackUrl={activeCallback} disabled={loading} />
+
+            {/* Step 2: Email-First Progressive Login (Auto-reveals Password & Submit once email is valid — 1 click) */}
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <label htmlFor="email" className="block text-sm font-medium mb-2">
                         {t("login.emailAddress")}
@@ -148,8 +152,9 @@ function LoginFormContent() {
                         <Input
                             id="email"
                             type="email"
+                            autoComplete="email"
                             placeholder="you@domain.com"
-                            className={`pl-10 ${
+                            className={`pl-10 ${emailCheck.isValid ? "pr-10 border-emerald-500/70" : ""} ${
                                 emailCheck.errorMessage
                                     ? "border-rose-500 focus-visible:ring-rose-500"
                                     : ""
@@ -160,6 +165,12 @@ function LoginFormContent() {
                             onBlur={emailCheck.onBlur}
                             required
                         />
+                        {emailCheck.isValid && (
+                            <CheckCircle2
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-emerald-600 pointer-events-none"
+                                aria-hidden="true"
+                            />
+                        )}
                     </div>
                     <EmailDomainFeedback
                         isChecking={emailCheck.isChecking}
@@ -175,53 +186,56 @@ function LoginFormContent() {
                     />
                 </div>
 
-                <div>
-                    <div className="flex items-center justify-between mb-2">
-                        <label htmlFor="password" className="block text-sm font-medium">
-                            {t("login.password")}
-                        </label>
-                        <Link href="/forgot-password" className="text-sm text-[var(--role-accent)] hover:underline">
-                            {t("login.forgot")}
-                        </Link>
-                    </div>
-                    <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                        <Input
-                            id="password"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="••••••••"
-                            className="pl-10 pr-10"
-                            value={formData.password}
-                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                            required
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            aria-label={showPassword ? "Hide password" : "Show password"}
-                            aria-pressed={showPassword}
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--role-accent)] rounded"
+                {(emailCheck.isValid || formData.password.length > 0) && (
+                    <div className="space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
+                        <div>
+                            <div className="flex items-center justify-between mb-2">
+                                <label htmlFor="password" className="block text-sm font-medium">
+                                    {t("login.password")}
+                                </label>
+                                <Link href="/forgot-password" className="text-sm text-[var(--role-accent)] hover:underline">
+                                    {t("login.forgot")}
+                                </Link>
+                            </div>
+                            <div className="relative">
+                                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <Input
+                                    id="password"
+                                    type={showPassword ? "text" : "password"}
+                                    autoComplete="current-password"
+                                    placeholder="••••••••"
+                                    className="pl-10 pr-10"
+                                    value={formData.password}
+                                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                    aria-pressed={showPassword}
+                                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--role-accent)] rounded"
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="w-5 h-5" />
+                                    ) : (
+                                        <Eye className="w-5 h-5" />
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+
+                        <Button
+                            type="submit"
+                            className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition disabled:opacity-40 disabled:cursor-not-allowed"
+                            disabled={loading || !emailCheck.isValid || !formData.password}
                         >
-                            {showPassword ? (
-                                <EyeOff className="w-5 h-5" />
-                            ) : (
-                                <Eye className="w-5 h-5" />
-                            )}
-                        </button>
+                            {loading ? t("login.signingIn") : t("login.signInBtn")}
+                        </Button>
                     </div>
-                </div>
+                )}
 
-                <Button
-                    type="submit"
-                    className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition disabled:opacity-40 disabled:cursor-not-allowed"
-                    disabled={loading || !emailCheck.isValid || !formData.password}
-                >
-                    {loading ? t("login.signingIn") : t("login.signInBtn")}
-                </Button>
-
-                <OAuthButtons mode="login" callbackUrl={activeCallback} disabled={loading} />
-
-                <p className="text-center text-sm text-[#4B5563] dark:text-gray-400">
+                <p className="text-center text-sm text-[#4B5563] dark:text-gray-400 pt-1">
                     {t("login.noAccount")}{" "}
                     <Link href={registerHref} className="text-[var(--role-accent)] font-semibold hover:underline">
                         {t("login.signUpFree")}
