@@ -389,79 +389,17 @@ export function AnytimeCitiesShowcase({
     );
 
     return (
-        <section className="relative py-8 sm:py-12 lg:pt-6 xl:pt-8 lg:pb-14 bg-white border-t border-[#E2E8F0] overflow-x-clip">
+        <section className="relative py-10 sm:py-12 lg:py-14 bg-white border-t border-[#E2E8F0] overflow-x-clip">
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                {/* MOBILE & TABLET HEADER */}
-                <div className="lg:hidden relative pt-2 sm:pt-4 mb-6 sm:mb-8 flex flex-col gap-3 sm:gap-4">
-                    <div className="shrink-0 z-10 text-center">
-                        <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--role-accent)] mb-1.5 role-transition">
-                            {t("anytime.beforeText")}
+                {/* Compact Top Cities Section Header (No duplicate Genie banner) */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 sm:mb-6">
+                    <div>
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--role-accent)]">
+                            {t("hero.topCitiesTitle")}
                         </p>
-                        <h2 className="text-[28px] sm:text-4xl font-black tracking-tight text-[#111827] leading-[1.05]">
-                            {t("anytime.title")}
+                        <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#111827] mt-0.5">
+                            {t("anytime.title")} — <span className="text-[var(--role-accent)]">{t("anytime.afterGenie")}</span>
                         </h2>
-                    </div>
-
-                    <div className="relative w-full flex items-center justify-center my-0 z-20">
-                        <div
-                            className={`transition-transform duration-300 ease-out ${
-                                isGenieHovered ? "-translate-x-[82px] sm:-translate-x-[72px]" : "translate-x-0"
-                            }`}
-                        >
-                            {renderGenie("w-[340px] max-w-[90vw] sm:w-[460px]", { "data-genie-mascot": "true" })}
-                        </div>
-                    </div>
-
-                    <div className="flex-1 min-w-0 z-10 text-center">
-                        <p className="text-lg sm:text-xl font-extrabold tracking-tight text-[var(--role-accent)] leading-snug role-transition">
-                            {t("anytime.afterGenie")}
-                        </p>
-                    </div>
-                </div>
-
-                {/* DESKTOP HEADER: Fluid Integrated 3-Column Stage (Option 10 Business Executive Surface) */}
-                <div className="hidden lg:block relative rounded-[2rem] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/60 border border-[#CBD5E1] h-[280px] xl:h-[310px] px-8 xl:px-12 py-5 lg:mt-14 xl:mt-16 lg:mb-14 xl:mb-16 shadow-[0_10px_35px_rgba(17,24,39,0.05)] role-transition">
-                    {/* Ambient Glow Backdrop */}
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]">
-                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(15,92,102,0.08)_0%,transparent_70%)]" />
-                    </div>
-
-                    <div className="relative z-10 h-full grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 xl:gap-8">
-                        {/* Left Column: Eyebrow Pill + Headline + Flowing Gradient Connector */}
-                        <div className="relative z-20 text-left space-y-2.5">
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] text-[var(--role-accent)] text-xs font-extrabold uppercase tracking-wider role-transition">
-                                <Sparkles className="w-3.5 h-3.5 text-[var(--role-accent)] shrink-0" />
-                                <span>{t("anytime.beforeText")}</span>
-                            </div>
-                            <h2 className="text-3xl xl:text-[44px] font-black tracking-tight text-[#111827] leading-[1.05]">
-                                {t("anytime.title")}
-                            </h2>
-                            <div className="flex items-center gap-2 pt-1">
-                                <span
-                                    className="h-[3px] w-20 rounded-full role-transition"
-                                    style={{ background: "linear-gradient(90deg, var(--role-accent), #93C5FD)" }}
-                                />
-                                <span className="w-2 h-2 rounded-full bg-[var(--role-accent)] role-transition" />
-                            </div>
-                        </div>
-
-                        {/* Center Column: Interactive Genie Floating Over the Compact Text Window */}
-                        <div className="relative z-30 flex justify-center items-center w-[280px] xl:w-[330px] h-0 shrink-0 overflow-visible">
-                            {renderGenie("w-[360px] xl:w-[420px] shrink-0", { "data-genie-mascot-desktop": "true" })}
-                        </div>
-
-                        {/* Right Column: Integrated Value Statement + Downward City Selector Cue */}
-                        <div className="relative z-20 border-l-2 border-[var(--role-accent-border)] pl-7 xl:pl-9 space-y-2.5 text-left role-transition">
-                            <p className="text-2xl xl:text-[28px] font-black tracking-tight text-[var(--role-accent)] leading-snug role-transition">
-                                {t("anytime.afterGenie")}
-                            </p>
-                            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                                <span className="w-6 h-6 rounded-full bg-[var(--role-accent-tint)] border border-[var(--role-accent-border)] flex items-center justify-center text-[var(--role-accent)] role-transition">
-                                    <ArrowDown className="w-3.5 h-3.5" />
-                                </span>
-                                <span>{t("hero.topCitiesTitle")}</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
 

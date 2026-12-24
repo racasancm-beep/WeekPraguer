@@ -58,7 +58,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
     }, []);
 
     return (
-        <section className="relative min-h-[100svh] w-full flex items-center justify-center overflow-hidden bg-[#081622] pt-28 sm:pt-32 lg:pt-36 pb-10 sm:pb-14">
+        <section className="relative min-h-screen min-h-[100svh] w-full flex items-center justify-center overflow-hidden bg-[#081622] pt-28 sm:pt-32 lg:pt-36 pb-10 sm:pb-14">
             {/* Continuous Auto-Looping 15s Cinematic 5-Scene Background Montage */}
             <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
                 {HERO_SCENES.map((scene, idx) => {
@@ -92,18 +92,18 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
             {/* Foreground Hero Content (Permanently Visible) */}
             <div className="relative z-20 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center">
                 {/* Headline Block */}
-                <div className="text-center max-w-4xl mx-auto mb-7 sm:mb-10">
+                <div className="text-center max-w-5xl mx-auto mb-7 sm:mb-10">
                     <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-slate-900/55 border border-white/30 text-[10px] sm:text-xs font-extrabold tracking-widest uppercase text-sky-100 mb-4 backdrop-blur-md shadow-sm">
                         {t("hero.v2.badge") || "PLATFORMA CARE VALORIFICĂ SPAȚIILE DISPONIBILE"}
                     </div>
 
-                    <h1 className="text-[28px] sm:text-4xl lg:text-[48px] font-black tracking-tight leading-[1.12] text-white drop-shadow-md">
+                    <h1 className="text-[26px] sm:text-4xl lg:text-[42px] xl:text-[46px] font-black tracking-tight leading-[1.15] text-white drop-shadow-md">
                         <span className="block">
                             {t("hero.v2.titleLine1") || "Spațiile nu trebuie să stea goale."}
                         </span>
                         <span className="block mt-1">
                             {t("hero.v2.titleLine2Prefix") || "Fiecare oră liberă poate deveni"}{" "}
-                            <span className="text-[#38BDF8]">
+                            <span className="text-[#38BDF8] sm:whitespace-nowrap">
                                 {t("hero.v2.titleLine2Accent") || "o oportunitate."}
                             </span>
                         </span>
