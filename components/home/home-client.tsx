@@ -34,7 +34,6 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { useSession } from "next-auth/react";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
-import { AnytimeCitiesShowcase } from "@/components/home/anytime-cities-showcase";
 import { CinematicHero } from "@/components/home/cinematic-hero";
 import { FooterNewsletter } from "@/components/home/footer-newsletter";
 import { MyGenieBrand } from "@/components/brand/mygenie-brand";
@@ -152,16 +151,9 @@ export function HomeClient({ initialData }: { initialData: TopCategoriesPayload 
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] text-[#111827] selection:bg-[var(--role-accent-tint)]">
-            {/* Full-Screen Cinematic Hero Section */}
+            {/* Full-Screen Cinematic Hero Section (Replaces old Hero + AnytimeCitiesShowcase) */}
             <main>
                 <CinematicHero onListSpaceClick={handleListSpaceClick} />
-
-                {/* Full-Width "Anytime, Anywhere" Top 5 Cities & Top-Rented Spaces Showcase */}
-                <AnytimeCitiesShowcase
-                    cities={topCities}
-                    loading={categoriesLoading}
-                    onSearchCity={handleSearch}
-                />
 
                 {/* Categorii de spații (Compact display + Symbol colored ONLY when activated by user) */}
                 <section className="py-10 sm:py-12 bg-white border-y border-[#E2E8F0]">

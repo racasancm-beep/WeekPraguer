@@ -112,7 +112,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
     const isFinalGoldLevel = genieLevel === 7;
 
     return (
-        <section className="relative min-h-screen min-h-[100svh] w-full flex items-center justify-center overflow-hidden bg-[#07131D] pt-28 sm:pt-32 lg:pt-36 pb-10 sm:pb-14">
+        <section className="relative min-h-screen min-h-[100svh] w-full flex items-center justify-center overflow-hidden bg-[#07131D] pt-24 sm:pt-28 lg:pt-28 pb-10 sm:pb-14">
             {/* Continuous Fluid 30-Second 5-Scene Background Montage (No Bottom Control Bar) */}
             <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
                 {HERO_SCENES.map((scene, idx) => {
@@ -145,23 +145,26 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                 })}
 
                 {/* Rich Dark Readability Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-b from-[#06121C]/82 via-[#091D2B]/58 to-[#06121C]/86" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#06121C]/82 via-[#091D2B]/62 to-[#06121C]/86" />
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(15,92,102,0.22)_0%,transparent_72%)]" />
             </div>
 
             {/* Full-Width Foreground Hero Content */}
             <div className="relative z-20 w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col items-center">
-                {/* Headline Block */}
-                <div className="text-center max-w-5xl mx-auto mb-8 sm:mb-11">
-                    <div className="inline-flex items-center px-5 py-2 rounded-full bg-slate-900/60 border border-white/30 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-sky-100 mb-5 backdrop-blur-md shadow-sm">
+                {/* Headline Block (Small heading higher & bigger, 2 crisp lines, bright white supporting text) */}
+                <div className="text-center max-w-6xl mx-auto mb-8 sm:mb-10 lg:mb-12">
+                    <div className="inline-flex items-center px-6 py-2 rounded-full bg-slate-950/65 border border-white/45 text-xs sm:text-sm font-extrabold tracking-widest uppercase text-white mb-5 backdrop-blur-md shadow-lg">
                         {t("hero.v2.badge") || "PLATFORMA CARE VALORIFICĂ SPAȚIILE DISPONIBILE"}
                     </div>
 
-                    <h1 className="text-[28px] sm:text-5xl lg:text-[50px] xl:text-[56px] font-black tracking-tight leading-[1.12] text-white drop-shadow-md">
+                    <h1
+                        className="text-[28px] sm:text-4xl lg:text-[46px] xl:text-[52px] font-black tracking-tight leading-[1.13] text-white"
+                        style={{ textShadow: "0 4px 20px rgba(0, 0, 0, 0.55)" }}
+                    >
                         <span className="block">
                             {t("hero.v2.titleLine1") || "Spațiile nu trebuie să stea goale."}
                         </span>
-                        <span className="block mt-1.5">
+                        <span className="block mt-1">
                             {t("hero.v2.titleLine2Prefix") || "Fiecare oră liberă poate deveni"}{" "}
                             <span className="text-[#38BDF8] sm:whitespace-nowrap">
                                 {t("hero.v2.titleLine2Accent") || "o oportunitate."}
@@ -169,23 +172,26 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                         </span>
                     </h1>
 
-                    <p className="mt-4 sm:mt-5 text-sm sm:text-base lg:text-[17px] text-white/92 max-w-4xl mx-auto leading-relaxed font-medium drop-shadow-sm">
+                    <p
+                        className="mt-4 sm:mt-5 text-sm sm:text-base lg:text-[17px] text-white max-w-4xl mx-auto leading-relaxed font-medium"
+                        style={{ textShadow: "0 2px 14px rgba(0, 0, 0, 0.72)" }}
+                    >
                         {t("hero.v2.subtitle") ||
                             "MyGenie conectează proprietarii de spații cu oamenii care au nevoie de ele, atunci când acestea nu sunt folosite. Birouri în weekend, săli seara sau studiouri disponibile câteva ore. Mai multă utilizare pentru proprietari, mai multă flexibilitate pentru clienți."}
                     </p>
                 </div>
 
-                {/* Two Bigger Separated Customer & Owner Journeys Connected by Original Interactive Genie */}
-                <div className="relative w-full max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 items-center">
+                {/* Wider Distance Between Cards + Bigger Original Interactive Genie + Exact Gold & Electric-Cyan Light Ribbons */}
+                <div className="relative w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_370px_minmax(0,1fr)] gap-6 lg:gap-4 items-center">
                     {/* LEFT CARD: Customer Journey */}
-                    <div className="lg:col-span-5 relative z-10 rounded-[32px] border-2 border-white/85 hover:border-amber-300/80 bg-gradient-to-br from-[#EBF5FF]/95 via-white/92 to-[#F0F7FF]/95 backdrop-blur-md shadow-2xl overflow-hidden flex items-stretch min-h-[250px] sm:min-h-[290px] xl:min-h-[320px] transition-colors duration-300">
+                    <div className="relative z-10 rounded-[32px] border-2 border-white/90 hover:border-amber-300/85 bg-gradient-to-br from-[#EBF5FF]/95 via-white/95 to-[#F0F7FF]/95 backdrop-blur-md shadow-2xl overflow-hidden flex items-stretch min-h-[250px] sm:min-h-[285px] xl:min-h-[310px] transition-colors duration-300">
                         {/* Seamlessly Blended Customer Portrait */}
-                        <div className="hidden sm:block relative w-[165px] xl:w-[200px] shrink-0 overflow-hidden">
+                        <div className="hidden sm:block relative w-[160px] xl:w-[190px] shrink-0 overflow-hidden">
                             <Image
                                 src="/hero/customer-portrait.jpg"
                                 alt="Client MyGenie"
                                 fill
-                                sizes="210px"
+                                sizes="200px"
                                 className="object-cover object-top [mask-image:linear-gradient(to_right,black_75%,transparent_100%)]"
                             />
                         </div>
@@ -216,39 +222,56 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                         </div>
                     </div>
 
-                    {/* CENTER: Original 7-Level Interactive Genie (Translucent -> Darker -> Gold) */}
-                    <div className="lg:col-span-2 relative z-20 flex items-center justify-center py-2 lg:py-0 lg:-mx-10">
-                        {/* Luminous Cyan & Gold Connecting Energy Ribbons */}
+                    {/* CENTER: Bigger Original 7-Level Genie + Exact 2-Layer (Back + Front) Gold & Electric-Cyan Light Ribbons */}
+                    <div className="relative z-20 flex items-center justify-center py-2 lg:py-0">
+                        {/* BACK LIGHT RIBBON LAYER (Warm Gold Upper Halo Sweeping Behind Genie Shoulders & Toward Left Card) */}
                         <svg
                             aria-hidden="true"
-                            className="hidden lg:block pointer-events-none absolute inset-x-[-75px] top-1/2 -translate-y-1/2 w-[calc(100%+150px)] h-60 opacity-90"
-                            viewBox="0 0 360 180"
+                            className="hidden lg:block pointer-events-none absolute inset-x-[-110px] top-1/2 -translate-y-1/2 w-[calc(100%+220px)] h-[380px] z-10"
+                            viewBox="0 0 580 380"
                             fill="none"
                         >
-                            <path
-                                d="M8 108 C 95 24, 265 24, 352 94"
-                                stroke="url(#heroGoldRibbon)"
-                                strokeWidth={isFinalGoldLevel ? "4.2" : "3.2"}
-                                strokeLinecap="round"
-                            />
-                            <path
-                                d="M8 82 C 100 162, 260 162, 352 84"
-                                stroke="url(#heroCyanRibbon)"
-                                strokeWidth="3.8"
-                                strokeLinecap="round"
-                            />
                             <defs>
-                                <linearGradient id="heroGoldRibbon" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
-                                    <stop stopColor="#38BDF8" stopOpacity="0" />
-                                    <stop offset="0.5" stopColor="#FCD34D" stopOpacity="0.98" />
-                                    <stop offset="1" stopColor="#10B981" stopOpacity="0" />
-                                </linearGradient>
-                                <linearGradient id="heroCyanRibbon" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
-                                    <stop stopColor="#0EA5E9" stopOpacity="0" />
-                                    <stop offset="0.5" stopColor="#38BDF8" stopOpacity="0.95" />
-                                    <stop offset="1" stopColor="#34D399" stopOpacity="0" />
+                                <filter id="heroBackGoldBlur" x="-25%" y="-25%" width="150%" height="150%">
+                                    <feGaussianBlur stdDeviation="8" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <linearGradient id="heroBackGoldGrad" x1="65" y1="210" x2="465" y2="115" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stopColor="#FDE68A" stopOpacity="0" />
+                                    <stop offset="18%" stopColor="#FBBF24" stopOpacity="0.92" />
+                                    <stop offset="48%" stopColor="#FFFBEB" stopOpacity="1" />
+                                    <stop offset="78%" stopColor="#F59E0B" stopOpacity="0.88" />
+                                    <stop offset="100%" stopColor="#FDE68A" stopOpacity="0" />
                                 </linearGradient>
                             </defs>
+                            {/* Outer warm-gold luminous bloom */}
+                            <path
+                                d="M 70 218 C 58 148, 175 104, 315 112 C 425 118, 495 154, 488 202"
+                                stroke="#F59E0B"
+                                strokeWidth="13"
+                                strokeLinecap="round"
+                                opacity="0.35"
+                                filter="url(#heroBackGoldBlur)"
+                            />
+                            {/* Primary crisp warm-gold ribbon */}
+                            <path
+                                d="M 70 218 C 58 148, 175 104, 315 112 C 425 118, 495 154, 488 202"
+                                stroke="url(#heroBackGoldGrad)"
+                                strokeWidth={isFinalGoldLevel ? "5.5" : "4.2"}
+                                strokeLinecap="round"
+                                filter="url(#heroBackGoldBlur)"
+                            />
+                            {/* Inner warm-white highlight core */}
+                            <path
+                                d="M 88 206 C 80 150, 185 112, 315 118 C 415 123, 476 155, 474 196"
+                                stroke="#FFFBEB"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                opacity="0.85"
+                            />
                         </svg>
 
                         {/* Original Interactive Genie (Translucent -> Darker Solid -> Radiant Gold) */}
@@ -266,18 +289,18 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                             }}
                             aria-label="Awaken the MyGenie Mascot"
                             title="Hover or click to awaken the Genie"
-                            className="group/genie relative cursor-pointer select-none w-44 sm:w-56 lg:w-72 xl:w-80"
+                            className="group/genie relative z-20 cursor-pointer select-none w-56 sm:w-64 lg:w-[320px] xl:w-[360px]"
                         >
-                            <div className="relative w-full origin-bottom rotate-[2deg] group-hover/genie:scale-[1.04] transition-transform duration-500">
+                            <div className="relative w-full origin-bottom rotate-[1.5deg] group-hover/genie:scale-[1.03] transition-transform duration-500">
                                 {/* Dynamic Ambient Glow across 7 levels (turns warm Gold at Level 7) */}
                                 <div
                                     aria-hidden="true"
                                     className="pointer-events-none absolute inset-x-4 inset-y-4 rounded-full blur-3xl transition-all duration-300"
                                     style={{
                                         background: isFinalGoldLevel
-                                            ? "radial-gradient(circle, rgba(245,158,11,0.55) 0%, rgba(15,92,102,0.32) 55%, transparent 100%)"
-                                            : "radial-gradient(circle, rgba(56,189,248,0.34) 0%, rgba(15,92,102,0.22) 60%, transparent 100%)",
-                                        opacity: 0.55 + levelFraction * 0.45,
+                                            ? "radial-gradient(circle, rgba(245,158,11,0.58) 0%, rgba(14,165,233,0.30) 55%, transparent 100%)"
+                                            : "radial-gradient(circle, rgba(56,189,248,0.38) 0%, rgba(251,191,36,0.18) 55%, transparent 100%)",
+                                        opacity: 0.6 + levelFraction * 0.4,
                                     }}
                                 />
 
@@ -287,8 +310,8 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                     alt="MyGenie Mascot"
                                     className="relative w-full h-auto object-contain transition-all duration-200"
                                     style={{
-                                        opacity: isGenieHovered ? Math.max(0.15, 0.9 - levelFraction * 0.75) : 0.9,
-                                        filter: `contrast(1.08) drop-shadow(0 12px 26px rgba(14, 165, 233, ${0.32 + levelFraction * 0.3}))`,
+                                        opacity: isGenieHovered ? Math.max(0.15, 0.92 - levelFraction * 0.77) : 0.92,
+                                        filter: `contrast(1.08) drop-shadow(0 14px 30px rgba(14, 165, 233, ${0.35 + levelFraction * 0.3}))`,
                                     }}
                                 />
 
@@ -299,7 +322,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                     className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-all duration-150"
                                     style={{
                                         opacity: isFinalGoldLevel ? 0 : Math.max(0.35, levelFraction),
-                                        filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 12px 26px rgba(17, 24, 39, ${0.24 + levelFraction * 0.55}))`,
+                                        filter: `brightness(${1.12 - levelFraction * 0.38}) contrast(${1.05 + levelFraction * 0.25}) drop-shadow(0 14px 30px rgba(17, 24, 39, ${0.26 + levelFraction * 0.55}))`,
                                     }}
                                 />
 
@@ -310,15 +333,89 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                     className="pointer-events-none absolute inset-0 w-full h-auto object-contain transition-opacity duration-200"
                                     style={{
                                         opacity: isFinalGoldLevel ? 1 : 0,
-                                        filter: "contrast(1.12) drop-shadow(0 14px 32px rgba(217, 119, 6, 0.58))",
+                                        filter: "contrast(1.12) drop-shadow(0 16px 36px rgba(217, 119, 6, 0.62))",
                                     }}
                                 />
                             </div>
                         </div>
+
+                        {/* FRONT LIGHT RIBBON LAYER (Warm Gold Left Sweep + Bright Electric-Cyan Waist & Tail Spiral IN FRONT of Genie) */}
+                        <svg
+                            aria-hidden="true"
+                            className="hidden lg:block pointer-events-none absolute inset-x-[-110px] top-1/2 -translate-y-1/2 w-[calc(100%+220px)] h-[380px] z-30"
+                            viewBox="0 0 580 380"
+                            fill="none"
+                        >
+                            <defs>
+                                <filter id="heroCyanGlowWide" x="-25%" y="-25%" width="150%" height="150%">
+                                    <feGaussianBlur stdDeviation="10" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <filter id="heroCyanGlowTight" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <linearGradient id="heroFrontGoldLeft" x1="72" y1="215" x2="255" y2="256" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.95" />
+                                    <stop offset="55%" stopColor="#FEF3C7" stopOpacity="0.95" />
+                                    <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+                                </linearGradient>
+                                <linearGradient id="heroFrontCyanGrad" x1="505" y1="185" x2="268" y2="355" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stopColor="#FEF08A" stopOpacity="0" />
+                                    <stop offset="12%" stopColor="#67E8F9" stopOpacity="0.98" />
+                                    <stop offset="45%" stopColor="#38BDF8" stopOpacity="1" />
+                                    <stop offset="78%" stopColor="#0EA5E9" stopOpacity="0.95" />
+                                    <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+                                </linearGradient>
+                            </defs>
+
+                            {/* Left warm-gold front curve bridging left card to Genie waist */}
+                            <path
+                                d="M 70 218 C 86 248, 154 260, 232 252"
+                                stroke="url(#heroFrontGoldLeft)"
+                                strokeWidth="4.5"
+                                strokeLinecap="round"
+                                filter="url(#heroCyanGlowTight)"
+                            />
+
+                            {/* Wide electric-cyan atmospheric bloom sweeping from right card across waist and coiling into tail */}
+                            <path
+                                d="M 488 202 C 482 246, 392 268, 304 282 C 254 290, 244 316, 286 334 C 318 348, 298 366, 272 372"
+                                stroke="#0EA5E9"
+                                strokeWidth="16"
+                                strokeLinecap="round"
+                                opacity="0.48"
+                                filter="url(#heroCyanGlowWide)"
+                            />
+
+                            {/* Mid electric-cyan glowing energy ribbon */}
+                            <path
+                                d="M 488 202 C 482 246, 392 268, 304 282 C 254 290, 244 316, 286 334 C 318 348, 298 366, 272 372"
+                                stroke="url(#heroFrontCyanGrad)"
+                                strokeWidth="6.5"
+                                strokeLinecap="round"
+                                filter="url(#heroCyanGlowTight)"
+                            />
+
+                            {/* White-hot luminous inner filament core (gives photographic energy feel) */}
+                            <path
+                                d="M 482 208 C 470 245, 386 266, 304 282 C 258 291, 250 315, 284 332"
+                                stroke="#F0F9FF"
+                                strokeWidth="2.4"
+                                strokeLinecap="round"
+                                opacity="0.95"
+                            />
+                        </svg>
                     </div>
 
                     {/* RIGHT CARD: Owner Journey */}
-                    <div className="lg:col-span-5 relative z-10 rounded-[32px] border-2 border-white/85 hover:border-amber-300/80 bg-gradient-to-br from-[#ECFDF5]/95 via-white/92 to-[#E8F8F0]/95 backdrop-blur-md shadow-2xl overflow-hidden flex items-stretch min-h-[250px] sm:min-h-[290px] xl:min-h-[320px] transition-colors duration-300">
+                    <div className="relative z-10 rounded-[32px] border-2 border-white/90 hover:border-amber-300/85 bg-gradient-to-br from-[#ECFDF5]/95 via-white/95 to-[#E8F8F0]/95 backdrop-blur-md shadow-2xl overflow-hidden flex items-stretch min-h-[250px] sm:min-h-[285px] xl:min-h-[310px] transition-colors duration-300">
                         <div className="flex-1 p-6 sm:p-7 xl:p-8 sm:pr-3 flex flex-col justify-between gap-5 min-w-0">
                             <div className="space-y-3">
                                 <div className="flex items-center gap-3.5">
@@ -346,7 +443,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                         </div>
 
                         {/* Seamlessly Blended Owner Portrait */}
-                        <div className="hidden sm:block relative w-[158px] xl:w-[190px] shrink-0 overflow-hidden">
+                        <div className="hidden sm:block relative w-[154px] xl:w-[184px] shrink-0 overflow-hidden">
                             <Image
                                 src="/hero/owner-portrait.jpg"
                                 alt="Proprietar MyGenie"
