@@ -214,7 +214,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                 </div>
                                 <p className="text-[15px] text-slate-100 leading-snug sm:leading-relaxed font-medium">
                                     {t("hero.v2.customerDesc") ||
-                                        "Descoperă și rezervă spații disponibile la ora sau în ziua potrivită pentru tine."}
+                                        "Spațiul potrivit, exact când ai nevoie! Explorează, alege și rezervă rapid, în funcție de programul tău."}
                                 </p>
                             </div>
 

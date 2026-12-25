@@ -1317,7 +1317,7 @@ export const ro: Record<string, string> = {
         "hero.v2.titleLine2Accent": "o oportunitate.",
         "hero.v2.subtitle": "MyGenie conectează proprietarii de spații cu oamenii care au nevoie de ele, atunci când acestea nu sunt folosite. Birouri în weekend, săli seara sau studiouri disponibile câteva ore. Mai multă utilizare pentru proprietari, mai multă flexibilitate pentru clienți.",
         "hero.v2.customerTitle": "CAUȚI UN SPAȚIU?",
-        "hero.v2.customerDesc": "Descoperă și rezervă spații disponibile la ora sau în ziua potrivită pentru tine.",
+        "hero.v2.customerDesc": "Spațiul potrivit, exact când ai nevoie! Explorează, alege și rezervă rapid, în funcție de programul tău.",
         "hero.v2.customerCta": "Explorează spațiile",
         "hero.v2.ownerTitle": "AI UN SPAȚIU NEFOLOSIT TEMPORAR?",
         "hero.v2.ownerDesc": "Publică perioadele în care spațiul este liber, atrage clienți și generează venituri suplimentare.",

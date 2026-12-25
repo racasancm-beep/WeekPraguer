@@ -1317,7 +1317,7 @@ export const hu: Record<string, string> = {
         "hero.v2.titleLine2Accent": "egy lehetőséggé.",
         "hero.v2.subtitle": "A MyGenie összeköti a helyszíntulajdonosokat azokkal, akiknek szükségük van rájuk, amikor éppen kihasználatlanok. Irodák hétvégén, termek este vagy stúdiók néhány órára. Magasabb kihasználtság a tulajdonosoknak, nagyobb rugalmasság az ügyfeleknek.",
         "hero.v2.customerTitle": "TERET KERESEL?",
-        "hero.v2.customerDesc": "Fedezz fel és foglalj szabad tereket pontosan a számodra megfelelő órára vagy napra.",
+        "hero.v2.customerDesc": "A megfelelő tér, pontosan akkor, amikor szükséged van rá! Böngéssz, válassz és foglalj gyorsan az időbeosztásod szerint.",
         "hero.v2.customerCta": "Terek felfedezése",
         "hero.v2.ownerTitle": "VAN EGY IDEIGLENESEN KIHASZNÁLATLAN TERED?",
         "hero.v2.ownerDesc": "Tedd közzé a szabad idősávokat, szerezz új ügyfeleket és generálj többletbevételt.",

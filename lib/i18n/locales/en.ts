@@ -1317,7 +1317,7 @@ export const en: Record<string, string> = {
         "hero.v2.titleLine2Accent": "an opportunity.",
         "hero.v2.subtitle": "MyGenie connects space owners with people who need them when they're not in use. Offices on weekends, halls in the evening, or studios available for a few hours. Higher utilization for owners, greater flexibility for clients.",
         "hero.v2.customerTitle": "LOOKING FOR A SPACE?",
-        "hero.v2.customerDesc": "Discover and book available spaces for the exact hour or day that fits your needs.",
+        "hero.v2.customerDesc": "The right space, right when you need it! Explore, choose, and book quickly around your schedule.",
         "hero.v2.customerCta": "Explore spaces",
         "hero.v2.ownerTitle": "HAVE A TEMPORARILY UNUSED SPACE?",
         "hero.v2.ownerDesc": "List the hours when your space is free, attract clients, and generate extra income.",

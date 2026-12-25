@@ -1317,7 +1317,7 @@ export const de: Record<string, string> = {
         "hero.v2.titleLine2Accent": "einer Chance werden.",
         "hero.v2.subtitle": "MyGenie verbindet Raumeigentümer mit Menschen, die Räume genau dann brauchen, wenn sie ungenutzt sind. Büros am Wochenende, Säle am Abend oder Studios für ein paar Stunden. Mehr Auslastung für Eigentümer, mehr Flexibilität für Kunden.",
         "hero.v2.customerTitle": "SUCHST DU EINEN RAUM?",
-        "hero.v2.customerDesc": "Entdecke und buche freie Räume genau für die Stunde oder den Tag, der zu dir passt.",
+        "hero.v2.customerDesc": "Der passende Raum, genau dann, wenn du ihn brauchst! Entdecke, wähle und buche schnell nach deinem Zeitplan.",
         "hero.v2.customerCta": "Räume entdecken",
         "hero.v2.ownerTitle": "HAST DU EINEN ZEITWEISE UNGENUTZTEN RAUM?",
         "hero.v2.ownerDesc": "Veröffentliche deine freien Zeitfenster, gewinne Kunden und erziele zusätzliche Einnahmen.",
