@@ -116,6 +116,8 @@ model Space {
   platformFeePercent Float @default(15)
   // Booking category: "REQUEST_APPROVAL" (owner approves first) | "INSTANT_BOOK" (direct booking + immediate payment)
   bookingMode           String       @default("REQUEST_APPROVAL")
+  // Preparation buffer in minutes (0..720, i.e., 0-12h) between consecutive bookings — ONLY used when bookingMode === "INSTANT_BOOK"
+  prepBufferMinutes     Int          @default(0)
   // 3 Pricing & Cancellation Policies (Spaces only)
   hasFlexiblePolicy      Boolean      @default(true)
   priceFlexible          Float?

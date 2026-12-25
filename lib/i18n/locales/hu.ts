@@ -1322,4 +1322,13 @@ export const hu: Record<string, string> = {
         "hero.v2.ownerTitle": "VAN EGY IDEIGLENESEN KIHASZNÁLATLAN TERED?",
         "hero.v2.ownerDesc": "Tedd közzé a szabad idősávokat, szerezz új ügyfeleket és generálj többletbevételt.",
         "hero.v2.ownerCta": "Helyszín közzététele",
+        "prepBuffer.title": "Felkészülési idő egymást követő foglalások között",
+        "prepBuffer.subtitle": "Válaszd ki, hány percre van szükséged két egymást követő foglalás között a helyszín vagy szolgáltatás előkészítéséhez. Ez az időszak automatikusan zárolásra kerül a naptárban (0 – 12 óra).",
+        "prepBuffer.minutesLabel": "Perc (0 – 720 perc)",
+        "prepBuffer.noBuffer": "Nincs szünet (0 perc)",
+        "prepBuffer.over12hBtn": "> 12 óra",
+        "prepBuffer.over12hNotice": "Az egymást követő foglalások közötti felkészülési idő legfeljebb 12 óra (720 perc) lehet. Ha 12 óránál hosszabb szünetre van szükséged, a helyszín vagy szolgáltatás létrehozása után bármilyen időszakra manuálisan zárolhatod a naptárat.",
+        "prepBuffer.slotBlockedLabel": "(Előkészítés)",
+        "prepBuffer.customerNotice": "{time} automatikus felkészülési időt tartalmaz az egymást követő foglalások között (helyi időzóna).",
+        "prepBuffer.conflictError": "Ez az idősáv ütközik a tulajdonos {minutes} perces felkészülési idejével. Kérjük, válassz másik időpontot.",
 };

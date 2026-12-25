@@ -312,6 +312,13 @@ async function handleUpdateSpace(req: Request, { params }: { params: Promise<{ i
                     body.bookingMode === "INSTANT_BOOK" || body.bookingMode === "REQUEST_APPROVAL"
                         ? body.bookingMode
                         : existingSpace.bookingMode,
+                prepBufferMinutes:
+                    (body.bookingMode === "INSTANT_BOOK" ||
+                        (body.bookingMode === undefined && (existingSpace as any).bookingMode === "INSTANT_BOOK"))
+                        ? body.prepBufferMinutes !== undefined
+                            ? Math.min(720, Math.max(0, Math.round(Number(body.prepBufferMinutes) || 0)))
+                            : Math.min(720, Math.max(0, Number((existingSpace as any).prepBufferMinutes) || 0))
+                        : 0,
                 hasFlexiblePolicy: hasFlex,
                 priceFlexible: priceFlex,
                 hasModeratePolicy: hasMod,

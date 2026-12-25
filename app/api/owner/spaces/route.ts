@@ -32,6 +32,7 @@ const spaceSchema = z.object({
     dailyRate: z.coerce.number().optional(),
     weekendRate: z.coerce.number().optional(),
     bookingMode: z.enum(["REQUEST_APPROVAL", "INSTANT_BOOK"]).optional().default("REQUEST_APPROVAL"),
+    prepBufferMinutes: z.coerce.number().int().min(0).max(720).optional().default(0),
     hasFlexiblePolicy: z.boolean().optional().default(true),
     priceFlexible: z.coerce.number().optional().nullable(),
     hasModeratePolicy: z.boolean().optional().default(false),
@@ -128,6 +129,10 @@ export async function POST(req: Request) {
                     dailyRate,
                     weekendRate,
                     bookingMode: data.bookingMode === "INSTANT_BOOK" ? "INSTANT_BOOK" : "REQUEST_APPROVAL",
+                    prepBufferMinutes:
+                        data.bookingMode === "INSTANT_BOOK"
+                            ? Math.min(720, Math.max(0, Math.round(Number(data.prepBufferMinutes) || 0)))
+                            : 0,
                     hasFlexiblePolicy: hasFlex,
                     priceFlexible: priceFlex,
                     hasModeratePolicy: hasMod,

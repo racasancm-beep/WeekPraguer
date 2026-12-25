@@ -1322,4 +1322,13 @@ export const en: Record<string, string> = {
         "hero.v2.ownerTitle": "HAVE A TEMPORARILY UNUSED SPACE?",
         "hero.v2.ownerDesc": "List the hours when your space is free, attract clients, and generate extra income.",
         "hero.v2.ownerCta": "List your space",
+        "prepBuffer.title": "Preparation time between consecutive bookings",
+        "prepBuffer.subtitle": "Select how many minutes you need between two consecutive bookings to prepare the space or service for the next customer. This buffer is automatically blocked in the customer calendar (0 – 12 hours).",
+        "prepBuffer.minutesLabel": "Minutes (0 – 720 min)",
+        "prepBuffer.noBuffer": "No buffer (0 min)",
+        "prepBuffer.over12hBtn": "> 12 hours",
+        "prepBuffer.over12hNotice": "Preparation time between consecutive bookings can be set up to 12 hours (720 minutes). If you need a break longer than 12 hours, you can manually block bookings on any custom period after creating your space or service.",
+        "prepBuffer.slotBlockedLabel": "(Prep buffer)",
+        "prepBuffer.customerNotice": "Includes {time} automatic preparation buffer between consecutive bookings (city local time).",
+        "prepBuffer.conflictError": "This time slot overlaps with the owner's {minutes}-minute preparation buffer between consecutive bookings. Please choose another hour.",
 };

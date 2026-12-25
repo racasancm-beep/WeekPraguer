@@ -79,6 +79,7 @@ export interface SerializedSpaceDetailed {
     weekendRate: number;
     platformFeePercent?: number;
     bookingMode?: string;
+    prepBufferMinutes?: number;
     hasFlexiblePolicy?: boolean;
     priceFlexible?: number | null;
     hasModeratePolicy?: boolean;
@@ -349,6 +350,10 @@ export async function getSpaceDetailForPage(
         weekendRate: space.weekendRate,
         platformFeePercent: space.platformFeePercent,
         bookingMode: (space as any).bookingMode || "REQUEST_APPROVAL",
+        prepBufferMinutes:
+            (space as any).bookingMode === "INSTANT_BOOK"
+                ? Math.min(720, Math.max(0, Number((space as any).prepBufferMinutes) || 0))
+                : 0,
         hasFlexiblePolicy: space.hasFlexiblePolicy,
         priceFlexible: space.priceFlexible,
         hasModeratePolicy: space.hasModeratePolicy,

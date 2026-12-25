@@ -205,13 +205,38 @@ export async function POST(req: Request) {
                     ? wallClockToUtcDate(datePart, "23:59", spaceTz, 59, 999)
                     : new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
 
-                // Check if the day is blocked by Owner or has overlapping confirmed/pending bookings
+                // Preparation buffer between consecutive bookings (ONLY for INSTANT_BOOK spaces & services)
+                const prepBufferMinutes =
+                    space.bookingMode === "INSTANT_BOOK"
+                        ? Math.min(720, Math.max(0, Math.round(Number((space as any).prepBufferMinutes) || 0)))
+                        : 0;
+                const bufferMs = prepBufferMinutes * 60 * 1000;
+                const startMinusBuffer = new Date(start.getTime() - bufferMs);
+                const endPlusBuffer = new Date(end.getTime() + bufferMs);
+
+                // Check if the day is blocked by Owner or has overlapping confirmed/pending bookings (+ prep buffer)
                 const overlapping = await tx.booking.findFirst({
                     where: {
                         spaceId,
                         status: { notIn: ["CANCELLED", "REJECTED"] },
                         OR: [
                             { startTime: { lt: end }, endTime: { gt: start } },
+                            ...(bufferMs > 0
+                                ? [
+                                      {
+                                          AND: [
+                                              {
+                                                  OR: [
+                                                      { accessCode: null },
+                                                      { accessCode: { not: "OWNER_BLOCK" } },
+                                                  ],
+                                              },
+                                              { startTime: { lt: endPlusBuffer } },
+                                              { endTime: { gt: startMinusBuffer } },
+                                          ],
+                                      },
+                                  ]
+                                : []),
                             {
                                 accessCode: "OWNER_BLOCK",
                                 startTime: { lte: dayEnd },
@@ -222,9 +247,14 @@ export async function POST(req: Request) {
                 });
 
                 if (overlapping) {
+                    const isDirectOverlap =
+                        overlapping.startTime.getTime() < end.getTime() &&
+                        overlapping.endTime.getTime() > start.getTime();
                     throw new Error(
                         overlapping.accessCode === "OWNER_BLOCK"
                             ? `Space is blocked and not available for booking on ${datePart} (100% occupancy from other sources)`
+                            : !isDirectOverlap && prepBufferMinutes > 0
+                            ? `This time slot falls within the owner's ${prepBufferMinutes}-minute preparation buffer between consecutive bookings on ${datePart}`
                             : `Space is already booked on ${datePart} between ${slot.startTime} - ${slot.endTime}`
                     );
                 }

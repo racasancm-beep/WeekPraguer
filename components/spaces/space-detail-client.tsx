@@ -47,6 +47,8 @@ import {
     type InitialSpaceReviewData,
 } from "@/components/reviews/space-reviews-section";
 import { calculateSpaceCustomerPrice } from "@/lib/pricing";
+import { getSpaceTimeZoneIfEnabled, wallClockToUtcDate } from "@/lib/booking-time";
+import { formatPrepDuration } from "@/components/owner/prep-time-watch-picker";
 import type { SerializedSpaceDetailed } from "@/lib/space-detail-data";
 import {
     Dialog,
@@ -163,36 +165,131 @@ export function SpaceDetailClient({
         );
     });
 
-    const applyBookingsToCalendar = (bData: any[]) => {
+    const spaceTimeZone = space ? getSpaceTimeZoneIfEnabled(space) : null;
+    const prepBufferMinutes =
+        (space as any)?.bookingMode === "INSTANT_BOOK"
+            ? Math.min(720, Math.max(0, Number((space as any)?.prepBufferMinutes) || 0))
+            : 0;
+    const prepBufferMs = prepBufferMinutes * 60 * 1000;
+
+    const toSlotUtcDate = (dateKey: string, hhmm: string, tzOverride?: string | null): Date => {
+        const tz = tzOverride !== undefined ? tzOverride : spaceTimeZone;
+        if (tz) {
+            return wallClockToUtcDate(dateKey, hhmm, tz);
+        }
+        const [y, m, d] = dateKey.split("-").map(Number);
+        const [hh, mm] = hhmm.split(":").map(Number);
+        return new Date(Date.UTC(y, m - 1, d, hh, mm, 0, 0));
+    };
+
+    const getIntervalConflict = (
+        dateKey: string,
+        startHhmm: string,
+        endHhmm: string,
+        bookingsList: any[] = existingBookings,
+        bufferMsOverride?: number,
+        tzOverride?: string | null
+    ): "booked" | "prep" | null => {
+        const effectiveBufferMs = bufferMsOverride !== undefined ? bufferMsOverride : prepBufferMs;
+        const candStart = toSlotUtcDate(dateKey, startHhmm, tzOverride).getTime();
+        const candEnd = toSlotUtcDate(dateKey, endHhmm, tzOverride).getTime();
+        let hasPrepConflict = false;
+
+        for (const b of bookingsList) {
+            if (b.accessCode === "OWNER_BLOCK") {
+                if (expandBookingDateKeys(b).includes(dateKey)) {
+                    return "booked";
+                }
+                continue;
+            }
+            const bStart = new Date(b.startTime).getTime();
+            const bEnd = new Date(b.endTime).getTime();
+            if (!Number.isFinite(bStart) || !Number.isFinite(bEnd)) continue;
+
+            if (candStart < bEnd && candEnd > bStart) {
+                return "booked";
+            }
+            if (effectiveBufferMs > 0) {
+                if (candStart < bEnd + effectiveBufferMs && candEnd + effectiveBufferMs > bStart) {
+                    hasPrepConflict = true;
+                }
+            }
+        }
+        return hasPrepConflict ? "prep" : null;
+    };
+
+    const applyBookingsToCalendar = (bData: any[], spaceOverride?: SpaceDetailed | null) => {
         setExistingBookings(bData);
+
+        const targetSpace = spaceOverride !== undefined ? spaceOverride : space;
+        const targetTz = targetSpace ? getSpaceTimeZoneIfEnabled(targetSpace) : null;
+        const targetPrepMins =
+            (targetSpace as any)?.bookingMode === "INSTANT_BOOK"
+                ? Math.min(720, Math.max(0, Number((targetSpace as any)?.prepBufferMinutes) || 0))
+                : 0;
+        const targetPrepMs = targetPrepMins * 60 * 1000;
 
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
 
         const keysSet = new Set<string>();
         const dateObjs: Date[] = [];
+        const candidateKeysToCheck = new Set<string>();
+
+        const addDateKey = (key: string) => {
+            if (!keysSet.has(key)) {
+                keysSet.add(key);
+                const [y, m, day] = key.split("-").map(Number);
+                dateObjs.push(new Date(y, m - 1, day));
+            }
+        };
 
         bData.forEach((b: any) => {
             if (b.endTime && new Date(b.endTime) < todayStart) return;
+            const rangeKeys = expandBookingDateKeys(b);
             // Mark active and future full-day bookings and owner blocks as unavailable on the calendar
             if (b.accessCode === "OWNER_BLOCK" || !b.isHourly) {
-                const rangeKeys = expandBookingDateKeys(b);
-                rangeKeys.forEach((key) => {
-                    if (!keysSet.has(key)) {
-                        keysSet.add(key);
-                        const [y, m, day] = key.split("-").map(Number);
-                        dateObjs.push(new Date(y, m - 1, day));
-                    }
+                rangeKeys.forEach(addDateKey);
+            } else if (targetPrepMs > 0) {
+                rangeKeys.forEach((k) => {
+                    candidateKeysToCheck.add(k);
+                    const [y, m, d] = k.split("-").map(Number);
+                    const prev = new Date(y, m - 1, d - 1);
+                    const next = new Date(y, m - 1, d + 1);
+                    candidateKeysToCheck.add(toLocalDateKey(prev));
+                    candidateKeysToCheck.add(toLocalDateKey(next));
                 });
             }
         });
+
+        // For Instant Booking spaces with a preparation buffer, gray out any date that has zero bookable 1-hour slots left
+        if (targetPrepMs > 0 && candidateKeysToCheck.size > 0) {
+            candidateKeysToCheck.forEach((key) => {
+                if (keysSet.has(key)) return;
+                let hasAnyAvailableHour = false;
+                for (let h = 8; h <= 21; h++) {
+                    const startStr = `${String(h).padStart(2, "0")}:00`;
+                    const endStr = `${String(h + 1).padStart(2, "0")}:00`;
+                    if (getIntervalConflict(key, startStr, endStr, bData, targetPrepMs, targetTz) === null) {
+                        hasAnyAvailableHour = true;
+                        break;
+                    }
+                }
+                if (!hasAnyAvailableHour) {
+                    addDateKey(key);
+                }
+            });
+        }
 
         setBookedDateKeys(Array.from(keysSet));
         setBookedDates(dateObjs);
     };
 
     useEffect(() => {
-        applyBookingsToCalendar(Array.isArray(initialSpace?.bookings) ? initialSpace.bookings : []);
+        applyBookingsToCalendar(
+            Array.isArray(initialSpace?.bookings) ? initialSpace.bookings : [],
+            initialSpace ?? null
+        );
         if (!id) return;
         try {
             const savedStateRaw = sessionStorage.getItem(`pendingBookingState_${id}`);
@@ -240,7 +337,7 @@ export function SpaceDetailClient({
             if (avail.length > 0) {
                 setSelectedPolicy((prev) => (avail.some((p) => p.id === prev) ? prev : avail[0].id));
             }
-            applyBookingsToCalendar(Array.isArray(data.bookings) ? data.bookings : []);
+            applyBookingsToCalendar(Array.isArray(data.bookings) ? data.bookings : [], data);
         } catch {
             toast.error("Error loading space details");
         } finally {
@@ -258,11 +355,32 @@ export function SpaceDetailClient({
             if (slots[key]) {
                 newSlots[key] = slots[key];
             } else {
+                // Pick the first available start hour (respecting existing bookings + Instant Booking prep buffer)
+                let defaultStartHour = 9;
+                if (getIntervalConflict(key, "09:00", "10:00") !== null) {
+                    for (let h = 8; h <= 21; h++) {
+                        const s = `${String(h).padStart(2, "0")}:00`;
+                        const e = `${String(h + 1).padStart(2, "0")}:00`;
+                        if (getIntervalConflict(key, s, e) === null) {
+                            defaultStartHour = h;
+                            break;
+                        }
+                    }
+                }
+                let defaultEndHour = Math.min(22, defaultStartHour + 4);
+                for (let h = defaultStartHour + 1; h <= defaultEndHour; h++) {
+                    const s = `${String(defaultStartHour).padStart(2, "0")}:00`;
+                    const e = `${String(h).padStart(2, "0")}:00`;
+                    if (getIntervalConflict(key, s, e) !== null) {
+                        defaultEndHour = Math.max(defaultStartHour + 1, h - 1);
+                        break;
+                    }
+                }
                 newSlots[key] = {
                     date: d,
                     isFullDay: false,
-                    startTime: "09:00",
-                    endTime: "13:00",
+                    startTime: `${String(defaultStartHour).padStart(2, "0")}:00`,
+                    endTime: `${String(defaultEndHour).padStart(2, "0")}:00`,
                 };
             }
         });
@@ -353,6 +471,29 @@ export function SpaceDetailClient({
         if (selectedDates.length === 0) {
             toast.error(t("space.errSelectDate"));
             return;
+        }
+
+        // Client-side validation against existing bookings & Instant Booking preparation buffer
+        for (const [key, slot] of Object.entries(slots)) {
+            const conflict = getIntervalConflict(
+                key,
+                slot.isFullDay ? "00:00" : slot.startTime,
+                slot.isFullDay ? "23:59" : slot.endTime
+            );
+            if (conflict === "prep") {
+                toast.error(
+                    (t("prepBuffer.customerNotice") ||
+                        "Acest interval intră în timpul de pregătire necesar între rezervări ({time}). Te rugăm să alegi alt interval.").replace(
+                        "{time}",
+                        formatPrepDuration(prepBufferMinutes)
+                    )
+                );
+                return;
+            }
+            if (conflict === "booked") {
+                toast.error(t("space.booked") || "Intervalul selectat este deja rezervat.");
+                return;
+            }
         }
 
         setBookingLoading(true);
@@ -446,6 +587,29 @@ export function SpaceDetailClient({
             }
             if (space?.capacity && space.capacity > 0 && parsedGuestCount > space.capacity) {
                 toast.error(`${t("space.errGuestCountExceeds") || "Numărul de persoane nu poate depăși capacitatea maximă"} (${space.capacity}).`);
+                return;
+            }
+        }
+
+        // Client-side validation against existing bookings & Instant Booking preparation buffer
+        for (const [key, slot] of Object.entries(slots)) {
+            const conflict = getIntervalConflict(
+                key,
+                slot.isFullDay ? "00:00" : slot.startTime,
+                slot.isFullDay ? "23:59" : slot.endTime
+            );
+            if (conflict === "prep") {
+                toast.error(
+                    (t("prepBuffer.customerNotice") ||
+                        "Acest interval intră în timpul de pregătire necesar între rezervări ({time}). Te rugăm să alegi alt interval.").replace(
+                        "{time}",
+                        formatPrepDuration(prepBufferMinutes)
+                    )
+                );
+                return;
+            }
+            if (conflict === "booked") {
+                toast.error(t("space.booked") || "Intervalul selectat este deja rezervat.");
                 return;
             }
         }
@@ -1323,32 +1487,30 @@ export function SpaceDetailClient({
                                                                             const h =
                                                                                 hourNum.toString().padStart(2, "0") +
                                                                                 ":00";
-                                                                            const isBooked = existingBookings.some(
-                                                                                (b) => {
-                                                                                    if (expandBookingDateKeys(b).includes(key)) {
-                                                                                        if (b.accessCode === "OWNER_BLOCK") {
-                                                                                            return true;
-                                                                                        }
-                                                                                        const bStart = new Date(b.startTime);
-                                                                                        const bEnd = new Date(b.endTime);
-                                                                                        const bStartHour =
-                                                                                            bStart.getUTCHours();
-                                                                                        const bEndHour = bEnd.getUTCHours();
-                                                                                        return (
-                                                                                            hourNum >= bStartHour &&
-                                                                                            hourNum < bEndHour
-                                                                                        );
-                                                                                    }
-                                                                                    return false;
-                                                                                }
+                                                                            const nextH =
+                                                                                (hourNum + 1)
+                                                                                    .toString()
+                                                                                    .padStart(2, "0") + ":00";
+                                                                            const conflict = getIntervalConflict(
+                                                                                key,
+                                                                                h,
+                                                                                nextH
                                                                             );
+                                                                            const isDisabled = conflict !== null;
+                                                                            const labelSuffix =
+                                                                                conflict === "booked"
+                                                                                    ? t("space.booked")
+                                                                                    : conflict === "prep"
+                                                                                    ? t("prepBuffer.slotBlockedLabel") ||
+                                                                                      "(Pregătire)"
+                                                                                    : "";
                                                                             return (
                                                                                 <option
                                                                                     key={h}
                                                                                     value={h}
-                                                                                    disabled={isBooked}
+                                                                                    disabled={isDisabled}
                                                                                 >
-                                                                                    {h} {isBooked ? t("space.booked") : ""}
+                                                                                    {h} {labelSuffix}
                                                                                 </option>
                                                                             );
                                                                         })}
@@ -1375,32 +1537,29 @@ export function SpaceDetailClient({
                                                                                 10
                                                                             );
                                                                             const isBeforeStart = hourNum <= slotStartHour;
-                                                                            const isBooked = existingBookings.some(
-                                                                                (b) => {
-                                                                                    if (expandBookingDateKeys(b).includes(key)) {
-                                                                                        if (b.accessCode === "OWNER_BLOCK") {
-                                                                                            return true;
-                                                                                        }
-                                                                                        const bStart = new Date(b.startTime);
-                                                                                        const bEnd = new Date(b.endTime);
-                                                                                        const bStartHour =
-                                                                                            bStart.getUTCHours();
-                                                                                        const bEndHour = bEnd.getUTCHours();
-                                                                                        return (
-                                                                                            hourNum - 1 >= bStartHour &&
-                                                                                            hourNum - 1 < bEndHour
-                                                                                        );
-                                                                                    }
-                                                                                    return false;
-                                                                                }
-                                                                            );
+                                                                            const conflict = isBeforeStart
+                                                                                ? null
+                                                                                : getIntervalConflict(
+                                                                                      key,
+                                                                                      slot.startTime,
+                                                                                      h
+                                                                                  );
+                                                                            const isDisabled =
+                                                                                isBeforeStart || conflict !== null;
+                                                                            const labelSuffix =
+                                                                                conflict === "booked"
+                                                                                    ? t("space.booked")
+                                                                                    : conflict === "prep"
+                                                                                    ? t("prepBuffer.slotBlockedLabel") ||
+                                                                                      "(Pregătire)"
+                                                                                    : "";
                                                                             return (
                                                                                 <option
                                                                                     key={h}
                                                                                     value={h}
-                                                                                    disabled={isBeforeStart || isBooked}
+                                                                                    disabled={isDisabled}
                                                                                 >
-                                                                                    {h} {isBooked ? t("space.booked") : ""}
+                                                                                    {h} {labelSuffix}
                                                                                 </option>
                                                                             );
                                                                         })}
@@ -1440,12 +1599,25 @@ export function SpaceDetailClient({
                                     })()}
 
                                     {(space as any).bookingMode === "INSTANT_BOOK" && (
-                                        <div className="flex items-start gap-2 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                                            <Zap className="w-4 h-4 text-amber-600 fill-amber-400 shrink-0 mt-0.5" />
-                                            <span>
-                                                {t("bookingMode.instantNote") ||
-                                                    "Confirmare imediată: vei trece direct la plată fără să aștepți aprobarea proprietarului. Politica de anulare aleasă rămâne valabilă."}
-                                            </span>
+                                        <div className="space-y-1.5 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                                            <div className="flex items-start gap-2">
+                                                <Zap className="w-4 h-4 text-amber-600 fill-amber-400 shrink-0 mt-0.5" />
+                                                <span>
+                                                    {t("bookingMode.instantNote") ||
+                                                        "Confirmare imediată: vei trece direct la plată fără să aștepți aprobarea proprietarului. Politica de anulare aleasă rămâne valabilă."}
+                                                </span>
+                                            </div>
+                                            {prepBufferMinutes > 0 && (
+                                                <div className="flex items-start gap-2 pt-1.5 border-t border-amber-200/70 text-amber-800">
+                                                    <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                                                    <span>
+                                                        {(
+                                                            t("prepBuffer.customerNotice") ||
+                                                            "Timp de pregătire între rezervări consecutive: {time}. Orele din acest interval sunt blocate automat."
+                                                        ).replace("{time}", formatPrepDuration(prepBufferMinutes))}
+                                                    </span>
+                                                </div>
+                                            )}
                                         </div>
                                     )}
 

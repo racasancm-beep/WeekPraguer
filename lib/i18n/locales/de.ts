@@ -1322,4 +1322,13 @@ export const de: Record<string, string> = {
         "hero.v2.ownerTitle": "HAST DU EINEN ZEITWEISE UNGENUTZTEN RAUM?",
         "hero.v2.ownerDesc": "Veröffentliche deine freien Zeitfenster, gewinne Kunden und erziele zusätzliche Einnahmen.",
         "hero.v2.ownerCta": "Raum inserieren",
+        "prepBuffer.title": "Vorbereitungszeit zwischen aufeinanderfolgenden Buchungen",
+        "prepBuffer.subtitle": "Wähle aus, wie viele Minuten du zwischen zwei aufeinanderfolgenden Buchungen zur Vorbereitung des Raums oder Services benötigst. Dieser Puffer wird im Kundenkalender automatisch blockiert (0 – 12 Stunden).",
+        "prepBuffer.minutesLabel": "Minuten (0 – 720 Min.)",
+        "prepBuffer.noBuffer": "Kein Puffer (0 Min.)",
+        "prepBuffer.over12hBtn": "> 12 Std.",
+        "prepBuffer.over12hNotice": "Die Vorbereitungszeit zwischen aufeinanderfolgenden Buchungen kann bis zu 12 Stunden (720 Minuten) betragen. Wenn du eine längere Pause als 12 Stunden benötigst, kannst du nach dem Erstellen des Raums oder Services jederzeit beliebige Zeiträume manuell im Kalender blockieren.",
+        "prepBuffer.slotBlockedLabel": "(Vorbereitung)",
+        "prepBuffer.customerNotice": "Beinhaltet {time} automatische Vorbereitungszeit zwischen aufeinanderfolgenden Buchungen (Ortszeit der Stadt).",
+        "prepBuffer.conflictError": "Dieses Zeitfenster überschneidet sich mit der {minutes}-minütigen Vorbereitungszeit des Eigentümers. Bitte wähle eine andere Uhrzeit.",
 };

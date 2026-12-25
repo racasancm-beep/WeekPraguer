@@ -1322,4 +1322,13 @@ export const ro: Record<string, string> = {
         "hero.v2.ownerTitle": "AI UN SPAȚIU NEFOLOSIT TEMPORAR?",
         "hero.v2.ownerDesc": "Publică perioadele în care spațiul este liber, atrage clienți și generează venituri suplimentare.",
         "hero.v2.ownerCta": "Publică spațiul",
+        "prepBuffer.title": "Timp de pregătire între rezervări consecutive",
+        "prepBuffer.subtitle": "Alege câte minute ai nevoie între două rezervări consecutive pentru a pregăti spațiul sau serviciul pentru următorul client. Acest interval este blocat automat în calendarul clienților (0 – 12 ore).",
+        "prepBuffer.minutesLabel": "Minute (0 – 720 min)",
+        "prepBuffer.noBuffer": "Fără pauză (0 min)",
+        "prepBuffer.over12hBtn": "> 12 ore",
+        "prepBuffer.over12hNotice": "Timpul de pregătire între rezervări consecutive poate fi setat până la maxim 12 ore (720 minute). Dacă ai nevoie de o pauză mai mare de 12 ore, ai opțiunea de a bloca manual rezervările în calendar după crearea spațiului sau serviciului, pentru orice perioadă dorești.",
+        "prepBuffer.slotBlockedLabel": "(Pregătire)",
+        "prepBuffer.customerNotice": "Include {time} timp de pregătire automat între rezervări consecutive (fusul orar al orașului).",
+        "prepBuffer.conflictError": "Acest interval se suprapune cu timpul de pregătire de {minutes} minute necesar proprietarului între rezervări consecutive. Te rugăm să alegi o altă oră.",
 };

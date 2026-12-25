@@ -23,6 +23,7 @@ import {
     parseFreeTextSpecifications,
 } from "@/lib/amenities-utils";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { PrepTimeWatchPicker } from "@/components/owner/prep-time-watch-picker";
 
 interface VerifiedAddressSuggestion {
     id: string;
@@ -163,6 +164,7 @@ const formSchema = z.object({
     dailyRate: z.coerce.number().optional(),
     weekendRate: z.coerce.number().optional(),
     bookingMode: z.enum(["REQUEST_APPROVAL", "INSTANT_BOOK"]).default("REQUEST_APPROVAL"),
+    prepBufferMinutes: z.coerce.number().int().min(0).max(720).default(0),
     hasFlexiblePolicy: z.boolean().default(true),
     priceFlexible: z.coerce.number().optional().nullable(),
     hasModeratePolicy: z.boolean().default(false),
@@ -303,6 +305,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                 initialData?.bookingMode === "INSTANT_BOOK"
                     ? "INSTANT_BOOK"
                     : "REQUEST_APPROVAL",
+            prepBufferMinutes:
+                initialData?.bookingMode === "INSTANT_BOOK"
+                    ? Math.min(720, Math.max(0, Number(initialData?.prepBufferMinutes) || 0))
+                    : 0,
             hasFlexiblePolicy: initialData?.hasFlexiblePolicy ?? true,
             priceFlexible: initialData?.priceFlexible ?? initialData?.hourlyRate ?? 100,
             hasModeratePolicy: Boolean(initialData?.hasModeratePolicy),
@@ -584,6 +590,10 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                         values.bookingMode === "INSTANT_BOOK"
                             ? "INSTANT_BOOK"
                             : "REQUEST_APPROVAL",
+                    prepBufferMinutes:
+                        values.bookingMode === "INSTANT_BOOK"
+                            ? Math.min(720, Math.max(0, Math.round(Number(values.prepBufferMinutes) || 0)))
+                            : 0,
                     hasFlexiblePolicy: isServiceListing ? false : Boolean(values.hasFlexiblePolicy),
                     priceFlexible: isServiceListing ? null : (values.hasFlexiblePolicy ? Number(values.priceFlexible) : null),
                     hasModeratePolicy: isServiceListing ? false : Boolean(values.hasModeratePolicy),
@@ -1602,6 +1612,15 @@ export function SpaceForm({ initialData, spaceId, onSuccess, onCancel }: SpaceFo
                         </p>
                     </button>
                 </div>
+
+                {form.watch("bookingMode") === "INSTANT_BOOK" && (
+                    <PrepTimeWatchPicker
+                        value={Number(form.watch("prepBufferMinutes")) || 0}
+                        onChange={(mins) =>
+                            form.setValue("prepBufferMinutes", mins, { shouldDirty: true })
+                        }
+                    />
+                )}
             </div>
 
             <div className="space-y-4">
