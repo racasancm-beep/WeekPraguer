@@ -5,7 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { z } from "zod";
 import { resolveOwnerId } from "@/lib/auth-helpers";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
-import { buildSpaceSlug } from "@/lib/seo";
+import { buildSpaceSlug, getSpaceCanonicalUrl, PRIMARY_DOMAIN } from "@/lib/seo";
+import { notifyIndexNowUrls } from "@/lib/indexnow";
 import { enforceVerifiedLocationOnWrite } from "@/lib/location-verify";
 
 const DEFAULT_OFFICE_PHOTO = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
@@ -157,6 +158,14 @@ export async function POST(req: Request) {
                 data: { slug },
             });
         });
+
+        if (space.active) {
+            void notifyIndexNowUrls([
+                getSpaceCanonicalUrl(space),
+                `${PRIMARY_DOMAIN}/explore`,
+                `${PRIMARY_DOMAIN}/sitemap.xml`,
+            ]);
+        }
 
         return NextResponse.json({ message: "Space created", space }, { status: 201 });
     } catch (error) {

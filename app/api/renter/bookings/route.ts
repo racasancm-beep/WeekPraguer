@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { getBookingBreakdown } from "@/lib/pricing";
+import { triggerThrottledReminderSweep } from "@/lib/chat-reminders";
 
 export async function GET(req: Request) {
     const session = await getServerSession(authOptions);
@@ -12,6 +13,7 @@ export async function GET(req: Request) {
     }
 
     try {
+        triggerThrottledReminderSweep();
         const { searchParams } = new URL(req.url);
         const targetUserId = searchParams.get("userId");
         const isAdmin = (session.user as any).role === "ADMIN";

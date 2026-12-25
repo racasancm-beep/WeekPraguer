@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getSpaceCanonicalUrl, PRIMARY_DOMAIN } from "@/lib/seo";
+import { notifyIndexNowUrls } from "@/lib/indexnow";
 import {
     computeSpaceRatingSummary,
     countConfirmedReservations,
@@ -349,6 +351,14 @@ async function handleUpdateSpace(req: Request, { params }: { params: Promise<{ i
                 owner: { select: { id: true, name: true, email: true } },
             },
         });
+
+        if (updatedSpace.active) {
+            void notifyIndexNowUrls([
+                getSpaceCanonicalUrl(updatedSpace),
+                `${PRIMARY_DOMAIN}/explore`,
+                `${PRIMARY_DOMAIN}/sitemap.xml`,
+            ]);
+        }
 
         return NextResponse.json({
             message: "Space updated",

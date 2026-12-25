@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ExploreWorkspace } from "@/components/explore/explore-workspace";
 import { PRIMARY_DOMAIN } from "@/lib/seo";
+import { buildExploreJsonLd, serializeJsonLd } from "@/lib/structured-data";
+import { triggerThrottledReminderSweep } from "@/lib/chat-reminders";
 import { ExploreHeader } from "@/components/explore/explore-header";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { buildCategorizedAmenities, LEGACY_AMENITY_FLAG_MAP } from "@/lib/amenities-utils";
@@ -386,6 +388,7 @@ export default async function ExploreSpacesPage({
 }: {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+    triggerThrottledReminderSweep();
     const params = await searchParams;
     const [spaces, topSpaceCities, topServiceCities, amenityCategories] = await Promise.all([
         getSpaces(params),
@@ -443,8 +446,14 @@ export default async function ExploreSpacesPage({
     const centerLat = defaultLat;
     const centerLng = defaultLng;
 
+    const exploreJsonLd = buildExploreJsonLd(spaces, isServiceMode);
+
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(exploreJsonLd) }}
+            />
             <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 sm:pb-10">
                 <ExploreHeader isServiceMode={isServiceMode} count={spaces.length} />
 

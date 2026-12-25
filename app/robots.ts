@@ -18,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         rules: [
             {
                 userAgent: "*",
-                allow: ["/", "/explore", "/spaces/", "/how-it-works", "/llms.txt"],
+                allow: ["/", "/explore", "/spaces/", "/how-it-works", "/llms.txt", "/llms-full.txt", "/mygenie-indexnow-key.txt"],
                 disallow: DISALLOWED_PATHS,
             },
             {
@@ -31,7 +31,7 @@ export default function robots(): MetadataRoute.Robots {
                     "ClaudeBot",
                     "anthropic-ai",
                 ],
-                allow: ["/", "/explore", "/spaces/", "/how-it-works", "/llms.txt"],
+                allow: ["/", "/explore", "/spaces/", "/how-it-works", "/llms.txt", "/llms-full.txt", "/mygenie-indexnow-key.txt"],
                 disallow: DISALLOWED_PATHS,
             },
         ],

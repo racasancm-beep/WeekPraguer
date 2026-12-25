@@ -12,6 +12,7 @@ export async function GET() {
         "> Hourly space and professional service booking marketplace across Romania & Europe.",
         "",
         `- Primary Domain: ${PRIMARY_DOMAIN}`,
+        `- Full Catalog (Descriptions, Amenities & Booking Modes): ${PRIMARY_DOMAIN}/llms-full.txt`,
         `- Explore Spaces: ${PRIMARY_DOMAIN}/explore?type=spaces`,
         `- Explore Services: ${PRIMARY_DOMAIN}/explore?type=servicii`,
         `- How It Works: ${PRIMARY_DOMAIN}/how-it-works`,

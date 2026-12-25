@@ -10,6 +10,7 @@ import {
 } from "@/lib/space-detail-data";
 import { buildSpacePageMetadata } from "@/lib/space-page-helpers";
 import { getSpacePath } from "@/lib/seo";
+import { buildSpaceDetailJsonLd, serializeJsonLd } from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -42,11 +43,20 @@ export default async function SpaceDetailsPage({
 
     const session = await getServerSession(authOptions);
     const pageData = await getSpaceDetailForPage(id, session);
+    const spaceJsonLd = pageData?.space ? buildSpaceDetailJsonLd(pageData.space) : null;
 
     return (
-        <SpaceDetailClient
-            initialSpace={pageData?.space ?? null}
-            initialReviewData={pageData?.reviewData ?? null}
-        />
+        <>
+            {spaceJsonLd && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(spaceJsonLd) }}
+                />
+            )}
+            <SpaceDetailClient
+                initialSpace={pageData?.space ?? null}
+                initialReviewData={pageData?.reviewData ?? null}
+            />
+        </>
     );
 }
