@@ -186,8 +186,11 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
 
                 {/* Wider Distance Between Cards + Bigger Original Interactive Genie + Exact Gold & Electric-Cyan Light Ribbons */}
                 <div className="relative w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_370px_minmax(0,1fr)] gap-6 lg:gap-4 items-center">
-                    {/* LEFT CARD: Customer Journey */}
-                    <div className="relative z-10 rounded-2xl sm:rounded-[32px] border sm:border-2 border-white/95 sm:border-white/90 hover:border-amber-300/85 bg-gradient-to-br from-[#EBF5FF]/96 via-white/95 to-[#F0F7FF]/95 backdrop-blur-md shadow-xl sm:shadow-2xl overflow-hidden flex items-stretch sm:min-h-[285px] xl:min-h-[310px] transition-colors duration-300">
+                    {/* LEFT CARD: Customer Journey (Option 2 — Dark Obsidian Glass + Crisp White Text) */}
+                    <div
+                        style={{ backgroundColor: "rgba(9, 20, 32, 0.88)" }}
+                        className="relative z-10 rounded-2xl sm:rounded-[32px] border sm:border-2 border-white/30 hover:border-amber-300/80 backdrop-blur-md shadow-xl sm:shadow-2xl overflow-hidden flex items-stretch sm:min-h-[285px] xl:min-h-[310px] transition-colors duration-300 text-white"
+                    >
                         {/* Seamlessly Blended Customer Portrait (Desktop & Mobile — Option 3) */}
                         <div className="relative w-[74px] sm:w-[160px] xl:w-[190px] shrink-0 overflow-hidden">
                             <Image
@@ -195,21 +198,21 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                 alt="Client MyGenie"
                                 fill
                                 sizes="(max-width: 640px) 80px, 200px"
-                                className="object-cover object-top [mask-image:linear-gradient(to_right,black_68%,transparent_100%)] sm:[mask-image:linear-gradient(to_right,black_75%,transparent_100%)]"
+                                className="object-cover object-top [mask-image:linear-gradient(to_right,black_65%,transparent_100%)] sm:[mask-image:linear-gradient(to_right,black_70%,transparent_100%)]"
                             />
                         </div>
 
                         <div className="flex-1 p-2.5 pl-1 sm:p-7 xl:p-8 sm:pl-3 flex flex-col justify-between gap-2 sm:gap-5 min-w-0">
                             <div className="space-y-1.5 sm:space-y-3">
                                 <div className="flex items-center gap-1.5 sm:gap-3.5">
-                                    <div className="w-6 h-6 sm:w-12 sm:h-12 rounded-full bg-[#0B5596] text-white flex items-center justify-center shadow-md shrink-0">
+                                    <div className="w-6 h-6 sm:w-12 sm:h-12 rounded-full bg-sky-500 text-white flex items-center justify-center shadow-md shrink-0">
                                         <Search className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
                                     </div>
-                                    <h2 className="text-xs sm:text-xl xl:text-[22px] font-black tracking-tight text-[#0F172A] leading-tight uppercase">
+                                    <h2 className="text-xs sm:text-xl xl:text-[22px] font-black tracking-tight text-white leading-tight uppercase">
                                         {t("hero.v2.customerTitle") || "CAUȚI UN SPAȚIU?"}
                                     </h2>
                                 </div>
-                                <p className="text-[15px] text-[#1E293B] sm:text-[#334155] leading-snug sm:leading-relaxed font-medium">
+                                <p className="text-[15px] text-slate-100 leading-snug sm:leading-relaxed font-medium">
                                     {t("hero.v2.customerDesc") ||
                                         "Descoperă și rezervă spații disponibile la ora sau în ziua potrivită pentru tine."}
                                 </p>
@@ -218,7 +221,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                             <div>
                                 <Link
                                     href="/explore?type=spaces"
-                                    className="inline-flex sm:flex sm:w-full py-1.5 px-4 sm:py-3.5 sm:px-6 rounded-full bg-[#0B5596] hover:bg-[#084276] text-white text-xs sm:text-[15px] font-extrabold shadow-md sm:shadow-lg transition-all hover:scale-[1.02] items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                                    className="inline-flex sm:flex sm:w-full py-1.5 px-4 sm:py-3.5 sm:px-6 rounded-full bg-[#0B5596] hover:bg-[#084276] border border-sky-400/40 text-white text-xs sm:text-[15px] font-extrabold shadow-md sm:shadow-lg transition-all hover:scale-[1.02] items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
                                 >
                                     <span>{t("hero.v2.customerCta") || "Explorează spațiile"}</span>
                                     <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -442,19 +445,22 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                         </svg>
                     </div>
 
-                    {/* RIGHT CARD: Owner Journey */}
-                    <div className="relative z-10 rounded-2xl sm:rounded-[32px] border sm:border-2 border-white/95 sm:border-white/90 hover:border-amber-300/85 bg-gradient-to-br from-[#ECFDF5]/96 via-white/95 to-[#E8F8F0]/95 backdrop-blur-md shadow-xl sm:shadow-2xl overflow-hidden flex items-stretch sm:min-h-[285px] xl:min-h-[310px] transition-colors duration-300">
+                    {/* RIGHT CARD: Owner Journey (Option 2 — Dark Obsidian Glass + Crisp White Text) */}
+                    <div
+                        style={{ backgroundColor: "rgba(9, 20, 32, 0.88)" }}
+                        className="relative z-10 rounded-2xl sm:rounded-[32px] border sm:border-2 border-white/30 hover:border-amber-300/80 backdrop-blur-md shadow-xl sm:shadow-2xl overflow-hidden flex items-stretch sm:min-h-[285px] xl:min-h-[310px] transition-colors duration-300 text-white"
+                    >
                         <div className="flex-1 p-2.5 pr-1 sm:p-7 xl:p-8 sm:pr-3 flex flex-col justify-between gap-2 sm:gap-5 min-w-0">
                             <div className="space-y-1.5 sm:space-y-3">
                                 <div className="flex items-center gap-1.5 sm:gap-3.5">
-                                    <div className="w-6 h-6 sm:w-12 sm:h-12 rounded-full bg-[#0D7A43] text-white flex items-center justify-center shadow-md shrink-0">
+                                    <div className="w-6 h-6 sm:w-12 sm:h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shrink-0">
                                         <Store className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
                                     </div>
-                                    <h2 className="text-xs sm:text-xl xl:text-[22px] font-black tracking-tight text-[#0F172A] leading-tight uppercase">
+                                    <h2 className="text-xs sm:text-xl xl:text-[22px] font-black tracking-tight text-white leading-tight uppercase">
                                         {t("hero.v2.ownerTitle") || "AI UN SPAȚIU NEFOLOSIT TEMPORAR?"}
                                     </h2>
                                 </div>
-                                <p className="text-[15px] text-[#1E293B] sm:text-[#334155] leading-snug sm:leading-relaxed font-medium">
+                                <p className="text-[15px] text-slate-100 leading-snug sm:leading-relaxed font-medium">
                                     {t("hero.v2.ownerDesc") ||
                                         "Publică perioadele în care spațiul este liber, atrage clienți și generează venituri suplimentare."}
                                 </p>
@@ -464,7 +470,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                 <button
                                     type="button"
                                     onClick={onListSpaceClick}
-                                    className="inline-flex sm:flex sm:w-full py-1.5 px-4 sm:py-3.5 sm:px-6 rounded-full bg-[#0D7A43] hover:bg-[#096034] text-white text-xs sm:text-[15px] font-extrabold shadow-md sm:shadow-lg transition-all hover:scale-[1.02] items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+                                    className="inline-flex sm:flex sm:w-full py-1.5 px-4 sm:py-3.5 sm:px-6 rounded-full bg-[#0D7A43] hover:bg-[#096034] border border-emerald-400/40 text-white text-xs sm:text-[15px] font-extrabold shadow-md sm:shadow-lg transition-all hover:scale-[1.02] items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
                                 >
                                     <span>{t("hero.v2.ownerCta") || "Publică spațiul"}</span>
                                     <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -479,7 +485,7 @@ export function CinematicHero({ onListSpaceClick }: CinematicHeroProps) {
                                 alt="Proprietar MyGenie"
                                 fill
                                 sizes="(max-width: 640px) 80px, 200px"
-                                className="object-cover object-top [mask-image:linear-gradient(to_left,black_68%,transparent_100%)] sm:[mask-image:linear-gradient(to_left,black_75%,transparent_100%)]"
+                                className="object-cover object-top [mask-image:linear-gradient(to_left,black_65%,transparent_100%)] sm:[mask-image:linear-gradient(to_left,black_70%,transparent_100%)]"
                             />
                         </div>
                     </div>
