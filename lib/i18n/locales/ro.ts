@@ -1041,7 +1041,7 @@ export const ro: Record<string, string> = {
         "privacy.finalizeToChat": "Finalizează rezervarea pentru a debloca Chat-ul securizat cu gazda.",
         "howItWorks.badge": "Ghid Complet MyGenie",
         "howItWorks.title": "Cum funcționează platforma",
-        "howItWorks.subtitle": "Totul într-un singur loc: transformă orele libere ale spațiului tău în venit constant sau rezervă rapid spații pe termen scurt și servicii profesionale, cu acces complet gratuit pentru clienți.",
+        "howItWorks.subtitle": "Totul într-un singur loc: transformă orele libere ale spațiului tău în venit constant sau rezervă rapid spații pe termen scurt și servicii profesionale.",
         "howItWorks.jumpOwners": "Pentru Proprietari & Prestatori",
         "howItWorks.jumpCustomers": "Pentru Clienți",
         "howItWorks.ownersTag": "PENTRU PROPRIETARI DE SPAȚII ȘI PRESTATORI DE SERVICII",

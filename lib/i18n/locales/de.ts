@@ -1041,7 +1041,7 @@ export const de: Record<string, string> = {
         "privacy.finalizeToChat": "Schließen Sie Ihre Buchung ab, um den direkten Plattform-Chat mit dem Gastgeber freizuschalten.",
         "howItWorks.badge": "MyGenie Plattform-Guide",
         "howItWorks.title": "Wie die Plattform funktioniert",
-        "howItWorks.subtitle": "Alles auf einer Seite: Verwandeln Sie freie Stunden Ihres Raumes in Einnahmen oder buchen Sie flexible Kurzzeit-Räume und Services bei kostenlosem Zugang für Kunden.",
+        "howItWorks.subtitle": "Alles auf einer Seite: Verwandeln Sie freie Stunden Ihres Raumes in Einnahmen oder buchen Sie flexible Kurzzeit-Räume und Services.",
         "howItWorks.jumpOwners": "Für Eigentümer & Anbieter",
         "howItWorks.jumpCustomers": "Für Kunden",
         "howItWorks.ownersTag": "FÜR RAUMEIGENTÜMER & DIENSTLEISTER",

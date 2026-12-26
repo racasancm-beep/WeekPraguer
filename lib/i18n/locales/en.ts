@@ -1041,7 +1041,7 @@ export const en: Record<string, string> = {
         "privacy.finalizeToChat": "Finalize your booking to unlock direct in-platform Chat with the host.",
         "howItWorks.badge": "MyGenie Platform Guide",
         "howItWorks.title": "How the platform works",
-        "howItWorks.subtitle": "Everything on one page: turn idle hours of your space into reliable monthly income, or book short-term spaces and professional services with free customer access.",
+        "howItWorks.subtitle": "Everything on one page: turn idle hours of your space into reliable monthly income, or book short-term spaces and professional services.",
         "howItWorks.jumpOwners": "For Owners & Providers",
         "howItWorks.jumpCustomers": "For Customers",
         "howItWorks.ownersTag": "FOR SPACE OWNERS & SERVICE PROVIDERS",

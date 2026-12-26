@@ -1041,7 +1041,7 @@ export const hu: Record<string, string> = {
         "privacy.finalizeToChat": "Véglegesítse foglalását a biztonságos platform Chat megnyitásához.",
         "howItWorks.badge": "MyGenie Útmutató",
         "howItWorks.title": "Hogyan működik a platform",
-        "howItWorks.subtitle": "Minden egy oldalon: alakítsd át a szabad órákat bevétellé tulajdonosként, vagy foglalj rövid távú helyszíneket és szolgáltatásokat díjmentes ügyfél-hozzáféréssel.",
+        "howItWorks.subtitle": "Minden egy oldalon: alakítsd át a szabad órákat bevétellé tulajdonosként, vagy foglalj rövid távú helyszíneket és szolgáltatásokat.",
         "howItWorks.jumpOwners": "Tulajdonosoknak & Szolgáltatóknak",
         "howItWorks.jumpCustomers": "Ügyfeleknek",
         "howItWorks.ownersTag": "HELYSZÍN-TULAJDONOSOKNAK ÉS SZOLGÁLTATÓKNAK",
