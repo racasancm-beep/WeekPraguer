@@ -97,12 +97,14 @@ export function GenieLevelsCard() {
             {/* Compact Top Section (Always Visible) */}
             <div className="p-5 sm:p-6 space-y-5">
                 {/* Header Row: Existing Genie Mascot + Intro Text */}
-                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
-                    <img
-                        src="/genie-gold.png?v=7lvl"
-                        alt="MyGenie Level"
-                        className="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0"
-                    />
+                <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                    <div className="flex items-center justify-center shrink-0 sm:self-stretch">
+                        <img
+                            src="/genie-gold.png?v=7lvl"
+                            alt="MyGenie Level"
+                            className="w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52 object-contain"
+                        />
+                    </div>
                     <div className="space-y-2 text-center sm:text-left">
                         <div>
                             <h2 className="text-lg sm:text-2xl font-black tracking-tight text-[#111827]">
