@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useSession } from "next-auth/react";
 import { ListSpaceModal } from "@/components/owner/list-space-modal";
+import { GenieLevelsCard } from "@/components/how-it-works/genie-levels-card";
 
 export default function HowItWorksPage() {
     const { t } = useLanguage();
@@ -69,17 +70,7 @@ export default function HowItWorksPage() {
                             </Button>
                         </a>
                     </div>
-                    <div className="max-w-2xl mx-auto mt-3 px-4 py-3 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs text-left flex items-center gap-4">
-                        <img
-                            src="/genie-gold.png?v=7lvl"
-                            alt="MyGenie Level"
-                            className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0"
-                        />
-                        <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                            <strong className="text-[var(--role-accent)]">{t("howItWorks.genieTitle")}</strong>{" "}
-                            {t("howItWorks.genieShortDesc")}
-                        </p>
-                    </div>
+                    <GenieLevelsCard />
                 </div>
             </section>
 
