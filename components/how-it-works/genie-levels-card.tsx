@@ -7,189 +7,78 @@ import { useLanguage } from "@/lib/i18n/language-context";
 interface GenieTierSpec {
     level: number;
     nameKey: string;
-    cardBg: string;
+    imageSrc: string;
+    bottomBg: string;
     borderColor: string;
-    glowColor: string;
-    coinBg: string;
-    coinRing: string;
-    laurelColor: string;
     titleColor: string;
-    iconColor: string;
-    icon: "user" | "star" | "mountain" | "diamond" | "layers" | "crown";
 }
 
 const GENIE_TIERS: GenieTierSpec[] = [
     {
         level: 0,
         nameKey: "howItWorks.genieLevels.tier0",
-        cardBg: "linear-gradient(145deg, #09192D 0%, #06101E 60%, #0A2542 100%)",
+        imageSrc: "/badges/genie-level-0.png",
+        bottomBg: "#081824",
         borderColor: "rgba(56, 189, 248, 0.45)",
-        glowColor: "radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.45), transparent 58%)",
-        coinBg: "linear-gradient(145deg, #3B82C4 0%, #163B63 55%, #0D2645 100%)",
-        coinRing: "#7DD3FC",
-        laurelColor: "#7DD3FC",
         titleColor: "#7DD3FC",
-        iconColor: "#E0F2FE",
-        icon: "user",
     },
     {
         level: 1,
         nameKey: "howItWorks.genieLevels.tier1",
-        cardBg: "linear-gradient(145deg, #2D1709 0%, #180C05 60%, #3E200C 100%)",
+        imageSrc: "/badges/genie-level-1.png",
+        bottomBg: "#1A110D",
         borderColor: "rgba(217, 136, 72, 0.48)",
-        glowColor: "radial-gradient(circle at 88% 12%, rgba(234, 145, 78, 0.42), transparent 58%)",
-        coinBg: "linear-gradient(145deg, #C98249 0%, #7C441B 55%, #4A250C 100%)",
-        coinRing: "#F3B67E",
-        laurelColor: "#D9935B",
         titleColor: "#F2B680",
-        iconColor: "#FDE3C7",
-        icon: "star",
     },
     {
         level: 2,
         nameKey: "howItWorks.genieLevels.tier2",
-        cardBg: "linear-gradient(145deg, #1E242E 0%, #10141B 60%, #27303D 100%)",
+        imageSrc: "/badges/genie-level-2.png",
+        bottomBg: "#0E1318",
         borderColor: "rgba(148, 163, 184, 0.4)",
-        glowColor: "radial-gradient(circle at 88% 12%, rgba(203, 213, 225, 0.28), transparent 58%)",
-        coinBg: "linear-gradient(145deg, #8B97A8 0%, #434E5E 55%, #242B35 100%)",
-        coinRing: "#CBD5E1",
-        laurelColor: "#94A3B8",
         titleColor: "#E2E8F0",
-        iconColor: "#F1F5F9",
-        icon: "mountain",
     },
     {
         level: 3,
         nameKey: "howItWorks.genieLevels.tier3",
-        cardBg: "linear-gradient(145deg, #1C222B 0%, #0E1218 60%, #2A3340 100%)",
+        imageSrc: "/badges/genie-level-3.png",
+        bottomBg: "#0E141A",
         borderColor: "rgba(226, 232, 240, 0.45)",
-        glowColor: "radial-gradient(circle at 88% 12%, rgba(241, 245, 249, 0.36), transparent 58%)",
-        coinBg: "linear-gradient(145deg, #C7D0DC 0%, #647182 55%, #374151 100%)",
-        coinRing: "#F1F5F9",
-        laurelColor: "#CBD5E1",
         titleColor: "#F8FAFC",
-        iconColor: "#FFFFFF",
-        icon: "star",
     },
     {
         level: 4,
         nameKey: "howItWorks.genieLevels.tier4",
-        cardBg: "linear-gradient(145deg, #0D1E2E 0%, #07111B 60%, #16324A 100%)",
+        imageSrc: "/badges/genie-level-4.png",
+        bottomBg: "#0D232E",
         borderColor: "rgba(125, 211, 252, 0.38)",
-        glowColor: "radial-gradient(circle at 88% 12%, rgba(186, 230, 253, 0.35), transparent 58%)",
-        coinBg: "linear-gradient(145deg, #9EC3DC 0%, #41627A 55%, #1E3445 100%)",
-        coinRing: "#BAE6FD",
-        laurelColor: "#93C5FD",
         titleColor: "#E0F2FE",
-        iconColor: "#F0F9FF",
-        icon: "diamond",
     },
     {
         level: 5,
         nameKey: "howItWorks.genieLevels.tier5",
-        cardBg: "linear-gradient(145deg, #0B2527 0%, #061416 60%, #133B3E 100%)",
+        imageSrc: "/badges/genie-level-5.png",
+        bottomBg: "#0B1C1E",
         borderColor: "rgba(94, 234, 212, 0.4)",
-        glowColor: "radial-gradient(circle at 88% 12%, rgba(153, 246, 228, 0.35), transparent 58%)",
-        coinBg: "linear-gradient(145deg, #8BB5B8 0%, #375E61 55%, #1A3538 100%)",
-        coinRing: "#99F6E4",
-        laurelColor: "#7DD3C8",
         titleColor: "#CCFBF1",
-        iconColor: "#F0FDFA",
-        icon: "layers",
     },
     {
         level: 6,
         nameKey: "howItWorks.genieLevels.tier6",
-        cardBg: "linear-gradient(145deg, #121E38 0%, #080E1D 60%, #1E325C 100%)",
+        imageSrc: "/badges/genie-level-6.png",
+        bottomBg: "#111F30",
         borderColor: "rgba(165, 180, 252, 0.45)",
-        glowColor: "radial-gradient(circle at 88% 12%, rgba(199, 210, 254, 0.38), transparent 58%)",
-        coinBg: "linear-gradient(145deg, #B7C4DF 0%, #4E5E7E 55%, #24304A 100%)",
-        coinRing: "#E0E7FF",
-        laurelColor: "#C7D2FE",
         titleColor: "#EEF2FF",
-        iconColor: "#FFFFFF",
-        icon: "crown",
     },
     {
         level: 7,
         nameKey: "howItWorks.genieLevels.tier7",
-        cardBg: "linear-gradient(145deg, #3B2604 0%, #1B1102 58%, #543707 100%)",
+        imageSrc: "/badges/genie-level-7.png",
+        bottomBg: "#291C09",
         borderColor: "rgba(250, 204, 21, 0.72)",
-        glowColor: "radial-gradient(circle at 88% 12%, rgba(253, 224, 71, 0.58), transparent 60%)",
-        coinBg: "linear-gradient(145deg, #FDE047 0%, #CA8A04 52%, #78350F 100%)",
-        coinRing: "#FEF08A",
-        laurelColor: "#FACC15",
         titleColor: "#FDE047",
-        iconColor: "#FEF9C3",
-        icon: "crown",
     },
 ];
-
-function TierIcon({ type, color }: { type: GenieTierSpec["icon"]; color: string }) {
-    switch (type) {
-        case "user":
-            return (
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill={color} aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.8" />
-                    <path d="M5.5 19.5c0-3.3 2.9-5.8 6.5-5.8s6.5 2.5 6.5 5.8v.5h-13v-.5z" />
-                </svg>
-            );
-        case "star":
-            return (
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill={color} aria-hidden="true">
-                    <path d="M12 2.7l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.26l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93L12 2.7z" />
-                </svg>
-            );
-        case "mountain":
-            return (
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill={color} aria-hidden="true">
-                    <path d="M2.5 18.5L9.2 7.2l3.8 6.2 2.2-3.4 6.3 8.5H2.5z" />
-                </svg>
-            );
-        case "diamond":
-            return (
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke={color} strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
-                    <polygon points="6,4.5 18,4.5 21.5,9.5 12,20 2.5,9.5" fill={color} fillOpacity="0.28" />
-                    <path d="M2.5 9.5h19M8.5 4.5L7 9.5 12 20l5-10.5-1.5-5" />
-                </svg>
-            );
-        case "layers":
-            return (
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polygon points="12,3.5 20.5,8 12,12.5 3.5,8" fill={color} fillOpacity="0.35" />
-                    <path d="M3.5 12.2L12 16.7l8.5-4.5" />
-                    <path d="M3.5 16.3L12 20.8l8.5-4.5" />
-                </svg>
-            );
-        case "crown":
-            return (
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill={color} aria-hidden="true">
-                    <path d="M3.5 17.5L5.2 7.8l4.4 4.2L12 6l2.4 6 4.4-4.2 1.7 9.7H3.5zm1 2h15v1.8h-15v-1.8z" />
-                </svg>
-            );
-    }
-}
-
-function LaurelWreath({ color }: { color: string }) {
-    return (
-        <svg viewBox="0 0 88 52" className="w-[74px] h-[44px] pointer-events-none" fill="none" aria-hidden="true">
-            {/* Left sprig */}
-            <path d="M22 44C12 37 9 24 14 11" stroke={color} strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
-            <ellipse cx="11.5" cy="18" rx="3.4" ry="1.8" transform="rotate(-38 11.5 18)" fill={color} opacity="0.9" />
-            <ellipse cx="10.2" cy="25" rx="3.6" ry="1.8" transform="rotate(-18 10.2 25)" fill={color} opacity="0.9" />
-            <ellipse cx="11.5" cy="32" rx="3.6" ry="1.8" transform="rotate(8 11.5 32)" fill={color} opacity="0.9" />
-            <ellipse cx="15.5" cy="38.5" rx="3.4" ry="1.8" transform="rotate(30 15.5 38.5)" fill={color} opacity="0.9" />
-            <ellipse cx="16.5" cy="13.5" rx="3" ry="1.6" transform="rotate(-55 16.5 13.5)" fill={color} opacity="0.85" />
-            {/* Right sprig */}
-            <path d="M66 44C76 37 79 24 74 11" stroke={color} strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
-            <ellipse cx="76.5" cy="18" rx="3.4" ry="1.8" transform="rotate(38 76.5 18)" fill={color} opacity="0.9" />
-            <ellipse cx="77.8" cy="25" rx="3.6" ry="1.8" transform="rotate(18 77.8 25)" fill={color} opacity="0.9" />
-            <ellipse cx="76.5" cy="32" rx="3.6" ry="1.8" transform="rotate(-8 76.5 32)" fill={color} opacity="0.9" />
-            <ellipse cx="72.5" cy="38.5" rx="3.4" ry="1.8" transform="rotate(-30 72.5 38.5)" fill={color} opacity="0.9" />
-            <ellipse cx="71.5" cy="13.5" rx="3" ry="1.6" transform="rotate(55 71.5 13.5)" fill={color} opacity="0.85" />
-        </svg>
-    );
-}
 
 export function GenieLevelsCard() {
     const { t } = useLanguage();
@@ -235,46 +124,46 @@ export function GenieLevelsCard() {
                     </div>
                 </div>
 
-                {/* 8 Metallic Genie Level Badges Strip (Nivel 0 -> Nivel 7) */}
+                {/* 8 Exact Metallic Genie Level Badges Strip (Nivel 0 -> Nivel 7) */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
                     {GENIE_TIERS.map((tier) => (
                         <div
                             key={tier.level}
-                            className="relative rounded-xl px-2 py-2.5 flex flex-col items-center justify-center text-center overflow-hidden shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
+                            className="relative rounded-xl flex flex-col items-center text-center overflow-hidden shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
                             style={{
-                                background: tier.cardBg,
+                                backgroundColor: tier.bottomBg,
                                 border: `1px solid ${tier.borderColor}`,
                             }}
                         >
-                            {/* Top-right luminous metallic corner sheen */}
-                            <div
-                                className="absolute inset-0 pointer-events-none"
-                                style={{ background: tier.glowColor }}
-                            />
-                            {/* Medallion + Laurel Wreath */}
-                            <div className="relative flex items-center justify-center w-full h-11">
-                                <LaurelWreath color={tier.laurelColor} />
+                            {/* Exact badge artwork (medallion + laurel wreath + metallic corner sheen) */}
+                            <div className="relative w-full overflow-hidden">
+                                <img
+                                    src={tier.imageSrc}
+                                    alt={`${t("howItWorks.genieLevels.levelPrefix")} ${tier.level} - ${t(tier.nameKey)}`}
+                                    className="w-full h-auto block object-cover"
+                                    loading="lazy"
+                                />
+                                {/* Seamless bottom blend into card text area */}
                                 <div
-                                    className="absolute w-9 h-9 rounded-full flex items-center justify-center shadow-md"
+                                    className="absolute inset-x-0 bottom-0 h-3 pointer-events-none"
                                     style={{
-                                        background: tier.coinBg,
-                                        border: `1.5px solid ${tier.coinRing}`,
-                                        boxShadow: `0 0 10px ${tier.borderColor}`,
+                                        background: `linear-gradient(to bottom, transparent, ${tier.bottomBg})`,
                                     }}
-                                >
-                                    <TierIcon type={tier.icon} color={tier.iconColor} />
-                                </div>
+                                />
                             </div>
-                            {/* Labels */}
-                            <span className="relative mt-1 text-[10px] font-semibold tracking-wide text-white/75 leading-tight">
-                                {t("howItWorks.genieLevels.levelPrefix")} {tier.level}
-                            </span>
-                            <span
-                                className="relative text-[11px] font-black leading-tight mt-0.5"
-                                style={{ color: tier.titleColor }}
-                            >
-                                {t(tier.nameKey)}
-                            </span>
+
+                            {/* Localized Level Labels */}
+                            <div className="px-1.5 pt-1 pb-2.5 flex flex-col items-center justify-center w-full">
+                                <span className="text-[10px] font-semibold tracking-wide text-white/80 leading-tight">
+                                    {t("howItWorks.genieLevels.levelPrefix")} {tier.level}
+                                </span>
+                                <span
+                                    className="text-[11px] font-black leading-tight mt-0.5"
+                                    style={{ color: tier.titleColor }}
+                                >
+                                    {t(tier.nameKey)}
+                                </span>
+                            </div>
                         </div>
                     ))}
                 </div>
