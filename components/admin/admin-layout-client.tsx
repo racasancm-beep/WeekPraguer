@@ -19,7 +19,8 @@ import {
     UserCheck,
     Globe,
     Mail,
-    Archive
+    Archive,
+    HardDrive
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -59,6 +60,7 @@ export function AdminLayoutClient({
         { name: t("admin.nav.userProfiles"), href: "/admin/dashboard#profiles", icon: Users },
         { name: t("admin.nav.archive") || "ArhivÄƒ Profiluri", href: "/admin/dashboard#archive", icon: Archive },
         { name: t("admin.nav.siteTraffic"), href: "/admin/dashboard#site-traffic", icon: Globe },
+        { name: "Memorie Cloudflare & DB", href: "/admin/dashboard#storage-memory", icon: HardDrive },
         { name: t("admin.nav.emailUsage") || "Emailuri & CotÄƒ (3.000)", href: "/admin/dashboard#email-usage", icon: Mail },
         { name: t("admin.nav.ownerEarnings"), href: "/owner/dashboard/earnings", icon: DollarSign },
         { name: t("admin.nav.ownerIntelligence"), href: "/owner/intelligence", icon: Activity },

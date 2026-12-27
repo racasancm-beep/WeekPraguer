@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAndSendBookingReminders } from "@/lib/chat-reminders";
+import { getStorageMonitorReport } from "@/lib/storage-monitor";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +20,19 @@ export async function GET(req: NextRequest) {
     if (!isAuthorizedCronRequest(req)) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const result = await checkAndSendBookingReminders();
-    return NextResponse.json({ ok: true, ...result });
+    const [result, storageReport] = await Promise.all([
+        checkAndSendBookingReminders(),
+        getStorageMonitorReport({ triggerAlertIfNeeded: true }).catch((err) => {
+            console.error("[CRON] Storage monitor check failed:", err);
+            return null;
+        }),
+    ]);
+    return NextResponse.json({
+        ok: true,
+        ...result,
+        storageAlertTriggered: storageReport?.alertTriggeredNow ?? false,
+        storageActiveAlerts: storageReport?.activeAlertsCount ?? 0,
+    });
 }
 
 export async function POST(req: NextRequest) {

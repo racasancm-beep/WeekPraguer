@@ -58,6 +58,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { StorageMemoryMonitor } from "@/components/admin/storage-memory-monitor";
 import {
     Dialog,
     DialogContent,
@@ -2075,6 +2076,9 @@ export default function AdminDashboard() {
                     {t("admin.traffic.gdprNote") || "GDPR Compliant: Tracks only visitors who enable Analytics Cookies. Admin routes (/admin/*) are excluded."}
                 </p>
             </Card>
+
+            {/* CLOUDFLARE & DATABASE MEMORY USAGE MONITOR (Option 1) */}
+            <StorageMemoryMonitor />
 
             {/* GRAPH 1: Platform Utilization (Hours Based) */}
             <Card className="border-none shadow-2xl p-6 bg-white dark:bg-gray-950">
