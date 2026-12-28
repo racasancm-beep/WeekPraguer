@@ -1,0 +1,17 @@
+{
+    "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+    "name": "mygenie-reminders-cron",
+    "main": "src/index.ts",
+    "compatibility_date": "2025-12-01",
+    "triggers": {
+        "crons": [
+            "*/15 * * * *"
+        ]
+    },
+    "vars": {
+        "REMINDERS_ENDPOINT": "https://www.mygenieurope.com/api/cron/reminders"
+    },
+    "observability": {
+        "enabled": true
+    }
+}

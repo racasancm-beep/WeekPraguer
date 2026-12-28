@@ -336,7 +336,7 @@ async function measureNeonPostgresAndInlineMedia(): Promise<{
                     COALESCE(SUM(octet_length(url)), 0)::bigint AS total_bytes,
                     COUNT(*)::bigint AS total_count,
                     COALESCE(SUM(CASE WHEN "createdAt" >= ${thirtyDaysAgo} THEN octet_length(url) ELSE 0 END), 0)::bigint AS recent_bytes
-                FROM "SpacePhoto"
+                FROM space_photos
                 WHERE url LIKE 'data:%'
             `.catch(() => [{ total_bytes: 0, total_count: 0, recent_bytes: 0 }]),
             Promise.all([

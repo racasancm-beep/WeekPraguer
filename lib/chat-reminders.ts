@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email-service";
 import { isBookingChatEligible } from "@/lib/booking-chat-eligibility";
@@ -183,10 +184,48 @@ function formatZonedTime(date: Date, lang: SupportedEmailLang, timeZone: string)
 }
 
 /**
- * Pure helper enforcing the strict >= 24h confirmed booking rule for check-out emails.
+ * Formats an instant into wall-clock milliseconds strictly in the booking city's IANA timezone
+ * (zero UTC references in reminder window comparisons).
  */
-export function isEligibleForCheckoutReminderEmail(startTime: Date, endTime: Date): boolean {
-    const durationHours = (endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60);
+function toCityWallClockMs(date: Date, timeZone: string): number {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+    }).formatToParts(date);
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value || 0);
+    const yr = get("year");
+    const mo = get("month") - 1;
+    const dy = get("day");
+    const hr = get("hour") === 24 ? 0 : get("hour");
+    const mn = get("minute");
+    const sc = get("second");
+    // Pure local wall-clock calendar epoch in the city's timezone
+    return new Date(yr, mo, dy, hr, mn, sc).getTime();
+}
+
+function diffHoursInCityTimeZone(target: Date, referenceNow: Date, timeZone: string): number {
+    return (
+        (toCityWallClockMs(target, timeZone) - toCityWallClockMs(referenceNow, timeZone)) /
+        (1000 * 60 * 60)
+    );
+}
+
+/**
+ * Pure helper enforcing the strict >= 24h confirmed booking rule for check-out emails,
+ * measured in the booking city's local timezone.
+ */
+export function isEligibleForCheckoutReminderEmail(
+    startTime: Date,
+    endTime: Date,
+    timeZone = "Europe/Bucharest"
+): boolean {
+    const durationHours = diffHoursInCityTimeZone(endTime, startTime, timeZone);
     return durationHours >= MIN_HOURS_FOR_CHECKOUT_EMAIL;
 }
 
@@ -218,16 +257,22 @@ let lastSweepAtMs = 0;
 const SWEEP_THROTTLE_MS = 10 * 60 * 1000; // 10 minutes
 
 /**
- * Non-blocking throttled sweep so reminders fire reliably within ~10 minutes
- * on Vercel Hobby plan in addition to the daily /api/cron/reminders schedule.
+ * Secondary safety-net sweep wrapped in Next.js `after()` so the runtime stays alive
+ * until emails finish sending (primary trigger is the 15-minute Cloudflare Worker cron).
  */
 export function triggerThrottledReminderSweep(): void {
     const nowMs = Date.now();
     if (nowMs - lastSweepAtMs < SWEEP_THROTTLE_MS) return;
     lastSweepAtMs = nowMs;
-    void checkAndSendBookingReminders().catch((err) => {
-        console.error("[THROTTLED REMINDER SWEEP ERROR]:", err);
-    });
+    const runSweep = () =>
+        checkAndSendBookingReminders().catch((err) => {
+            console.error("[THROTTLED REMINDER SWEEP ERROR]:", err);
+        });
+    try {
+        after(runSweep);
+    } catch {
+        void runSweep();
+    }
 }
 
 export async function checkAndSendBookingReminders(targetBookingId?: string): Promise<ReminderCheckResult> {
@@ -288,11 +333,17 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
             if (!isBookingChatEligible(booking).eligible) continue;
 
             result.processedBookings++;
+            const spaceTimeZone = resolveSpaceTimeZone(booking.space);
             const start = new Date(booking.startTime);
             const end = new Date(booking.endTime);
-            const diffHours = (start.getTime() - now.getTime()) / (1000 * 60 * 60);
-            const diffHoursToEnd = (end.getTime() - now.getTime()) / (1000 * 60 * 60);
-            const qualifiesForCheckoutEmail = isEligibleForCheckoutReminderEmail(start, end);
+            // Strictly evaluate check-in and check-out windows in the booking city's local timezone
+            const diffHours = diffHoursInCityTimeZone(start, now, spaceTimeZone);
+            const diffHoursToEnd = diffHoursInCityTimeZone(end, now, spaceTimeZone);
+            const qualifiesForCheckoutEmail = isEligibleForCheckoutReminderEmail(
+                start,
+                end,
+                spaceTimeZone
+            );
 
             const needs24h = diffHours <= 24 && diffHours > 0 && !booking.reminder24hSentAt;
             const needs12h =
@@ -320,7 +371,6 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
             }
 
             const renterLang = normalizeEmailLang(booking.renter.preferredLanguage);
-            const spaceTimeZone = resolveSpaceTimeZone(booking.space);
             const customerName = booking.renter.name || booking.renter.email.split("@")[0];
             const spaceName = booking.space.name;
             const effectiveCode =
@@ -382,6 +432,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         lang: renterLang,
                     }),
                     text: messageText,
+                    category: "REMINDER_24H",
                 });
 
                 await prisma.booking.update({
@@ -434,6 +485,7 @@ export async function checkAndSendBookingReminders(targetBookingId?: string): Pr
                         lang: renterLang,
                     }),
                     text: messageText,
+                    category: "REMINDER_12H",
                 });
 
                 await prisma.booking.update({
