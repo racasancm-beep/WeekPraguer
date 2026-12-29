@@ -121,13 +121,15 @@ export function CookieConsentProvider({ children }: { children: React.ReactNode 
             updatedAt: nowIso,
         };
 
-        // Immediately enforce cookie state on client
+        // Immediately enforce cookie state on client and close the modal without an extra confirmation screen
         writeClientConsentCookie(stored);
         setCategories(normalized);
         setDraftCategories(normalized);
         setHasConsented(true);
         setLastSavedAt(nowIso);
         setLastConsentStatus(consentStatus);
+        setConfirmationVisible(false);
+        setIsModalOpen(false);
 
         try {
             const res = await fetch("/api/cookie-consent", {
@@ -150,7 +152,6 @@ export function CookieConsentProvider({ children }: { children: React.ReactNode 
             console.error("Error logging GDPR cookie consent:", err);
         } finally {
             setIsSaving(false);
-            setConfirmationVisible(true);
         }
     }, []);
 
