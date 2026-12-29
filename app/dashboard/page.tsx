@@ -32,6 +32,7 @@ import { formatReservationPeriod, getActivityTimestamp } from "@/lib/date-utils"
 import { formatBookingDateForSpace, formatBookingTimeForSpace } from "@/lib/booking-time";
 import { useUnreadChat } from "@/lib/unread-chat-context";
 import { ReservationsCalendarWorkspace } from "@/components/booking/reservations-calendar-workspace";
+import { BookingDetailInspector } from "@/components/booking/booking-detail-inspector";
 
 type WorkspaceTab = "ATTENTION" | "CONFIRMED" | "HISTORY";
 
@@ -336,14 +337,12 @@ function RenterDashboardContent() {
                     </div>
                 }
                 renderDetailPanel={(booking) => (
-                    <BookingClientCard
+                    <BookingDetailInspector
                         key={booking.id}
                         booking={booking}
-                        isExpanded={true}
-                        isHighlighted={targetBookingId === booking.id}
-                        onToggleExpand={() => {}}
-                        onUpdate={fetchBookings}
+                        mode="customer"
                         isAdmin={userRole === "ADMIN"}
+                        onRefresh={fetchBookings}
                     />
                 )}
             />

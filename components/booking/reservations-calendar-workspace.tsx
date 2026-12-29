@@ -371,10 +371,10 @@ export function ReservationsCalendarWorkspace({
                 </div>
             )}
 
-            {/* Option 2 Split-Screen Layout: Left 70% Calendar + Right 30% Persistent Detail Inspector */}
+            {/* Option 2 Split-Screen Layout (Solution C: 60% Calendar + 40% Persistent Detail Inspector) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                {/* LEFT 70% (8/12 cols): Interactive Calendar */}
-                <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+                {/* LEFT ~60% (7/12 cols): Interactive Calendar */}
+                <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
                     {/* Calendar Toolbar */}
                     <div className="p-3.5 sm:p-4 border-b border-[#E2E8F0] space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -918,10 +918,10 @@ export function ReservationsCalendarWorkspace({
                     </div>
                 </div>
 
-                {/* RIGHT 30% (4/12 cols): Persistent Detail Inspector Panel (Sticky on Desktop, Directly Below on Mobile) */}
+                {/* RIGHT ~40% (5/12 cols): Persistent Detail Inspector Panel (Sticky on Desktop, Directly Below on Mobile) */}
                 <div
                     ref={mobileInspectorRef}
-                    className="lg:col-span-4 lg:sticky lg:top-24 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden"
+                    className="lg:col-span-5 lg:sticky lg:top-24 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden"
                 >
                     <div className="px-4 py-3 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-2">
                         <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#111827]">
@@ -939,7 +939,7 @@ export function ReservationsCalendarWorkspace({
                         )}
                     </div>
 
-                    <div className="p-3.5 sm:p-4 max-h-[75vh] overflow-y-auto">
+                    <div className="p-4 max-h-[78vh] overflow-y-auto overflow-x-hidden">
                         {selectedItem ? (
                             <div className="space-y-3">
                                 {renderDetailPanel(selectedItem.raw)}

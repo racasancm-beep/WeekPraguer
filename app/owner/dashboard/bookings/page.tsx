@@ -39,6 +39,7 @@ import {
     localDateTimeInputToUtcDate,
 } from "@/lib/booking-time";
 import { ReservationsCalendarWorkspace } from "@/components/booking/reservations-calendar-workspace";
+import { BookingDetailInspector } from "@/components/booking/booking-detail-inspector";
 
 type OwnerWorkspaceTab = "REQUESTS" | "CONFIRMED" | "BLOCKS" | "MY_BOOKINGS";
 
@@ -489,28 +490,21 @@ function BookingsPageContent() {
                 ownerPerspective={ownerPerspective}
                 onOwnerPerspectiveChange={setOwnerPerspective}
                 renderDetailPanel={(booking) => {
-                    if (ownerPerspective === "MY_PERSONAL") {
-                        return (
-                            <OwnerCustomerBookingCard
-                                key={booking.id}
-                                booking={booking}
-                                onUpdate={fetchData}
-                                isAdmin={sessionRole === "ADMIN"}
-                            />
+                    const canApproveThisBooking =
+                        status === "authenticated" &&
+                        (sessionRole === "OWNER" || sessionRole === "SERVICE_OWNER") &&
+                        Boolean(
+                            (sessionUserId && booking.space?.ownerId === sessionUserId) ||
+                            (sessionEmail &&
+                                booking.space?.owner?.email?.trim().toLowerCase() === sessionEmail)
                         );
-                    }
-                    if (booking.accessCode === "OWNER_BLOCK") {
-                        return renderOwnerBlockCard(booking);
-                    }
-                    if (booking.status === "PENDING" || booking.status === "OWNER_PROPOSED") {
-                        return renderOwnerPendingApprovalCard(booking);
-                    }
                     return (
-                        <OwnerBookingHistoryItem
+                        <BookingDetailInspector
                             key={booking.id}
                             booking={booking}
-                            defaultExpanded={true}
+                            mode={ownerPerspective === "MY_PERSONAL" ? "customer" : "owner"}
                             isAdmin={sessionRole === "ADMIN"}
+                            canApproveOwnerActions={canApproveThisBooking}
                             onRefresh={fetchData}
                         />
                     );
