@@ -1,9 +1,9 @@
 import type { CookieTranslations } from "../cookie-translations";
 
 export const cookieHu: CookieTranslations = {
-    modalTitle: "Adatvédelmi és Cookie Beállítások",
+    modalTitle: "Hozzájárulási beállítások testreszabása",
     policyVersionLabel: "Szabályzat Verzió",
-    introParagraph: "A Genie-nél tiszteletben tartjuk az Ön magánéletét, és teljes ellenőrzést biztosítunk adatai gyűjtése és felhasználása felett.",
+    introParagraph: "Cookie-kat használunk a hatékony navigáció és bizonyos funkciók biztosítása érdekében. Az egyes hozzájárulási kategóriákban alább részletes információkat talál az összes cookie-ról.",
     introListTitle: "Cookie-kat és hasonló technológiákat használunk az alábbiakra:",
     introBullets: [
         "a Platform működtetése;",
@@ -16,7 +16,7 @@ export const cookieHu: CookieTranslations = {
         "az ajánlási program működésének támogatása.",
     ],
     introChoiceNote: "Ön döntheti el, mely cookie-kategóriákat engedélyezi.",
-    introNecessaryNote: "A Feltétlenül Szükséges Cookie-k mindig aktívak, mivel elengedhetetlenek a Platform működéséhez és biztonságához.",
+    introNecessaryNote: "A „Szükséges” kategóriába tartozó cookie-k elengedhetetlenek az oldal alapvető funkcióinak működéséhez.",
     introModifyNote: "Beállításait bármikor módosíthatja a Platform minden oldalának alján található „Adatvédelmi és Cookie Beállítások” hivatkozáson keresztül.",
     categoriesHeading: "Cookie Kategóriák",
     statusHeading: "Állapot",
@@ -26,7 +26,7 @@ export const cookieHu: CookieTranslations = {
     categories: [
         {
             key: "necessary",
-            title: "FELTÉTLENÜL SZÜKSÉGES COOKIE-K",
+            title: "Szükséges",
             statusLabel: "Mindig Aktív",
             toggleLabel: "Letiltva",
             alwaysActiveBadge: "✅ Mindig Aktív",
@@ -62,7 +62,7 @@ export const cookieHu: CookieTranslations = {
         },
         {
             key: "functional",
-            title: "FUNKCIONÁLIS COOKIE-K",
+            title: "Funkcionális",
             statusLabel: "Opcionális",
             toggleLabel: "BE / KI",
             description: "Ezek a cookie-k javítják a felhasználói élményt.",
@@ -83,7 +83,7 @@ export const cookieHu: CookieTranslations = {
         },
         {
             key: "analytics",
-            title: "ELEMZÉSI COOKIE-K",
+            title: "Elemzés",
             statusLabel: "Opcionális",
             toggleLabel: "BE / KI",
             description: "Ezek a cookie-k segítenek megérteni, hogyan lépnek kapcsolatba a látogatók a Platformmal.",
@@ -110,7 +110,7 @@ export const cookieHu: CookieTranslations = {
         },
         {
             key: "marketing",
-            title: "MARKETING COOKIE-K",
+            title: "Marketing",
             statusLabel: "Opcionális",
             toggleLabel: "BE / KI",
             description: "Ezek a cookie-k segítenek növelni a hirdetések hatékonyságát és személyre szabni a promóciós tartalmakat.",
@@ -135,7 +135,7 @@ export const cookieHu: CookieTranslations = {
         },
         {
             key: "referral",
-            title: "AJÁNLÁSI PROGRAM COOKIE-K",
+            title: "Ajánlási program",
             statusLabel: "Opcionális",
             toggleLabel: "BE / KI",
             description: "Ezek a cookie-k támogatják a Genie Ajánlási Program működését.",
@@ -183,9 +183,9 @@ export const cookieHu: CookieTranslations = {
         "adatvédelmi panaszt nyújtson be.",
     ],
     userRightsFootnote: "A hozzájárulás visszavonása nem érinti a visszavonás előtti adatkezelés jogszerűségét.",
-    btnSave: "Beállítások Mentése",
-    btnAcceptAll: "Összes Cookie Elfogadása",
-    btnRejectAll: "Minden Nem Létfontosságú Cookie Elutasítása",
+    btnSave: "Beállítások mentése",
+    btnAcceptAll: "Összes elfogadása",
+    btnRejectAll: "Elutasítás",
     savingLabel: "Mentés...",
     footerPrivacy: "Adatvédelmi Szabályzat",
     footerCookiePolicy: "Cookie Szabályzat",

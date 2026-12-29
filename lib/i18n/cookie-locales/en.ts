@@ -1,9 +1,9 @@
 import type { CookieTranslations } from "../cookie-translations";
 
 export const cookieEn: CookieTranslations = {
-    modalTitle: "Privacy & Cookie Preferences",
+    modalTitle: "Customize Consent Preferences",
     policyVersionLabel: "Policy Version",
-    introParagraph: "At Genie , we respect your privacy and give you control over how your information is collected and used.",
+    introParagraph: "We use cookies to help you navigate efficiently and perform certain functions. You will find detailed information about all cookies under each consent category below.",
     introListTitle: "We use cookies and similar technologies to:",
     introBullets: [
         "operate the Platform;",
@@ -16,7 +16,7 @@ export const cookieEn: CookieTranslations = {
         "support referral programme functionality.",
     ],
     introChoiceNote: "You may choose which categories of cookies we may use.",
-    introNecessaryNote: "Strictly Necessary Cookies are always active because they are required for the operation and security of the Platform.",
+    introNecessaryNote: "The cookies categorized as \"Necessary\" are stored on your browser as they are essential for enabling the basic functionalities of the site.",
     introModifyNote: "You can modify your preferences at any time through the \"Privacy & Cookie Settings\" link available on every page of the Platform.",
     categoriesHeading: "Cookie Categories",
     statusHeading: "Status",
@@ -26,7 +26,7 @@ export const cookieEn: CookieTranslations = {
     categories: [
         {
             key: "necessary",
-            title: "STRICTLY NECESSARY COOKIES",
+            title: "Necessary",
             statusLabel: "Always Active",
             toggleLabel: "Disabled",
             alwaysActiveBadge: "✅ Always Active",
@@ -62,7 +62,7 @@ export const cookieEn: CookieTranslations = {
         },
         {
             key: "functional",
-            title: "FUNCTIONAL COOKIES",
+            title: "Functional",
             statusLabel: "Optional",
             toggleLabel: "ON / OFF",
             description: "These cookies improve your user experience.",
@@ -83,7 +83,7 @@ export const cookieEn: CookieTranslations = {
         },
         {
             key: "analytics",
-            title: "ANALYTICS COOKIES",
+            title: "Analytics",
             statusLabel: "Optional",
             toggleLabel: "ON / OFF",
             description: "These cookies help us understand how visitors interact with the Platform.",
@@ -110,7 +110,7 @@ export const cookieEn: CookieTranslations = {
         },
         {
             key: "marketing",
-            title: "MARKETING COOKIES",
+            title: "Marketing",
             statusLabel: "Optional",
             toggleLabel: "ON / OFF",
             description: "These cookies help us improve advertising effectiveness and personalise promotional content.",
@@ -135,7 +135,7 @@ export const cookieEn: CookieTranslations = {
         },
         {
             key: "referral",
-            title: "REFERRAL PROGRAMME COOKIES",
+            title: "Referral Programme",
             statusLabel: "Optional",
             toggleLabel: "ON / OFF",
             description: "These cookies support operation of the Genie Referral Programme.",
@@ -184,8 +184,8 @@ export const cookieEn: CookieTranslations = {
     ],
     userRightsFootnote: "Withdrawal of consent shall not affect the lawfulness of processing performed prior to withdrawal.",
     btnSave: "Save My Preferences",
-    btnAcceptAll: "Accept All Cookies",
-    btnRejectAll: "Reject All Non-Essential Cookies",
+    btnAcceptAll: "Accept All",
+    btnRejectAll: "Reject All",
     savingLabel: "Saving...",
     footerPrivacy: "Privacy Policy",
     footerCookiePolicy: "Cookie Policy",

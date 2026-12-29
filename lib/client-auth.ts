@@ -1,7 +1,6 @@
 "use client";
 
 import { signOut } from "next-auth/react";
-import { resetCookieConsentOnLogout } from "@/lib/cookie-consent";
 
 let signOutInProgress = false;
 
@@ -14,13 +13,13 @@ export function isSigningOut(): boolean {
 }
 
 /**
- * Clears stored cookie consent and transient auth redirect state, terminates
- * the NextAuth session, and performs a full navigation to the main page ("/")
- * so the user lands as a fresh unauthenticated visitor.
+ * Clears transient auth redirect state, terminates the NextAuth session, and
+ * navigates to the main page ("/") while preserving the browser's saved cookie
+ * consent preference (users can reopen preferences anytime via the floating
+ * cookie icon).
  */
 export async function signOutWithConsentReset(callbackUrl: string = "/"): Promise<void> {
     signOutInProgress = true;
-    resetCookieConsentOnLogout();
 
     try {
         if (typeof window !== "undefined") {

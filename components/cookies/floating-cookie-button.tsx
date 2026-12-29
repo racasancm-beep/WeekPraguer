@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import { useLanguage, type Language } from "@/lib/i18n/language-context";
 import { useCookieConsent } from "@/components/cookies/cookie-consent-context";
 
@@ -11,14 +12,21 @@ const COOKIE_BUTTON_LABELS: Record<Language, string> = {
     de: "Datenschutz- & Cookie-Einstellungen",
 };
 
+const DASHBOARD_SIDEBAR_PREFIXES = ["/dashboard", "/owner", "/admin"];
+
 export function FloatingCookieButton() {
+    const pathname = usePathname() || "";
     const { language } = useLanguage();
     const label = COOKIE_BUTTON_LABELS[language] || COOKIE_BUTTON_LABELS.en;
-    const { isInitialized, hasConsented, isModalOpen, openModal } = useCookieConsent();
+    const { isInitialized, isModalOpen, openModal } = useCookieConsent();
 
-    if (!isInitialized || isModalOpen || hasConsented) {
+    if (!isInitialized || isModalOpen) {
         return null;
     }
+
+    const hasDesktopSidebar = DASHBOARD_SIDEBAR_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
 
     return (
         <button
@@ -27,9 +35,11 @@ export function FloatingCookieButton() {
             data-cookie-settings-trigger="true"
             aria-label={label}
             title={label}
-            className="fixed bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 z-50 w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.18)] hover:scale-105 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
+            className={`fixed bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 ${
+                hasDesktopSidebar ? "lg:left-[272px]" : ""
+            } z-50 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.16)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center cursor-pointer`}
         >
-            {/* Bitten cookie outline icon matching reference screenshot */}
+            {/* Bitten cookie outline icon matching Print Screen 1 */}
             <svg
                 viewBox="0 0 24 24"
                 fill="none"

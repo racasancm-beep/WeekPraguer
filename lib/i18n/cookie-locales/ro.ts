@@ -1,9 +1,9 @@
 import type { CookieTranslations } from "../cookie-translations";
 
 export const cookieRo: CookieTranslations = {
-    modalTitle: "Preferințe de Confidențialitate și Cookie-uri",
+    modalTitle: "Personalizați preferințele de consimțământ",
     policyVersionLabel: "Versiune Politică",
-    introParagraph: "La Genie, vă respectăm confidențialitatea și vă oferim control asupra modului în care informațiile dvs. sunt colectate și utilizate.",
+    introParagraph: "Folosim cookie-uri pentru a vă ajuta să navigați eficient și să îndepliniți anumite funcții. Veți găsi informații detaliate despre toate cookie-urile din fiecare categorie de consimțământ de mai jos.",
     introListTitle: "Folosim cookie-uri și tehnologii similare pentru:",
     introBullets: [
         "operarea Platformei;",
@@ -16,7 +16,7 @@ export const cookieRo: CookieTranslations = {
         "susținerea funcționalității programului de recomandări.",
     ],
     introChoiceNote: "Puteți alege categoriile de cookie-uri pe care le putem utiliza.",
-    introNecessaryNote: "Cookie-urile Strict Necesare sunt întotdeauna active deoarece sunt necesare pentru funcționarea și securitatea Platformei.",
+    introNecessaryNote: "Cookie-urile clasificate drept „Necesare” sunt stocate în browserul dvs., deoarece sunt esențiale pentru activarea funcționalităților de bază ale site-ului.",
     introModifyNote: "Vă puteți modifica preferințele în orice moment prin linkul \"Setări Confidențialitate și Cookie-uri\" disponibil pe fiecare pagină a Platformei.",
     categoriesHeading: "Categorii de Cookie-uri",
     statusHeading: "Status",
@@ -26,7 +26,7 @@ export const cookieRo: CookieTranslations = {
     categories: [
         {
             key: "necessary",
-            title: "COOKIE-URI STRICT NECESARE",
+            title: "Necesare",
             statusLabel: "Întotdeauna Activ",
             toggleLabel: "Dezactivat",
             alwaysActiveBadge: "✅ Întotdeauna Activ",
@@ -62,7 +62,7 @@ export const cookieRo: CookieTranslations = {
         },
         {
             key: "functional",
-            title: "COOKIE-URI FUNCȚIONALE",
+            title: "Funcționale",
             statusLabel: "Opțional",
             toggleLabel: "ON / OFF",
             description: "Aceste cookie-uri îmbunătățesc experiența dvs. de utilizare.",
@@ -83,7 +83,7 @@ export const cookieRo: CookieTranslations = {
         },
         {
             key: "analytics",
-            title: "COOKIE-URI DE ANALIZĂ",
+            title: "Analiză",
             statusLabel: "Opțional",
             toggleLabel: "ON / OFF",
             description: "Aceste cookie-uri ne ajută să înțelegem cum interacționează vizitatorii cu Platforma.",
@@ -110,7 +110,7 @@ export const cookieRo: CookieTranslations = {
         },
         {
             key: "marketing",
-            title: "COOKIE-URI DE MARKETING",
+            title: "Marketing",
             statusLabel: "Opțional",
             toggleLabel: "ON / OFF",
             description: "Aceste cookie-uri ne ajută să îmbunătățim eficiența publicității și să personalizăm conținutul promoțional.",
@@ -135,7 +135,7 @@ export const cookieRo: CookieTranslations = {
         },
         {
             key: "referral",
-            title: "COOKIE-URI PROGRAM DE RECOMANDARE",
+            title: "Program de Recomandare",
             statusLabel: "Opțional",
             toggleLabel: "ON / OFF",
             description: "Aceste cookie-uri susțin funcționarea Programului de Recomandări Genie.",
@@ -183,9 +183,9 @@ export const cookieRo: CookieTranslations = {
         "depuneți plângeri privind confidențialitatea.",
     ],
     userRightsFootnote: "Retragerea consimțământului nu afectează legalitatea prelucrării efectuate anterior retragerii.",
-    btnSave: "Salvează Preferințele Mele",
-    btnAcceptAll: "Acceptă Toate Cookie-urile",
-    btnRejectAll: "Respinge Toate Cookie-urile Neesențiale",
+    btnSave: "Salvați preferințele mele",
+    btnAcceptAll: "Acceptă tot",
+    btnRejectAll: "Respinge",
     savingLabel: "Se salvează...",
     footerPrivacy: "Politica de Confidențialitate",
     footerCookiePolicy: "Politica de Cookie-uri",

@@ -1,9 +1,9 @@
 import type { CookieTranslations } from "../cookie-translations";
 
 export const cookieDe: CookieTranslations = {
-    modalTitle: "Datenschutz- & Cookie-Präferenzen",
+    modalTitle: "Einwilligungseinstellungen anpassen",
     policyVersionLabel: "Richtlinienversion",
-    introParagraph: "Bei Genie respektieren wir Ihre Privatsphäre und geben Ihnen die Kontrolle darüber, wie Ihre Daten erfasst und verwendet werden.",
+    introParagraph: "Wir verwenden Cookies, um Ihnen eine effiziente Navigation zu ermöglichen und bestimmte Funktionen bereitzustellen. Nachfolgend finden Sie detaillierte Informationen zu allen Cookies jeder Kategorie.",
     introListTitle: "Wir verwenden Cookies und ähnliche Technologien, um:",
     introBullets: [
         "die Plattform zu betreiben;",
@@ -16,7 +16,7 @@ export const cookieDe: CookieTranslations = {
         "Funktionen des Empfehlungsprogramms bereitzustellen.",
     ],
     introChoiceNote: "Sie können wählen, welche Kategorien von Cookies wir verwenden dürfen.",
-    introNecessaryNote: "Unbedingt erforderliche Cookies sind immer aktiv, da sie für den Betrieb und die Sicherheit der Plattform unerlässlich sind.",
+    introNecessaryNote: "Als „Notwendig“ eingestufte Cookies werden in Ihrem Browser gespeichert, da sie für die Grundfunktionen der Website unerlässlich sind.",
     introModifyNote: "Sie können Ihre Präferenzen jederzeit über den Link „Datenschutz- & Cookie-Einstellungen“ ändern, der auf jeder Seite der Plattform verfügbar ist.",
     categoriesHeading: "Cookie-Kategorien",
     statusHeading: "Status",
@@ -26,7 +26,7 @@ export const cookieDe: CookieTranslations = {
     categories: [
         {
             key: "necessary",
-            title: "UNBEDINGT ERFORDERLICHE COOKIES",
+            title: "Notwendig",
             statusLabel: "Immer Aktiv",
             toggleLabel: "Deaktiviert",
             alwaysActiveBadge: "✅ Immer Aktiv",
@@ -62,7 +62,7 @@ export const cookieDe: CookieTranslations = {
         },
         {
             key: "functional",
-            title: "FUNKTIONALE COOKIES",
+            title: "Funktional",
             statusLabel: "Optional",
             toggleLabel: "EIN / AUS",
             description: "Diese Cookies verbessern Ihre Benutzererfahrung.",
@@ -83,7 +83,7 @@ export const cookieDe: CookieTranslations = {
         },
         {
             key: "analytics",
-            title: "ANALYSE-COOKIES",
+            title: "Analyse",
             statusLabel: "Optional",
             toggleLabel: "EIN / AUS",
             description: "Diese Cookies helfen uns zu verstehen, wie Besucher mit der Plattform interagieren.",
@@ -110,7 +110,7 @@ export const cookieDe: CookieTranslations = {
         },
         {
             key: "marketing",
-            title: "MARKETING-COOKIES",
+            title: "Marketing",
             statusLabel: "Optional",
             toggleLabel: "EIN / AUS",
             description: "Diese Cookies helfen uns, die Werbewirksamkeit zu verbessern und Werbeinhalte zu personalisieren.",
@@ -135,7 +135,7 @@ export const cookieDe: CookieTranslations = {
         },
         {
             key: "referral",
-            title: "EMPFEHLUNGSPROGRAMM-COOKIES",
+            title: "Empfehlungsprogramm",
             statusLabel: "Optional",
             toggleLabel: "EIN / AUS",
             description: "Diese Cookies unterstützen den Betrieb des Genie-Empfehlungsprogramms.",
@@ -183,9 +183,9 @@ export const cookieDe: CookieTranslations = {
         "Datenschutzbeschwerden einreichen.",
     ],
     userRightsFootnote: "Der Widerruf der Einwilligung berührt nicht die Rechtmäßigkeit der vor dem Widerruf erfolgten Verarbeitung.",
-    btnSave: "Meine Präferenzen speichern",
-    btnAcceptAll: "Alle Cookies akzeptieren",
-    btnRejectAll: "Alle nicht wesentlichen Cookies ablehnen",
+    btnSave: "Meine Einstellungen speichern",
+    btnAcceptAll: "Alle akzeptieren",
+    btnRejectAll: "Ablehnen",
     savingLabel: "Speichern...",
     footerPrivacy: "Datenschutzerklärung",
     footerCookiePolicy: "Cookie-Richtlinie",
