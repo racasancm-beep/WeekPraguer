@@ -38,15 +38,9 @@ export async function resolveAuthenticatedUser(session: any): Promise<ResolvedUs
 
 /**
  * Resolves the owner ID for listing/space creation and management.
- * Falls back to first matching owner/admin if session user ID is not yet in DB.
+ * H2-04 fix: Strictly fail closed (return null) if the authenticated user is not found in DB.
  */
 export async function resolveOwnerId(session: any): Promise<string | null> {
     const user = await resolveAuthenticatedUser(session);
-    if (user?.id) return user.id;
-
-    const fallbackOwner = await prisma.user.findFirst({
-        where: { role: { in: ["OWNER", "ADMIN", "SERVICE_OWNER"] } },
-        select: { id: true },
-    });
-    return fallbackOwner?.id || null;
+    return user?.id || null;
 }

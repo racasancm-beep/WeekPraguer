@@ -245,7 +245,7 @@ if (process.env.FACEBOOK_CLIENT_ID?.trim() && process.env.FACEBOOK_CLIENT_SECRET
         FacebookProvider({
             clientId: process.env.FACEBOOK_CLIENT_ID.trim(),
             clientSecret: process.env.FACEBOOK_CLIENT_SECRET.trim(),
-            allowDangerousEmailAccountLinking: true,
+            allowDangerousEmailAccountLinking: false,
         })
     );
 }
@@ -300,7 +300,14 @@ export const authOptions: NextAuthOptions = {
                 if (!email) {
                     return false;
                 }
-                if (account.provider === "google" && (profile as any)?.email_verified === false) {
+                // H1-02 fix: Require strict positive email verification for Google and Apple OAuth
+                const providerVerified =
+                    (profile as any)?.email_verified === true ||
+                    (profile as any)?.email_verified === "true";
+                if (
+                    (account.provider === "google" || account.provider === "apple") &&
+                    !providerVerified
+                ) {
                     return false;
                 }
 

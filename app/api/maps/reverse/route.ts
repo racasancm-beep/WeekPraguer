@@ -1,7 +1,22 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { resolveAuthenticatedUser } from "@/lib/auth-helpers";
 import { reverseGeocodePin } from "@/lib/location-verify";
 
+const ALLOWED_ROLES = new Set(["OWNER", "SERVICE_OWNER", "ADMIN"]);
+
 export async function GET(req: Request) {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const resolved = await resolveAuthenticatedUser(session);
+    const role = resolved?.role || (session.user as any)?.role;
+    if (!role || !ALLOWED_ROLES.has(role)) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const { searchParams } = new URL(req.url);
     const latRaw = Number(searchParams.get("lat"));
     const lngRaw = Number(searchParams.get("lng"));

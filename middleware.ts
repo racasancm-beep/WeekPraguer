@@ -77,12 +77,13 @@ export async function middleware(req: NextRequest) {
 export const config = {
     matcher: [
         /*
-         * Match all request paths except Next.js internals and static assets:
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico (favicon file)
-         * - common static asset extensions
+         * H1-07 fix: Always run middleware on /api/*, /admin/*, /owner/*, /dashboard/*
+         * even if a dynamic segment ends in a static extension, while skipping static assets elsewhere.
          */
+        "/api/:path*",
+        "/admin/:path*",
+        "/owner/:path*",
+        "/dashboard/:path*",
         "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map)$).*)",
     ],
 };

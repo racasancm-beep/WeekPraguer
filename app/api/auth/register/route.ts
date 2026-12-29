@@ -34,6 +34,21 @@ const registerSchema = z.object({
     referralCode: z.string().trim().max(64).optional(),
 });
 
+// H1-03 fix: Track failed OTP verification attempts per email and invalidate OTP after 5 failed tries
+const MAX_OTP_VERIFY_ATTEMPTS = 5;
+const otpFailureMap = new Map<string, { count: number; resetAt: number }>();
+
+function recordOtpFailure(identifier: string): number {
+    const now = Date.now();
+    const existing = otpFailureMap.get(identifier);
+    if (!existing || existing.resetAt < now) {
+        otpFailureMap.set(identifier, { count: 1, resetAt: now + 15 * 60 * 1000 });
+        return 1;
+    }
+    existing.count += 1;
+    return existing.count;
+}
+
 export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
@@ -132,6 +147,19 @@ export async function POST(req: NextRequest) {
         });
 
         if (!tokenRecord) {
+            const attempts = recordOtpFailure(identifier);
+            if (attempts >= MAX_OTP_VERIFY_ATTEMPTS) {
+                // Invalidate all active OTPs for this email after too many failed attempts
+                await prisma.verificationToken.deleteMany({ where: { identifier } });
+                otpFailureMap.delete(identifier);
+                return NextResponse.json(
+                    {
+                        error: "Too many invalid verification attempts. Please request a new code.",
+                        code: "VERIFICATION_CODE_LOCKED",
+                    },
+                    { status: 429 }
+                );
+            }
             return NextResponse.json(
                 {
                     error: "Invalid verification code",
@@ -140,6 +168,7 @@ export async function POST(req: NextRequest) {
                 { status: 400 }
             );
         }
+        otpFailureMap.delete(identifier);
 
         if (tokenRecord.expires.getTime() < Date.now()) {
             await prisma.verificationToken.deleteMany({

@@ -46,6 +46,14 @@ export async function verifyTurnstileToken(params: {
     req: NextRequest;
 }): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
     if (!isTurnstileEnabled()) {
+        // H1-03 fix: Fail closed in production if Turnstile secrets are misconfigured
+        if (process.env.NODE_ENV === "production") {
+            console.error("[TURNSTILE] Missing Turnstile configuration in production.");
+            return {
+                ok: false,
+                error: "Security verification is temporarily unavailable. Please try again later.",
+            };
+        }
         return { ok: true, skipped: true };
     }
 

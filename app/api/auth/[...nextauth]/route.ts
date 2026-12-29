@@ -4,19 +4,11 @@ import { NextRequest } from "next/server";
 
 const nextAuthHandler = NextAuth(authOptions);
 
-function ensureProductionAuthUrl(req: NextRequest) {
-    if (process.env.NODE_ENV === "production") {
-        const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
-        process.env.NEXTAUTH_URL = host ? `https://${host}` : "https://www.mygenieurope.com";
-    }
-}
-
+// H1-01 fix: Never mutate global process.env.NEXTAUTH_URL from untrusted request headers.
 export async function GET(req: NextRequest, ctx: any) {
-    ensureProductionAuthUrl(req);
     return nextAuthHandler(req as any, ctx);
 }
 
 export async function POST(req: NextRequest, ctx: any) {
-    ensureProductionAuthUrl(req);
     return nextAuthHandler(req as any, ctx);
 }

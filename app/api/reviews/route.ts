@@ -194,48 +194,65 @@ export async function POST(req: Request) {
             return NextResponse.json({ review, summary });
         }
 
-        // Legacy review submission compatibility (requires booking check when bookingId is passed)
+        // H2-09 fix: Require a verified bookingId belonging to the logged-in user (no unverified/duplicate/self reviews)
         const legacyBody = legacyReviewSchema.parse(json);
-        let resolvedSpaceId = legacyBody.spaceId || null;
-
-        if (legacyBody.bookingId) {
-            const booking = await prisma.booking.findUnique({
-                where: { id: legacyBody.bookingId },
-                select: { id: true, spaceId: true, renterId: true, status: true, accessCode: true },
-            });
-            if (!booking || booking.renterId !== sessionUserId) {
-                return NextResponse.json(
-                    { message: "Only users who reserved this listing can submit a review." },
-                    { status: 403 }
-                );
-            }
-            if (!["CONFIRMED", "COMPLETED"].includes(booking.status) || booking.accessCode === "OWNER_BLOCK") {
-                return NextResponse.json(
-                    { message: "Only confirmed or completed bookings can be reviewed." },
-                    { status: 403 }
-                );
-            }
-            resolvedSpaceId = booking.spaceId;
+        if (!legacyBody.bookingId) {
+            return NextResponse.json(
+                { message: "A verified confirmed booking is required to submit a review." },
+                { status: 403 }
+            );
         }
 
-        if (resolvedSpaceId) {
-            const targetSpace = await prisma.space.findUnique({
-                where: { id: resolvedSpaceId },
-                select: { id: true, ownerId: true, createdAt: true },
-            });
-            if (targetSpace && usesStrictVerifiedAndReviewsRule(targetSpace.createdAt)) {
-                return NextResponse.json(
-                    { message: "All 5 rating parameters (1-5 stars) and a confirmed booking are required to review this listing." },
-                    { status: 422 }
-                );
-            }
+        const booking = await prisma.booking.findUnique({
+            where: { id: legacyBody.bookingId },
+            select: {
+                id: true,
+                spaceId: true,
+                renterId: true,
+                status: true,
+                accessCode: true,
+                space: { select: { ownerId: true, createdAt: true } },
+                reviews: { where: { authorId: sessionUserId }, select: { id: true } },
+            },
+        });
+        if (!booking || booking.renterId !== sessionUserId) {
+            return NextResponse.json(
+                { message: "Only users who reserved this listing can submit a review." },
+                { status: 403 }
+            );
+        }
+        if (booking.space.ownerId === sessionUserId) {
+            return NextResponse.json(
+                { message: "Owners cannot review their own listing." },
+                { status: 403 }
+            );
+        }
+        if (!["CONFIRMED", "COMPLETED"].includes(booking.status) || booking.accessCode === "OWNER_BLOCK") {
+            return NextResponse.json(
+                { message: "Only confirmed or completed bookings can be reviewed." },
+                { status: 403 }
+            );
+        }
+        if (booking.reviews.length > 0) {
+            return NextResponse.json(
+                { message: "You have already submitted a review for this booking." },
+                { status: 409 }
+            );
+        }
+        const resolvedSpaceId = booking.spaceId;
+
+        if (usesStrictVerifiedAndReviewsRule(booking.space.createdAt)) {
+            return NextResponse.json(
+                { message: "All 5 rating parameters (1-5 stars) and a confirmed booking are required to review this listing." },
+                { status: 422 }
+            );
         }
 
         const clamped = Math.min(5, Math.max(1, Math.round(legacyBody.rating)));
         const review = await prisma.review.create({
             data: {
                 authorId: sessionUserId,
-                subjectId: legacyBody.subjectId,
+                subjectId: booking.space.ownerId,
                 spaceId: resolvedSpaceId,
                 bookingId: legacyBody.bookingId,
                 rating: clamped,

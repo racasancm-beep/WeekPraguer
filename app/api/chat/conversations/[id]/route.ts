@@ -101,20 +101,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             safeSpacePhotos = (safePhotoMap.get(conversation.space.id) || []).map((p) => ({ url: p.url }));
         }
 
-        // Mark messages as read independently for both roles (handles self-booked tests too)
-        if (isOwner) {
-            await prisma.chatMessage.updateMany({
-                where: { conversationId: id, readByOwner: false },
-                data: { readByOwner: true },
-            });
-        }
-        if (isCustomer) {
-            await prisma.chatMessage.updateMany({
-                where: { conversationId: id, readByCustomer: false },
-                data: { readByCustomer: true },
-            });
-        }
-
         const isService = Boolean(conversation.space?.isService);
         const activeStatus = isChatActive(conversation.booking.endTime, isService);
         const eligibility = isBookingChatEligible({
@@ -123,6 +109,20 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             space: { isService },
             transaction: conversation.booking.transaction,
         });
+
+        // Mark messages as read independently for both roles (handles self-booked tests too)
+        if (isOwner) {
+            await prisma.chatMessage.updateMany({
+                where: { conversationId: id, readByOwner: false },
+                data: { readByOwner: true },
+            });
+        }
+        if (isCustomer && eligibility.eligible) {
+            await prisma.chatMessage.updateMany({
+                where: { conversationId: id, readByCustomer: false },
+                data: { readByCustomer: true },
+            });
+        }
 
         // Filter automated/service messages by role visibility and redact peer email for non-admins
         const filteredMessages = conversation.messages
@@ -148,13 +148,21 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         const sanitizedOwner = sanitizeParty(conversation.owner, isAdmin || isOwner);
         const sanitizedCustomer = sanitizeParty(conversation.customer, isAdmin || isCustomer);
         const otherParty = isOwner ? sanitizedCustomer : sanitizedOwner;
+        const canRevealAccessSecrets = isOwner || isAdmin || eligibility.eligible;
 
         return NextResponse.json({
             conversation: {
                 ...conversation,
+                booking: {
+                    ...conversation.booking,
+                    accessCode: canRevealAccessSecrets ? conversation.booking.accessCode : null,
+                },
                 space: conversation.space
                     ? {
                           ...conversation.space,
+                          accessCode: canRevealAccessSecrets ? conversation.space.accessCode : null,
+                          reminder24hTemplate: isOwner || isAdmin ? conversation.space.reminder24hTemplate : null,
+                          reminder12hTemplate: isOwner || isAdmin ? conversation.space.reminder12hTemplate : null,
                           ...(safeSpacePhotos !== undefined ? { photos: safeSpacePhotos } : {}),
                       }
                     : conversation.space,

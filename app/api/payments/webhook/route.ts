@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
                 }
 
                 // Ready for booking payment gateway connection: automatically sets Proof of Payment -> RESERVED
-                if (bookingId) {
+                if (bookingId && session.payment_status === "paid") {
                     const paymentRef = `STRIPE:${session.payment_intent || session.id}`;
                     const existing = await prisma.booking.findUnique({
                         where: { id: bookingId },
@@ -58,7 +58,25 @@ export async function POST(req: NextRequest) {
                             },
                         },
                     });
-                    if (existing) {
+                    if (
+                        existing &&
+                        existing.accessCode !== "OWNER_BLOCK" &&
+                        existing.status !== "CANCELLED" &&
+                        existing.status !== "REJECTED" &&
+                        existing.paymentId !== paymentRef
+                    ) {
+                        const expectedMinor = Math.round(Number(existing.totalPrice) * 100);
+                        const paidMinor = session.amount_total ?? 0;
+                        const currency = (session.currency || "").toLowerCase();
+                        if (currency !== "ron" || paidMinor < expectedMinor) {
+                            console.error("Stripe checkout.session.completed amount/currency mismatch:", {
+                                bookingId,
+                                expectedMinor,
+                                paidMinor,
+                                currency,
+                            });
+                            break;
+                        }
                         const pin =
                             existing.accessCode && existing.accessCode !== "OWNER_BLOCK"
                                 ? existing.accessCode
@@ -127,7 +145,25 @@ export async function POST(req: NextRequest) {
                             },
                         },
                     });
-                    if (existing) {
+                    if (
+                        existing &&
+                        existing.accessCode !== "OWNER_BLOCK" &&
+                        existing.status !== "CANCELLED" &&
+                        existing.status !== "REJECTED" &&
+                        existing.paymentId !== paymentRef
+                    ) {
+                        const expectedMinor = Math.round(Number(existing.totalPrice) * 100);
+                        const paidMinor = intent.amount_received ?? intent.amount ?? 0;
+                        const currency = (intent.currency || "").toLowerCase();
+                        if (currency !== "ron" || paidMinor < expectedMinor) {
+                            console.error("Stripe payment_intent.succeeded amount/currency mismatch:", {
+                                bookingId,
+                                expectedMinor,
+                                paidMinor,
+                                currency,
+                            });
+                            break;
+                        }
                         const pin =
                             existing.accessCode && existing.accessCode !== "OWNER_BLOCK"
                                 ? existing.accessCode

@@ -69,13 +69,25 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Space not found", message: "Space not found" }, { status: 404 });
         }
 
-        const userId = (await resolveSessionUserId(session)) || space.ownerId;
+        const resolvedUserId = await resolveSessionUserId(session);
+        // H2-04 fix: Never fall back to space.ownerId when session user cannot be resolved
+        if (!resolvedUserId) {
+            return NextResponse.json({ error: "Unauthorized", message: "Unauthorized" }, { status: 401 });
+        }
+        const userId = resolvedUserId;
         const userRole = (session.user as any)?.role;
         const sessionEmail = session.user?.email?.trim().toLowerCase();
         const isOwnerUser =
             (userRole === "OWNER" || userRole === "SERVICE_OWNER") &&
             (userId === space.ownerId ||
                 (Boolean(sessionEmail) && space.owner?.email?.trim().toLowerCase() === sessionEmail));
+
+        if (!isOwnerUser && !space.active) {
+            return NextResponse.json(
+                { error: "Space is currently inactive", message: "Space is currently inactive" },
+                { status: 400 }
+            );
+        }
 
         if (isOwnerBlock === true && !isOwnerUser) {
             return NextResponse.json(
@@ -197,6 +209,19 @@ export async function POST(req: Request) {
                     : slot.isFullDay
                     ? new Date(Date.UTC(y, m - 1, d, 20, 0, 0))
                     : new Date(Date.UTC(y, m - 1, d, eH, eM));
+
+                // H2-03 fix: Strictly validate time bounds so inverted/invalid ranges cannot produce zero-price bookings or bypass overlap checks
+                if (
+                    Number.isNaN(start.getTime()) ||
+                    Number.isNaN(end.getTime()) ||
+                    end.getTime() <= start.getTime()
+                ) {
+                    throw new Error(`Invalid booking time range on ${datePart}`);
+                }
+                const durationMinutes = (end.getTime() - start.getTime()) / (60 * 1000);
+                if (!slot.isFullDay && durationMinutes < 60) {
+                    throw new Error(`Minimum booking duration is 1 hour on ${datePart}`);
+                }
 
                 const dayStart = spaceTz
                     ? wallClockToUtcDate(datePart, "00:00", spaceTz, 0, 0)
@@ -437,6 +462,14 @@ export async function DELETE(req: Request) {
 
         if (!booking) {
             return NextResponse.json({ error: "Block not found" }, { status: 404 });
+        }
+
+        // H2-11 fix: Only allow deleting OWNER_BLOCK entries — real customer bookings must use CANCEL_BY_OWNER
+        if (booking.accessCode !== "OWNER_BLOCK") {
+            return NextResponse.json(
+                { error: "Only owner calendar blocks can be deleted. Use cancellation for customer bookings." },
+                { status: 400 }
+            );
         }
 
         const userId = await resolveSessionUserId(session);

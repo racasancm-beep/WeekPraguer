@@ -73,6 +73,29 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         });
 
         if (action === "APPROVE") {
+            // H2-07 fix: Only PENDING bookings can be approved, and check for overlapping CONFIRMED bookings
+            if (booking.status !== "PENDING") {
+                return NextResponse.json(
+                    { error: `Cannot approve booking in status ${booking.status}` },
+                    { status: 409 }
+                );
+            }
+            const overlap = await prisma.booking.findFirst({
+                where: {
+                    id: { not: bookingId },
+                    spaceId: booking.spaceId,
+                    status: { in: ["CONFIRMED", "COMPLETED"] },
+                    startTime: { lt: booking.endTime },
+                    endTime: { gt: booking.startTime },
+                },
+                select: { id: true },
+            });
+            if (overlap) {
+                return NextResponse.json(
+                    { error: "Cannot approve: another confirmed booking or block overlaps this slot." },
+                    { status: 409 }
+                );
+            }
             const updated = await prisma.booking.update({
                 where: { id: bookingId },
                 data: { status: "CONFIRMED" },
@@ -124,6 +147,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         }
 
         if (action === "REJECT") {
+            // H2-07 fix: Only PENDING or OWNER_PROPOSED bookings can be rejected
+            if (booking.status !== "PENDING" && booking.status !== "OWNER_PROPOSED") {
+                return NextResponse.json(
+                    { error: `Cannot reject booking in status ${booking.status}. Use CANCEL_BY_OWNER for confirmed bookings.` },
+                    { status: 409 }
+                );
+            }
             const updated = await prisma.booking.update({
                 where: { id: bookingId },
                 data: { status: "REJECTED" },

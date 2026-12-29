@@ -144,8 +144,11 @@ function RegisterForm() {
         }
     }, [urlRef]);
 
+    const isSafeInternalPath = (p: string | null): p is string =>
+        Boolean(p && p.startsWith("/") && !p.startsWith("//") && !p.startsWith("/\\") && !/[\r\n]/.test(p));
+
     useEffect(() => {
-        if (paramCallbackUrl && paramCallbackUrl.startsWith("/")) {
+        if (isSafeInternalPath(paramCallbackUrl)) {
             setResolvedCallbackUrl(paramCallbackUrl);
             try {
                 sessionStorage.setItem("postAuthRedirectUrl", paramCallbackUrl);
@@ -155,7 +158,7 @@ function RegisterForm() {
         } else {
             try {
                 const stored = sessionStorage.getItem("postAuthRedirectUrl");
-                if (stored && stored.startsWith("/")) {
+                if (isSafeInternalPath(stored)) {
                     setResolvedCallbackUrl(stored);
                 }
             } catch {
@@ -164,7 +167,11 @@ function RegisterForm() {
         }
     }, [paramCallbackUrl]);
 
-    const activeCallback = paramCallbackUrl || resolvedCallbackUrl;
+    const activeCallback = isSafeInternalPath(paramCallbackUrl)
+        ? paramCallbackUrl
+        : isSafeInternalPath(resolvedCallbackUrl)
+        ? resolvedCallbackUrl
+        : null;
 
     // If user is already logged in, route Service Owner to Create Service, Owner to Create Space, or callback
     useEffect(() => {
@@ -188,7 +195,7 @@ function RegisterForm() {
                 router.push("/admin/dashboard");
                 return;
             }
-            if (activeCallback && activeCallback.startsWith("/") && activeCallback !== "/dashboard") {
+            if (isSafeInternalPath(activeCallback) && activeCallback !== "/dashboard") {
                 router.push(activeCallback);
                 return;
             }

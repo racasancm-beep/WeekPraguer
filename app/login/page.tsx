@@ -32,8 +32,11 @@ function LoginFormContent() {
     const resetSuccess = searchParams.get("reset") === "success";
     const authError = searchParams.get("error");
 
+    const isSafeInternalPath = (p: string | null): p is string =>
+        Boolean(p && p.startsWith("/") && !p.startsWith("//") && !p.startsWith("/\\") && !/[\r\n]/.test(p));
+
     useEffect(() => {
-        if (paramCallbackUrl && paramCallbackUrl.startsWith("/")) {
+        if (isSafeInternalPath(paramCallbackUrl)) {
             setResolvedCallbackUrl(paramCallbackUrl);
             try {
                 sessionStorage.setItem("postAuthRedirectUrl", paramCallbackUrl);
@@ -43,7 +46,7 @@ function LoginFormContent() {
         } else {
             try {
                 const stored = sessionStorage.getItem("postAuthRedirectUrl");
-                if (stored && stored.startsWith("/")) {
+                if (isSafeInternalPath(stored)) {
                     setResolvedCallbackUrl(stored);
                 }
             } catch {
@@ -54,7 +57,7 @@ function LoginFormContent() {
 
     const getTargetRedirect = (fallback: string) => {
         const candidate = paramCallbackUrl || resolvedCallbackUrl;
-        if (candidate && candidate.startsWith("/")) {
+        if (isSafeInternalPath(candidate)) {
             try {
                 sessionStorage.removeItem("postAuthRedirectUrl");
             } catch {

@@ -63,6 +63,14 @@ export async function POST(req: Request) {
         if (!session || !session.user) {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }
+        // H2-05 fix: Strictly require OWNER, SERVICE_OWNER, or ADMIN role on space/service creation
+        const role = (session.user as any)?.role;
+        if (role !== "OWNER" && role !== "SERVICE_OWNER" && role !== "ADMIN") {
+            return NextResponse.json(
+                { message: "Forbidden: only owners and service providers can publish listings." },
+                { status: 403 }
+            );
+        }
 
         const body = await req.json();
         const result = spaceSchema.safeParse(body);
@@ -190,6 +198,9 @@ export async function GET(req: Request) {
         }
 
         const role = (session.user as any)?.role;
+        if (role !== "OWNER" && role !== "SERVICE_OWNER" && role !== "ADMIN") {
+            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+        }
         const { searchParams } = new URL(req.url);
         const targetUserId = searchParams.get("userId") || undefined;
 

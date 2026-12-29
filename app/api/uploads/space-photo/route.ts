@@ -78,7 +78,10 @@ export async function POST(req: Request) {
         let outputContentType = mime;
 
         try {
-            optimizedBuffer = await sharp(rawBuffer)
+            optimizedBuffer = await sharp(rawBuffer, {
+                limitInputPixels: 25_000_000,
+                failOn: "error",
+            })
                 .rotate()
                 .resize({
                     width: 1600,
@@ -90,7 +93,11 @@ export async function POST(req: Request) {
                 .toBuffer();
             outputContentType = "image/webp";
         } catch (optimizeError) {
-            console.warn("POST /api/uploads/space-photo sharp fallback:", optimizeError);
+            console.warn("POST /api/uploads/space-photo rejected invalid image:", optimizeError);
+            return NextResponse.json(
+                { message: "Invalid or corrupted image file." },
+                { status: 400 }
+            );
         }
 
         const uploaded = await uploadImageBufferToR2({
