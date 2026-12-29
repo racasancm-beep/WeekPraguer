@@ -31,6 +31,7 @@ import { BookingPriceBreakdown } from "@/components/booking/booking-price-breakd
 import { formatReservationPeriod, getActivityTimestamp } from "@/lib/date-utils";
 import { formatBookingDateForSpace, formatBookingTimeForSpace } from "@/lib/booking-time";
 import { useUnreadChat } from "@/lib/unread-chat-context";
+import { ReservationsCalendarWorkspace } from "@/components/booking/reservations-calendar-workspace";
 
 type WorkspaceTab = "ATTENTION" | "CONFIRMED" | "HISTORY";
 
@@ -320,95 +321,12 @@ function RenterDashboardContent() {
                 </div>
             )}
 
-            {/* Option 4: Single Zero-Noise Workspace Tabs Bar + Optional Type Filter */}
-            {bookings.length > 0 && (
-                <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-2.5 border-b border-[#E2E8F0]">
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab("ATTENTION")}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
-                                activeTab === "ATTENTION"
-                                    ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
-                                    : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
-                            }`}
-                        >
-                            <span>{t("dashboard.tab.attention") || "Necesită atenție"}</span>
-                            <span
-                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                                    activeTab === "ATTENTION" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
-                                }`}
-                            >
-                                {attentionBookings.length}
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab("CONFIRMED")}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
-                                activeTab === "CONFIRMED"
-                                    ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
-                                    : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
-                            }`}
-                        >
-                            <span>{t("dashboard.tab.confirmed") || "Confirmat"}</span>
-                            <span
-                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                                    activeTab === "CONFIRMED" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
-                                }`}
-                            >
-                                {confirmedBookings.length}
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab("HISTORY")}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
-                                activeTab === "HISTORY"
-                                    ? "bg-[var(--role-accent)] text-white shadow-sm role-transition"
-                                    : "bg-white text-[#4B5563] border border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[#111827]"
-                            }`}
-                        >
-                            <span>{t("dashboard.tab.history") || "Istoric"}</span>
-                            <span
-                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                                    activeTab === "HISTORY" ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#111827]"
-                                }`}
-                            >
-                                {historyBookings.length}
-                            </span>
-                        </button>
-                    </div>
-
-                    {filteredBookings.length > 0 && (
-                        <div className="flex items-center justify-end">
-                            <button
-                                type="button"
-                                onClick={toggleExpandAll}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
-                            >
-                                {allFilteredExpanded ? (
-                                    <>
-                                        <ChevronUp className="w-3.5 h-3.5" />
-                                        <span>{t("renter.collapseAll")}</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <ChevronDown className="w-3.5 h-3.5" />
-                                        <span>{t("renter.expandAll")}</span>
-                                    </>
-                                )}
-                            </button>
-                        </div>
-                    )}
-                </div>
-            )}
-
-            {/* Reservation List */}
-            <div className="space-y-2.5">
-                {bookings.length === 0 ? (
+            {/* Option 2 Split-Screen Reservations Calendar (7-Day Mon–Sun / Full Month + Persistent Inspector) */}
+            <ReservationsCalendarWorkspace
+                mode="customer"
+                bookings={bookings}
+                initialDeepLinkBookingId={targetBookingId}
+                emptyState={
                     <div className="text-center py-10 border rounded-xl bg-white">
                         <h3 className="text-lg font-bold mb-1.5 text-gray-900">{t("renter.noBookingsTitle")}</h3>
                         <p className="text-sm text-gray-500 mb-4">{t("renter.noBookingsDesc")}</p>
@@ -416,32 +334,19 @@ function RenterDashboardContent() {
                             <Button variant="outline" size="sm">{t("renter.browseSpaces")}</Button>
                         </Link>
                     </div>
-                ) : filteredBookings.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-gray-300 rounded-xl bg-white space-y-2.5">
-                        <p className="text-sm font-medium text-gray-500">{t("renter.emptyFilter")}</p>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setTypeFilter("ALL")}
-                            className="h-8 text-xs font-bold"
-                        >
-                            {t("renter.resetFilters")}
-                        </Button>
-                    </div>
-                ) : (
-                    filteredBookings.map((booking) => (
-                        <BookingClientCard
-                            key={booking.id}
-                            booking={booking}
-                            isExpanded={expandedIds.has(booking.id)}
-                            isHighlighted={targetBookingId === booking.id}
-                            onToggleExpand={() => toggleExpand(booking.id)}
-                            onUpdate={fetchBookings}
-                            isAdmin={userRole === "ADMIN"}
-                        />
-                    ))
+                }
+                renderDetailPanel={(booking) => (
+                    <BookingClientCard
+                        key={booking.id}
+                        booking={booking}
+                        isExpanded={true}
+                        isHighlighted={targetBookingId === booking.id}
+                        onToggleExpand={() => {}}
+                        onUpdate={fetchBookings}
+                        isAdmin={userRole === "ADMIN"}
+                    />
                 )}
-            </div>
+            />
         </div>
     );
 }

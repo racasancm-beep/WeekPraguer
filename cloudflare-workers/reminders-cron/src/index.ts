@@ -1,3 +1,13 @@
+interface ScheduledEvent {
+    scheduledTime: number;
+    cron: string;
+}
+
+interface ExecutionContext {
+    waitUntil(promise: Promise<unknown>): void;
+    passThroughOnException(): void;
+}
+
 interface Env {
     REMINDERS_ENDPOINT: string;
     CRON_SECRET: string;
