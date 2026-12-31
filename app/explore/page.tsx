@@ -448,7 +448,7 @@ export default async function ExploreSpacesPage({
     const exploreJsonLd = buildExploreJsonLd(spaces, isServiceMode);
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900">
+        <div className="min-h-screen explore-travertine-canvas dark:bg-gray-900">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(exploreJsonLd) }}

@@ -822,9 +822,9 @@ export function SpaceFilters({
             </div>
 
             {/* Row 3: Results Count, Active Filter Chips, and Show/Hide Map Toggle */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 px-0.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="font-semibold text-[#4B5563] dark:text-gray-300">
+                    <span className="font-bold text-stone-700 dark:text-gray-300">
                         {resultsCount}{" "}
                         {isServiceMode
                             ? resultsCount === 1

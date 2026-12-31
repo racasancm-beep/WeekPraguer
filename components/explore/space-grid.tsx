@@ -20,15 +20,15 @@ export function SpaceGrid({ spaces, isServiceMode = false, columnsMode = "wide" 
     if (spaces.length === 0) {
         const resetHref = isServiceMode ? "/explore?type=servicii" : "/explore?type=spaces";
         return (
-            <div className="text-center py-20 px-6 bg-white dark:bg-gray-800 rounded-2xl border border-[#E2E8F0] dark:border-gray-700 shadow-sm">
-                <h3 className="text-lg font-bold text-[#111827] dark:text-gray-100">{t("grid.noSpaces")}</h3>
-                <p className="mt-2 text-[#4B5563] dark:text-gray-400">{t("grid.tryAdjusting")}</p>
+            <div className="text-center py-20 px-6 explore-crystal-card dark:bg-gray-800 rounded-2xl">
+                <h3 className="text-lg font-bold text-stone-900 dark:text-gray-100">{t("grid.noSpaces")}</h3>
+                <p className="mt-2 text-stone-600 dark:text-gray-400">{t("grid.tryAdjusting")}</p>
                 <div className="mt-5">
                     <Link href={resetHref}>
                         <Button
                             type="button"
                             variant="outline"
-                            className="rounded-xl border-[#CBD5E1] text-[#111827] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)] font-bold gap-2"
+                            className="rounded-full liquid-glass-map-pill text-stone-900 hover:border-[var(--role-accent)] hover:text-[var(--role-accent)] font-bold gap-2"
                         >
                             <RotateCcw className="w-4 h-4" />
                             <span>{t("filters.reset")}</span>

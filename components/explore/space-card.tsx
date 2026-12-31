@@ -66,9 +66,9 @@ export function SpaceCard({ space }: SpaceCardProps) {
 
     return (
         <Link href={getSpacePath(space)} className="block group h-full">
-            <Card className="h-full flex flex-col overflow-hidden hover:shadow-lg transition-all duration-300 border border-[#E2E8F0] hover:border-[var(--role-accent)]/60 rounded-2xl bg-white dark:bg-gray-800 role-transition">
+            <Card className="h-full flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-0.5 rounded-2xl explore-crystal-card border-0 dark:bg-gray-800">
                 {/* Photo Header */}
-                <div className="aspect-[16/10] w-full bg-gray-100 relative overflow-hidden shrink-0">
+                <div className="aspect-[16/10] w-full bg-stone-200/70 relative overflow-hidden shrink-0">
                     {space.photos[0] ? (
                         <OptimizedListingImage
                             src={space.photos[0].url}
@@ -77,12 +77,12 @@ export function SpaceCard({ space }: SpaceCardProps) {
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
+                        <div className="w-full h-full flex items-center justify-center text-stone-400 text-xs">
                             {t("card.noImage")}
                         </div>
                     )}
                     {(space.serviceCategory || space.category) && (
-                        <div className="absolute top-2.5 left-2.5 bg-[var(--role-accent)]/90 text-white backdrop-blur-md px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider shadow-sm flex items-center gap-1 role-transition">
+                        <div className="absolute top-2.5 left-2.5 bg-black/35 text-white backdrop-blur-md border border-white/40 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
                             {space.isService && <span>★</span>}
                             {space.isService
                                 ? space.serviceCategory || space.category || "Serviciu"
@@ -90,7 +90,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
                         </div>
                     )}
                     {space.photos.length > 1 && (
-                        <div className="absolute bottom-2 right-2 bg-black/60 text-white backdrop-blur-sm px-2 py-0.5 rounded-md text-[10px] font-semibold">
+                        <div className="absolute bottom-2 right-2 bg-black/45 text-white backdrop-blur-md border border-white/25 px-2 py-0.5 rounded-full text-[10px] font-semibold">
                             📷 {space.photos.length}
                         </div>
                     )}
@@ -118,16 +118,16 @@ export function SpaceCard({ space }: SpaceCardProps) {
                             ) : (
                                 <span
                                     title={t("bookingMode.badgeRequest") || "Cu aprobare proprietar"}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold shrink-0 whitespace-nowrap"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-stone-200/70 text-stone-700 border border-stone-300/60 text-[10px] font-semibold shrink-0 whitespace-nowrap"
                                 >
-                                    <Clock className="w-2.5 h-2.5 text-slate-500" />
+                                    <Clock className="w-2.5 h-2.5 text-stone-500" />
                                     {t("bookingMode.badgeRequestShort") || "La cerere"}
                                 </span>
                             )}
                         </div>
 
                         {/* Compact Location + Capacity / Hours Row */}
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-[#4B5563] dark:text-gray-400">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-stone-600 dark:text-gray-400">
                             <span className="inline-flex items-center min-w-0">
                                 <MapPin className="w-3.5 h-3.5 mr-1 text-[var(--role-accent)] shrink-0" />
                                 <span className="truncate">
@@ -160,7 +160,7 @@ export function SpaceCard({ space }: SpaceCardProps) {
                     </div>
 
                     {/* Bottom Stack: 1. Price -> 2. Occupancy Info (Screenshot 3) -> 3. Reviews & Status Badge */}
-                    <div className="pt-2 border-t border-[#F1F5F9] dark:border-gray-700/70 space-y-2">
+                    <div className="pt-2 border-t border-stone-200/70 dark:border-gray-700/70 space-y-2">
                         {/* 1. Price */}
                         <div className="flex items-baseline justify-between gap-2">
                             <div>
@@ -196,14 +196,14 @@ export function SpaceCard({ space }: SpaceCardProps) {
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex items-center justify-between gap-2 text-[10px] bg-[var(--role-accent-tint)]/45 px-2.5 py-1.5 rounded-xl border border-[var(--role-accent-border)]/70 role-transition">
+                            <div className="flex items-center justify-between gap-2 text-[10px] bg-white/70 px-2.5 py-1.5 rounded-xl border border-stone-200/80 role-transition">
                                 <div className="flex items-center gap-1.5 font-semibold text-[var(--role-accent)] min-w-0">
                                     <span className="w-2 h-2 rounded-full bg-[var(--role-accent)] animate-pulse shrink-0" />
                                     <span className="truncate">
                                         {occupancyPercent}% {t("card.occupiedToday")}
                                     </span>
                                 </div>
-                                <span className="text-gray-500 font-bold tracking-wider uppercase shrink-0">
+                                <span className="text-stone-500 font-bold tracking-wider uppercase shrink-0">
                                     {t("card.viaSite")}
                                 </span>
                             </div>
