@@ -15,6 +15,7 @@ interface OAuthButtonsProps {
     beforeStart?: () => boolean;
     disabled?: boolean;
     placement?: "bottom" | "top";
+    variant?: "default" | "liquid-glass";
 }
 
 export function OAuthButtons({
@@ -25,7 +26,9 @@ export function OAuthButtons({
     beforeStart,
     disabled = false,
     placement = "bottom",
+    variant = "default",
 }: OAuthButtonsProps) {
+    const isGlass = variant === "liquid-glass";
     const { t } = useLanguage();
     const [configured, setConfigured] = useState<{ google: boolean; apple: boolean; facebook: boolean } | null>(null);
     const [loadingProvider, setLoadingProvider] = useState<"google" | "apple" | "facebook" | null>(null);
@@ -132,7 +135,15 @@ export function OAuthButtons({
         }
     };
 
-    const dividerBlock = (
+    const dividerBlock = isGlass ? (
+        <div className="flex items-center gap-3">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-400/45 to-slate-400/45" />
+            <span className="text-[11px] uppercase font-bold tracking-[0.12em] text-slate-600/90">
+                {t("register.orContinueWith") || "Sau continuă cu"}
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent via-slate-400/45 to-slate-400/45" />
+        </div>
+    ) : (
         <div className="relative">
             <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200" />
@@ -145,6 +156,10 @@ export function OAuthButtons({
         </div>
     );
 
+    const glassPillClass = isGlass
+        ? "h-11 px-2.5 rounded-full liquid-glass-light-pill text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 hover:-translate-y-0.5"
+        : null;
+
     return (
         <div className="space-y-3.5">
             {placement === "bottom" && dividerBlock}
@@ -156,7 +171,10 @@ export function OAuthButtons({
                     data-oauth-btn="google"
                     disabled={disabled || loadingProvider !== null}
                     onClick={() => handleOAuthClick("google")}
-                    className="h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[var(--role-accent)] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl role-transition"
+                    className={
+                        glassPillClass ||
+                        "h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[var(--role-accent)] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl role-transition"
+                    }
                 >
                     {loadingProvider === "google" ? (
                         <Loader2 className="w-4 h-4 mr-1.5 animate-spin shrink-0" />
@@ -189,7 +207,10 @@ export function OAuthButtons({
                     data-oauth-btn="apple"
                     disabled={disabled || loadingProvider !== null}
                     onClick={() => handleOAuthClick("apple")}
-                    className="h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[#111827] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl transition-all"
+                    className={
+                        glassPillClass ||
+                        "h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[#111827] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl transition-all"
+                    }
                 >
                     {loadingProvider === "apple" ? (
                         <Loader2 className="w-4 h-4 mr-1.5 animate-spin shrink-0" />
@@ -207,7 +228,10 @@ export function OAuthButtons({
                     data-oauth-btn="facebook"
                     disabled={disabled || loadingProvider !== null}
                     onClick={() => handleOAuthClick("facebook")}
-                    className="h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[#1877F2] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl transition-all"
+                    className={
+                        glassPillClass ||
+                        "h-11 px-2.5 border-[#CBD5E1] bg-white hover:border-[#1877F2] hover:bg-slate-50 font-semibold text-xs sm:text-sm rounded-xl transition-all"
+                    }
                 >
                     {loadingProvider === "facebook" ? (
                         <Loader2 className="w-4 h-4 mr-1.5 animate-spin shrink-0" />
@@ -229,7 +253,11 @@ export function OAuthButtons({
                         type="button"
                         onClick={() => setRolePickerOpen((prev) => !prev)}
                         aria-expanded={rolePickerOpen}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B] hover:text-[var(--role-accent)] transition-colors"
+                        className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors ${
+                            isGlass
+                                ? "text-slate-700 hover:text-[var(--role-accent)]"
+                                : "text-[#64748B] hover:text-[var(--role-accent)]"
+                        }`}
                     >
                         <span>
                             {t("auth.oauthFirstTimeRolePrompt") || "Primul cont cu Google / Apple / Facebook? Alege tipul profilului:"}
@@ -242,7 +270,13 @@ export function OAuthButtons({
                     </button>
 
                     {rolePickerOpen && (
-                        <div className="mt-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:bg-gray-800/50 p-2 animate-in fade-in slide-in-from-top-1 duration-150">
+                        <div
+                            className={`mt-2 rounded-2xl p-2 animate-in fade-in slide-in-from-top-1 duration-150 ${
+                                isGlass
+                                    ? "bg-white/55 backdrop-blur-md border border-white/80 shadow-inner"
+                                    : "border border-[#E2E8F0] bg-[#F8FAFC] dark:bg-gray-800/50"
+                            }`}
+                        >
                             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Profile type">
                                 <button
                                     type="button"

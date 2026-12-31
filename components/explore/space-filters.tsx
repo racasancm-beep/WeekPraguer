@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { AmenityCategoryGroup, buildCategorizedAmenities } from "@/lib/amenities-utils";
+import { ExploreHeader } from "./explore-header";
 
 const SPACE_CATEGORY_KEYS = [
     { id: "", key: "catOpt.all", icon: LayoutGrid },
@@ -295,156 +296,200 @@ export function SpaceFilters({
             : t("bookingMode.filterLabel") || "Tip Rezervare";
 
     return (
-        <div ref={barRef} className="space-y-3 relative z-30">
-            {/* Row 1: Full-Width Horizontal Category Strip */}
-            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-[#E2E8F0] dark:border-gray-700 p-1.5 shadow-xs">
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {categoryItems.map((c) => {
-                        const Icon = c.icon;
-                        const isActive = category === c.id;
-                        return (
-                            <button
-                                key={c.id || "all"}
-                                type="button"
-                                onClick={() => {
-                                    setCategory(c.id);
-                                    pushUpdatedParams({ category: c.id || null });
-                                }}
-                                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
-                                    isActive
-                                        ? "bg-[var(--role-accent)] text-white shadow-sm"
-                                        : "text-[#4B5563] dark:text-gray-300 hover:bg-[#F1F5F9] dark:hover:bg-gray-700/60 hover:text-[#111827]"
-                                }`}
-                            >
-                                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
-                                <span>{t(c.key)}</span>
-                            </button>
-                        );
-                    })}
+        <div ref={barRef} className="space-y-3.5 relative z-30">
+            {/* Option 2: Smoked Architectural Glass Ribbon (Warm Sunset Studio Header + Horizontal Liquid Glass Bars) */}
+            <div className="relative rounded-[28px] px-3.5 sm:px-6 pt-5 pb-5 shadow-[0_22px_50px_-18px_rgba(15,23,42,0.38)] border border-white/30">
+                {/* Clipped background layer so popovers inside remain overflow-visible */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-[28px] overflow-hidden"
+                >
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#2B2420] via-[#4A3B31] to-[#1D3B3F]" />
+                    <div
+                        className="absolute -inset-4 bg-cover bg-center scale-105 blur-[4px] opacity-85"
+                        style={{
+                            backgroundImage:
+                                "url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=80')",
+                        }}
+                    />
+                    <div
+                        className="absolute inset-0"
+                        style={{
+                            background:
+                                "linear-gradient(120deg, rgba(24, 21, 20, 0.62) 0%, rgba(74, 52, 36, 0.42) 48%, rgba(15, 62, 68, 0.56) 100%)",
+                        }}
+                    />
+                    <div
+                        className="absolute inset-0"
+                        style={{
+                            background:
+                                "radial-gradient(circle at 78% 18%, rgba(251, 191, 114, 0.32) 0%, rgba(251, 191, 114, 0) 55%)",
+                        }}
+                    />
+                    {/* Top specular hairline edge */}
+                    <div className="absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/75 to-transparent" />
                 </div>
-            </div>
 
-            {/* Row 2: Unified Compact Horizontal Filter Bar */}
-            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-[#E2E8F0] dark:border-gray-700 p-2 shadow-xs">
-                <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
-                    {/* Spaces / Services Segmented Switch */}
-                    <div className="flex bg-[#E2E8F0]/75 dark:bg-gray-900 p-1 rounded-xl text-xs font-bold border border-[#CBD5E1]/60 dark:border-gray-700 shrink-0 w-full sm:w-auto">
-                        <button
-                            type="button"
-                            onClick={() => setMode("spaces")}
-                            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5 role-transition ${
-                                !isServiceMode
-                                    ? "bg-[var(--role-accent)] text-white shadow-sm font-black"
-                                    : "text-[#4B5563] hover:text-[#111827] dark:hover:text-gray-100"
-                            }`}
-                        >
-                            <Building2 className="w-3.5 h-3.5" />
-                            <span>{t("filters.modeSpaces")}</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setMode("services")}
-                            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5 role-transition ${
-                                isServiceMode
-                                    ? "bg-[var(--role-accent)] text-white shadow-sm font-black"
-                                    : "text-[#4B5563] hover:text-[#111827] dark:hover:text-gray-100"
-                            }`}
-                        >
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>{t("filters.modeServices")}</span>
-                        </button>
+                <div className="relative z-10 space-y-3">
+                    <ExploreHeader
+                        variant="glass-ribbon"
+                        isServiceMode={Boolean(isServiceMode)}
+                        count={resultsCount}
+                    />
+
+                    {/* Row 1: Full-Width Horizontal Smoked Liquid Glass Category Strip */}
+                    <div className="liquid-glass-smoked-bar rounded-2xl p-1.5">
+                        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                            {categoryItems.map((c) => {
+                                const Icon = c.icon;
+                                const isActive = category === c.id;
+                                return (
+                                    <button
+                                        key={c.id || "all"}
+                                        type="button"
+                                        onClick={() => {
+                                            setCategory(c.id);
+                                            pushUpdatedParams({ category: c.id || null });
+                                        }}
+                                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs whitespace-nowrap shrink-0 transition-all duration-200 ${
+                                            isActive
+                                                ? "liquid-glass-smoked-pill-active text-white font-extrabold"
+                                                : "text-white/85 font-semibold border border-transparent hover:bg-white/12 hover:border-white/25 hover:text-white"
+                                        }`}
+                                    >
+                                        <Icon
+                                            className={`w-3.5 h-3.5 shrink-0 ${
+                                                isActive ? "text-white" : "text-white/70"
+                                            }`}
+                                        />
+                                        <span>{t(c.key)}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    {/* City Search Input + Quick City Popover */}
-                    <div className="relative flex-1 min-w-[165px]">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <Input
-                            placeholder={t("filters.cityPlaceholder")}
-                            value={city}
-                            onFocus={() => setOpenPopover("city")}
-                            onChange={(e) => setCity(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") applyCity(city);
-                            }}
-                            className="pl-9 pr-8 h-9 rounded-full border-[#CBD5E1] dark:border-gray-700 text-xs sm:text-sm bg-[#F8FAFC] dark:bg-gray-900 focus:bg-white"
-                        />
-                        {city && (
-                            <button
-                                type="button"
-                                aria-label="Clear city"
-                                onClick={() => applyCity("")}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                            >
-                                <X className="w-3.5 h-3.5" />
-                            </button>
-                        )}
+                    {/* Row 2: Unified Compact Horizontal Smoked Liquid Glass Filter Bar */}
+                    <div className="liquid-glass-smoked-bar rounded-2xl p-2">
+                        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+                            {/* Spaces / Services Segmented Switch */}
+                            <div className="flex bg-black/25 backdrop-blur-md p-1 rounded-xl text-xs font-bold border border-white/25 shrink-0 w-full sm:w-auto">
+                                <button
+                                    type="button"
+                                    onClick={() => setMode("spaces")}
+                                    className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all duration-200 ${
+                                        !isServiceMode
+                                            ? "liquid-glass-smoked-pill-active text-white font-black"
+                                            : "text-white/80 hover:text-white border border-transparent"
+                                    }`}
+                                >
+                                    <Building2 className="w-3.5 h-3.5" />
+                                    <span>{t("filters.modeSpaces")}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setMode("services")}
+                                    className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all duration-200 ${
+                                        isServiceMode
+                                            ? "liquid-glass-smoked-pill-active text-white font-black"
+                                            : "text-white/80 hover:text-white border border-transparent"
+                                    }`}
+                                >
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    <span>{t("filters.modeServices")}</span>
+                                </button>
+                            </div>
 
-                        {openPopover === "city" && (
-                            <div className="absolute left-0 right-0 sm:w-72 mt-2 z-40 rounded-2xl border border-[#E2E8F0] bg-white dark:bg-gray-900 shadow-xl p-3 space-y-2">
-                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                                    {t("filters.city")}
-                                </div>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {availableTopCities.slice(0, 5).map((c) => {
-                                        const isSelected = Boolean(
-                                            city &&
-                                                city.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() ===
-                                                    c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
-                                        );
-                                        return (
-                                            <button
-                                                key={c}
-                                                type="button"
-                                                onClick={() => applyCity(isSelected ? "" : c)}
-                                                className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${
-                                                    isSelected
-                                                        ? "bg-[var(--role-accent)] text-white border-[var(--role-accent)]"
-                                                        : "bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:border-[var(--role-accent)]"
-                                                }`}
-                                            >
-                                                {c}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                                {city.trim() !== urlCity.trim() && (
-                                    <Button
+                            {/* City Search Input + Quick City Popover */}
+                            <div className="relative flex-1 min-w-[165px]">
+                                <Search className="w-4 h-4 text-white/75 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <Input
+                                    placeholder={t("filters.cityPlaceholder")}
+                                    value={city}
+                                    onFocus={() => setOpenPopover("city")}
+                                    onChange={(e) => setCity(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") applyCity(city);
+                                    }}
+                                    className="pl-9 pr-8 h-9 rounded-full border-white/35 bg-black/20 text-white placeholder:text-white/70 focus:bg-black/30 focus-visible:ring-white/50 focus:border-white/70 text-xs sm:text-sm backdrop-blur-md"
+                                />
+                                {city && (
+                                    <button
                                         type="button"
-                                        size="sm"
-                                        onClick={() => applyCity(city)}
-                                        className="w-full h-8 rounded-xl bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-bold"
+                                        aria-label="Clear city"
+                                        onClick={() => applyCity("")}
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/70 hover:text-white"
                                     >
-                                        {t("filters.apply")}
-                                    </Button>
+                                        <X className="w-3.5 h-3.5" />
+                                    </button>
+                                )}
+
+                                {openPopover === "city" && (
+                                    <div className="absolute left-0 right-0 sm:w-72 mt-2 z-40 rounded-2xl border border-[#E2E8F0] bg-white dark:bg-gray-900 shadow-2xl p-3 space-y-2">
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                            {t("filters.city")}
+                                        </div>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {availableTopCities.slice(0, 5).map((c) => {
+                                                const isSelected = Boolean(
+                                                    city &&
+                                                        city.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() ===
+                                                            c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+                                                );
+                                                return (
+                                                    <button
+                                                        key={c}
+                                                        type="button"
+                                                        onClick={() => applyCity(isSelected ? "" : c)}
+                                                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${
+                                                            isSelected
+                                                                ? "bg-[var(--role-accent)] text-white border-[var(--role-accent)]"
+                                                                : "bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:border-[var(--role-accent)]"
+                                                        }`}
+                                                    >
+                                                        {c}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                        {city.trim() !== urlCity.trim() && (
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                onClick={() => applyCity(city)}
+                                                className="w-full h-8 rounded-xl bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white text-xs font-bold"
+                                            >
+                                                {t("filters.apply")}
+                                            </Button>
+                                        )}
+                                    </div>
                                 )}
                             </div>
-                        )}
-                    </div>
 
-                    {/* Desktop Popover Filter Pills */}
-                    <div className="hidden lg:flex items-center gap-2 shrink-0">
-                        {/* Booking Type Pill */}
-                        <div className="relative">
-                            <button
-                                type="button"
-                                data-booking-type-trigger="true"
-                                onClick={() => setOpenPopover(openPopover === "bookingMode" ? null : "bookingMode")}
-                                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-xs font-semibold transition-all whitespace-nowrap ${
-                                    bookingMode
-                                        ? "border-[var(--role-accent)] bg-[var(--role-accent-tint)]/50 text-[#111827] font-bold"
-                                        : "border-[#CBD5E1] bg-white dark:bg-gray-900 text-slate-700 hover:border-[var(--role-accent)]"
-                                }`}
-                            >
-                                <Zap
-                                    className={`w-3.5 h-3.5 shrink-0 ${
-                                        bookingMode === "INSTANT_BOOK"
-                                            ? "text-amber-500 fill-amber-400"
-                                            : "text-slate-400"
-                                    }`}
-                                />
-                                <span>{bookingTypeLabel}</span>
-                                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                            </button>
+                            {/* Desktop Popover Filter Pills */}
+                            <div className="hidden lg:flex items-center gap-2 shrink-0">
+                                {/* Booking Type Pill */}
+                                <div className="relative">
+                                    <button
+                                        type="button"
+                                        data-booking-type-trigger="true"
+                                        onClick={() => setOpenPopover(openPopover === "bookingMode" ? null : "bookingMode")}
+                                        className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs transition-all whitespace-nowrap text-white ${
+                                            bookingMode
+                                                ? "liquid-glass-smoked-pill-active font-extrabold"
+                                                : "liquid-glass-smoked-pill font-semibold"
+                                        }`}
+                                    >
+                                        <Zap
+                                            className={`w-3.5 h-3.5 shrink-0 ${
+                                                bookingMode === "INSTANT_BOOK"
+                                                    ? "text-amber-300 fill-amber-300"
+                                                    : "text-white/75"
+                                            }`}
+                                        />
+                                        <span>{bookingTypeLabel}</span>
+                                        <ChevronDown className="w-3.5 h-3.5 text-white/75" />
+                                    </button>
 
                             {openPopover === "bookingMode" && (
                                 <div
@@ -501,17 +546,17 @@ export function SpaceFilters({
                                 <button
                                     type="button"
                                     onClick={() => setOpenPopover(openPopover === "capacity" ? null : "capacity")}
-                                    className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-xs font-semibold transition-all whitespace-nowrap ${
+                                    className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs transition-all whitespace-nowrap text-white ${
                                         urlCapacity
-                                            ? "border-[var(--role-accent)] bg-[var(--role-accent-tint)]/50 text-[#111827] font-bold"
-                                            : "border-[#CBD5E1] bg-white dark:bg-gray-900 text-slate-700 hover:border-[var(--role-accent)]"
+                                            ? "liquid-glass-smoked-pill-active font-extrabold"
+                                            : "liquid-glass-smoked-pill font-semibold"
                                     }`}
                                 >
-                                    <Users className="w-3.5 h-3.5 text-slate-400" />
+                                    <Users className="w-3.5 h-3.5 text-white/75" />
                                     <span>
                                         {urlCapacity ? `${urlCapacity}+ ${t("card.pers")}` : t("filters.capacity")}
                                     </span>
-                                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                                    <ChevronDown className="w-3.5 h-3.5 text-white/75" />
                                 </button>
 
                                 {openPopover === "capacity" && (
@@ -576,17 +621,17 @@ export function SpaceFilters({
                             <button
                                 type="button"
                                 onClick={() => setOpenPopover(openPopover === "price" ? null : "price")}
-                                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-xs font-semibold transition-all whitespace-nowrap ${
+                                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs transition-all whitespace-nowrap text-white ${
                                     urlMaxPrice < MAX_PRICE_LIMIT
-                                        ? "border-[var(--role-accent)] bg-[var(--role-accent-tint)]/50 text-[#111827] font-bold"
-                                        : "border-[#CBD5E1] bg-white dark:bg-gray-900 text-slate-700 hover:border-[var(--role-accent)]"
+                                        ? "liquid-glass-smoked-pill-active font-extrabold"
+                                        : "liquid-glass-smoked-pill font-semibold"
                                 }`}
                             >
-                                <Banknote className="w-3.5 h-3.5 text-slate-400" />
+                                <Banknote className="w-3.5 h-3.5 text-white/75" />
                                 <span>
                                     {urlMaxPrice < MAX_PRICE_LIMIT ? `≤ ${urlMaxPrice} RON/h` : t("filters.price")}
                                 </span>
-                                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                                <ChevronDown className="w-3.5 h-3.5 text-white/75" />
                             </button>
 
                             {openPopover === "price" && (
@@ -643,16 +688,16 @@ export function SpaceFilters({
                                 <button
                                     type="button"
                                     onClick={() => setOpenPopover(openPopover === "amenities" ? null : "amenities")}
-                                    className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-xs font-semibold transition-all whitespace-nowrap ${
+                                    className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs transition-all whitespace-nowrap text-white ${
                                         urlAmenities.length > 0
-                                            ? "border-[var(--role-accent)] bg-[var(--role-accent-tint)]/50 text-[#111827] font-bold"
-                                            : "border-[#CBD5E1] bg-white dark:bg-gray-900 text-slate-700 hover:border-[var(--role-accent)]"
+                                            ? "liquid-glass-smoked-pill-active font-extrabold"
+                                            : "liquid-glass-smoked-pill font-semibold"
                                     }`}
                                 >
-                                    <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
+                                    <SlidersHorizontal className="w-3.5 h-3.5 text-white/75" />
                                     <span>{t("explore.moreFilters") || t("filters.amenities")}</span>
                                     {urlAmenities.length > 0 && (
-                                        <span className="px-1.5 py-0.2 rounded-full bg-[var(--role-accent)] text-white text-[10px] font-black">
+                                        <span className="px-1.5 py-0.2 rounded-full bg-white text-slate-900 text-[10px] font-black">
                                             {urlAmenities.length}
                                         </span>
                                     )}
@@ -739,7 +784,7 @@ export function SpaceFilters({
                     {/* Desktop Sort Dropdown */}
                     <div className="hidden lg:flex items-center gap-1.5 shrink-0 ml-auto">
                         <div className="relative flex items-center">
-                            <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
+                            <ArrowUpDown className="w-3.5 h-3.5 text-white/75 absolute left-3 pointer-events-none" />
                             <select
                                 aria-label={t("filters.sortByPrice")}
                                 value={sort}
@@ -748,11 +793,11 @@ export function SpaceFilters({
                                     setSort(newSort);
                                     pushUpdatedParams({ sort: newSort || null });
                                 }}
-                                className="h-9 pl-8 pr-7 bg-white dark:bg-gray-900 border border-[#CBD5E1] dark:border-gray-700 rounded-full text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[var(--role-accent)] cursor-pointer"
+                                className="h-9 pl-8 pr-7 liquid-glass-smoked-pill rounded-full text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
                             >
-                                <option value="">{t("filters.sortDefault")}</option>
-                                <option value="price_asc">{t("filters.sortPriceAsc")}</option>
-                                <option value="price_desc">{t("filters.sortPriceDesc")}</option>
+                                <option value="" className="bg-white text-slate-900">{t("filters.sortDefault")}</option>
+                                <option value="price_asc" className="bg-white text-slate-900">{t("filters.sortPriceAsc")}</option>
+                                <option value="price_desc" className="bg-white text-slate-900">{t("filters.sortPriceDesc")}</option>
                             </select>
                         </div>
                     </div>
@@ -761,16 +806,18 @@ export function SpaceFilters({
                     <button
                         type="button"
                         onClick={() => setMobileDrawerOpen(true)}
-                        className="lg:hidden inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full border border-[#CBD5E1] bg-white text-xs font-bold text-[#111827] shrink-0"
+                        className="lg:hidden inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full liquid-glass-smoked-pill text-xs font-bold text-white shrink-0"
                     >
-                        <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--role-accent)]" />
+                        <SlidersHorizontal className="w-3.5 h-3.5 text-white" />
                         <span>{t("explore.moreFilters") || t("filters.title")}</span>
                         {activeFilterCount > 0 && (
-                            <span className="px-1.5 py-0.2 rounded-full bg-[var(--role-accent)] text-white text-[10px] font-black">
+                            <span className="px-1.5 py-0.2 rounded-full bg-white text-slate-900 text-[10px] font-black">
                                 {activeFilterCount}
                             </span>
                         )}
                     </button>
+                </div>
+            </div>
                 </div>
             </div>
 
@@ -874,10 +921,10 @@ export function SpaceFilters({
                     <button
                         type="button"
                         onClick={onToggleMap}
-                        className={`hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-all shadow-xs shrink-0 ${
+                        className={`hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 ${
                             showMap
-                                ? "bg-[var(--role-accent)] text-white border-[var(--role-accent)] hover:bg-[var(--role-accent-hover)]"
-                                : "bg-white dark:bg-gray-800 text-[#111827] dark:text-gray-100 border-[#CBD5E1] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)]"
+                                ? "bg-[var(--role-accent)] text-white border border-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] shadow-md"
+                                : "liquid-glass-map-pill text-[#111827] hover:border-[var(--role-accent)] hover:text-[var(--role-accent)]"
                         }`}
                     >
                         {showMap ? <X className="w-3.5 h-3.5" /> : <MapIcon className="w-3.5 h-3.5" />}

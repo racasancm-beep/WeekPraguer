@@ -142,22 +142,30 @@ function LoginFormContent() {
             )}
 
             {/* Step 1: 1-Click Social Login (Single Row) + On-Demand Role Picker */}
-            <OAuthButtons mode="login" placement="top" callbackUrl={activeCallback} disabled={loading} />
+            <OAuthButtons
+                mode="login"
+                placement="top"
+                variant="liquid-glass"
+                callbackUrl={activeCallback}
+                disabled={loading}
+            />
 
             {/* Step 2: Email-First Progressive Login (Auto-reveals Password & Submit once email is valid — 1 click) */}
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label htmlFor="email" className="block text-sm font-medium mb-2">
+                    <label htmlFor="email" className="block text-sm font-semibold text-slate-900 mb-2">
                         {t("login.emailAddress")}
                     </label>
                     <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
                         <Input
                             id="email"
                             type="email"
                             autoComplete="email"
                             placeholder="you@domain.com"
-                            className={`pl-10 ${emailCheck.isValid ? "pr-10 border-emerald-500/70" : ""} ${
+                            className={`h-11 pl-10 rounded-xl liquid-glass-light-input text-slate-900 placeholder:text-slate-500 ${
+                                emailCheck.isValid ? "pr-10 border-emerald-500/80" : ""
+                            } ${
                                 emailCheck.errorMessage
                                     ? "border-rose-500 focus-visible:ring-rose-500"
                                     : ""
@@ -193,21 +201,21 @@ function LoginFormContent() {
                     <div className="space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
                         <div>
                             <div className="flex items-center justify-between mb-2">
-                                <label htmlFor="password" className="block text-sm font-medium">
+                                <label htmlFor="password" className="block text-sm font-semibold text-slate-900">
                                     {t("login.password")}
                                 </label>
-                                <Link href="/forgot-password" className="text-sm text-[var(--role-accent)] hover:underline">
+                                <Link href="/forgot-password" className="text-sm font-semibold text-[var(--role-accent)] hover:underline">
                                     {t("login.forgot")}
                                 </Link>
                             </div>
                             <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
                                 <Input
                                     id="password"
                                     type={showPassword ? "text" : "password"}
                                     autoComplete="current-password"
                                     placeholder="••••••••"
-                                    className="pl-10 pr-10"
+                                    className="h-11 pl-10 pr-10 rounded-xl liquid-glass-light-input text-slate-900 placeholder:text-slate-500"
                                     value={formData.password}
                                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                                     required
@@ -217,7 +225,7 @@ function LoginFormContent() {
                                     onClick={() => setShowPassword(!showPassword)}
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                     aria-pressed={showPassword}
-                                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--role-accent)] rounded"
+                                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--role-accent)] rounded"
                                 >
                                     {showPassword ? (
                                         <EyeOff className="w-5 h-5" />
@@ -230,7 +238,7 @@ function LoginFormContent() {
 
                         <Button
                             type="submit"
-                            className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl role-transition disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="w-full h-12 text-base bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-full shadow-lg shadow-teal-950/20 role-transition disabled:opacity-40 disabled:cursor-not-allowed"
                             disabled={loading || !emailCheck.isValid || !formData.password}
                         >
                             {loading ? t("login.signingIn") : t("login.signInBtn")}
@@ -238,9 +246,9 @@ function LoginFormContent() {
                     </div>
                 )}
 
-                <p className="text-center text-sm text-[#4B5563] dark:text-gray-400 pt-1">
+                <p className="text-center text-sm text-slate-700 pt-1">
                     {t("login.noAccount")}{" "}
-                    <Link href={registerHref} className="text-[var(--role-accent)] font-semibold hover:underline">
+                    <Link href={registerHref} className="text-[var(--role-accent)] font-bold hover:underline">
                         {t("login.signUpFree")}
                     </Link>
                 </p>
@@ -253,24 +261,54 @@ export default function LoginPage() {
     const { t } = useLanguage();
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-gray-900 flex items-center justify-center px-4 py-5 pb-20 sm:py-10">
-            <Card className="w-full max-w-md shadow-xl border border-[#E2E8F0] border-t-4 border-t-[var(--role-accent)]">
-                <CardHeader className="text-center p-4 sm:p-6 pb-2 sm:pb-4">
-                    <Link href="/" className="flex items-center justify-center mb-2 sm:mb-4">
+        <div className="relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-6 pb-20 sm:py-12">
+            {/* Option 3: Softly Blurred Sunlit Modern Architectural Studio Backdrop */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#D9E6E5] via-[#EFE7DC] to-[#C8DDD9]"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 bg-cover bg-center scale-105 blur-[10px] opacity-90"
+                style={{
+                    backgroundImage:
+                        "url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2000&q=80')",
+                }}
+            />
+            {/* Warm daylight & subtle emerald-teal optical sheen so the glass card refracts cleanly */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                    background:
+                        "radial-gradient(circle at 22% 18%, rgba(255, 241, 214, 0.55) 0%, rgba(255, 255, 255, 0.14) 45%, rgba(15, 92, 102, 0.22) 100%)",
+                }}
+            />
+
+            <Card className="relative z-10 w-full max-w-[440px] rounded-[30px] liquid-glass-light-card border-0">
+                {/* Specular top-edge liquid glass highlight */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent opacity-95"
+                />
+                <CardHeader className="text-center p-5 sm:p-7 pb-2 sm:pb-4">
+                    <Link href="/" className="flex items-center justify-center mb-2.5 sm:mb-4">
                         <MyGenieBrand
                             variant="split"
                             tone="light"
                             size="lg"
-                            wordmarkClassName="text-xl sm:text-2xl font-black dark:text-white"
+                            wordmarkClassName="text-xl sm:text-2xl font-black text-slate-900"
                         />
                     </Link>
-                    <CardTitle className="text-2xl sm:text-3xl font-bold">{t("login.welcomeBack")}</CardTitle>
-                    <CardDescription className="text-sm sm:text-base">
+                    <CardTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">
+                        {t("login.welcomeBack")}
+                    </CardTitle>
+                    <CardDescription className="text-sm sm:text-base text-slate-700 font-medium">
                         {t("login.subtitle")}
                     </CardDescription>
                 </CardHeader>
 
-                <Suspense fallback={<div className="p-8 text-center">{t("common.loading")}</div>}>
+                <Suspense fallback={<div className="p-8 text-center text-slate-700">{t("common.loading")}</div>}>
                     <LoginFormContent />
                 </Suspense>
             </Card>

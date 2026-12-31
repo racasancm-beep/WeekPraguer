@@ -3,7 +3,6 @@ import { ExploreWorkspace } from "@/components/explore/explore-workspace";
 import { PRIMARY_DOMAIN } from "@/lib/seo";
 import { buildExploreJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { triggerThrottledReminderSweep } from "@/lib/chat-reminders";
-import { ExploreHeader } from "@/components/explore/explore-header";
 import { PublicChatWidget } from "@/components/support/public-chat-widget";
 import { buildCategorizedAmenities, LEGACY_AMENITY_FLAG_MAP } from "@/lib/amenities-utils";
 import {
@@ -455,8 +454,6 @@ export default async function ExploreSpacesPage({
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(exploreJsonLd) }}
             />
             <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 sm:pb-10">
-                <ExploreHeader isServiceMode={isServiceMode} count={spaces.length} />
-
                 <ExploreWorkspace
                     spaces={spaces}
                     isServiceMode={isServiceMode}
