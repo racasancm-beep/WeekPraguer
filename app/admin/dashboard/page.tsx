@@ -234,10 +234,38 @@ interface AdminData {
         viewsLast30Days: number;
         viewsToday: number;
         uniqueVisitors30d: number;
+        selectedRange?: {
+            from: string;
+            to: string;
+            minDate: string;
+            maxDate: string;
+            daysCount: number;
+        };
+        securitySummary?: {
+            totalAiBotHits: number;
+            totalRiskyHits: number;
+            flaggedIpCount: number;
+        };
         dailyTrend: {
             date: string;
+            isoDate?: string;
             pageViews: number;
             uniqueVisitors: number;
+            aiBotHits?: number;
+            riskyHits?: number;
+            aiAndRiskyHits?: number;
+            ipBreakdown?: {
+                ip: string;
+                location: string;
+                views: number;
+                device: string;
+                role: string;
+                pages: { path: string; count: number }[];
+                riskLevel: "clean" | "ai" | "risky";
+                riskLabel: string;
+                reason: string | null;
+                lastSeen: string;
+            }[];
         }[];
         topPages: {
             path: string;
@@ -279,6 +307,12 @@ export default function AdminDashboard() {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null);
     const [selectedTrafficDevice, setSelectedTrafficDevice] = useState<"all" | "desktop" | "mobile" | "tablet">("all");
+    const [trafficFrom, setTrafficFrom] = useState<string>("");
+    const [trafficTo, setTrafficTo] = useState<string>("");
+    const [trafficPreset, setTrafficPreset] = useState<"7d" | "14d" | "30d" | "since_dec1" | "custom">("14d");
+    const [trafficLoading, setTrafficLoading] = useState<boolean>(false);
+    const [selectedTrafficDayIso, setSelectedTrafficDayIso] = useState<string | null>(null);
+    const [dayDrawerFilter, setDayDrawerFilter] = useState<"all" | "threats">("all");
     const { t } = useLanguage();
 
     // Public inquiries & reports state (Visible ONLY to Admin)
@@ -363,18 +397,65 @@ export default function AdminDashboard() {
         }
     };
 
-    const fetchStats = async () => {
+    const fetchStats = async (fromOverride?: string, toOverride?: string) => {
+        const isRangeUpdate = Boolean(fromOverride || toOverride);
+        if (isRangeUpdate) setTrafficLoading(true);
         try {
-            const res = await fetch("/api/admin/stats");
+            const qs = new URLSearchParams();
+            if (fromOverride) qs.set("from", fromOverride);
+            if (toOverride) qs.set("to", toOverride);
+            const url = qs.toString() ? `/api/admin/stats?${qs.toString()}` : "/api/admin/stats";
+            const res = await fetch(url);
             if (res.ok) {
                 const d = await res.json();
                 setData(d);
+                if (d?.siteTraffic?.selectedRange) {
+                    setTrafficFrom(d.siteTraffic.selectedRange.from);
+                    setTrafficTo(d.siteTraffic.selectedRange.to);
+                }
+                const trend = d?.siteTraffic?.dailyTrend || [];
+                if (trend.length > 0) {
+                    const lastActive = [...trend].reverse().find((day: any) => (day.pageViews || 0) > 0) || trend[trend.length - 1];
+                    setSelectedTrafficDayIso((prev) =>
+                        prev && trend.some((day: any) => day.isoDate === prev)
+                            ? prev
+                            : lastActive?.isoDate || null
+                    );
+                }
             }
         } catch (error) {
             console.error("Failed to fetch admin stats:", error);
         } finally {
             setLoading(false);
+            if (isRangeUpdate) setTrafficLoading(false);
         }
+    };
+
+    const applyTrafficPreset = (preset: "7d" | "14d" | "30d" | "since_dec1") => {
+        const minDate = "2026-12-01";
+        const today = new Date();
+        const toIso = today.toISOString().slice(0, 10);
+        let fromIso = minDate;
+        if (preset !== "since_dec1") {
+            const daysBack = preset === "7d" ? 6 : preset === "14d" ? 13 : 29;
+            const startD = new Date(today);
+            startD.setDate(startD.getDate() - daysBack);
+            const candidate = startD.toISOString().slice(0, 10);
+            fromIso = candidate < minDate ? minDate : candidate;
+        }
+        setTrafficPreset(preset);
+        setTrafficFrom(fromIso);
+        setTrafficTo(toIso);
+        fetchStats(fromIso, toIso);
+    };
+
+    const applyCustomTrafficRange = () => {
+        const minDate = "2026-12-01";
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const safeFrom = !trafficFrom || trafficFrom < minDate ? minDate : trafficFrom;
+        const safeTo = !trafficTo || trafficTo > todayIso ? todayIso : trafficTo;
+        setTrafficPreset("custom");
+        fetchStats(safeFrom, safeTo);
     };
 
     const handleAdminDeleteProfile = async () => {
@@ -1843,30 +1924,130 @@ export default function AdminDashboard() {
                     </div>
                 </div>
 
-                {/* 4 Traffic KPI Tiles */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                {/* Time Interval Selector (Data collection starts 01 Dec 2026) */}
+                <div className="mb-5 p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mr-1">
+                            Interval:
+                        </span>
+                        {(
+                            [
+                                { id: "7d", label: "7 zile" },
+                                { id: "14d", label: "14 zile" },
+                                { id: "30d", label: "30 zile" },
+                                { id: "since_dec1", label: "De la 1 Dec 2026" },
+                            ] as const
+                        ).map((p) => (
+                            <button
+                                key={p.id}
+                                type="button"
+                                disabled={trafficLoading}
+                                onClick={() => applyTrafficPreset(p.id)}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                                    trafficPreset === p.id
+                                        ? "bg-[#0F5C66] text-white border-[#0F5C66] shadow-xs"
+                                        : "bg-white text-slate-700 border-slate-200 hover:border-[#0F5C66]"
+                                }`}
+                            >
+                                {p.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <label className="inline-flex items-center gap-1.5 font-semibold text-slate-600">
+                            <span>De la:</span>
+                            <input
+                                type="date"
+                                min="2026-12-01"
+                                max={data.siteTraffic?.selectedRange?.maxDate || new Date().toISOString().slice(0, 10)}
+                                value={trafficFrom}
+                                onChange={(e) => {
+                                    setTrafficFrom(e.target.value);
+                                    setTrafficPreset("custom");
+                                }}
+                                className="h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold text-xs"
+                            />
+                        </label>
+                        <label className="inline-flex items-center gap-1.5 font-semibold text-slate-600">
+                            <span>Până la:</span>
+                            <input
+                                type="date"
+                                min="2026-12-01"
+                                max={data.siteTraffic?.selectedRange?.maxDate || new Date().toISOString().slice(0, 10)}
+                                value={trafficTo}
+                                onChange={(e) => {
+                                    setTrafficTo(e.target.value);
+                                    setTrafficPreset("custom");
+                                }}
+                                className="h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold text-xs"
+                            />
+                        </label>
+                        <button
+                            type="button"
+                            disabled={trafficLoading}
+                            onClick={applyCustomTrafficRange}
+                            className="h-8 px-3.5 rounded-lg bg-[#111827] hover:bg-[#0F5C66] text-white font-bold text-xs transition-colors disabled:opacity-50"
+                        >
+                            {trafficLoading ? "Se încarcă..." : "Aplică"}
+                        </button>
+                    </div>
+                </div>
+
+                {/* 5 Traffic & Security KPI Tiles */}
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
                     <div className="p-4 rounded-2xl bg-[#E0F2F3] border border-[#99D1D6]">
                         <p className="text-[10px] font-bold uppercase text-[#0F5C66]">{t("admin.traffic.viewsToday") || "Views Today"}</p>
                         <p className="text-2xl font-black text-[#111827] mt-0.5">{(data.siteTraffic?.viewsToday ?? 0).toLocaleString()}</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#DBEAFE] border border-[#93C5FD]">
-                        <p className="text-[10px] font-bold uppercase text-[#1E3A8A]">{t("admin.traffic.views30d") || "Views (30d)"}</p>
+                        <p className="text-[10px] font-bold uppercase text-[#1E3A8A]">
+                            Vizualizări ({data.siteTraffic?.selectedRange?.daysCount || 14} zile)
+                        </p>
                         <p className="text-2xl font-black text-[#111827] mt-0.5">{(data.siteTraffic?.viewsLast30Days ?? 0).toLocaleString()}</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#D1FAE5] border border-[#6EE7B7]">
-                        <p className="text-[10px] font-bold uppercase text-[#1F6E58]">{t("admin.traffic.uniqueVisitors") || "Unique Visitors (30d)"}</p>
+                        <p className="text-[10px] font-bold uppercase text-[#1F6E58]">Vizitatori Unici (Interval)</p>
                         <p className="text-2xl font-black text-[#111827] mt-0.5">{(data.siteTraffic?.uniqueVisitors30d ?? 0).toLocaleString()}</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <p className="text-[10px] font-bold uppercase text-gray-500">{t("admin.traffic.allTimeViews") || "All-Time Views"}</p>
+                        <p className="text-[10px] font-bold uppercase text-gray-500">Total (de la 1 Dec 2026)</p>
                         <p className="text-2xl font-black text-[#111827] mt-0.5">{(data.siteTraffic?.totalPageViews ?? 0).toLocaleString()}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 col-span-2 lg:col-span-1">
+                        <p className="text-[10px] font-bold uppercase text-rose-700">Boți AI & Acces Riscant</p>
+                        <p className="text-2xl font-black text-rose-900 mt-0.5">
+                            {((data.siteTraffic?.securitySummary?.totalAiBotHits ?? 0) + (data.siteTraffic?.securitySummary?.totalRiskyHits ?? 0)).toLocaleString()}
+                        </p>
+                        <p className="text-[10px] font-semibold text-rose-700/90 mt-0.5">
+                            {data.siteTraffic?.securitySummary?.totalAiBotHits ?? 0} AI · {data.siteTraffic?.securitySummary?.totalRiskyHits ?? 0} riscante
+                        </p>
                     </div>
                 </div>
 
-                {/* 14-Day Traffic Area Chart */}
-                <div className="h-[300px] w-full mb-6">
+                {/* Option 1: Interactive Multi-Layer Traffic & Security Area Chart */}
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+                    <span className="text-xs font-bold text-slate-600">
+                        Apasă pe orice zi din grafic sau din bara de mai jos pentru a vedea exact IP-urile, locațiile, paginile verificate și alertele AI / risc.
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-400">
+                        Start colectare: 01 Dec 2026
+                    </span>
+                </div>
+
+                <div className="h-[310px] w-full mb-3">
                     <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={data.siteTraffic?.dailyTrend || []} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                        <AreaChart
+                            data={data.siteTraffic?.dailyTrend || []}
+                            margin={{ top: 10, right: 20, left: 0, bottom: 0 }}
+                            onClick={(state: any) => {
+                                const payload = state?.activePayload?.[0]?.payload;
+                                if (payload?.isoDate) {
+                                    setSelectedTrafficDayIso(payload.isoDate);
+                                }
+                            }}
+                            style={{ cursor: "pointer" }}
+                        >
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                             <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 600 }} />
                             <YAxis axisLine={false} tickLine={false} allowDecimals={false} tick={{ fontSize: 12 }} />
@@ -1879,6 +2060,7 @@ export default function AdminDashboard() {
                                 stroke="#0F5C66"
                                 fill="#E0F2F3"
                                 strokeWidth={2.5}
+                                activeDot={{ r: 6, strokeWidth: 2 }}
                             />
                             <Area
                                 type="monotone"
@@ -1888,9 +2070,204 @@ export default function AdminDashboard() {
                                 fill="#DBEAFE"
                                 strokeWidth={2.5}
                             />
+                            <Area
+                                type="monotone"
+                                dataKey="aiAndRiskyHits"
+                                name="Boți AI & Acces Riscant"
+                                stroke="#E11D48"
+                                fill="#FFE4E6"
+                                fillOpacity={0.35}
+                                strokeWidth={2}
+                                strokeDasharray="5 3"
+                            />
                         </AreaChart>
                     </ResponsiveContainer>
                 </div>
+
+                {/* Clickable Day Strip + Option 1 Day Inspector Drawer (IP, Location, Pages & AI/Risk Alerts) */}
+                {(() => {
+                    const trend = data.siteTraffic?.dailyTrend || [];
+                    const selectedDay =
+                        trend.find((d) => d.isoDate === selectedTrafficDayIso) ||
+                        [...trend].reverse().find((d) => d.pageViews > 0) ||
+                        trend[trend.length - 1];
+                    if (!selectedDay) return null;
+
+                    const allIps = selectedDay.ipBreakdown || [];
+                    const threatIps = allIps.filter((row) => row.riskLevel !== "clean");
+                    const visibleIps = dayDrawerFilter === "threats" ? threatIps : allIps;
+
+                    return (
+                        <div className="mb-6 space-y-3">
+                            {/* Quick scrollable day selector pills */}
+                            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                                {trend.map((day) => {
+                                    const isSel = day.isoDate === selectedDay.isoDate;
+                                    const hasRisk = (day.riskyHits || 0) > 0;
+                                    const hasAi = (day.aiBotHits || 0) > 0;
+                                    return (
+                                        <button
+                                            key={day.isoDate || day.date}
+                                            type="button"
+                                            onClick={() => setSelectedTrafficDayIso(day.isoDate || null)}
+                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 transition-all ${
+                                                isSel
+                                                    ? "bg-[#0F5C66] text-white border-[#0F5C66] shadow-xs"
+                                                    : hasRisk
+                                                    ? "bg-rose-50 text-rose-800 border-rose-200 hover:border-rose-400"
+                                                    : hasAi
+                                                    ? "bg-violet-50 text-violet-800 border-violet-200 hover:border-violet-400"
+                                                    : "bg-white text-slate-600 border-slate-200 hover:border-[#0F5C66]"
+                                            }`}
+                                        >
+                                            <span>{day.date}</span>
+                                            <span className={isSel ? "text-white/85" : "text-slate-400"}>({day.pageViews})</span>
+                                            {hasRisk && <span className="w-1.5 h-1.5 rounded-full bg-rose-500" title="Accesări riscante detectate" />}
+                                            {!hasRisk && hasAi && <span className="w-1.5 h-1.5 rounded-full bg-violet-500" title="Boți AI detectați" />}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Option 1 Day Inspector Drawer */}
+                            <div className="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="px-2.5 py-1 rounded-lg bg-[#0F5C66] text-white text-xs font-extrabold">
+                                            {selectedDay.date}
+                                        </span>
+                                        <span className="text-xs font-bold text-slate-800">
+                                            {selectedDay.pageViews} vizualizări · {allIps.length} IP-uri distincte
+                                        </span>
+                                        {(selectedDay.riskyHits || 0) > 0 && (
+                                            <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-extrabold">
+                                                ⚠ {selectedDay.riskyHits} accesări riscante
+                                            </span>
+                                        )}
+                                        {(selectedDay.aiBotHits || 0) > 0 && (
+                                            <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 text-[11px] font-extrabold">
+                                                🤖 {selectedDay.aiBotHits} boți AI
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5 text-xs">
+                                        <button
+                                            type="button"
+                                            onClick={() => setDayDrawerFilter("all")}
+                                            className={`px-3 py-1 rounded-lg font-bold border transition-all ${
+                                                dayDrawerFilter === "all"
+                                                    ? "bg-[#111827] text-white border-[#111827]"
+                                                    : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                                            }`}
+                                        >
+                                            Toate IP-urile ({allIps.length})
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setDayDrawerFilter("threats")}
+                                            className={`px-3 py-1 rounded-lg font-bold border transition-all ${
+                                                dayDrawerFilter === "threats"
+                                                    ? "bg-rose-600 text-white border-rose-600"
+                                                    : "bg-white text-rose-700 border-rose-200 hover:border-rose-400"
+                                            }`}
+                                        >
+                                            AI & Risc ({threatIps.length})
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {visibleIps.length === 0 ? (
+                                    <div className="rounded-xl bg-white border border-slate-200 px-4 py-4 text-xs font-semibold text-slate-500 text-center">
+                                        {dayDrawerFilter === "threats"
+                                            ? `Nicio accesare AI sau riscantă detectată în data de ${selectedDay.date}.`
+                                            : `Nicio vizualizare înregistrată în data de ${selectedDay.date}.`}
+                                    </div>
+                                ) : (
+                                    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                                        <table className="w-full text-left text-xs border-collapse">
+                                            <thead>
+                                                <tr className="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                                                    <th className="py-2.5 px-3">IP Address</th>
+                                                    <th className="py-2.5 px-3">Locație</th>
+                                                    <th className="py-2.5 px-3">Vizualizări</th>
+                                                    <th className="py-2.5 px-3">Dispozitiv / Rol</th>
+                                                    <th className="py-2.5 px-3">Pagini Verificate</th>
+                                                    <th className="py-2.5 px-3">Clasificare</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100">
+                                                {visibleIps.map((row) => (
+                                                    <tr
+                                                        key={`${selectedDay.isoDate}-${row.ip}`}
+                                                        className={
+                                                            row.riskLevel === "risky"
+                                                                ? "bg-rose-50/60"
+                                                                : row.riskLevel === "ai"
+                                                                ? "bg-violet-50/50"
+                                                                : "hover:bg-slate-50/70"
+                                                        }
+                                                    >
+                                                        <td className="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
+                                                            {row.ip}
+                                                        </td>
+                                                        <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                                                            <span className="inline-flex items-center gap-1">
+                                                                <MapPin className="w-3 h-3 text-[#0F5C66] shrink-0" />
+                                                                {row.location}
+                                                            </span>
+                                                        </td>
+                                                        <td className="py-2.5 px-3 font-black text-[#0F5C66] whitespace-nowrap">
+                                                            {row.views}
+                                                        </td>
+                                                        <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                                                            <span className="capitalize">{row.device}</span>
+                                                            <span className="text-slate-400"> · {row.role}</span>
+                                                        </td>
+                                                        <td className="py-2.5 px-3 text-slate-600 max-w-[300px]">
+                                                            <div className="flex flex-wrap gap-1">
+                                                                {row.pages.slice(0, 4).map((pg) => (
+                                                                    <span
+                                                                        key={pg.path}
+                                                                        title={pg.path}
+                                                                        className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] max-w-[180px] truncate"
+                                                                    >
+                                                                        {pg.path} ({pg.count})
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                        </td>
+                                                        <td className="py-2.5 px-3 whitespace-nowrap">
+                                                            {row.riskLevel === "risky" ? (
+                                                                <span
+                                                                    title={row.reason || undefined}
+                                                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200"
+                                                                >
+                                                                    ⚠ {row.riskLabel}
+                                                                </span>
+                                                            ) : row.riskLevel === "ai" ? (
+                                                                <span
+                                                                    title={row.reason || undefined}
+                                                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-100 text-violet-800 border border-violet-200"
+                                                                >
+                                                                    🤖 {row.riskLabel}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                                    ✓ {row.riskLabel}
+                                                                </span>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    );
+                })()}
 
                 {/* Top Visited Pages + Sources & Devices */}
                 {(data.siteTraffic?.viewsLast30Days ?? 0) === 0 ? (

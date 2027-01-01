@@ -7,8 +7,18 @@ import { getBookingBreakdown } from "@/lib/pricing";
 import { calculateGenieLevel } from "@/lib/referral-utils";
 import { isPrivateOrLocalIp, lookupIpLocation, normalizeIpAddress } from "@/lib/ip-geo";
 import { getEmailProvider } from "@/lib/email-service";
+import { classifyStoredPageView } from "@/lib/traffic-security";
 
-export async function GET() {
+const DATA_COLLECTION_START_ISO = "2026-12-01";
+const DATA_COLLECTION_START = new Date("2026-12-01T00:00:00.000Z");
+
+function parseSafeIsoDate(raw: string | null): Date | null {
+    if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+    const parsed = new Date(`${raw}T00:00:00.000Z`);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export async function GET(req: Request) {
     const session = await getServerSession(authOptions);
 
     if (!session || (session.user as any)?.role !== "ADMIN") {
@@ -17,11 +27,33 @@ export async function GET() {
 
     try {
         const now = new Date();
-        const thirtyDaysAgo = subDays(startOfDay(now), 29);
+        const todayStart = startOfDay(now);
+        const todayEnd = new Date(todayStart);
+        todayEnd.setHours(23, 59, 59, 999);
+
+        const url = new URL(req.url);
+        const rawFrom = parseSafeIsoDate(url.searchParams.get("from"));
+        const rawTo = parseSafeIsoDate(url.searchParams.get("to"));
+
+        // Default to last 14 days (clamped >= 2026-12-01); honor explicit custom range when provided
+        const defaultFrom = subDays(todayStart, 13);
+        let rangeStart = rawFrom ? startOfDay(rawFrom) : defaultFrom;
+        if (rangeStart < DATA_COLLECTION_START) {
+            rangeStart = new Date(DATA_COLLECTION_START);
+        }
+        let rangeEnd = rawTo ? new Date(rawTo) : new Date(todayEnd);
+        rangeEnd.setHours(23, 59, 59, 999);
+        if (rangeEnd > todayEnd) {
+            rangeEnd = new Date(todayEnd);
+        }
+        if (rangeStart > rangeEnd) {
+            rangeStart = startOfDay(rangeEnd);
+        }
+
         const sixMonthsAgoStart = startOfMonth(addMonths(now, -5));
 
-        // Fetch all users, spaces, bookings, referrals, consent IP fallbacks, page views, email logs, and archived profiles in parallel
-        const [users, allSpaces, allBookings, allReferrals, totalPageViews, recentPageViews, consentIpLogs, recentEmailLogs, rawArchivedProfiles] = await Promise.all([
+        // Fetch all users, spaces, bookings, referrals, consent IP fallbacks, page views (for selected range), email logs, and archived profiles in parallel
+        const [users, allSpaces, allBookings, allReferrals, totalPageViews, viewsTodayCount, recentPageViews, consentIpLogs, recentEmailLogs, rawArchivedProfiles] = await Promise.all([
             (prisma as any).user.findMany({
                 orderBy: { createdAt: "desc" }
             }),
@@ -34,9 +66,14 @@ export async function GET() {
             (prisma as any).referral.findMany({
                 select: { referrerId: true, status: true },
             }),
-            (prisma as any).pageView.count(),
+            (prisma as any).pageView.count({
+                where: { createdAt: { gte: DATA_COLLECTION_START } },
+            }),
+            (prisma as any).pageView.count({
+                where: { createdAt: { gte: todayStart } },
+            }),
             (prisma as any).pageView.findMany({
-                where: { createdAt: { gte: thirtyDaysAgo } },
+                where: { createdAt: { gte: rangeStart, lte: rangeEnd } },
                 orderBy: { createdAt: "desc" },
             }),
             (prisma as any).cookieConsentLog.findMany({
@@ -308,28 +345,12 @@ export async function GET() {
             });
         }
 
-        // Site Traffic Analytics (GDPR-consented page views)
-        const todayStart = startOfDay(now);
+        // Site Traffic & Security Analytics (selected interval, >= 2026-12-01)
         const viewsLast30Days = recentPageViews.length;
-        const viewsToday = recentPageViews.filter((pv: any) => new Date(pv.createdAt) >= todayStart).length;
+        const viewsToday = viewsTodayCount;
 
         const visitorKey = (pv: any) => (pv.visitorId && String(pv.visitorId).trim()) || pv.id;
         const uniqueVisitors30d = new Set(recentPageViews.map(visitorKey)).size;
-
-        const dailyTrend = Array.from({ length: 14 }, (_, idx) => {
-            const d = subDays(todayStart, 13 - idx);
-            const dayEnd = new Date(d);
-            dayEnd.setHours(23, 59, 59, 999);
-            const dayViews = recentPageViews.filter((pv: any) => {
-                const t = new Date(pv.createdAt);
-                return t >= d && t <= dayEnd;
-            });
-            return {
-                date: format(d, "dd MMM"),
-                pageViews: dayViews.length,
-                uniqueVisitors: new Set(dayViews.map(visitorKey)).size,
-            };
-        });
 
         const visitorIpFallbackMap = new Map<string, string>();
         for (const log of consentIpLogs) {
@@ -366,6 +387,162 @@ export async function GET() {
                 ipsNeedingLookup.map(async (ip): Promise<[string, string]> => [ip, await lookupIpLocation(ip)])
             )
         );
+
+        const resolveEffectiveLocation = (pv: any, effIp: string): string => {
+            const directLoc = pv.location && String(pv.location).trim();
+            if (directLoc) return directLoc;
+            if (effIp === "unknown") return "Unknown";
+            if (isPrivateOrLocalIp(effIp)) return "Local / Dev";
+            return resolvedIpLocations.get(effIp) || "Unknown";
+        };
+
+        // Build per-day buckets across selected range [rangeStart .. rangeEnd]
+        const intervalDays = eachDayOfInterval({
+            start: startOfDay(rangeStart),
+            end: startOfDay(rangeEnd),
+        });
+
+        const viewsByIsoDay = new Map<string, any[]>();
+        for (const pv of recentPageViews) {
+            const iso = format(new Date(pv.createdAt), "yyyy-MM-dd");
+            const arr = viewsByIsoDay.get(iso);
+            if (arr) arr.push(pv);
+            else viewsByIsoDay.set(iso, [pv]);
+        }
+
+        let totalAiBotHits = 0;
+        let totalRiskyHits = 0;
+        const flaggedIpsSet = new Set<string>();
+
+        const dailyTrend = intervalDays.map((d) => {
+            const isoDate = format(d, "yyyy-MM-dd");
+            const dayViews = viewsByIsoDay.get(isoDate) || [];
+
+            // Count per-IP hits on this day for burst heuristic
+            const ipCountsToday = new Map<string, number>();
+            for (const pv of dayViews) {
+                const effIp = resolveEffectiveIp(pv);
+                ipCountsToday.set(effIp, (ipCountsToday.get(effIp) || 0) + 1);
+            }
+
+            type DayIpAgg = {
+                ip: string;
+                location: string;
+                views: number;
+                devices: Set<string>;
+                roles: Set<string>;
+                pages: Map<string, number>;
+                riskLevel: "clean" | "ai" | "risky";
+                riskLabel: string;
+                reason: string | null;
+                lastSeen: number;
+            };
+
+            const dayIpMap = new Map<string, DayIpAgg>();
+            let aiBotHits = 0;
+            let riskyHits = 0;
+
+            for (const pv of dayViews) {
+                const effIp = resolveEffectiveIp(pv);
+                const effLoc = resolveEffectiveLocation(pv, effIp);
+                const isAdminOrOwner =
+                    pv.userRole === "ADMIN" ||
+                    pv.userRole === "OWNER" ||
+                    pv.userRole === "SERVICE_OWNER";
+
+                const classification = classifyStoredPageView({
+                    path: pv.path,
+                    userAgent: pv.userAgent,
+                    userRole: pv.userRole,
+                    deviceType: pv.deviceType,
+                    referrer: pv.referrer,
+                    ipDailyViews: ipCountsToday.get(effIp) || 1,
+                    isAdminOrOwner,
+                });
+
+                if (classification.riskLevel === "risky") {
+                    riskyHits += 1;
+                    totalRiskyHits += 1;
+                    flaggedIpsSet.add(effIp);
+                } else if (classification.riskLevel === "ai") {
+                    aiBotHits += 1;
+                    totalAiBotHits += 1;
+                    flaggedIpsSet.add(effIp);
+                }
+
+                const existing = dayIpMap.get(effIp);
+                const createdMs = new Date(pv.createdAt).getTime();
+                const pagePath = pv.path || "/";
+                const devLabel = pv.deviceType || "desktop";
+                const roleLabel = pv.userRole || "anonymous";
+
+                if (!existing) {
+                    const pages = new Map<string, number>();
+                    pages.set(pagePath, 1);
+                    dayIpMap.set(effIp, {
+                        ip: effIp,
+                        location: effLoc,
+                        views: 1,
+                        devices: new Set([devLabel]),
+                        roles: new Set([roleLabel]),
+                        pages,
+                        riskLevel: classification.riskLevel,
+                        riskLabel: classification.riskLabel,
+                        reason: classification.reason,
+                        lastSeen: createdMs,
+                    });
+                } else {
+                    existing.views += 1;
+                    if (existing.location === "Unknown" && effLoc !== "Unknown") {
+                        existing.location = effLoc;
+                    }
+                    existing.devices.add(devLabel);
+                    existing.roles.add(roleLabel);
+                    existing.pages.set(pagePath, (existing.pages.get(pagePath) || 0) + 1);
+                    if (createdMs > existing.lastSeen) existing.lastSeen = createdMs;
+
+                    // Escalate risk classification if any request from this IP that day was higher risk
+                    const rank = { clean: 0, ai: 1, risky: 2 };
+                    if (rank[classification.riskLevel] > rank[existing.riskLevel]) {
+                        existing.riskLevel = classification.riskLevel;
+                        existing.riskLabel = classification.riskLabel;
+                        existing.reason = classification.reason;
+                    }
+                }
+            }
+
+            const ipBreakdown = Array.from(dayIpMap.values())
+                .map((item) => ({
+                    ip: item.ip,
+                    location: item.location,
+                    views: item.views,
+                    device: Array.from(item.devices).join(" / "),
+                    role: Array.from(item.roles).join(", "),
+                    pages: Array.from(item.pages.entries())
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 8)
+                        .map(([path, count]) => ({ path, count })),
+                    riskLevel: item.riskLevel,
+                    riskLabel: item.riskLabel,
+                    reason: item.reason,
+                    lastSeen: new Date(item.lastSeen).toISOString(),
+                }))
+                .sort((a, b) => {
+                    const rank = { risky: 2, ai: 1, clean: 0 };
+                    return rank[b.riskLevel] - rank[a.riskLevel] || b.views - a.views;
+                });
+
+            return {
+                date: format(d, "dd MMM"),
+                isoDate,
+                pageViews: dayViews.length,
+                uniqueVisitors: new Set(dayViews.map(visitorKey)).size,
+                aiBotHits,
+                riskyHits,
+                aiAndRiskyHits: aiBotHits + riskyHits,
+                ipBreakdown,
+            };
+        });
 
         const pageMap = new Map<string, { views: number; visitors: Set<string> }>();
         const referrerMap = new Map<string, number>();
@@ -590,6 +767,18 @@ export async function GET() {
                 viewsLast30Days,
                 viewsToday,
                 uniqueVisitors30d,
+                selectedRange: {
+                    from: format(rangeStart, "yyyy-MM-dd"),
+                    to: format(rangeEnd, "yyyy-MM-dd"),
+                    minDate: DATA_COLLECTION_START_ISO,
+                    maxDate: format(todayStart, "yyyy-MM-dd"),
+                    daysCount: intervalDays.length,
+                },
+                securitySummary: {
+                    totalAiBotHits,
+                    totalRiskyHits,
+                    flaggedIpCount: flaggedIpsSet.size,
+                },
                 dailyTrend,
                 topPages,
                 topReferrers,
