@@ -81,13 +81,21 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
 
     const rule = classifyRouteProtection(inspection.lowerPath, req.method);
     if (rule.kind === "public") {
-        // Log AI bots & vulnerability probes hitting public routes (non-blocking via waitUntil)
+        // Log AI bots & block vulnerability probes hitting public routes
         if (rawUrlPath !== "/api/security/telemetry" && !rawUrlPath.startsWith("/api/analytics")) {
             const detected = detectSecurityEventFromRequest(rawUrlPath, ua);
-            if (detected && (detected.riskLevel === "ai" || detected.riskLevel === "risky")) {
+            if (detected && detected.riskLevel === "risky") {
                 emitSecurityTelemetry(req, event, {
                     path: rawUrlPath,
-                    riskLevel: detected.riskLevel,
+                    riskLevel: "risky",
+                    reason: detected.reason || detected.riskLabel,
+                });
+                return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            }
+            if (detected && detected.riskLevel === "ai") {
+                emitSecurityTelemetry(req, event, {
+                    path: rawUrlPath,
+                    riskLevel: "ai",
                     reason: detected.reason || detected.riskLabel,
                 });
             }

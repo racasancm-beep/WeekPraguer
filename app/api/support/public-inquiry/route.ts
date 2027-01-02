@@ -10,6 +10,13 @@ import {
 } from "@/lib/auth-validation";
 import { verifyEmailDomainHasMx } from "@/lib/auth-server-utils";
 import { resolveRequestEmailLang } from "@/lib/email-i18n";
+import { createIpRateLimiter, getClientIpFromRequest } from "@/lib/rate-limit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
+
+const checkInquiryRate = createIpRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 5,
+});
 
 const inquirySchema = z.object({
     category: z.enum(["HOW_IT_WORKS", "PAYMENT_ISSUES", "FRAUD_REPORT"]),
@@ -21,7 +28,32 @@ const inquirySchema = z.object({
 
 export async function POST(req: NextRequest) {
     try {
+        const clientIp = getClientIpFromRequest(req);
+        const rate = checkInquiryRate(clientIp);
+        if (!rate.allowed) {
+            return NextResponse.json(
+                { message: "Prea multe solicitări. Te rugăm să aștepți un minut înainte să încerci din nou." },
+                { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+            );
+        }
+
         const body = await req.json();
+
+        const turnstileCheck = await verifyTurnstileToken({
+            token: body?.turnstileToken,
+            expectedAction: "public_inquiry",
+            req,
+        });
+        if (!turnstileCheck.ok) {
+            return NextResponse.json(
+                {
+                    message: turnstileCheck.error || "Verificarea de securitate a eșuat. Te rugăm să încerci din nou.",
+                    code: "TURNSTILE_FAILED",
+                },
+                { status: 403 }
+            );
+        }
+
         const reqLang = resolveRequestEmailLang(req, body?.language);
         const rawEmail = typeof body?.email === "string" ? body.email : "";
         const syntaxCheck = validateEmailSyntaxAndDomain(rawEmail);

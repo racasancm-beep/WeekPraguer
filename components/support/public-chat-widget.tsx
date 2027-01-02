@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useEmailDomainCheck } from "@/hooks/use-email-domain-check";
 import { EmailDomainFeedback } from "@/components/security/email-domain-feedback";
+import { TurnstileWidget, isClientTurnstileEnabled } from "@/components/security/turnstile-widget";
 import { MyGenieBrand } from "@/components/brand/mygenie-brand";
 
 type InquiryCategory = "HOW_IT_WORKS" | "PAYMENT_ISSUES" | "FRAUD_REPORT";
@@ -39,6 +40,8 @@ export function PublicChatWidget() {
     const emailCheck = useEmailDomainCheck(email, language);
     const [loading, setLoading] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
     useEffect(() => {
         if (session?.user?.email && !email) {
@@ -90,6 +93,11 @@ export function PublicChatWidget() {
             return;
         }
 
+        if (isClientTurnstileEnabled && !turnstileToken) {
+            toast.error("Te rugăm să completezi verificarea de securitate.");
+            return;
+        }
+
         setLoading(true);
         try {
             const res = await fetch("/api/support/public-inquiry", {
@@ -101,17 +109,22 @@ export function PublicChatWidget() {
                     email: trimmedEmail,
                     userName: session?.user?.name || undefined,
                     pageUrl: pathname || "/",
+                    turnstileToken,
                 }),
             });
 
             const data = await res.json();
             if (res.ok) {
                 setIsSubmitted(true);
+                setTurnstileToken("");
+                setTurnstileResetKey((k) => k + 1);
                 toast.success(t("inquiry.successToast") || "Mesajul a fost transmis administratorilor!");
             } else {
+                setTurnstileResetKey((k) => k + 1);
                 toast.error(data.message || t("inquiry.errSubmitFailed"));
             }
         } catch (err) {
+            setTurnstileResetKey((k) => k + 1);
             toast.error(t("inquiry.errConnection"));
         } finally {
             setLoading(false);
@@ -122,6 +135,8 @@ export function PublicChatWidget() {
         setSelectedCategory(null);
         setMessage("");
         setIsSubmitted(false);
+        setTurnstileToken("");
+        setTurnstileResetKey((k) => k + 1);
     };
 
     // When the Back to Home floating button is visible (on any page except "/"),
@@ -312,9 +327,23 @@ export function PublicChatWidget() {
                                     </p>
                                 </div>
 
+                                {isClientTurnstileEnabled && (
+                                    <TurnstileWidget
+                                        action="public_inquiry"
+                                        resetKey={turnstileResetKey}
+                                        onTokenChange={setTurnstileToken}
+                                        className="flex justify-center pt-1"
+                                    />
+                                )}
+
                                 <Button
                                     type="submit"
-                                    disabled={loading || !message.trim() || !emailCheck.isValid}
+                                    disabled={
+                                        loading ||
+                                        !message.trim() ||
+                                        !emailCheck.isValid ||
+                                        (isClientTurnstileEnabled && !turnstileToken)
+                                    }
                                     className="w-full h-10 bg-[var(--role-accent)] hover:bg-[var(--role-accent-hover)] text-white font-bold rounded-xl text-xs shadow-md role-transition disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                     {loading ? (

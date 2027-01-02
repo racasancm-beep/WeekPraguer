@@ -6,8 +6,23 @@ import {
 } from "@/lib/auth-validation";
 import { verifyEmailDomainHasMx } from "@/lib/auth-server-utils";
 import { resolveRequestEmailLang } from "@/lib/email-i18n";
+import { createIpRateLimiter, getClientIpFromRequest } from "@/lib/rate-limit";
+
+const checkEmailDomainRate = createIpRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 20,
+});
 
 export async function GET(req: NextRequest) {
+    const clientIp = getClientIpFromRequest(req);
+    const rate = checkEmailDomainRate(clientIp);
+    if (!rate.allowed) {
+        return NextResponse.json(
+            { valid: false, reason: "rate_limited", message: "Too many requests" },
+            { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+        );
+    }
+
     const rawEmail = req.nextUrl.searchParams.get("email") || "";
     const langParam = req.nextUrl.searchParams.get("lang");
     const lang = resolveRequestEmailLang(req, langParam);

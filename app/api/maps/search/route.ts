@@ -1,39 +1,20 @@
 import { NextResponse } from "next/server";
 import { searchVerifiedPlaces } from "@/lib/location-verify";
+import { createIpRateLimiter, getClientIpFromRequest } from "@/lib/rate-limit";
 
-const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQUESTS = 30;
-const ipHits = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-    const now = Date.now();
-    const cutoff = now - RATE_WINDOW_MS;
-    const recent = (ipHits.get(ip) || []).filter((ts) => ts > cutoff);
-    if (recent.length >= RATE_MAX_REQUESTS) {
-        ipHits.set(ip, recent);
-        return true;
-    }
-    recent.push(now);
-    ipHits.set(ip, recent);
-    if (ipHits.size > 500) {
-        for (const [key, timestamps] of ipHits.entries()) {
-            if (timestamps.every((ts) => ts <= cutoff)) {
-                ipHits.delete(key);
-            }
-        }
-    }
-    return false;
-}
+const checkMapsSearchRate = createIpRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 30,
+});
 
 export async function GET(req: Request) {
-    const forwardedFor = req.headers.get("x-forwarded-for");
-    const clientIp =
-        forwardedFor?.split(",")[0]?.trim() ||
-        req.headers.get("x-real-ip")?.trim() ||
-        "unknown";
-
-    if (isRateLimited(clientIp)) {
-        return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    const clientIp = getClientIpFromRequest(req);
+    const rate = checkMapsSearchRate(clientIp);
+    if (!rate.allowed) {
+        return NextResponse.json(
+            { error: "Too many requests" },
+            { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+        );
     }
 
     const { searchParams } = new URL(req.url);

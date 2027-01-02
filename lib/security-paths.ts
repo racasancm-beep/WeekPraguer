@@ -87,6 +87,9 @@ export function classifyRouteProtection(lowerPath: string, method: string = "GET
     if (matchesRoutePrefix(lowerPath, "/api/owner")) {
         return { kind: "api", roles: ["OWNER", "SERVICE_OWNER", "ADMIN"] };
     }
+    if (matchesRoutePrefix(lowerPath, "/api/maps/reverse")) {
+        return { kind: "api", roles: ["OWNER", "SERVICE_OWNER", "ADMIN"] };
+    }
     if (matchesRoutePrefix(lowerPath, "/api/renter")) {
         return { kind: "api" };
     }

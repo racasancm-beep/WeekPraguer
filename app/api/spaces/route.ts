@@ -4,6 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { POST as ownerSpacesPOST } from "@/app/api/owner/spaces/route";
 import { fetchSafePhotosBySpaceIds } from "@/lib/photo-url";
+import { createIpRateLimiter, getClientIpFromRequest } from "@/lib/rate-limit";
+
+const checkSpacesReadRate = createIpRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 60,
+});
 
 export async function POST(req: Request) {
     // Delegated to unified owner spaces creation logic
@@ -11,6 +17,15 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
+    const clientIp = getClientIpFromRequest(req);
+    const rate = checkSpacesReadRate(clientIp);
+    if (!rate.allowed) {
+        return NextResponse.json(
+            { error: "Too many requests" },
+            { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+        );
+    }
+
     const { searchParams } = new URL(req.url);
     const city = searchParams.get("city");
     const category = searchParams.get("category");
@@ -85,7 +100,11 @@ export async function GET(req: Request) {
                 accessCode: b.accessCode === "OWNER_BLOCK" ? "OWNER_BLOCK" : null,
             })),
         }));
-        return NextResponse.json(sanitizedSpaces);
+        return NextResponse.json(sanitizedSpaces, {
+            headers: {
+                "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120",
+            },
+        });
     } catch (error) {
         console.error("Fetch spaces error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

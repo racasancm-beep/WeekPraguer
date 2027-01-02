@@ -11,6 +11,15 @@ const DISALLOWED_PATHS = [
     "/auth",
     "/api/",
     "/newsletter/",
+    // Prevent crawl traps on dynamic search/filter parameter permutations
+    "/*?*minPrice=",
+    "/*?*maxPrice=",
+    "/*?*q=",
+    "/*?*amenities=",
+    "/*?*capacity=",
+    "/*?*lat=",
+    "/*?*lng=",
+    "/*?*bookingMode=",
 ];
 
 export default function robots(): MetadataRoute.Robots {

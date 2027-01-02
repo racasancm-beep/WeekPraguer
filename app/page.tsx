@@ -3,7 +3,7 @@ import { HomeClient } from "@/components/home/home-client";
 import { getTopCategoriesAndCities } from "@/lib/categories-data";
 import { buildHomeJsonLd, serializeJsonLd } from "@/lib/structured-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
     const initialData = await getTopCategoriesAndCities();
