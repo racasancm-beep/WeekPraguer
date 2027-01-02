@@ -26,6 +26,10 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+*.log
+
+# Internal documents
+*.docx
 
 # Local env & secret files (never commit real keys or passwords)
 .env

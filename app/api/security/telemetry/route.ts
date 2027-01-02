@@ -28,7 +28,7 @@ function allowTelemetryLog(ip: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
-    const expectedSecret = process.env.NEXTAUTH_SECRET || "";
+    const expectedSecret = process.env.INTERNAL_TELEMETRY_SECRET || "";
     const provided = req.headers.get("x-internal-telemetry") || "";
     if (!expectedSecret || provided !== expectedSecret) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });

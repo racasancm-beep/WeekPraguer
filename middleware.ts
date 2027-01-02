@@ -12,7 +12,7 @@ function emitSecurityTelemetry(
     event: NextFetchEvent,
     payload: { path: string; riskLevel: "ai" | "risky"; reason: string }
 ) {
-    const secret = process.env.NEXTAUTH_SECRET;
+    const secret = process.env.INTERNAL_TELEMETRY_SECRET;
     if (!secret) return;
     if (req.nextUrl.pathname === "/api/security/telemetry") return;
 
